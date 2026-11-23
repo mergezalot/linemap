@@ -3,18 +3,18 @@
 // imports, which node cannot load, and its index does not export Shape.) vendor/ is not in git:
 // `pnpm install` runs this (core's `prepare` script).
 //   node scripts/build-msagl.mjs       (pnpm --filter @linemap/core build:msagl)
-// @msagl/core is patched (patches/@msagl__core@1.1.24.patch): its sparse visibility graph
-// incremented the overlap depth on leaving an obstacle, so every obstacle after the first was
-// invisible to the router. And it took the direct route between two ports (straight, or one bend)
-// only when no container border lay on it, not even the border of a container the route has to
-// leave anyway; the sparse graph has no vertex at that bend, so such routes came out as
-// staircases. Borders of containers only one end is in no longer rule the direct route out; and
-// of two direct routes with one bend, the one that runs into the target along its longer leg wins.
+// @msagl/core is patched (patches/@msagl__core@1.1.25.patch): it took the direct route between
+// two ports (straight, or one bend) only when no container border lay on it, not even the border
+// of a container the route has to leave anyway; the sparse graph has no vertex at that bend, so
+// such routes came out as staircases. Borders of containers only one end is in no longer rule the
+// direct route out; and of two direct routes with one bend, the one that runs into the target
+// along its longer leg wins.
 //
 // Licenses: @msagl/core and most of what it pulls in are MIT; reliable-random is Apache-2.0.
 // Both want their notice kept with every copy, so the full text of each bundled package's
 // license goes into a /*! */ comment at the top of msagl.mjs, which esbuild keeps when the
-// studio bundles it.
+// studio bundles it. A package that ships no license file needs a copy of its license in
+// scripts/licenses/, named in LICENSE_COPIES; any other package without one stops the build.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -69,6 +69,14 @@ const options = {
 };
 const first = await esbuild.build(options);
 
+// Copies of the licenses of packages that ship none (by package name and version range they
+// were checked for): @msagl/core 1.1.25 left out the LICENSE file of earlier versions; this is
+// that file, the MIT license of https://github.com/microsoft/msagljs.
+const LICENSE_COPIES = {
+  '@msagl/core': { versions: /^1\.1\.25$/, file: 'msagl.LICENSE' },
+};
+const here = path.dirname(fileURLToPath(import.meta.url));
+
 // The packages that ended up in the bundle (by their package.json), with their license texts.
 const packages = new Map();
 for (const input of Object.keys(first.metafile.inputs)) {
@@ -78,8 +86,14 @@ for (const input of Object.keys(first.metafile.inputs)) {
   if (packages.has(dir)) continue;
   const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
   const file = fs.readdirSync(dir).find((f) => /^(licen[cs]e|copying)(\.(md|txt))?$/i.test(f));
-  if (!file) throw new Error(`${pkg.name}: no license file to bundle`);
-  const text = fs.readFileSync(path.join(dir, file), 'utf8').replace(/\r\n/g, '\n').trim();
+  let licenseFile = file && path.join(dir, file);
+  if (!licenseFile) {
+    const copy = LICENSE_COPIES[pkg.name];
+    if (!copy?.versions.test(pkg.version)) throw new Error(`${pkg.name} ${pkg.version}: no license file to bundle (add a copy to scripts/licenses/ and LICENSE_COPIES)`);
+    licenseFile = path.join(here, 'licenses', copy.file);
+    console.log(`${pkg.name} ${pkg.version} ships no license file: bundling scripts/licenses/${copy.file}`);
+  }
+  const text = fs.readFileSync(licenseFile, 'utf8').replace(/\r\n/g, '\n').trim();
   packages.set(dir, { name: pkg.name, version: pkg.version, license: pkg.license ?? spdx(text), text });
 }
 // for a package.json without a license field
@@ -93,7 +107,7 @@ const notices = list.map((p) => `${'='.repeat(78)}\n${p.name} ${p.version} (${p.
 if (notices.includes('*/')) throw new Error('a license text contains "*/"');
 
 const header = 'vendor/msagl.mjs: parts of @msagl/core (https://github.com/microsoft/msagljs), bundled and\n' +
-  'minified by scripts/build-msagl.mjs, with a patch (patches/@msagl__core@1.1.24.patch). Do not edit.\n' +
+  'minified by scripts/build-msagl.mjs, with a patch (patches/@msagl__core@1.1.25.patch). Do not edit.\n' +
   `It contains these packages: ${list.map((p) => `${p.name} ${p.version} (${p.license})`).join(', ')}.\n` +
   'Their licenses follow.\n\n';
 fs.mkdirSync(out, { recursive: true });
