@@ -1,14 +1,10 @@
 // editDot: each op changes only what it must, and the result is still a valid flow.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import { editDot, labelSource, parseFlow } from '../index.mjs';
+import { exampleFlows, readFlow } from '../../../scripts/flows.mjs';
 
-// every flow in examples/, and the README's pipeline
-const EXAMPLES = [
-  ...fs.readdirSync(new URL('../../../examples/', import.meta.url)).filter((f) => f.endsWith('.dot')).sort().map((f) => `examples/${f}`),
-  'docs/pipeline.dot',
-];
+const EXAMPLES = exampleFlows();
 
 const FLOW = `digraph g {
   subgraph lines { A; B }
@@ -318,7 +314,7 @@ test('removeGroup: members and nested containers go to its parent, one indent le
 
 test('every example takes a round of edits and stays valid', () => {
   for (const f of EXAMPLES) {
-    const text = fs.readFileSync(new URL(`../../../${f}`, import.meta.url), 'utf8');
+    const text = readFlow(f);
     const model = parseFlow(text);
     const [e] = model.edges, [n] = model.nodes;
     let t = editDot(text, [{ op: 'pos', id: n.id, x: 1, y: 2 }, { op: 'via', from: e.from, to: e.to, points: [[3, 4]] }]);
@@ -332,7 +328,7 @@ test('every example takes a round of edits and stays valid', () => {
 
 test('every example takes container edits and stays valid', () => {
   for (const f of EXAMPLES) {
-    const text = fs.readFileSync(new URL(`../../../${f}`, import.meta.url), 'utf8');
+    const text = readFlow(f);
     const model = parseFlow(text);
     for (const g of model.groups) {
       const after = parseFlow(editDot(text, { op: 'removeGroup', id: g.id }));
@@ -480,7 +476,7 @@ test('removeGroup deep: the container, nested ones, members, their notes and edg
 });
 test('every example takes label edits and deep container removal and stays valid', () => {
   for (const f of EXAMPLES) {
-    const text = fs.readFileSync(new URL(`../../../${f}`, import.meta.url), 'utf8');
+    const text = readFlow(f);
     const model = parseFlow(text);
     for (const n of [...model.nodes, ...model.notes].slice(0, 6)) {
       const out = editDot(text, { op: 'label', id: n.id, text: 'New\ntext' });

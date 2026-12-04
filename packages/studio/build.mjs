@@ -13,11 +13,11 @@ import { parseArgs } from 'node:util';
 import * as esbuild from 'esbuild';
 import { embed as embedFlows } from './index.mjs';
 import { serve as serveStudio, announce, openBrowser } from './serve.mjs';
+import { exampleFlows, repoPath, ROOT as root } from '../../scripts/flows.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const src = path.join(here, 'src');
 const out = path.join(here, 'dist', 'linemap.html');
-const root = path.resolve(here, '../..');
 
 // The notice at the top of the HTML: linemap's license (MPL-2.0). MSAGL's licenses travel with its code
 // as a /*! */ comment, which esbuild keeps at the end of the script.
@@ -34,15 +34,6 @@ function licenses() {
   return `<!--\n${text}\n-->`;
 }
 
-// The repo's example flows (examples/*.dot, and docs/pipeline.dot), for the start screen's links
-// when the studio is served from the repo; none where those files are not there.
-function examples() {
-  let files = [];
-  try { files = fs.readdirSync(path.join(root, 'examples')).filter((f) => f.endsWith('.dot')).sort().map((f) => `examples/${f}`); } catch { /* none */ }
-  if (fs.existsSync(path.join(root, 'docs', 'pipeline.dot'))) files.push('docs/pipeline.dot');
-  return files;
-}
-
 export async function build({ embed = [], out: target = out } = {}) {
   const js = await esbuild.build({
     entryPoints: [path.join(src, 'main.mjs')],
@@ -53,7 +44,8 @@ export async function build({ embed = [], out: target = out } = {}) {
     minify: true,
     write: false,
     logLevel: 'warning',
-    define: { LINEMAP_EXAMPLES: JSON.stringify(examples()) },
+    // the repo's example flows, for the start screen's links when served from the repo
+    define: { LINEMAP_EXAMPLES: JSON.stringify(exampleFlows()) },
   });
   const css = fs.readFileSync(path.join(src, 'style.css'), 'utf8');
   // `</script` inside the bundle would end the script element early; `<\/script` means the same in JS.
@@ -94,7 +86,7 @@ export async function serve({ dir = root, port = 8000, quiet = false, open = fal
 // Newest modification time of the studio's sources (and of examples/, whose list it carries), to
 // rebuild on request when they changed.
 const sourcesTime = () => Math.max(...fs.readdirSync(src).map((f) => fs.statSync(path.join(src, f)).mtimeMs),
-  ...[path.join(root, 'examples')].filter((d) => fs.existsSync(d)).map((d) => fs.statSync(d).mtimeMs));
+  ...[repoPath('examples')].filter((d) => fs.existsSync(d)).map((d) => fs.statSync(d).mtimeMs));
 
 // Paths are relative to where the command was typed (pnpm runs scripts elsewhere and keeps that in
 // INIT_CWD).

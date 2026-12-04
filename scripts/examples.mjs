@@ -3,19 +3,12 @@
 //   pnpm example               all of them
 //   pnpm example --svg-only    the SVGs only: no browser needed (CI checks these against git)
 // The screenshot needs `pnpm --filter @linemap/studio exec playwright install chromium` once.
-import fs from 'node:fs';
-import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { exampleFlows, ROOT } from './flows.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const run = (...args) => execFileSync(process.execPath, args, { cwd: root, stdio: 'inherit' });
+const run = (...args) => execFileSync(process.execPath, args, { cwd: ROOT, stdio: 'inherit' });
 
-const flows = [
-  ...fs.readdirSync(path.join(root, 'examples')).filter((f) => f.endsWith('.dot')).map((f) => `examples/${f}`),
-  'docs/pipeline.dot',
-];
-for (const dot of flows) run('packages/cli/cli.mjs', 'export', dot);
+for (const dot of exampleFlows()) run('packages/cli/cli.mjs', 'export', dot);
 
 if (!process.argv.includes('--svg-only')) {
   run('packages/studio/screenshot.mjs', 'examples/postal.dot', 'docs/studio.png', '--line', 'C');
