@@ -59,5 +59,8 @@ once, then `pnpm test:studio`.
   members, so routes stay out of containers they have no business in. An edge to a container
   ends on its border, level with the other end where the side allows.
 - **`via` points** split an edge into a chain of routes joined end to end.
+- **`diagonals=true`** (experimental) cuts 45° diagonals into MSAGL's four-direction routes
+  afterwards, at corners where they keep clear of boxes, containers and other lines; it is not a
+  true 8-direction router.
 - **Edge labels** are placed by MSAGL beside their bundle, near the start of the edge, where they
   cover no other label, box or line if there is such a spot.
