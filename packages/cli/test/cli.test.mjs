@@ -6,11 +6,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readFlow, repoPath } from '../../../scripts/flows.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const cli = path.join(here, '..', 'cli.mjs');
-const root = path.join(here, '..', '..', '..');
-const pipeline = path.join(root, 'docs', 'pipeline.dot');
+const pipeline = repoPath('docs', 'pipeline.dot');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'linemap-cli-'));
 const out = path.join(tmp, 'out.svg');
 
@@ -25,7 +25,7 @@ const usageError = (r, problem) => {
 };
 
 const html = path.join(tmp, 'out.html');
-const examples = (...names) => names.map((n) => path.join(root, 'examples', n));
+const examples = (...names) => names.map((n) => repoPath('examples', n));
 // the flows baked into a studio page
 const bakedFlows = (file) => JSON.parse(fs.readFileSync(file, 'utf8').match(/<script type="application\/json" id="linemap-flows">(.*?)<\/script>/s)[1]);
 
@@ -104,7 +104,7 @@ test('export to .html bakes the flows into the studio', () => {
   assert.match(r.err, /wrote .*out\.html: the studio with 2 flows \(\d+ KiB\)/);
   const flows = bakedFlows(html);
   assert.deepEqual(flows.map((f) => f.name), ['webshop.dot', 'postal.dot']);
-  assert.equal(flows[0].text, fs.readFileSync(examples('webshop.dot')[0], 'utf8'));
+  assert.equal(flows[0].text, readFlow('examples/webshop.dot'));
 });
 
 test('a flow cannot end the script element it is baked into', () => {

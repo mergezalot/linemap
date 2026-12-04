@@ -2,10 +2,9 @@
 // file reaches the SVG unescaped.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import { parseFlow, layout, render, positions, THEME_NAMES } from '../index.mjs';
+import { readFlow } from '../../../scripts/flows.mjs';
 
-const root = new URL('../../../', import.meta.url);
 const draw = (dot, opts) => render(layout(parseFlow(dot)), opts);
 
 // A small well-formedness pass: tags balance, attributes are name="value" with no raw < or " in
@@ -33,7 +32,7 @@ function assertWellFormed(svg) {
 }
 
 test('the README sample parses, lays out and renders', () => {
-  const readme = fs.readFileSync(new URL('README.md', root), 'utf8');
+  const readme = readFlow('README.md');
   const dot = /```dot\n([\s\S]*?)```/.exec(readme)[1];
   const svg = draw(dot);
   assert.match(svg, /^<svg /);
@@ -67,7 +66,7 @@ test('layout twice on one model throws', () => {
 });
 
 test('hiddenLines and fixed keep every position', () => {
-  const dot = fs.readFileSync(new URL('examples/webshop.dot', root), 'utf8');
+  const dot = readFlow('examples/webshop.dot');
   const first = layout(parseFlow(dot));
   const at = (m) => Object.fromEntries([...m.items.values()].map((n) => [n.id, [n.x, n.y]]));
   const hidden = layout(parseFlow(dot), { hiddenLines: new Set([first.lines[0].id]) });
@@ -78,7 +77,7 @@ test('hiddenLines and fixed keep every position', () => {
 });
 
 test('every theme renders', () => {
-  const dot = fs.readFileSync(new URL('docs/pipeline.dot', root), 'utf8');
+  const dot = readFlow('docs/pipeline.dot');
   for (const theme of THEME_NAMES) {
     const svg = draw(dot, { theme });
     assert.match(svg, new RegExp(`data-theme="${theme}"`), theme);
@@ -92,7 +91,7 @@ const badgesOf = (svg) => [...svg.matchAll(/<g class="note lm-note-folded[^>]*?(
 const overlap = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
 test('notes: hide lays the map out without them; noteIcons puts badges on their nodes', () => {
-  const dot = fs.readFileSync(new URL('examples/webshop.dot', root), 'utf8');
+  const dot = readFlow('examples/webshop.dot');
   const shownModel = layout(parseFlow(dot));
   const model = layout(parseFlow(dot), { notes: 'hide' });
   const count = (svg, re) => (svg.match(re) ?? []).length;
@@ -106,7 +105,7 @@ test('notes: hide lays the map out without them; noteIcons puts badges on their 
     return Array.from({ length: 19 }, (_, k) => (k + 1) / 20).some((t) => inRect({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }, r));
   });
   // the notes' room is free: in the postal example, lines now run where notes were
-  const postal = fs.readFileSync(new URL('examples/postal.dot', root), 'utf8');
+  const postal = readFlow('examples/postal.dot');
   const [withNotes, without] = [layout(parseFlow(postal)), layout(parseFlow(postal), { notes: 'hide' })];
   const noteRects = withNotes.notes.map((n) => ({ x0: n.x - n.w / 2, y0: n.y - n.h / 2, x1: n.x + n.w / 2, y1: n.y + n.h / 2 }));
   assert.ok(without.edges.some((e) => noteRects.some((r) => through(e, r))), 'no line uses the room of a note');

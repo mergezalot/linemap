@@ -11,6 +11,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { serve, build } from '../build.mjs';
+import { exampleFlows, readFlow, repoPath } from '../../../scripts/flows.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.join(here, '..', 'dist', 'linemap.html');
@@ -18,7 +19,7 @@ const shotsArg = process.argv.indexOf('--shots');
 const shots = shotsArg > 0 ? process.argv[shotsArg + 1] : null;
 if (shots) fs.mkdirSync(shots, { recursive: true });
 
-const EXAMPLES = ['examples/webshop.dot', 'examples/platform.dot', 'examples/postal.dot', 'docs/pipeline.dot'];
+const EXAMPLES = exampleFlows();
 
 let failures = 0;
 const check = (ok, what) => {
@@ -498,7 +499,7 @@ console.log('watch');
 {
   const rel = 'packages/studio/dist/watch-test.dot';
   const file = path.join(here, '..', 'dist', 'watch-test.dot');
-  const text = fs.readFileSync(path.join(here, '../../../examples/webshop.dot'), 'utf8');
+  const text = readFlow('examples/webshop.dot');
   fs.writeFileSync(file, text);
   const page = await newPage();
   await page.goto(`${base}#src=${rel}`);
@@ -531,7 +532,7 @@ console.log('watch without localStorage');
 {
   const rel = 'packages/studio/dist/watch-test-2.dot';
   const file = path.join(here, '..', 'dist', 'watch-test-2.dot');
-  const text = fs.readFileSync(path.join(here, '../../../examples/webshop.dot'), 'utf8');
+  const text = readFlow('examples/webshop.dot');
   fs.writeFileSync(file, text);
   const page = await newPage();
   // every storage access throws, as with storage blocked
@@ -561,6 +562,10 @@ console.log('file menu: new, open');
   const page = await newPage();
   await page.goto(base);
   await page.waitForSelector('#empty:not([hidden])');
+  // served from the repo: the start screen links every flow in examples/ (the build lists them)
+  await page.waitForSelector('#empty .examples:not([hidden]) a');
+  const links = await page.evaluate(() => [...document.querySelectorAll('#empty .examples a')].map((a) => a.getAttribute('href').replace('#src=', '')));
+  check(links.join() === EXAMPLES.join(), `the start screen links the examples (${links.join(', ')})`);
   await page.click('#empty [data-act="new"]');
   await ready(page);
   const n = await page.evaluate(() => ({ name: document.querySelector('#file-name .name').textContent, src: !document.getElementById('source-panel').hidden }));
@@ -581,7 +586,7 @@ console.log('file:// page, recent list, empty state');
   await page.waitForSelector('#empty:not([hidden])');
   check(true, 'empty state without a file');
   await shot(page, 'empty-state');
-  await pasteText(page, fs.readFileSync(path.join(here, '../../../examples/platform.dot'), 'utf8'));
+  await pasteText(page, readFlow('examples/platform.dot'));
   await ready(page);
   check(true, 'pasted text drawn from a file:// page (no fetches needed)');
   const kept = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])));
@@ -677,7 +682,7 @@ console.log('strict Content-Security-Policy (embeds)');
   // Embeds (e.g. Notion) forbid fetching data: URLs and running WASM; the studio needs neither.
   const page = await newPage();
   const html = fs.readFileSync(dist, 'utf8');
-  const dot = fs.readFileSync(path.join(here, '..', '..', '..', 'examples', 'webshop.dot'), 'utf8');
+  const dot = readFlow('examples/webshop.dot');
   const csp = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://embed.test";
   await page.route('https://embed.test/**', (r) => (new URL(r.request().url()).pathname.endsWith('.dot')
     ? r.fulfill({ body: dot, contentType: 'text/plain' })
@@ -690,12 +695,11 @@ console.log('strict Content-Security-Policy (embeds)');
 
 console.log('flows baked in (build --embed), under the same CSP');
 {
-  const repo = path.join(here, '..', '..', '..');
   const built = new Map();
   const embedHtml = async (...names) => {
     if (built.has(names.join())) return built.get(names.join());
     const file = path.join(here, '..', 'dist', '_smoke-embed.html');
-    await build({ embed: names.map((n) => path.join(repo, 'examples', n)), out: file });
+    await build({ embed: names.map((n) => repoPath('examples', n)), out: file });
     const html = fs.readFileSync(file, 'utf8');
     fs.rmSync(file);
     built.set(names.join(), html);
@@ -723,7 +727,7 @@ console.log('flows baked in (build --embed), under the same CSP');
   {
     const page = await newPage();
     const html = await embedHtml('webshop.dot');
-    const dot = fs.readFileSync(path.join(repo, 'examples', 'postal.dot'), 'utf8');
+    const dot = readFlow('examples/postal.dot');
     await page.route('https://embed.test/**', (r) => (new URL(r.request().url()).pathname.endsWith('.dot')
       ? (r.request().url().includes('missing') ? r.fulfill({ status: 404, body: 'no' }) : r.fulfill({ body: dot, contentType: 'text/plain' }))
       : r.fulfill({ body: html, contentType: 'text/html', headers: { 'Content-Security-Policy': `${csp}; connect-src https://embed.test` } })));
@@ -1751,9 +1755,8 @@ console.log('source sidebar: the DOT text beside the map, both ways');
 
 console.log('edit mode, flows baked in: kept in the page, downloaded');
 {
-  const repo = path.join(here, '..', '..', '..');
   const file = path.join(here, '..', 'dist', '_smoke-edit.html');
-  await build({ embed: ['webshop.dot', 'postal.dot'].map((n) => path.join(repo, 'examples', n)), out: file });
+  await build({ embed: ['webshop.dot', 'postal.dot'].map((n) => repoPath('examples', n)), out: file });
   const page = await newPage();
   await page.goto(pathToFileURL(file).href);
   await page.click('#empty [data-flow="0"]');
@@ -1770,7 +1773,7 @@ console.log('edit mode, flows baked in: kept in the page, downloaded');
   check(/stay in this page/.test(await page.textContent('#toast')) && await page.isVisible('#edit-page'), `edits of a baked-in flow stay in the page, and it says so ("${await page.textContent('#toast')}")`);
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#edit-dot')]);
   const dot = fs.readFileSync(await dl.path(), 'utf8');
-  check(dl.suggestedFilename() === 'webshop.dot' && /web +\[label="Web shop", pos="\d+,\d+"\]/.test(dot) && dot !== fs.readFileSync(path.join(repo, 'examples', 'webshop.dot'), 'utf8'), `.dot downloads the edited flow (${dl.suggestedFilename()})`);
+  check(dl.suggestedFilename() === 'webshop.dot' && /web +\[label="Web shop", pos="\d+,\d+"\]/.test(dot) && dot !== readFlow('examples/webshop.dot'), `.dot downloads the edited flow (${dl.suggestedFilename()})`);
   const [dp] = await Promise.all([page.waitForEvent('download'), page.click('#edit-page')]);
   const html = fs.readFileSync(await dp.path(), 'utf8');
   const flows = JSON.parse(/<script type="application\/json" id="linemap-flows">(.*?)<\/script>/s.exec(html)[1]);

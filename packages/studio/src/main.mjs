@@ -693,7 +693,8 @@ document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#tb-mor
 matchMedia('(max-width: 860px)').addEventListener('change', () => setMenu(false));
 
 // ---------- empty state ----------
-const EXAMPLES = ['examples/webshop.dot', 'examples/platform.dot', 'examples/postal.dot', 'docs/pipeline.dot'];
+// the repo's examples, listed by the build (build.mjs) from examples/; none without that folder
+const EXAMPLES = typeof LINEMAP_EXAMPLES === 'undefined' ? [] : LINEMAP_EXAMPLES;
 let examplesChecked = false;
 async function renderEmpty() {
   const flows = source.embedded();
@@ -705,7 +706,7 @@ async function renderEmpty() {
   const rl = el.empty.querySelector('.recent-list');
   rl.hidden = !recent.length;
   rl.querySelector('.links').innerHTML = recent.slice(0, 6).map((r, i) => `<button data-i="${i}">${esc(r.name)}</button>`).join('');
-  if (!examplesChecked && isHttp()) {
+  if (!examplesChecked && isHttp() && EXAMPLES.length) {
     examplesChecked = true;
     // served from the repo (pnpm studio)? then offer the examples
     const ok = await fetch(EXAMPLES[0], { method: 'HEAD', cache: 'no-store' }).then((r) => r.ok, () => false);
