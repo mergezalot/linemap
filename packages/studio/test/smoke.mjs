@@ -1128,7 +1128,7 @@ console.log('edit mode, saving to the file (linemap studio)');
     await page.fill('#note-dialog textarea', 'Dee\n"two"');
     await page.keyboard.press('Control+Enter');
     text = await changed(before, 'editing the text of d');
-    check(/d \[label="Dee\\n\\"two\\"", pos="0,500"\]/.test(text) && await tools() === 'delete unpin* resize note text', `Enter, then Ctrl+Enter writes d's label, d stays selected (${/d \[[^\]]*\]/.exec(text)?.[0]})`);
+    check(/d \[label="Dee\\n\\"two\\"", pos="0,500"\]/.test(text) && await tools() === 'delete unpin* resize note ungroup text', `Enter, then Ctrl+Enter writes d's label, d stays selected (${/d \[[^\]]*\]/.exec(text)?.[0]})`);
     await page.keyboard.press('Control+z');
     await changed(text, 'undoing the text');
     check(read() === before, 'one undo puts the old label back');
@@ -1510,7 +1510,22 @@ console.log('edit mode, container actions: group, ungroup, merge, split');
   text = await changed(before, 'grouping c and d in X');
   const inner = body(text, 'cluster_inner');
   check(has(inner, 'c') && has(inner, 'd') && body(text, 'cluster_x')?.includes('subgraph cluster_inner'), 'Group from the edit bar: the new container is inside X');
-  await undoTo(FLOW, 'undo group');
+  // one box in a container: Ungroup takes it out, one level up (into X); the container it leaves
+  // empty goes; the box stays selected
+  await pick('c');
+  check(await tools() === 'delete unpin* resize note ungroup text' && await bar() === 'ungroup' && /out of Inner, into X/.test(await page.getAttribute('#edit-ungroup', 'title')),
+    `one box in a container: its adorner and the edit bar offer Ungroup (${await tools()}; bar: ${await bar()})`);
+  before = read();
+  await click(await handle('#map .lm-edit-tool[data-act="ungroup"]'));
+  text = await changed(before, 'ungrouping c out of Inner');
+  check(!has(body(text, 'cluster_inner'), 'c') && has(body(text, 'cluster_inner'), 'd') && has(body(text, 'cluster_x'), 'c') && !/boxes:/.test(await hint()) && /ungroup/.test(await tools()),
+    `Ungroup on c: it leaves Inner for X, and stays selected (${body(text, 'cluster_x')?.replace(/\s+/g, ' ')})`);
+  await pick('d');
+  before = read();
+  await page.click('#edit-ungroup');
+  text = await changed(before, 'ungrouping d out of Inner');
+  check(!/cluster_inner/.test(text) && has(body(text, 'cluster_x'), 'd'), `Ungroup on Inner's last box: d goes into X, Inner goes (${body(text, 'cluster_x')?.replace(/\s+/g, ' ')})`);
+  await undoTo(FLOW, 'undo ungroup, ungroup and group');
 
   // a click on a container selects it; a second click its boxes: Ungroup, from the edit bar
   await page.keyboard.press('Escape');
