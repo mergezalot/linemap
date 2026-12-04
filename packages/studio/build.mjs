@@ -34,6 +34,15 @@ function licenses() {
   return `<!--\n${text}\n-->`;
 }
 
+// The repo's example flows (examples/*.dot, and docs/pipeline.dot), for the start screen's links
+// when the studio is served from the repo; none where those files are not there.
+function examples() {
+  let files = [];
+  try { files = fs.readdirSync(path.join(root, 'examples')).filter((f) => f.endsWith('.dot')).sort().map((f) => `examples/${f}`); } catch { /* none */ }
+  if (fs.existsSync(path.join(root, 'docs', 'pipeline.dot'))) files.push('docs/pipeline.dot');
+  return files;
+}
+
 export async function build({ embed = [], out: target = out } = {}) {
   const js = await esbuild.build({
     entryPoints: [path.join(src, 'main.mjs')],
@@ -44,6 +53,7 @@ export async function build({ embed = [], out: target = out } = {}) {
     minify: true,
     write: false,
     logLevel: 'warning',
+    define: { LINEMAP_EXAMPLES: JSON.stringify(examples()) },
   });
   const css = fs.readFileSync(path.join(src, 'style.css'), 'utf8');
   // `</script` inside the bundle would end the script element early; `<\/script` means the same in JS.
@@ -81,8 +91,10 @@ export async function serve({ dir = root, port = 8000, quiet = false, open = fal
   return server;
 }
 
-// Newest modification time of the studio's sources, to rebuild on request when they changed.
-const sourcesTime = () => Math.max(...fs.readdirSync(src).map((f) => fs.statSync(path.join(src, f)).mtimeMs));
+// Newest modification time of the studio's sources (and of examples/, whose list it carries), to
+// rebuild on request when they changed.
+const sourcesTime = () => Math.max(...fs.readdirSync(src).map((f) => fs.statSync(path.join(src, f)).mtimeMs),
+  ...[path.join(root, 'examples')].filter((d) => fs.existsSync(d)).map((d) => fs.statSync(d).mtimeMs));
 
 // Paths are relative to where the command was typed (pnpm runs scripts elsewhere and keeps that in
 // INIT_CWD).

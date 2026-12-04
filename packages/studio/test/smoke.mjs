@@ -18,7 +18,11 @@ const shotsArg = process.argv.indexOf('--shots');
 const shots = shotsArg > 0 ? process.argv[shotsArg + 1] : null;
 if (shots) fs.mkdirSync(shots, { recursive: true });
 
-const EXAMPLES = ['examples/webshop.dot', 'examples/platform.dot', 'examples/postal.dot', 'examples/europe.dot', 'docs/pipeline.dot'];
+// every flow in examples/, and the README's pipeline
+const EXAMPLES = [
+  ...fs.readdirSync(path.join(here, '../../../examples')).filter((f) => f.endsWith('.dot')).sort().map((f) => `examples/${f}`),
+  'docs/pipeline.dot',
+];
 
 let failures = 0;
 const check = (ok, what) => {
@@ -561,6 +565,10 @@ console.log('file menu: new, open');
   const page = await newPage();
   await page.goto(base);
   await page.waitForSelector('#empty:not([hidden])');
+  // served from the repo: the start screen links every flow in examples/ (the build lists them)
+  await page.waitForSelector('#empty .examples:not([hidden]) a');
+  const links = await page.evaluate(() => [...document.querySelectorAll('#empty .examples a')].map((a) => a.getAttribute('href').replace('#src=', '')));
+  check(links.join() === EXAMPLES.join(), `the start screen links the examples (${links.join(', ')})`);
   await page.click('#empty [data-act="new"]');
   await ready(page);
   const n = await page.evaluate(() => ({ name: document.querySelector('#file-name .name').textContent, src: !document.getElementById('source-panel').hidden }));
