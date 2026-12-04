@@ -134,7 +134,12 @@ code { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; back
 .menu .hint { padding: 6px 8px 4px; color: var(--faint); font-size: 12px; }
 /* beside the file name: the map follows saves to the file */
 .file-name .live { width: 7px; height: 7px; flex: none; border-radius: 50%; background: #1f9d55; box-shadow: 0 0 0 3px rgba(31, 157, 85, .18); }
-.align-menu { position: fixed; top: 0; left: 0; min-width: 220px; }
+.align-menu, .container-menu { position: fixed; top: 0; left: 0; min-width: 220px; }
+.container-menu { max-height: 70vh; overflow-y: auto; }
+.container-menu .item[data-to=""] .nm { font-style: italic; }
+/* where the boxes are now: checked, not greyed out */
+.container-menu .item[aria-checked="true"]:disabled { opacity: 1; }
+.container-menu .item[aria-checked="true"] .nm { font-weight: 600; }
 .results { right: 0; width: 320px; max-height: 60vh; overflow-y: auto; }
 .results .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .results mark { background: #fff0b3; color: inherit; border-radius: 2px; }
@@ -363,6 +368,8 @@ code { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; back
 #map .lm-edit .lm-edit-connect, #map .lm-edit .lm-edit-connect * { cursor: crosshair; }
 /* what was found or clicked in view mode: outlined, drawn once (highlight.adorn) */
 #map .lm-found { fill: none; stroke: var(--accent); stroke-width: 2.5px; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; pointer-events: none; }
+/* the container a Container… menu item would move the boxes into */
+#map .lm-edit-target { fill: var(--accent); fill-opacity: .08; stroke: var(--accent); stroke-width: 2.5px; vector-effect: non-scaling-stroke; pointer-events: none; }
 #map .lm-edit-sel { fill: none; stroke: var(--accent); stroke-width: 2px; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
 #map .lm-edit-handle:is(circle, rect), #map .lm-edit-handle circle { fill: #fff; stroke: var(--accent); stroke-width: 2px; vector-effect: non-scaling-stroke; }
 #map .lm-edit-sel.sizing { stroke-dasharray: none; stroke-width: 1px; }

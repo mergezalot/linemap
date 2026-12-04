@@ -45,8 +45,6 @@
     <symbol id="i-undo" viewBox="0 0 16 16"><path d="M5.6 3.4 2.6 6.4l3 3M2.8 6.4h6.6a3.6 3.6 0 0 1 0 7.2H6.8"/></symbol>
     <symbol id="i-redo" viewBox="0 0 16 16"><path d="m10.4 3.4 3 3-3 3M13.2 6.4H6.6a3.6 3.6 0 0 0 0 7.2h2.6"/></symbol>
     <symbol id="i-group" viewBox="0 0 16 16"><rect x="1.6" y="1.6" width="12.8" height="12.8" rx="1.6" stroke-dasharray="2 1.6"/><rect x="4" y="4.4" width="4" height="3.2" rx=".6"/><rect x="8" y="8.4" width="4" height="3.2" rx=".6"/></symbol>
-    <symbol id="i-merge" viewBox="0 0 16 16"><rect x="1.4" y="2" width="5" height="5" rx="1"/><rect x="9.6" y="2" width="5" height="5" rx="1"/><path d="M3.9 7v1.6L8 11.6l4.1-3V7M8 11.6v2.8"/></symbol>
-    <symbol id="i-split" viewBox="0 0 16 16"><rect x="1.4" y="1.6" width="7.4" height="12.8" rx="1.2"/><rect x="3.4" y="6.4" width="3.4" height="3.2" rx=".6"/><path d="M9.4 8h4.6M12 6l2 2-2 2"/></symbol>
     <symbol id="i-ungroup" viewBox="0 0 16 16"><path d="M1.6 5V1.6H5M11 1.6h3.4V5M14.4 11v3.4H11M5 14.4H1.6V11"/><rect x="4" y="4.4" width="4" height="3.2" rx=".6"/><rect x="8" y="8.4" width="4" height="3.2" rx=".6"/></symbol>
     <symbol id="i-align-left" viewBox="0 0 16 16"><path d="M2.4 1.8v12.4"/><rect x="4.6" y="3.6" width="8.6" height="3.2" rx=".6"/><rect x="4.6" y="9.2" width="5.4" height="3.2" rx=".6"/></symbol>
     <symbol id="i-align-center" viewBox="0 0 16 16"><path d="M8 1.8v1.8M8 6.8v2.4M8 12.4v1.8"/><rect x="3.4" y="3.6" width="9.2" height="3.2" rx=".6"/><rect x="5.2" y="9.2" width="5.6" height="3.2" rx=".6"/></symbol>
@@ -177,12 +175,9 @@
   <button id="edit-text" class="btn" title="Edit the text of the box, note or container selected (F2, Enter or double-click)" hidden><svg class="icon"><use href="#i-text-edit"/></svg><span class="lbl">Text…</span></button>
   <button id="edit-lines" class="btn" title="Pick the lines the selected edge carries (L)" hidden><svg class="icon"><use href="#i-menu"/></svg><span class="lbl">Lines…</span></button>
   <button id="edit-align" class="btn" aria-haspopup="menu" aria-expanded="false" aria-controls="align-menu" title="Align or distribute the boxes selected" hidden><svg class="icon"><use href="#i-align-left"/></svg><span class="lbl">Align</span><svg class="icon small"><use href="#i-chevron"/></svg></button>
-  <button id="edit-group" class="btn" title="Group: a new container around the boxes selected" hidden><svg class="icon"><use href="#i-group"/></svg><span class="lbl">Group</span></button>
-  <button id="edit-merge" class="btn" title="Merge the containers of the boxes selected into the one clicked first" hidden><svg class="icon"><use href="#i-merge"/></svg><span class="lbl">Merge</span></button>
-  <button id="edit-split" class="btn" title="Split: the boxes selected leave their container for a new one beside it" hidden><svg class="icon"><use href="#i-split"/></svg><span class="lbl">Split</span></button>
-  <button id="edit-ungroup" class="btn" title="Ungroup: the container goes, its boxes stay" hidden><svg class="icon"><use href="#i-ungroup"/></svg><span class="lbl">Ungroup</span></button>
-  <button id="edit-delete" class="btn" title="Delete the selection (Del); a container: only it, its boxes stay"><svg class="icon"><use href="#i-trash"/></svg></button>
-  <button id="edit-delete-all" class="btn" title="Delete the container with everything in it…" hidden><svg class="icon"><use href="#i-trash-all"/></svg></button>
+  <button id="edit-container" class="btn" aria-haspopup="menu" aria-expanded="false" aria-controls="container-menu" title="Container: group the boxes selected, move them into another container or out of it" hidden><svg class="icon"><use href="#i-group"/></svg><span class="lbl">Container</span><svg class="icon small"><use href="#i-chevron"/></svg></button>
+  <button id="edit-ungroup" class="btn" title="Ungroup: the container goes, what is in it stays (Ctrl+Shift+G)" hidden><svg class="icon"><use href="#i-ungroup"/></svg><span class="lbl">Ungroup</span></button>
+  <button id="edit-delete" class="btn" title="Delete the selection (Del); a container with everything in it"><svg class="icon"><use href="#i-trash"/></svg></button>
   <button id="edit-pin" class="btn" title="Pin every node and note where it is now"><svg class="icon"><use href="#i-pin"/></svg><span class="lbl">Pin all</span></button>
   <button id="edit-unpin" class="btn" title="Unpin every node and note: the layout places them"><svg class="icon"><use href="#i-unpin"/></svg><span class="lbl">Unpin all</span></button>
   <div class="tb-sep"></div>
@@ -204,6 +199,11 @@
   <button class="item" role="menuitem" data-how="hspace" title="Equal gaps from left to right; the outermost two stay (three or more boxes)"><svg class="icon"><use href="#i-space-h"/></svg><span class="nm">Distribute horizontally</span></button>
   <button class="item" role="menuitem" data-how="vspace" title="Equal gaps from top to bottom; the outermost two stay (three or more boxes)"><svg class="icon"><use href="#i-space-v"/></svg><span class="nm">Distribute vertically</span></button>
 </div>
+
+<!-- Container…: for the boxes selected, a new container around them, the containers they can
+     move into (the one they are in checked), and Ungroup when they are exactly a container's boxes
+     (main.mjs fills it each time it opens) -->
+<div id="container-menu" class="popover menu container-menu" role="menu" aria-label="Container" hidden></div>
 
 <div class="panel zoom" role="group" aria-label="Zoom">
   <button id="zoom-in" class="btn" title="Zoom in (+)"><svg class="icon"><use href="#i-plus"/></svg></button>
@@ -304,6 +304,8 @@
           <dt>Remove a bend</dt><dd>double-click it</dd>
           <dt>Edit text</dt><dd>double-click · <kbd>F2</kbd></dd>
           <dt>Container</dt><dd>click: select · again: its boxes · drag: all in it</dd>
+          <dt>Group · ungroup</dt><dd><kbd>Ctrl</kbd> <kbd>G</kbd> · <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>G</kbd></dd>
+          <dt>Into a container</dt><dd>Container… on the selected boxes</dd>
           <dt>Select several</dt><dd><kbd>Shift</kbd>+drag · <kbd>Shift</kbd>-click</dd>
           <dt>Same size</dt><dd>click one of several selected again</dd>
           <dt>Pin · unpin</dt><dd><kbd>P</kbd></dd>

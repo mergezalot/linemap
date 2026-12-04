@@ -10,35 +10,36 @@
 // Several boxes: Shift+click adds or removes one, Shift+drag on the background adds those in the
 // rectangle, Shift+click on a container adds the boxes in it; dragging one of them moves them all.
 // A container: a click on it (its body or its title) selects the container itself, outlined; a
-// second click selects the boxes in it (as several boxes, so Group, Ungroup, Merge, Split and Edit
-// text work on them), a third the container again. A drag on a selected container (anywhere on it,
+// second click selects the boxes in it (as several boxes, so Container… and Edit text work on
+// them), a third the container again. A drag on a selected container (anywhere on it,
 // containers inside it too) moves everything in it: its boxes at any depth and the notes attached
 // to them, by the drag (snapped as the first box in it), all pinned where they end up, in one edit;
 // its box follows the pointer. A drag on a container not selected pans, so large containers never
-// get in the way of panning. Its adorner: Delete (the container only, its boxes stay, edges to its
-// box go; also Del) · Delete with contents (asks first, naming what goes: its boxes, notes,
-// containers in it and every edge to them) · Pin/Unpin all of its boxes (P) · Edit text (its
-// label); and the connect handle `+` beside it, for an edge from its box to a box or container.
+// get in the way of panning. Its adorner: Delete (with everything in it; asks first, naming what
+// goes: its boxes, notes, containers in it and every edge to them; also Del) · Pin/Unpin all of its
+// boxes (P) · Ungroup · Edit text (its label); and the connect handle `+` beside it, for an edge
+// from its box to a box or container.
 // Their adorner sits above them all: Delete · Pin/Unpin all (unpin when every box is pinned,
-// else pin them all) · Resize. A click on one of them (or Resize) resizes them all: the handles
+// else pin them all) · Resize · Align… · Container…. A click on one of them (or Resize) resizes them all: the handles
 // are on that box, the others are outlined; while it is dragged every box takes its width and
 // height around its own centre (the dragged one keeps its opposite side, as for one box), and
 // all are pinned, in one edit. Another click on one of them, or Escape, goes back to moving.
-// Container actions follow in that adorner (and the edit bar), each only where it applies; each is
-// one edit (one undo), and afterwards the boxes of the new or kept container are selected:
-//   Group    a new container (asks its label) around them, inside the innermost container they
-//            all share; not when they are all of that one. Containers left empty go.
-//   Merge    they come from two or more containers (one inside another counts as the outer one):
-//            the container of the box selected first keeps its id and label, the boxes of the
-//            others (at any depth: containers inside them are flattened) move into it, and the
-//            others go; edges to their boxes move onto the one kept where that is still valid.
-//   Split    all from one container, not all of it: they leave it for a new container (asks its
-//            label) beside it, in the same parent.
-//   Ungroup  they are exactly a container's boxes (the one clicked twice; else the innermost): it goes,
-//            the boxes stay where they are. Edges to its box go with it.
-//   Ungroup  for one box in a container (its adorner and the edit bar): the box (and its notes) leaves
-//            that container for the one around it (or the top of the graph); a container left
-//            empty goes, as for Group. The box stays selected.
+// Containers: three actions, one meaning each; each is one edit (one undo).
+//   Container…  for one or more boxes (their adorner and the edit bar): a menu (main.mjs) that says
+//               where they are and offers the rest:
+//                 New container…  a new container (asks its label) around them, inside the
+//                                 innermost container they all share (Ctrl+G)
+//                 Move into       No container (the top of the graph) and every container, as a
+//                                 tree; the one they are all in is checked. Picking one moves them
+//                                 there (their notes with them); hovering one outlines it on the map
+//                 Ungroup X       when they are exactly the boxes of container X (a second click on it)
+//               Containers left with nothing in them go; edges to them move onto the container
+//               the boxes went to (when there is one), else go. The boxes stay selected.
+//   Ungroup     for a container selected (its adorner, the edit bar, Ctrl+Shift+G): it goes,
+//               everything in it stays where it is, one level up; its boxes are then selected.
+//               Edges to its box go.
+//   Delete      for a container selected (adorner, edit bar, Del): it and everything in it, once the
+//               question naming what goes is answered.
 // A note moves with the node it is attached to. No drag changes which container a box is in.
 // Align… in that adorner (and the edit bar) opens a small menu (main.mjs; Escape, a click
 // elsewhere or a choice closes it): align their left sides, centres, right sides, tops, middles or
@@ -57,7 +58,7 @@
 // here, and the texts the source sidebar commits (commitText: one pause in typing, one step);
 // any other change of the text (a reload, another file) forgets them.
 // The adorner, a small toolbar above the selection (below it when there is no room on screen):
-// for a node or note Delete · Pin/Unpin · Resize, for an edge or one of its lines Delete · Lines….
+// for a node or note Delete · Pin/Unpin · Resize (· Container… for a box or note), for an edge or one of its lines Delete · Lines….
 // A node's adorner also has Add note: it asks for the text (several lines) and adds a note,
 // unpinned, in the node's container, attached by an edge without lines, as one edit (one undo);
 // the note is then selected. Text with <b>, <i>, <u>, <s>, <br/> or <font color="…"> is written as
@@ -99,7 +100,7 @@ const TOOL_GAP = 8;     // adorner to the selection, screen px (keeps clear of t
 const PIN = 8;          // pin mark radius, screen px
 const PIN_IN = 13;      // pin mark centre from the box's top and right sides, screen px (clear of the corner handles)
 
-export function createEditor({ host, getText, commit, check, preview, cancelPreview, toast, askLabel, askLines, askNote, askConfirm, openAlign, onChange }) {
+export function createEditor({ host, getText, commit, check, preview, cancelPreview, toast, askLabel, askLines, askNote, askConfirm, openAlign, openContainer, onChange }) {
   let on = false;
   let svg = null, model = null;
   // { kind: 'node', id, mode: 'move' | 'size' } | { kind: 'edge', from, to, line? } (line: that
@@ -108,6 +109,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
   // the container they were selected as) | { kind: 'group', id } (a container itself)
   let sel = null;
   let drag = null;
+  let target = null; // a container outlined: the one hovered in the Container… menu
   let adding = false; // Add node: the next click on the map places one
   let swallowClick = false; // the click that ends a press handled already (a rectangle, an adorner button, a pin mark)
   // the click that follows this release finds the overlay drawn again: it is not a click on the map
@@ -279,8 +281,8 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
   function remove() {
     if (!sel) return;
     if (sel.kind === 'node') apply({ op: 'removeNode', id: sel.id });
-    // a container: only it, its boxes stay (in its parent); edges to its box go
-    else if (sel.kind === 'group') apply({ op: 'removeGroup', id: sel.id });
+    // a container: with everything in it, once asked (removeDeep)
+    else if (sel.kind === 'group') return removeDeep();
     else if (sel.kind === 'nodes') apply(sel.ids.map((id) => ({ op: 'removeNode', id })));
     else if (sel.kind === 'edge' && sel.line) {
       const e = edgeOf(sel.from, sel.to);
@@ -434,46 +436,58 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
     }
     return out;
   }
-  // What the container actions would do with the boxes selected (two or more), each only where it
-  // applies: { group: { parent }, merge: { keep, others }, split: { from }, ungroup: { id } }; for
-  // one box in a container: { ungroup: { node, from } } (it leaves `from`, one level up).
+  // the boxes selected (notes too; the legend is no box)
+  const boxIds = () => selectedIds().filter((id) => itemOf(id) && itemOf(id).kind !== 'legend');
+  // What the container actions would do with the selection, each only where it applies:
+  //   group:   { parent }   a new container around the boxes, in `parent` (null: the top)
+  //   move:    { current }  the boxes into another container; current: the one they are all in
+  //                         (null: the top; undefined: they are in different ones)
+  //   ungroup: { id }       container id goes: it is selected, or exactly its boxes are (sel.group)
   function containerPlan() {
-    if (sel?.kind === 'node' && model) {
-      const n = itemOf(sel.id);
-      return n?.kind === 'node' && n.group && isGroup(n.group) ? { ungroup: { node: n.id, from: n.group } } : {};
-    }
-    if (sel?.kind !== 'nodes' || !model) return {};
-    const ids = sel.ids.filter((id) => itemOf(id) && itemOf(id).kind !== 'legend');
-    if (ids.length < 2) return {};
+    if (!model) return {};
+    if (sel?.kind === 'group') return isGroup(sel.id) ? { ungroup: { id: sel.id } } : {};
+    const ids = boxIds();
+    if (!ids.length) return {};
     const moved = withNotes(ids);
-    const all = (g) => { const m = membersOf(g); return m.length > 0 && m.every((id) => moved.has(id)); };
-    const plan = {};
-    // Group: inside the innermost container they all share (not when they are all of it: that
-    // would only wrap it again)
+    // the innermost container they all share
     const chains = [...moved].map((id) => chainOf(itemOf(id)?.group ?? null));
     let shared = chains[0];
     for (const c of chains) shared = shared.slice(0, [...shared, null].findIndex((g, i) => g !== c[i]));
-    const parent = shared.at(-1) ?? null;
-    if (!parent || !all(parent)) plan.group = { parent };
-    // Merge: the boxes come from two or more containers (a container inside another one of them
-    // counts as that one); the one of the box clicked first stays
-    const direct = ids.map((id) => itemOf(id).group);
-    if (direct.every(Boolean)) {
-      const tops = [...new Set(direct)].filter((g, _, gs) => !gs.some((h) => h !== g && within(g, h)));
-      if (tops.length > 1) {
-        const keep = tops.find((t) => within(direct[0], t));
-        plan.merge = { keep, others: tops.filter((t) => t !== keep) };
-      }
-    }
-    // Split: all from one container, not all of it
-    if (direct[0] && direct.every((g) => g === direct[0]) && !all(direct[0])) plan.split = { from: direct[0] };
-    // Ungroup: exactly a container's boxes (the one clicked, else the innermost such one)
-    const same = (g) => exactly(g, ids);
-    const ung = sel.group && model.groups.some((g) => g.id === sel.group) && same(sel.group) ? sel.group
-      : model.groups.filter((g) => same(g.id)).sort((a, b) => chainOf(b.id).length - chainOf(a.id).length)[0]?.id;
-    if (ung) plan.ungroup = { id: ung };
+    const plan = { group: { parent: shared.at(-1) ?? null } };
+    const direct = [...new Set([...moved].map((id) => itemOf(id)?.group ?? null))];
+    const current = direct.length === 1 ? direct[0] : undefined;
+    if (model.groups.length || current !== null) plan.move = { current };
+    if (sel.kind === 'nodes' && sel.group && isGroup(sel.group) && exactly(sel.group, sel.ids)) plan.ungroup = { id: sel.group };
     return plan;
   }
+  // Where the boxes selected could go, for the Container… menu (null: nothing selected to move):
+  // { group: { parent, label }, ungroup: { id, label } | null, targets: [{ id, label, depth, current }] }
+  // (targets: the top of the graph (id null), then every container as a tree, depth first)
+  function containerMenu() {
+    const p = containerPlan();
+    if (!p.group) return null;
+    const targets = [{ id: null, label: 'No container', depth: 0, current: p.move?.current === null }];
+    const walk = (parent, depth) => {
+      for (const g of model.groups.filter((x) => (x.parent ?? null) === parent)) {
+        targets.push({ id: g.id, label: groupLabel(g.id), depth, current: p.move?.current === g.id });
+        walk(g.id, depth + 1);
+      }
+    };
+    walk(null, 1);
+    return {
+      count: boxIds().length,
+      group: { parent: p.group.parent, label: p.group.parent ? groupLabel(p.group.parent) : null },
+      ungroup: p.ungroup ? { id: p.ungroup.id, label: groupLabel(p.ungroup.id) } : null,
+      targets,
+    };
+  }
+  // the containers that hold something now and nothing once `moved` leave them (not `keep`, nor
+  // those around it)
+  const emptiedBy = (moved, keep) => new Set(model.groups.map((g) => g.id).filter((g) => {
+    if (keep && within(keep, g)) return false;
+    const m = membersOf(g);
+    return m.length > 0 && m.every((id) => moved.has(id));
+  }));
   // Edges to the boxes of containers that go are moved onto container `to`, where they still make
   // sense (not a loop, nor a link between a container and something inside it); the rest go with
   // the containers. inside(id): the box or container ends up inside `to`.
@@ -501,60 +515,48 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
   async function groupSel() {
     const p = containerPlan().group;
     if (!p) return;
-    const ids = [...sel.ids], moved = withNotes(ids);
-    const label = await askLabel({ heading: 'New container', ok: 'Group', placeholder: 'Its label' });
+    const ids = boxIds(), moved = withNotes(ids);
+    const label = await askLabel({ heading: 'New container', ok: 'Group', placeholder: 'Its label', hint: p.parent ? `Inside ${groupLabel(p.parent)}` : undefined });
     if (!label) return;
     const id = newId(label, 'cluster_');
-    const emptied = new Set(model.groups.map((g) => g.id).filter((g) => g !== p.parent && within(g, p.parent) && membersOf(g).length && membersOf(g).every((m) => moved.has(m))));
+    const emptied = emptiedBy(moved, p.parent);
     const ops = [
       { op: 'group', id, label, ids: [...moved], parent: p.parent ?? undefined },
       ...edgesOnto(emptied, id, (x) => moved.has(x) || emptied.has(x)),
-      ...[...emptied].map((g) => ({ op: 'removeGroup', id: g })),
+      ...[...emptied].sort((a, b) => chainOf(a).length - chainOf(b).length).map((g) => ({ op: 'removeGroup', id: g })),
     ];
     if (apply(ops)) selectAfter([...ids, ...moved], id);
   }
-  // Split: the boxes leave their container for a new one beside it
-  async function splitSel() {
-    const p = containerPlan().split;
-    if (!p) return;
-    const ids = [...sel.ids], moved = withNotes(ids);
-    const label = await askLabel({ heading: 'Split into a new container', ok: 'Split', placeholder: 'Its label', hint: `Out of ${groupLabel(p.from)}, beside it` });
-    if (!label) return;
-    const id = newId(label, 'cluster_');
-    if (apply({ op: 'group', id, label, ids: [...moved], parent: parentOf(p.from) ?? undefined })) selectAfter([...ids, ...moved], id);
-  }
-  // Merge: the other containers' boxes (at any depth) move into the one kept; they and the
-  // containers in them go, and edges to them move onto the one kept
-  function mergeSel() {
-    const p = containerPlan().merge;
-    if (!p) return;
-    const ids = [...sel.ids];
-    const gone = new Set(model.groups.map((g) => g.id).filter((g) => p.others.some((o) => within(g, o))));
-    const moving = withNotes(p.others.flatMap(membersOf));
+  // Move into container `to` (null: the top of the graph): the boxes (and their notes) go there;
+  // containers left empty go, edges to them move onto `to` (where that makes sense) or go
+  function moveSel(to = null) {
+    const p = containerPlan().move;
+    if (!p || (to && !isGroup(to)) || to === p.current) return false;
+    const ids = boxIds(), moved = withNotes(ids);
+    const emptied = emptiedBy(moved, to);
     const ops = [
-      ...edgesOnto(gone, p.keep, (x) => moving.has(x) || within(itemOf(x)?.group ?? null, p.keep) || (x !== p.keep && within(x, p.keep))),
-      { op: 'moveTo', ids: [...moving], group: p.keep },
-      ...[...gone].sort((a, b) => chainOf(a).length - chainOf(b).length).map((g) => ({ op: 'removeGroup', id: g })),
+      ...(to ? edgesOnto(emptied, to, (x) => moved.has(x) || within(itemOf(x)?.group ?? null, to) || (x !== to && within(x, to))) : []),
+      { op: 'moveTo', ids: [...moved], group: to ?? undefined },
+      ...[...emptied].sort((a, b) => chainOf(a).length - chainOf(b).length).map((g) => ({ op: 'removeGroup', id: g })),
     ];
-    const keep = membersOf(p.keep);
-    if (apply(ops)) selectAfter([...ids, ...keep, ...moving], p.keep);
+    const names = [...emptied].map(groupLabel);
+    if (!apply(ops)) return false;
+    selectAfter(ids, null);
+    const what = ids.length === 1 ? (itemOf(ids[0])?.kind === 'note' ? 'The note' : 'The box') : `${ids.length} boxes`;
+    toast?.(`${what} moved ${to ? `into ${groupLabel(to)}` : 'out of every container'}${names.length ? `; ${names.join(', ')} went, left empty` : ''}`);
+    return true;
   }
-  // Ungroup: the container goes, its boxes stay where they are (and selected). One box: it leaves
-  // its container for the parent one (its notes with it); the container goes if it is left empty.
+  // Ungroup: the container goes, all in it stays where it is, one level up; its boxes are selected
   function ungroupSel() {
     const p = containerPlan().ungroup;
-    if (!p) return;
-    if (p.node) {
-      const moved = withNotes([p.node]);
-      const emptied = membersOf(p.from).every((m) => moved.has(m));
-      const ops = [{ op: 'moveTo', ids: [...moved], group: parentOf(p.from) ?? undefined }, ...(emptied ? [{ op: 'removeGroup', id: p.from }] : [])];
-      if (apply(ops)) selectAfter([p.node], null);
-      return;
-    }
-    const ids = [...sel.ids];
-    if (apply({ op: 'removeGroup', id: p.id })) selectAfter(ids, null);
+    if (!p) return false;
+    const ids = membersOf(p.id), name = groupLabel(p.id), parent = parentOf(p.id);
+    if (!apply({ op: 'removeGroup', id: p.id })) return false;
+    selectAfter(ids, null);
+    toast?.(`${name} ungrouped: what was in it stays${parent ? ` in ${groupLabel(parent)}` : ''}`);
+    return true;
   }
-  const containerActs = { group: groupSel, merge: mergeSel, split: splitSel, ungroup: ungroupSel };
+  const containerActs = { group: groupSel, move: moveSel, ungroup: ungroupSel };
 
   // Align / distribute (arrange.mjs): every box of the selection is pinned where it ends up (the
   // aligned line on the grid), in one edit; the selection stays
@@ -605,6 +607,10 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
         el('rect', { class: 'lm-edit-sel', x: b.x0 - pad, y: b.y0 - pad, width: b.x1 - b.x0 + 2 * pad, height: b.y1 - b.y0 + 2 * pad, rx: 10 * u }, g);
         connectHandle(g, b.x1 + pad + 14 * u, (b.y0 + b.y1) / 2, r);
       }
+    }
+    if (target && isGroup(target)) {
+      const b = groupBox(target);
+      if (b) { const pad = 3 * u; el('rect', { class: 'lm-edit-target', x: b.x0 - pad, y: b.y0 - pad, width: b.x1 - b.x0 + 2 * pad, height: b.y1 - b.y0 + 2 * pad, rx: 8 * u }, g); }
     }
     if (sel?.kind === 'node' && itemOf(sel.id)) {
       // (while it is dragged or resized: where the pointer has it)
@@ -718,7 +724,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
             : { act: 'pin', icon: 'i-unpin', title: 'Not pinned: click to pin it where it is (P)' },
           { act: 'resize', icon: 'i-resize', on: sizing, title: sizing ? 'Resizing: click to move it again (or click the box)' : 'Resize (or click the box again)' },
           ...(n.kind === 'node' ? [{ act: 'note', icon: 'i-note-add', title: 'Add a note to this box' }] : []),
-          ...containerTools(),
+          ...containerTool(),
           { act: 'text', icon: 'i-text-edit', title: `Edit the text of the ${n.kind === 'note' ? 'note' : 'box'} (F2, Enter or double-click)` },
         ],
       };
@@ -741,7 +747,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
             : { act: 'pin', icon: 'i-unpin', title: `${ns.some((n) => n.pinned) ? 'Not all' : 'None'} pinned: click to pin them all where they are (P)` },
           { act: 'resize', icon: 'i-resize', on: sizing, title: sizing ? 'Resizing all to one size: click to move them again (or click one of them)' : 'Resize them all to one size (or click one of them again)' },
           ...(openAlign ? [{ act: 'align', icon: 'i-align-left', title: 'Align or distribute them…' }] : []),
-          ...containerTools(),
+          ...containerTool(),
           ...(textTarget()?.kind === 'group' ? [{ act: 'text', icon: 'i-text-edit', title: `Rename ${groupLabel(sel.group)} (F2, Enter or double-click its title)` }] : []),
         ],
       };
@@ -755,10 +761,10 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
       return {
         at: { x0: b.x0 - pad, y0: b.y0 - pad, x1: b.x1 + pad, y1: b.y1 + pad },
         list: [
-          { act: 'delete', icon: 'i-trash', title: `Delete ${name} only: its boxes stay, edges to the container go (Del)` },
-          { act: 'deleteAll', icon: 'i-trash-all', title: `Delete ${name} with everything in it…` },
+          { act: 'delete', icon: 'i-trash-all', title: `Delete ${name} with everything in it… (Del)` },
           all ? { act: 'unpin', icon: 'i-pin', on: true, title: 'All its boxes are pinned: click to unpin them, so the layout places them (P)' }
             : { act: 'pin', icon: 'i-unpin', title: `${ns.some((n) => n.pinned) ? 'Not all' : 'None'} of its boxes pinned: click to pin them all where they are (P)` },
+          { act: 'ungroup', icon: 'i-ungroup', title: ungroupTitle(sel.id) },
           { act: 'text', icon: 'i-text-edit', title: `Rename ${name} (F2, Enter or double-click its title)` },
         ],
       };
@@ -816,29 +822,26 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
       el('use', { href: `#${tl.icon}`, x: bx + (b - s) / 2, y: by + (b - s) / 2, width: s, height: s }, btn);
     });
   }
-  // the container actions that apply to the selection, as adorner buttons
-  function containerTools() {
-    const p = containerPlan(), out = [];
-    if (p.group) out.push({ act: 'group', icon: 'i-group', title: `Group: a new container around them${p.group.parent ? `, in ${groupLabel(p.group.parent)}` : ''}` });
-    if (p.merge) out.push({ act: 'merge', icon: 'i-merge', title: `Merge their containers into ${groupLabel(p.merge.keep)} (the one clicked first)` });
-    if (p.split) out.push({ act: 'split', icon: 'i-split', title: `Split: they leave ${groupLabel(p.split.from)} for a new container beside it` });
-    if (p.ungroup) out.push({ act: 'ungroup', icon: 'i-ungroup', title: ungroupTitle(p.ungroup) });
-    return out;
+  // Container… for the boxes selected, as an adorner button (it opens the menu, main.mjs)
+  function containerTool() {
+    const p = containerPlan();
+    if (!p.group || !openContainer) return [];
+    const where = p.move?.current ? `in ${groupLabel(p.move.current)}` : p.move?.current === null ? 'in no container' : 'in different containers';
+    return [{ act: 'container', icon: 'i-group', title: `Container: ${where}. Group, move into another, ungroup…` }];
   }
-  function ungroupTitle(p) {
-    if (!p.node) return `Ungroup: ${groupLabel(p.id)} goes, its boxes stay`;
-    const to = parentOf(p.from);
-    return `Ungroup: take the box out of ${groupLabel(p.from)}${to ? `, into ${groupLabel(to)}` : ''}`;
+  function ungroupTitle(id) {
+    const to = parentOf(id);
+    return `Ungroup: ${groupLabel(id)} goes, what is in it stays${to ? ` in ${groupLabel(to)}` : ''} (Ctrl+Shift+G)`;
   }
   function tool(act) {
     if (containerActs[act]) return containerActs[act]();
     if (act === 'delete') return remove();
-    if (act === 'deleteAll') return removeDeep();
     if (act === 'lines') return editLines();
     if (act === 'note') return addNote();
     if (act === 'text') return editText();
     // the menu (main.mjs) is put by the button
     if (act === 'align') return openAlign?.(svg.querySelector('.lm-edit-tool[data-act="align"]'));
+    if (act === 'container') return openContainer?.(svg.querySelector('.lm-edit-tool[data-act="container"]'));
     if (act === 'pin' || act === 'unpin') return togglePin();
     if (act === 'resize' && sel?.kind === 'node') sel = { ...sel, mode: sel.mode === 'size' ? 'move' : 'size' };
     if (act === 'resize' && sel?.kind === 'nodes') sel = sel.mode === 'size' ? { kind: 'nodes', ids: sel.ids } : { ...sel, mode: 'size', main: sel.ids[0] };
@@ -1251,8 +1254,6 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
     canUndo: () => undo.length > 0,
     canRedo: () => redo.length > 0,
     remove,
-    // Delete with contents, for the container selected (asks first)
-    removeDeep,
     // a container's label (its id when it has none), for the hint
     groupLabel: (id) => (model ? groupLabel(id) : id),
     editLines,
@@ -1291,11 +1292,20 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
       onChange?.();
     },
     togglePin,
-    // the container actions that apply to the selection (group, merge, split, ungroup), and one done
+    // the container actions that apply to the selection ('group', 'move', 'ungroup'), and one done
+    // (move: with the container to move into, null for the top of the graph); false: it did nothing
     containerActions: () => Object.keys(containerPlan()),
-    containerAction: (act) => containerActs[act]?.(),
+    containerAction: (act, arg) => containerActs[act]?.(arg) ?? false,
+    // what the Container… menu offers (null: no boxes selected)
+    containerMenu: () => (model ? containerMenu() : null),
+    // a container outlined on the map (a target hovered in that menu); null: none
+    showTarget(id) {
+      if (target === (id ?? null)) return;
+      target = id ?? null;
+      draw();
+    },
     // what Ungroup would do, as its button's tooltip (null: it does not apply)
-    ungroupTitle: () => { const p = containerPlan().ungroup; return p ? ungroupTitle(p) : null; },
+    ungroupTitle: () => { const p = containerPlan().ungroup; return p ? ungroupTitle(p.id) : null; },
     // align ('left', 'center', 'right', 'top', 'middle', 'bottom') or distribute ('hspace',
     // 'vspace') the boxes selected; how many boxes that takes (0: no several boxes selected)
     align: alignSel,
