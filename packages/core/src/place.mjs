@@ -4,7 +4,7 @@
 // nodes as well as it can, which gives each unpinned node a target; pinned items never move, so
 // each unpinned item then tries spots around its target (a note: around its node) and takes the
 // cheapest one that overlaps nothing and keeps out of containers it is not part of.
-import { STYLE, rectOf, groupRects, containersOf } from './model.mjs';
+import { STYLE, rectOf, groupRects, containersOf, obstacles } from './model.mjs';
 import { overlaps, contains, segHitsRect } from './geom.mjs';
 import { layeredLayout } from './msagl.mjs';
 
@@ -28,8 +28,8 @@ function around(target) {
 // Where MSAGL's layered layout would put each node (Map id -> {x, y}), fitted onto the nodes that
 // already have a position: the scale and shift that bring them closest (least squares).
 function targets(model) {
-  // (a legend at a point is pinned, but has no place in the layered layout: it fits nothing)
-  const nodes = [...model.items.values()].filter((n) => !(n.kind === 'note' && n.attach) && n.kind !== 'legend');
+  // (a legend at a point is pinned, but is no item: it has no place in the layered layout)
+  const nodes = [...model.items.values()].filter((n) => !(n.kind === 'note' && n.attach));
   const ids = new Set([...nodes.map((n) => n.id), ...model.groups.map((g) => g.id)]);
   const layout = layeredLayout({
     items: nodes.map((n) => ({ id: n.id, w: n.w + 2 * HALO, h: n.h + 2 * HALO, group: n.group })),
@@ -73,7 +73,7 @@ function candidates(anchor, item) {
 }
 
 export function place(model) {
-  const placed = () => [...model.items.values()].filter((n) => n.x !== undefined);
+  const placed = () => obstacles(model).filter((n) => n.x !== undefined);
 
   // Unpinned plain nodes first (they may anchor notes), then notes. Items that already have a
   // position (`layout`'s `fixed` option) are left where they are.
@@ -86,8 +86,8 @@ export function place(model) {
   // Nothing pinned: MSAGL's layout is the placement (it has no overlaps). Only notes beside their
   // node, and nodes the legend (at a point, like a pinned node) would cover, are left to the
   // search below.
-  if (![...model.items.values()].some((n) => n.x !== undefined && n.kind !== 'legend')) {
-    const legend = [...model.items.values()].filter((n) => n.kind === 'legend').map((n) => rectOf(n, GAP));
+  if (![...model.items.values()].some((n) => n.x !== undefined)) {
+    const legend = obstacles(model).filter((n) => n.kind === 'legend').map((n) => rectOf(n, GAP));
     for (const n of todo.filter((t) => target.has(t.id))) {
       const [x, y] = [Math.round(target.get(n.id).x), Math.round(target.get(n.id).y)];
       if (!legend.some((r) => overlaps(r, rectOf({ ...n, x, y })))) [n.x, n.y] = [x, y];
@@ -145,7 +145,7 @@ export function place(model) {
 export function crowding(model) {
   const groups = groupRects(model);
   const out = [];
-  for (const n of model.items.values()) {
+  for (const n of obstacles(model)) {
     if (!n.pinned) continue;
     const homes = containersOf(model, n);
     // a note may sit inside its node's containers
