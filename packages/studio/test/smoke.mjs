@@ -312,6 +312,21 @@ for (const src of EXAMPLES) {
     check(await page.evaluate(() => getComputedStyle(document.querySelector('#map g.lm-link-icon')).display === 'none'), 'edit mode hides the link badges');
     await page.keyboard.press('e');
     await page.keyboard.press('Escape');
+    // notes folded into badges: a linked node's note badge sits left of its link badge, one row
+    const notesOn = await page.evaluate(() => !document.querySelector('#map g.note.lm-note-folded'));
+    if (notesOn) await rerun(page, () => page.keyboard.press('n'));
+    const row = await page.evaluate((id) => {
+      const box = (el) => { const r = el?.getBoundingClientRect(); return r && { x0: r.left, y0: r.top, x1: r.right, y1: r.bottom }; };
+      const link = box([...document.querySelectorAll('#map g.lm-link-icon')].find((g) => g.dataset.node === id)?.querySelector('.lm-link-icon-box'));
+      const note = box([...document.querySelectorAll('#map g.note.lm-note-folded')].find((g) => g.dataset.attach === id)?.querySelector('.lm-note-icon-box'));
+      const node = box([...document.querySelectorAll('#map g.node')].find((g) => g.id === id));
+      return { link, note, node };
+    }, badge.id);
+    check(!!row.note && Math.abs(row.note.y0 - row.link.y0) < 1 && row.note.x1 < row.link.x0 && row.link.x1 <= row.node.x1 && row.link.x1 > row.node.x1 - 30,
+      `with notes folded, ${badge.id}'s note badge sits left of its link badge, the link outermost`);
+    if (notesOn) await rerun(page, () => page.keyboard.press('n'));
+    await page.keyboard.press('0'); // the map with notes is larger: fit it again, as it opened
+    await page.waitForTimeout(400);
   } else if (badges.linked) check(false, 'found a link badge to click');
 
   // zoom keys and buttons change the viewBox; fit restores it

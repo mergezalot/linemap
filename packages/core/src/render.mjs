@@ -2,7 +2,7 @@
 import { STYLE, groupRects, textWidth, edgeLabelSize, LEGEND_ID } from './model.mjs';
 import { markColor } from './bundle.mjs';
 import { f } from './geom.mjs';
-import { badgeAt, linkBadgeAt, BADGE } from './badges.mjs';
+import { badgeAt, nodeBadgeAt, BADGE } from './badges.mjs';
 import { getTheme, DEFAULT_THEME, themeCss, noteIconCss, linkIconCss, accentStyle, shadowFilters, paintLines, tabText } from './theme.mjs';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -175,10 +175,11 @@ function linkIcon(n, c) {
 }
 
 // Where a badge's note opens: beside the badge, right of it and level with its top, else left of
-// it, and moved up as far as needed to stay inside `box`.
-function noteBeside(n, c, box) {
+// it, and moved up as far as needed to stay inside `box`. `right`: the badge it opens right of (a
+// link badge beside the note's, so the open note leaves it in sight).
+function noteBeside(n, c, box, right = c) {
   const gap = BADGE / 2 + 6;
-  let x0 = c.x + gap;
+  let x0 = right.x + gap;
   if (x0 + n.w > box.x1 && c.x - gap - n.w >= box.x0) x0 = c.x - gap - n.w;
   const y0 = Math.max(box.y0, Math.min(c.y - BADGE / 2, box.y1 - n.h));
   return { ...n, x: x0 + n.w / 2, y: y0 + n.h / 2 };
@@ -236,8 +237,9 @@ function legend(model, box, ctx = FLAT) {
 //           half-transparent badge at a fixed spot on the node it belongs to, with the text as a tooltip (for the studio; a static picture has
 //           no use for them). Each g.note.lm-note-folded also holds the whole note, hidden, beside
 //           its badge: the class lm-open shows it. Without it, notes left out are not drawn at all.
-//   linkIcons  true puts a half-transparent badge on each node with a URL (a fixed spot, see
-//           badges.mjs), a link to it that opens in a new tab (for the studio, as noteIcons)
+//   linkIcons  true puts a half-transparent badge on each node with a URL, a link to it that opens
+//           in a new tab (for the studio, as noteIcons): in the note badge's spot, the note badge
+//           beside it (see badges.mjs)
 //   theme   a theme name (theme.mjs); default: the DOT file's `theme`, else minimal
 //   css     more CSS, after the theme's: restyle any lm-* class
 // Elements carry data-* attributes (line ids, labels, shapes) for scripts; they change nothing drawn.
@@ -387,12 +389,13 @@ export function render(model, { legend: withLegend = true, theme, css = '', note
   }
 
   // badges last, so they and the notes they open lie on top of everything else
-  for (const n of linked) out.push(linkIcon(n, linkBadgeAt(n)));
+  for (const n of linked) out.push(linkIcon(n, nodeBadgeAt(n)));
+  const linkedIds = new Set(linked.map((n) => n.id));
   for (const n of folded) {
-    const c = badgeAt(n, model, groups, map);
+    const c = badgeAt(n, model, groups, map, linkedIds);
     const attach = n.attach ? ` data-attach="${attr(n.attach)}"` : '';
     out.push(`<g class="${cls('note lm-note-folded', n)}" ${data(n)}${attach}>${noteIcon(n, c)}` +
-      `<g class="lm-note-full">${link(n, note(noteBeside(n, c, box), paint))}</g></g>`);
+      `<g class="lm-note-full">${link(n, note(noteBeside(n, c, box, linkedIds.has(n.attach) ? nodeBadgeAt(model.items.get(n.attach)) : c), paint))}</g></g>`);
   }
 
   if (leg) out.push(leg.svg);
