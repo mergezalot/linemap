@@ -264,6 +264,19 @@ test('moveTo: edges between moved nodes go with them; nested containers', () => 
   assert.deepEqual(groupsOf(z), { items: { p: 'cluster_z', q: 'cluster_y', r: 'cluster_x', s: null }, groups: { cluster_x: null, cluster_y: 'cluster_x', cluster_z: 'cluster_y' } });
 });
 
+test('ungroup one node (studio): moveTo the parent container, then removeGroup the one left empty', () => {
+  // p leaves cluster_y for cluster_x; q keeps cluster_y
+  const p = edit({ op: 'moveTo', ids: ['p'], group: 'cluster_x' }, NEST);
+  assert.deepEqual(groupsOf(p).items, { p: 'cluster_x', q: 'cluster_y', r: 'cluster_x', s: null });
+  // then q, the last one: cluster_y goes in the same edit, nothing else changes
+  const q = edit([{ op: 'moveTo', ids: ['q'], group: 'cluster_x' }, { op: 'removeGroup', id: 'cluster_y' }], p);
+  assert.deepEqual(groupsOf(q), { items: { p: 'cluster_x', q: 'cluster_x', r: 'cluster_x', s: null }, groups: { cluster_x: null } });
+  assert.ok(!/cluster_y/.test(q));
+  // and from cluster_x to the top of the graph
+  const top = edit({ op: 'moveTo', ids: ['r'] }, q);
+  assert.deepEqual(groupsOf(top).items, { p: 'cluster_x', q: 'cluster_x', r: null, s: null });
+});
+
 test('moveTo and group take the notes attached to the nodes along', () => {
   const r = edit({ op: 'moveTo', ids: ['c'] }, NOTE);
   assert.deepEqual(groupsOf(r).items, { a: 'cluster_x', b: null, c: null, d: null, e: null, n: null });

@@ -36,6 +36,9 @@
 //            label) beside it, in the same parent.
 //   Ungroup  they are exactly a container's boxes (the one clicked twice; else the innermost): it goes,
 //            the boxes stay where they are. Edges to its box go with it.
+//   Ungroup  for one box in a container (its adorner and the edit bar): the box (and its notes) leaves
+//            that container for the one around it (or the top of the graph); a container left
+//            empty goes, as for Group. The box stays selected.
 // A note moves with the node it is attached to. No drag changes which container a box is in.
 // Align… in that adorner (and the edit bar) opens a small menu (main.mjs; Escape, a click
 // elsewhere or a choice closes it): align their left sides, centres, right sides, tops, middles or
@@ -432,8 +435,13 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
     return out;
   }
   // What the container actions would do with the boxes selected (two or more), each only where it
-  // applies: { group: { parent }, merge: { keep, others }, split: { from }, ungroup: { id } }.
+  // applies: { group: { parent }, merge: { keep, others }, split: { from }, ungroup: { id } }; for
+  // one box in a container: { ungroup: { node, from } } (it leaves `from`, one level up).
   function containerPlan() {
+    if (sel?.kind === 'node' && model) {
+      const n = itemOf(sel.id);
+      return n?.kind === 'node' && n.group && isGroup(n.group) ? { ungroup: { node: n.id, from: n.group } } : {};
+    }
     if (sel?.kind !== 'nodes' || !model) return {};
     const ids = sel.ids.filter((id) => itemOf(id) && itemOf(id).kind !== 'legend');
     if (ids.length < 2) return {};
@@ -531,10 +539,18 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
     const keep = membersOf(p.keep);
     if (apply(ops)) selectAfter([...ids, ...keep, ...moving], p.keep);
   }
-  // Ungroup: the container goes, its boxes stay where they are (and selected)
+  // Ungroup: the container goes, its boxes stay where they are (and selected). One box: it leaves
+  // its container for the parent one (its notes with it); the container goes if it is left empty.
   function ungroupSel() {
     const p = containerPlan().ungroup;
     if (!p) return;
+    if (p.node) {
+      const moved = withNotes([p.node]);
+      const emptied = membersOf(p.from).every((m) => moved.has(m));
+      const ops = [{ op: 'moveTo', ids: [...moved], group: parentOf(p.from) ?? undefined }, ...(emptied ? [{ op: 'removeGroup', id: p.from }] : [])];
+      if (apply(ops)) selectAfter([p.node], null);
+      return;
+    }
     const ids = [...sel.ids];
     if (apply({ op: 'removeGroup', id: p.id })) selectAfter(ids, null);
   }
@@ -702,6 +718,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
             : { act: 'pin', icon: 'i-unpin', title: 'Not pinned: click to pin it where it is (P)' },
           { act: 'resize', icon: 'i-resize', on: sizing, title: sizing ? 'Resizing: click to move it again (or click the box)' : 'Resize (or click the box again)' },
           ...(n.kind === 'node' ? [{ act: 'note', icon: 'i-note-add', title: 'Add a note to this box' }] : []),
+          ...containerTools(),
           { act: 'text', icon: 'i-text-edit', title: `Edit the text of the ${n.kind === 'note' ? 'note' : 'box'} (F2, Enter or double-click)` },
         ],
       };
@@ -805,8 +822,13 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
     if (p.group) out.push({ act: 'group', icon: 'i-group', title: `Group: a new container around them${p.group.parent ? `, in ${groupLabel(p.group.parent)}` : ''}` });
     if (p.merge) out.push({ act: 'merge', icon: 'i-merge', title: `Merge their containers into ${groupLabel(p.merge.keep)} (the one clicked first)` });
     if (p.split) out.push({ act: 'split', icon: 'i-split', title: `Split: they leave ${groupLabel(p.split.from)} for a new container beside it` });
-    if (p.ungroup) out.push({ act: 'ungroup', icon: 'i-ungroup', title: `Ungroup: ${groupLabel(p.ungroup.id)} goes, its boxes stay` });
+    if (p.ungroup) out.push({ act: 'ungroup', icon: 'i-ungroup', title: ungroupTitle(p.ungroup) });
     return out;
+  }
+  function ungroupTitle(p) {
+    if (!p.node) return `Ungroup: ${groupLabel(p.id)} goes, its boxes stay`;
+    const to = parentOf(p.from);
+    return `Ungroup: take the box out of ${groupLabel(p.from)}${to ? `, into ${groupLabel(to)}` : ''}`;
   }
   function tool(act) {
     if (containerActs[act]) return containerActs[act]();
@@ -1272,6 +1294,8 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
     // the container actions that apply to the selection (group, merge, split, ungroup), and one done
     containerActions: () => Object.keys(containerPlan()),
     containerAction: (act) => containerActs[act]?.(),
+    // what Ungroup would do, as its button's tooltip (null: it does not apply)
+    ungroupTitle: () => { const p = containerPlan().ungroup; return p ? ungroupTitle(p) : null; },
     // align ('left', 'center', 'right', 'top', 'middle', 'bottom') or distribute ('hspace',
     // 'vspace') the boxes selected; how many boxes that takes (0: no several boxes selected)
     align: alignSel,

@@ -471,6 +471,7 @@ function updateEditBar() {
   // the container actions, where they apply to the boxes selected
   const acts = editor.containerActions();
   for (const [act, b] of [['group', el.editGroup], ['merge', el.editMerge], ['split', el.editSplit], ['ungroup', el.editUngroup]]) b.hidden = !acts.includes(act);
+  if (acts.includes('ungroup')) el.editUngroup.title = editor.ungroupTitle();
   el.editAlign.hidden = !editor.arrangeable();
   if (el.editAlign.hidden) closeAlign();
   el.editAdd.setAttribute('aria-pressed', String(editor.adding()));
