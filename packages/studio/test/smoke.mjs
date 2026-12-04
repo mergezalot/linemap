@@ -1860,6 +1860,70 @@ console.log('edit mode, flows baked in: kept in the page, downloaded');
   await page.close();
 }
 
+// ---------- in a host (host.mjs), as the VS Code extension shows it ----------
+{
+  console.log('host');
+  const page = await newPage();
+  // the host: what the studio posts is kept; what the host sends is a window message
+  await page.addInitScript(() => {
+    window.posted = [];
+    window.linemapHost = { post: (m) => window.posted.push(m), theme: 'dark' };
+  });
+  const posted = (type) => page.evaluate((t) => window.posted.filter((m) => m.type === `linemap:${t}`), type);
+  const send = (m) => page.evaluate((x) => window.postMessage(x, '*'), m);
+  const until = (fn, what) => page.waitForFunction(fn, null, { timeout: 5000 }).then(() => true, () => { check(false, `timed out: ${what}`); return false; });
+  const dot = 'digraph h {\n  subgraph lines { A }\n  a [pos="100,100"]\n  b [pos="400,100"]\n  c [pos="700,100"]\n  a -> b -> c [lines=A]\n}\n';
+  await page.goto(pathToFileURL(dist).href);
+  await until(() => window.posted.some((m) => m.type === 'linemap:ready'), 'ready');
+  check((await posted('ready')).length === 1, 'the studio asks its host for the text');
+  await send({ type: 'linemap:text', name: 'h.dot', text: dot, version: 1 });
+  await ready(page);
+  check(await page.evaluate(() => document.body.dataset.mapTheme) === 'dark', "a file that names no theme gets the host's (dark)");
+  check(await page.textContent('#file-name .name') === 'h.dot', 'the file name is the host\'s');
+  await page.click('#file-name');
+  check(!(await page.isVisible('#recent')), 'no file menu: the host has the file');
+  check(await page.evaluate(() => localStorage.getItem('linemap:recent')) === null, "the host's file is not kept in the recent list");
+
+  // an edit goes to the host with the version it was made on
+  await page.keyboard.press('e');
+  const box = await page.locator('#map g.node#b').boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.keyboard.press('Delete');
+  await until(() => window.posted.some((m) => m.type === 'linemap:edit'), 'an edit');
+  let [edit] = await posted('edit');
+  check(edit?.version === 1 && !/\bb \[/.test(edit.text) && /a \[pos/.test(edit.text), 'Delete sends the text without b to the host, made on version 1');
+  check(!(await page.isVisible('#source-panel')) && await page.isVisible('#edit-bar'), 'edit mode leaves the source sidebar closed: the editor has the text');
+  await send({ type: 'linemap:reply', id: edit.id, ok: true, version: 2 });
+  await send({ type: 'linemap:text', name: 'h.dot', text: edit.text, version: 2 });
+  await page.waitForTimeout(300);
+  check(!(await page.isVisible('#map g.node#b')) && (await posted('ready')).length === 1, 'the text echoed back after the edit draws nothing new');
+
+  // typed in the editor: the map follows, keeping the view
+  await send({ type: 'linemap:text', name: 'h.dot', text: dot.replace('a -> b -> c [lines=A]', 'a -> c -> d [lines=A]'), version: 3 });
+  check(await until(() => !!document.querySelector('#map g.node#d'), 'the text typed in the editor drawn'), 'text sent by the host redraws the map');
+
+  // an edit made on text that changed meanwhile is refused by the host: the studio asks again
+  await page.keyboard.press('Escape');
+  const boxA = await page.locator('#map g.node#a').boundingBox();
+  await page.mouse.click(boxA.x + boxA.width / 2, boxA.y + boxA.height / 2);
+  await page.keyboard.press('Delete');
+  await until(() => window.posted.filter((m) => m.type === 'linemap:edit').length === 2, 'a second edit');
+  edit = (await posted('edit'))[1];
+  check(edit.version === 3, 'the next edit is made on version 3');
+  await send({ type: 'linemap:reply', id: edit.id, ok: false });
+  await until(() => window.posted.filter((m) => m.type === 'linemap:ready').length === 2, 'asked again after a conflict');
+  check(/changed in the editor/.test(await page.textContent('#toast')), `a conflict says so ("${await page.textContent('#toast')}")`);
+
+  // downloads go to the host
+  await page.keyboard.press('e');
+  await page.click('#download');
+  await page.click('#download-menu [data-dl="svg"]');
+  const [dl] = await posted('download');
+  check(dl?.name === 'h.svg' && /^<svg/.test(dl.text) && dl.mime === 'image/svg+xml', `a download is the host's to save (${dl?.name})`);
+  check(page.errors.length === 0, `no page errors${page.errors.length ? `: ${page.errors[0]}` : ''}`);
+  await page.close();
+}
+
 await browser.close();
 server.close();
 console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed');

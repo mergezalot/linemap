@@ -18,7 +18,8 @@ export function errorText(err) {
   return at ? `DOT line ${at.line}, column ${at.column}: ${msg}` : msg;
 }
 
-export function createPipeline({ onResult }) {
+// fallbackTheme: the theme of a file that names none and of no pick (a host's, host.mjs)
+export function createPipeline({ onResult, fallbackTheme = DEFAULT_THEME }) {
   let bases = null; // { text, carry, show, hide }: { model, fixed } of the first run of the current text, per notes setting
   let last = null; // { key, model } of the last run, for a change of theme alone
   let running = false;
@@ -51,7 +52,7 @@ export function createPipeline({ onResult }) {
       model = layout(parseFlow(text), { hiddenLines, through: { mode }, fixed: base.fixed, notes: noteMode, legend: false });
     }
     last = { base, key, model };
-    const used = theme ?? model.theme ?? DEFAULT_THEME;
+    const used = theme ?? model.theme ?? fallbackTheme;
     paintLines(base.model.lines, THEMES[used]); // the legend and search show the base model's lines
     return { ok: true, model, base: base.model, theme: used, svg: render(model, { legend: false, theme: used, noteIcons: true, linkIcons: true }), ms: performance.now() - t0 };
   }

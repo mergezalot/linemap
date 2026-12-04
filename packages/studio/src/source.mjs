@@ -10,6 +10,12 @@
 // sends `x-linemap-save: put`) is written back at once, with the ETag it was read with, so a file
 // changed on disk meanwhile is never overwritten; anything else keeps the edits in the page (and
 // the recent list) until they are downloaded or copied (`dirty`).
+// In a host (an editor's preview, host.mjs) the text is the host's: it comes with a version, and
+// edits go back to the host with the version they were made on, so an edit made on text that has
+// changed since is refused there as a save over a changed file is (a conflict). Nothing of a
+// host's file goes into the recent list.
+
+import { request, post } from './host.mjs';
 
 const LAST = 'linemap:last';
 const RECENT = 'linemap:recent';
@@ -35,15 +41,16 @@ const looksLikeDot = (t) => /^\s*(\/\/[^\n]*\n\s*|\/\*[\s\S]*?\*\/\s*|#[^\n]*\n\
 // again) or 'error'. embedded: [{ name, text }] baked into the page; flow is the index of the one
 // shown, if any.
 export function createSource({ onText, onError, onWatch, onSave, embedded = [] }) {
-  let current = null; // { text, name, src, flow, etag, save, dirty }
+  let current = null; // { text, name, src, flow, etag, save, dirty, version }
   let watchTimer = 0;
   let polling = false;
   let saving = false, saveAgain = false;
   let saves = 0; // counts saves begun and ended, so a poll that overlapped one is ignored
+  let missed = false; // a host's text that came while saving, and was not taken
 
-  function emit(text, name, src, fresh, { keep = true, flow = null, etag = null, save = null } = {}) {
+  function emit(text, name, src, fresh, { keep = true, flow = null, etag = null, save = null, version = null } = {}) {
     const changed = !current || current.text !== text || current.name !== name;
-    current = { text, name, src, flow, etag, save, dirty: false };
+    current = { text, name, src, flow, etag, save, dirty: false, version };
     if (changed && keep) remember(text, name, src);
     onText({ text, name, src, flow, fresh });
   }
@@ -116,6 +123,16 @@ export function createSource({ onText, onError, onWatch, onSave, embedded = [] }
     setWatch(false);
     emit(f.text, f.name, null, true, { keep: false, flow: i });
   }
+  // The host's text (host.mjs): the first is a fresh file, later ones reload it, as a watched
+  // file does. While an edit is being saved it is not taken (it may be from before the edit); it is
+  // asked for again once the save is done.
+  function loadHost({ text, name, version }) {
+    if (typeof text !== 'string') return;
+    if (saving) { missed = true; return; }
+    if (current?.save === 'host' && current.name === name && current.text === text) { current.version = version; return; }
+    emit(text, name, null, current?.save !== 'host' || current.name !== name, { keep: false, save: 'host', version });
+  }
+
   // the baked-in flow a #src= names (its name), or -1
   const flowNamed = (src) => (src ? embedded.findIndex((f) => f.name === src) : -1);
 
@@ -144,7 +161,8 @@ export function createSource({ onText, onError, onWatch, onSave, embedded = [] }
 
   async function reload() {
     if (!current) return;
-    if (current.src && isHttp()) {
+    if (current.save === 'host') post('ready');
+    else if (current.src && isHttp()) {
       const src = current.src;
       try {
         const got = await fetchText(src);
@@ -161,7 +179,7 @@ export function createSource({ onText, onError, onWatch, onSave, embedded = [] }
   function edit(text) {
     if (!current || text === current.text) return;
     current = { ...current, text, dirty: !current.save };
-    remember(text, current.name, current.src);
+    if (current.save !== 'host') remember(text, current.name, current.src);
     // a baked-in flow keeps its edits while the page is open, also when another one is picked
     if (current.flow !== null && current.flow !== undefined) embedded[current.flow] = { name: current.name, text };
     onText({ ...current, fresh: false, edited: true });
@@ -178,6 +196,13 @@ export function createSource({ onText, onError, onWatch, onSave, embedded = [] }
     try {
       do {
         saveAgain = false;
+        if (current.save === 'host') {
+          const { text, version } = current;
+          const reply = await request('edit', { text, version });
+          if (!reply.ok) { state = 'conflict'; break; }
+          current.version = reply.version;
+          continue;
+        }
         const { src, text, etag } = current;
         const res = await fetch(src, { method: 'PUT', headers: { 'if-match': etag ?? '', 'content-type': 'text/plain; charset=utf-8' }, body: text });
         if (res.status === 412) { state = 'conflict'; break; }
@@ -193,7 +218,8 @@ export function createSource({ onText, onError, onWatch, onSave, embedded = [] }
     saving = false;
     onSave?.(state, message);
     // changed on disk since it was read: show the file as it is now
-    if (state === 'conflict') reload();
+    if (state === 'conflict' || (missed && current?.save === 'host')) reload();
+    missed = false;
   }
 
   // Drag-and-drop anywhere; `dropEl` is the overlay shown while dragging.
@@ -225,11 +251,11 @@ export function createSource({ onText, onError, onWatch, onSave, embedded = [] }
   }
 
   return {
-    loadUrl, loadFile, loadText, loadEmbedded, flowNamed, reload, edit,
+    loadUrl, loadFile, loadText, loadEmbedded, loadHost, flowNamed, reload, edit,
     // edits only in this page (not saved to a file)
     dirty: () => !!current?.dirty,
     markClean: () => { if (current) current.dirty = false; },
-    canSave: () => current?.save === 'put',
+    canSave: () => current?.save === 'put' || current?.save === 'host',
     embedded: () => embedded, setWatch, bindDrop, bindPaste,
     // the last file, reopened from storage on a page load: follow it if it was followed
     restoreWatch: () => { if (current?.src && listed(WATCHED).includes(watchKey(current.src))) setWatch(true); },
