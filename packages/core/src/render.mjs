@@ -2,8 +2,8 @@
 import { STYLE, groupRects, textWidth, edgeLabelSize, LEGEND_ID } from './model.mjs';
 import { markColor } from './bundle.mjs';
 import { f } from './geom.mjs';
-import { badgeAt, BADGE } from './badges.mjs';
-import { getTheme, DEFAULT_THEME, themeCss, noteIconCss, accentStyle, shadowFilters, paintLines, tabText } from './theme.mjs';
+import { badgeAt, linkBadgeAt, BADGE } from './badges.mjs';
+import { getTheme, DEFAULT_THEME, themeCss, noteIconCss, linkIconCss, accentStyle, shadowFilters, paintLines, tabText } from './theme.mjs';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // For attribute values: also keep newlines and tabs, which a parser would turn into spaces.
@@ -163,6 +163,17 @@ function noteIcon(n, c) {
     `<path d="${rows}" class="lm-note-icon-rows"/><title>${esc(n.label)}</title></g>`;
 }
 
+// A node's link as a badge (render's `linkIcons`): a small square with a chain in it, centred on c
+// (a fixed spot on the node, see badges.mjs), a link to the node's URL in a new tab.
+function linkIcon(n, c) {
+  const s = BADGE, x0 = c.x - s / 2, y0 = c.y - s / 2;
+  // two links of a chain: rounded bars on the diagonal, overlapping in the middle
+  const bar = (dx) => `<rect x="${f(c.x + dx - 4.6)}" y="${f(c.y - dx - 2.4)}" width="9.2" height="4.8" rx="2.4" transform="rotate(-45 ${f(c.x + dx)} ${f(c.y - dx)})" class="lm-link-icon-chain"/>`;
+  return `<g class="lm-link-icon" data-node="${attr(n.id)}"><a href="${attr(n.url)}" target="_blank" rel="noopener">` +
+    `<rect x="${f(x0)}" y="${f(y0)}" width="${s}" height="${s}" rx="5" class="lm-link-icon-box"/>` +
+    `${bar(-2.6)}${bar(2.6)}<title>${esc(n.url)}</title></a></g>`;
+}
+
 // Where a badge's note opens: beside the badge, right of it and level with its top, else left of
 // it, and moved up as far as needed to stay inside `box`.
 function noteBeside(n, c, box) {
@@ -225,13 +236,16 @@ function legend(model, box, ctx = FLAT) {
 //           half-transparent badge at a fixed spot on the node it belongs to, with the text as a tooltip (for the studio; a static picture has
 //           no use for them). Each g.note.lm-note-folded also holds the whole note, hidden, beside
 //           its badge: the class lm-open shows it. Without it, notes left out are not drawn at all.
+//   linkIcons  true puts a half-transparent badge on each node with a URL (a fixed spot, see
+//           badges.mjs), a link to it that opens in a new tab (for the studio, as noteIcons)
 //   theme   a theme name (theme.mjs); default: the DOT file's `theme`, else minimal
 //   css     more CSS, after the theme's: restyle any lm-* class
 // Elements carry data-* attributes (line ids, labels, shapes) for scripts; they change nothing drawn.
-export function render(model, { legend: withLegend = true, theme, css = '', noteIcons = false } = {}) {
+export function render(model, { legend: withLegend = true, theme, css = '', noteIcons = false, linkIcons = false } = {}) {
   // the CSS goes inside <style>, so it must not be able to end that element
   if (/<\/style/i.test(css)) throw new Error('css: must not contain "</style"');
   const folded = noteIcons ? model.hiddenNotes ?? [] : [];
+  const linked = linkIcons ? model.nodes.filter((n) => n.url) : [];
   const themeName = theme ?? model.theme ?? DEFAULT_THEME;
   const T = getTheme(themeName);
   paintLines(model.lines, T);
@@ -259,7 +273,7 @@ export function render(model, { legend: withLegend = true, theme, css = '', note
 
   const out = [];
   out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" width="${vb[2]}" height="${vb[3]}" class="linemap lm-root lm-theme-${attr(themeName)}" data-theme="${attr(themeName)}" font-family="${esc(T.font)}" fill="${T.ink}">`);
-  out.push(`<style>\n${themeCss(T)}${folded.length ? `\n${noteIconCss(T)}` : ''}${css ? `\n${css}` : ''}\n</style>`);
+  out.push(`<style>\n${themeCss(T)}${folded.length ? `\n${noteIconCss(T)}` : ''}${linked.length ? `\n${linkIconCss(T)}` : ''}${css ? `\n${css}` : ''}\n</style>`);
   if (fx.defs) out.push(fx.defs);
   const sheenAt = out.length; // the gradients go here once the boxes have asked for them
   out.push('');
@@ -373,6 +387,7 @@ export function render(model, { legend: withLegend = true, theme, css = '', note
   }
 
   // badges last, so they and the notes they open lie on top of everything else
+  for (const n of linked) out.push(linkIcon(n, linkBadgeAt(n)));
   for (const n of folded) {
     const c = badgeAt(n, model, groups, map);
     const attach = n.attach ? ` data-attach="${attr(n.attach)}"` : '';

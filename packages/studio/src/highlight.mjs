@@ -158,7 +158,7 @@ export function createHighlight({ host, tooltip, isPanning, onPinChange, canOutl
     const lines = nodeLines(n.id);
     const only = lines.length && pinned.size === lines.length && lines.every((id) => pinned.has(id));
     const hint = !lines.length ? '' : only ? 'Click to unpin its lines' : 'Click to pin its lines · Shift-click to add';
-    const all = [hint, linkHint(n.url)].filter(Boolean).join(' · ');
+    const all = [hint, n.url ? `${MOD}-click or its link icon opens the link` : ''].filter(Boolean).join(' · ');
     return `<div class="tt-title">${esc(n.label)}</div><div class="tt-sub">${sub}</div>` + linkRow(n.url) +
       row('In', ins) + row('Out', out) + (all ? `<div class="tt-hint">${all}</div>` : '');
   }
@@ -222,6 +222,12 @@ export function createHighlight({ host, tooltip, isPanning, onPinChange, canOutl
       return { key: `edge ${edge.getAttribute('data-from')}>${edge.getAttribute('data-to')}`,
         lines: (edge.getAttribute('data-lines') ?? '').split(' ').filter(Boolean), html: () => bundleTip(edge) };
     }
+    // a node's link badge: the link, and the node's lines lit as on the node
+    const badge = target.closest('g.lm-link-icon');
+    if (badge) {
+      const id = badge.getAttribute('data-node'), url = badge.querySelector('a')?.getAttribute('href');
+      return { key: `link ${id}`, lines: nodeLines(id), node: id, html: () => linkRow(url) + '<div class="tt-hint">Click to open the link</div>' };
+    }
     const node = target.closest('g.node');
     if (node) return { key: `node ${node.id}`, lines: nodeLines(node.id), node: node.id, html: () => nodeTip(node) };
     const note = target.closest('g.note.lm-note-folded, g.note[data-url]');
@@ -259,11 +265,12 @@ export function createHighlight({ host, tooltip, isPanning, onPinChange, canOutl
 
   host.addEventListener('click', (e) => {
     if (!ix || !(e.target instanceof Element)) return;
-    // node links: a plain click pins as everywhere else, ctrl- or cmd-click opens the link
+    // node links: a plain click pins as everywhere else, ctrl- or cmd-click opens the link; so
+    // does any click on a node's link badge
     const a = e.target.closest('a[href]');
     if (a) {
       e.preventDefault();
-      if (e.ctrlKey || e.metaKey) { window.open(a.getAttribute('href'), '_blank', 'noopener'); return; }
+      if (e.ctrlKey || e.metaKey || e.target.closest('g.lm-link-icon')) { window.open(a.getAttribute('href'), '_blank', 'noopener'); return; }
     }
     const note = e.target.closest('g.note.lm-note-folded');
     if (note && ix.noteEls.has(note.id)) {

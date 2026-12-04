@@ -282,6 +282,38 @@ for (const src of EXAMPLES) {
     await page.keyboard.press('Escape');
   } else check(false, 'found a linked node to ctrl-click');
 
+  // a link badge on each linked node (none on the others): a plain click on it opens the link
+  // without pinning; edit mode leaves it out
+  const badges = await page.evaluate(() => ({
+    icons: [...document.querySelectorAll('#map g.lm-link-icon')].map((g) => g.dataset.node).sort().join(),
+    linked: [...document.querySelectorAll('#map g.node[data-url]')].map((g) => g.id).sort().join(),
+  }));
+  check(badges.icons === badges.linked, `a link badge on each linked node, none on the others (${badges.icons || 'none'})`);
+  const badge = await page.evaluate(() => {
+    for (const g of document.querySelectorAll('#map g.lm-link-icon')) {
+      const r = g.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      if (x < 300 || y < 60 || x > innerWidth - 60 || y > innerHeight - 20) continue;
+      if (document.elementFromPoint(x, y)?.closest('g.lm-link-icon') === g) return { id: g.dataset.node, x, y, url: g.querySelector('a').getAttribute('href') };
+    }
+    return null;
+  });
+  if (badge) {
+    await page.evaluate(() => { window.__opened = []; window.open = (...a) => { window.__opened.push(a); return null; }; });
+    const href = page.url();
+    await page.mouse.move(badge.x, badge.y);
+    await page.waitForTimeout(100);
+    check(/Click to open the link/.test(await page.textContent('#tooltip')), 'the badge says a click opens the link');
+    await page.mouse.click(badge.x, badge.y);
+    await page.waitForTimeout(100);
+    const opened = await page.evaluate(() => window.__opened);
+    check(page.url() === href && opened.length === 1 && opened[0][0] === badge.url && opened[0][1] === '_blank' && opened[0][2] === 'noopener', `a click on ${badge.id}'s link badge opens ${badge.url} in a new tab`);
+    check(await page.evaluate(() => !document.querySelector('#legend li.on')), 'and pins nothing');
+    await page.keyboard.press('e');
+    check(await page.evaluate(() => getComputedStyle(document.querySelector('#map g.lm-link-icon')).display === 'none'), 'edit mode hides the link badges');
+    await page.keyboard.press('e');
+    await page.keyboard.press('Escape');
+  } else if (badges.linked) check(false, 'found a link badge to click');
+
   // zoom keys and buttons change the viewBox; fit restores it
   await page.mouse.move(5, 300);
   const vb0 = await viewBox(page);
@@ -343,7 +375,7 @@ for (const src of EXAMPLES) {
   // export
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#export')]);
   const svgText = fs.readFileSync(await dl.path(), 'utf8');
-  check(dl.suggestedFilename() === `${name}.svg` && svgText.startsWith('<svg') && svgText.includes('class="legend"'), `SVG export ${dl.suggestedFilename()} with legend`);
+  check(dl.suggestedFilename() === `${name}.svg` && svgText.startsWith('<svg') && svgText.includes('class="legend"') && !svgText.includes('lm-link-icon'), `SVG export ${dl.suggestedFilename()} with legend`);
 
   check(page.errors.length === 0, `no page errors${page.errors.length ? `: ${page.errors.join(' | ')}` : ''}`);
   await page.close();

@@ -308,6 +308,17 @@ export function noteIconCss(t) {
   ].join('\n');
 }
 
+// The rules for link badges (render's `linkIcons`): in the note badge's colours, half transparent
+// until pointed at.
+export function linkIconCss(t) {
+  return [
+    `.lm-link-icon-box{fill:${t.note.fill};stroke:${t.note.ink};stroke-width:1.3}`,
+    `.lm-link-icon-chain{fill:none;stroke:${t.note.ink};stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}`,
+    '.lm-link-icon{opacity:.55;transition:opacity .15s;cursor:pointer}',
+    '.lm-link-icon:hover{opacity:1}',
+  ].join('\n');
+}
+
 // SVG filters for the theme's shadows: { defs, filter(kind) -> ' filter="url(#...)"' or '' }.
 // Ids carry the theme name, so two maps in one page never pick up each other's filters.
 export function shadowFilters(t, name) {

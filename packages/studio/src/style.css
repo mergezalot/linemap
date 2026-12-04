@@ -344,6 +344,8 @@ code { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; back
 .help .copyright { margin-top: 6px; }
 
 /* ---------- edit mode ---------- */
+/* link badges: in edit mode a click on a box selects it, and its corners hold the resize handles */
+#map.editing .lm-link-icon { display: none; }
 #map.editing g.node, #map.editing g.node *, #map.editing g.note:not(.lm-note-folded), #map.editing g.note:not(.lm-note-folded) * { cursor: move; }
 /* an edge (bundle or line) is selected by a click: the pointer, as in view mode (a drag on it bends it) */
 #map.editing g.edge, #map.editing g.edge * { cursor: pointer; }

@@ -149,6 +149,33 @@ test('notes: hide lays the map out without them; noteIcons puts badges on their 
   assert.throws(() => layout(parseFlow(dot), { notes: 'icon' }), /layout: notes must be show or hide, not "icon"/);
 });
 
+test('linkIcons puts a link badge on each node with a URL, clear of its note badge', () => {
+  const dot = `digraph t { subgraph lines { A }
+    a [URL="https://example.com/a?x=1&y=2"]; b; d [shape=diamond, href="https://example.com/d"]
+    a -> b -> d [lines=A]
+    n1 [shape=note, label="On a"]; n1 -> a
+  }`;
+  const model = layout(parseFlow(dot), { notes: 'hide' });
+  const plain = render(model, { noteIcons: true });
+  const svg = render(model, { noteIcons: true, linkIcons: true });
+  assertWellFormed(svg);
+  assert.doesNotMatch(plain, /lm-link-icon/);
+  const icons = [...svg.matchAll(/<g class="lm-link-icon" data-node="([^"]+)"><a href="([^"]+)" target="_blank" rel="noopener"><rect x="([\d.-]+)" y="([\d.-]+)" width="22"/g)]
+    .map(([, id, href, x, y]) => ({ id, href, x0: +x, y0: +y, x1: +x + 22, y1: +y + 22 }));
+  assert.deepEqual(icons.map((i) => [i.id, i.href]), [['a', 'https://example.com/a?x=1&amp;y=2'], ['d', 'https://example.com/d']]);
+  const a = model.items.get('a'), d = model.items.get('d');
+  // inside the top left corner of a box; on the upper left side of a diamond
+  assert.ok(Math.abs(icons[0].x0 - (a.x - a.w / 2 + 7)) < 0.11 && Math.abs(icons[0].y0 - (a.y - a.h / 2 + 7)) < 0.11, JSON.stringify(icons[0]));
+  assert.ok(Math.abs(icons[1].x0 + 11 - (d.x - d.w / 4)) < 0.11 && Math.abs(icons[1].y0 + 11 - (d.y - d.h / 4)) < 0.11, JSON.stringify(icons[1]));
+  const [note] = badgesOf(svg);
+  assert.equal(note.id, 'a');
+  assert.ok(!overlap(note, icons[0]), 'the link badge is clear of the note badge');
+  assert.match(svg, /\.lm-link-icon\{opacity:\.55/);
+  // the badges are not laid out: the map is drawn exactly as without them
+  const strip = (x) => x.replace(/<style>[^]*?<\/style>/, '').replace(/\n<g class="lm-link-icon"[^]*?<\/a><\/g>/g, '');
+  assert.equal(strip(svg), strip(plain));
+});
+
 test('noteIcons: a note with no node has its badge in the top right corner of the map', () => {
   const dot = `digraph t { subgraph lines { A }
     a -> b [lines=A]
