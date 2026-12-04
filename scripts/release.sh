@@ -97,16 +97,16 @@ tag=v$next
 # they become the message of the annotated tag, which release.yml turns into the GitHub release
 if last=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null); then range=$last..HEAD; else last="the first commit" range=HEAD; fi
 log=$(git log --no-merges --format='- %s' "$range") || fail "can't read the commits since $last"
-notes=$(grep -vE '^- release [0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' <<<"$log" || true)
+notes=$(grep -vE '^- (chore\(release\): |release )[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' <<<"$log" || true)
 echo "$current -> $next, release notes (changes since $last):"
 echo "${notes:-  (no commits)}"
-read -rp $'\n'"Commit \"release $next\", tag $tag and push? [y/N] " answer
+read -rp $'\n'"Commit \"chore(release): $next\", tag $tag and push? [y/N] " answer
 [ "$answer" = y ] || fail "aborted"
 
 for dir in "${packages[@]}"; do
   set_version "$dir" "$next" || { git checkout -- packages; rm -f packages/*/package.json.tmp; fail "bump failed"; }
 done
-git commit --quiet -m "release $next" packages/core/package.json packages/studio/package.json packages/cli/package.json
+git commit --quiet -m "chore(release): $next" packages/core/package.json packages/studio/package.json packages/cli/package.json
 printf 'release %s\n\n%s\n' "$next" "$notes" | git tag --annotate --cleanup=whitespace --file=- "$tag"
 git push --atomic origin master "$tag" # master and the tag land together, or neither does
 
