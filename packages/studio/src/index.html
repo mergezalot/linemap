@@ -16,6 +16,9 @@
     <symbol id="i-new" viewBox="0 0 16 16"><path d="M9.2 1.8H4.2c-.7 0-1.2.5-1.2 1.2v10c0 .7.5 1.2 1.2 1.2h7.6c.7 0 1.2-.5 1.2-1.2V5.6zM9.2 1.8v3.8H13M8 7.6v4.2M5.9 9.7h4.2"/></symbol>
     <symbol id="i-eye" viewBox="0 0 16 16"><path d="M1.5 8S4 3.6 8 3.6 14.5 8 14.5 8 12 12.4 8 12.4 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></symbol>
     <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2.2v8M4.8 7.2 8 10.4l3.2-3.2M2.6 13.6h10.8"/></symbol>
+    <!-- the download menu: the map as a picture, a page (a browser window) -->
+    <symbol id="i-image" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.4"/><path d="m2.6 11.6 3.4-3.4 2.6 2.6 1.8-1.8 3 3"/><circle cx="10.6" cy="5.9" r="1"/></symbol>
+    <symbol id="i-page" viewBox="0 0 16 16"><rect x="2" y="2.6" width="12" height="10.8" rx="1.4"/><path d="M2 5.8h12M4.3 4.2h.01M6 4.2h.01"/></symbol>
     <symbol id="i-pin" viewBox="0 0 16 16"><path d="M8 14.2s4.6-4.3 4.6-7.6a4.6 4.6 0 0 0-9.2 0c0 3.3 4.6 7.6 4.6 7.6z"/><circle cx="8" cy="6.6" r="1.6"/></symbol>
     <symbol id="i-unpin" viewBox="0 0 16 16"><path d="M8 14.2s4.6-4.3 4.6-7.6a4.6 4.6 0 0 0-9.2 0c0 3.3 4.6 7.6 4.6 7.6z"/><circle cx="8" cy="6.6" r="1.6"/><path d="m2.4 2.4 11.2 11.2"/></symbol>
     <symbol id="i-resize" viewBox="0 0 16 16"><path d="M9.4 2.6h4v4M13.4 2.6 9 7M6.6 13.4h-4v-4M2.6 13.4 7 9"/></symbol>
@@ -102,7 +105,11 @@
       <button id="edit" class="btn" aria-pressed="false" title="Edit the map and its DOT source: move, add and connect boxes, bend lines (E)"><svg class="icon"><use href="#i-edit"/></svg><span class="lbl">Edit</span></button>
     </div>
     <div class="tb-group out-group">
-      <button id="export" class="btn" title="Download the map as SVG"><svg class="icon"><use href="#i-download"/></svg><span class="lbl">SVG</span></button>
+      <!-- a dropdown: the map as SVG, a page with the flow baked in, the DOT text (main.mjs) -->
+      <div class="split" id="download-split">
+        <button id="download" class="btn split-arrow" title="Download: the map as SVG, a page with the flow in it, or the DOT file" aria-haspopup="menu" aria-expanded="false"><svg class="icon"><use href="#i-download"/></svg><span class="lbl">Download</span><svg class="icon small"><use href="#i-chevron"/></svg></button>
+        <div id="download-menu" class="popover menu download-menu" role="menu" aria-label="Download" hidden></div>
+      </div>
       <button id="help-btn" class="btn" title="Keys and gestures (?)"><svg class="icon"><use href="#i-help"/></svg><span class="lbl in-menu">Help</span></button>
     </div>
   </div>
@@ -149,8 +156,6 @@
   <button class="src-expand" title="Show the source" aria-label="Show the source"><svg class="icon"><use href="#i-code"/></svg><span>Source</span></button>
   <div class="src-head">
     <svg class="icon"><use href="#i-code"/></svg><span class="src-title">Source</span><span class="src-name"></span>
-    <button id="edit-dot" class="btn src-dl" title="Download the DOT file with the edits"><svg class="icon"><use href="#i-download"/></svg><span>.dot</span></button>
-    <button id="edit-page" class="btn src-dl" title="Download this page with the edited flows in it" hidden><svg class="icon"><use href="#i-download"/></svg><span class="lbl">Page</span></button>
     <button class="btn src-find-btn" title="Find in the source (Ctrl+F in the text)" aria-label="Find in the source" aria-expanded="false"><svg class="icon"><use href="#i-search"/></svg></button>
     <button class="btn src-collapse" title="Collapse the source: the map gets the room" aria-label="Collapse the source" aria-expanded="true"><svg class="icon"><use href="#i-collapse"/></svg></button>
   </div>

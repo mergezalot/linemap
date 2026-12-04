@@ -27,7 +27,7 @@ const el = {
   toolbar: document.querySelector('.toolbar'),
   fileName: $('file-name'), recent: $('recent'), sourcePanel: $('source-panel'),
   through: $('through'), notes: $('notes'), theme: $('theme'), themeBtn: $('theme-btn'), fancy: $('fancy'),
-  search: $('search'), results: $('results'), export: $('export'), helpBtn: $('help-btn'),
+  search: $('search'), results: $('results'), download: $('download'), downloadMenu: $('download-menu'), helpBtn: $('help-btn'),
   menuBtn: $('menu-btn'), more: $('tb-more'),
   banner: $('banner'), stage: $('stage'), map: $('map'), empty: $('empty'), busy: $('busy'), legend: $('legend'),
   zoomIn: $('zoom-in'), zoomOut: $('zoom-out'), zoomFit: $('zoom-fit'),
@@ -37,7 +37,6 @@ const el = {
   edit: $('edit'), editBar: $('edit-bar'), editHint: $('edit-hint'), editAdd: $('edit-add'), editDelete: $('edit-delete'), editDeleteAll: $('edit-delete-all'), editLines: $('edit-lines'), editText: $('edit-text'),
   editPin: $('edit-pin'), editUnpin: $('edit-unpin'),
   editAlign: $('edit-align'), alignMenu: $('align-menu'), editGroup: $('edit-group'), editMerge: $('edit-merge'), editSplit: $('edit-split'), editUngroup: $('edit-ungroup'), editUndo: $('edit-undo'), editRedo: $('edit-redo'),
-  editDot: $('edit-dot'), editPage: $('edit-page'),
   labelDialog: $('label-dialog'), noteDialog: $('note-dialog'), linesDialog: $('lines-dialog'), confirmDialog: $('confirm-dialog'),
 };
 
@@ -65,15 +64,13 @@ const toast = toaster(el.toast);
 // flows baked into the page (build --embed)
 let embedded = [];
 try { embedded = JSON.parse(el.flows.textContent).filter((f) => typeof f?.text === 'string'); } catch { /* none */ }
-// A page with flows baked in can be saved again with its flows edited: the page as it came, with
-// an empty flows slot, kept before anything changes it (filled as `linemap export` fills it).
+// The page can be downloaded with the flow (or its baked-in flows, edited) in it: the page as it
+// came, with an empty flows slot, kept before anything changes it (filled as `linemap export`
+// fills it). A page without the slot (not a built one) cannot.
 const SLOT = '<script type="application/json" id="linemap-flows">[]</script>';
-let pageHtml = null;
-if (embedded.length) {
-  el.flows.textContent = '[]';
-  pageHtml = `<!doctype html>\n${document.documentElement.outerHTML}`;
-  if (!pageHtml.includes(SLOT)) pageHtml = null;
-}
+el.flows.textContent = '[]';
+let pageHtml = `<!doctype html>\n${document.documentElement.outerHTML}`;
+if (!pageHtml.includes(SLOT)) pageHtml = null;
 el.flows.remove();
 
 // ---------- state ----------
@@ -350,7 +347,7 @@ const throughSplit = createSplit(document.getElementById('through-split'), {
   onMain: () => state.set({ mode: MODES[(MODES.indexOf(state.get().mode) + 1) % MODES.length] }),
   renderMenu: () => MODES.map((m) => `<button class="item" role="menuitemradio" aria-checked="${m === state.get().mode}" data-value="${m}"><svg class="icon"><use href="#i-through-${m}"/></svg><span class="txt"><span class="nm">${THROUGH[m].label}</span><span class="desc">${THROUGH[m].desc}</span></span><svg class="icon check"><use href="#i-check"/></svg></button>`).join(''),
   onPick: (m) => { if (m !== state.get().mode) state.set({ mode: m }); },
-  onOpen: () => { el.recent.hidden = true; themeSplit.close(); },
+  onOpen: () => { el.recent.hidden = true; themeSplit.close(); downloadSplit.close(); },
 });
 // notes on, or off: the map without them, a badge for each (hover one to read it, click to keep
 // it open); remembered for the next visit
@@ -387,7 +384,7 @@ const themeSplit = createSplit(document.getElementById('theme-split'), {
   attr: 'theme',
   onMain: () => { const cur = effectiveTheme(), base = baseOf(cur); setTheme(isFancy(cur) ? base : base + FANCY); },
   onPick: setTheme,
-  onOpen: () => { el.recent.hidden = true; throughSplit.close(); },
+  onOpen: () => { el.recent.hidden = true; throughSplit.close(); downloadSplit.close(); },
 });
 const showThemes = (open) => { if (!open) themeSplit.close(); };
 // The page around the map follows the theme: dark chrome for dark maps.
@@ -428,7 +425,7 @@ function updateToolbar() {
   el.fileName.title = `${cur?.src ? `${cur.src} · ` : ''}File: new, open, recent (Ctrl+O opens)`;
   el.fileName.querySelector('.live').hidden = !source.watching();
   document.title = cur ? `${cur.name} · linemap` : 'linemap studio';
-  for (const b of [el.export, el.zoomIn, el.zoomOut, el.zoomFit, el.edit]) b.disabled = !shown;
+  for (const b of [el.download, el.zoomIn, el.zoomOut, el.zoomFit, el.edit]) b.disabled = !shown;
   document.body.classList.toggle('nomap', !shown);
   updateEditBar();
 }
@@ -476,13 +473,11 @@ function updateEditBar() {
   el.editAdd.setAttribute('aria-pressed', String(editor.adding()));
   const mode = sel?.mode === 'size' ? (sel.kind === 'nodes' ? 'nodesSize' : 'size') : sel?.line ? 'line' : sel?.kind ?? 'none';
   el.editHint.textContent = (mode === 'line' ? `Line ${editor.lineLabel(sel.line)}: ` : sel?.kind === 'nodes' ? `${sel.ids.length} boxes: ` : sel?.kind === 'group' ? `${editor.groupLabel(sel.id)}: ` : '') + HINTS[editor.adding() ? 'adding' : mode];
-  const cur = source.current();
-  el.editPage.hidden = !(pageHtml && cur?.flow !== null && cur?.flow !== undefined);
   // edits that cannot be saved to a file stay in this page: said once per flow, at the first one
   // (a file linemap studio serves is saved at once; a failed save says so itself)
   if (source.dirty() && !toldDirty) {
     toldDirty = true;
-    toast('Edits stay in this page: download the .dot (above the source) to keep them');
+    toast('Edits stay in this page: download the DOT file (Download, in the toolbar) to keep them');
   }
 }
 el.edit.addEventListener('click', () => setEditing(!editor.on()));
@@ -549,22 +544,6 @@ document.addEventListener('pointerdown', (e) => {
 }, true);
 el.editUndo.addEventListener('click', () => editor.undo());
 el.editRedo.addEventListener('click', () => editor.redo());
-const dotName = () => `${baseName()}.dot`;
-el.editDot.addEventListener('click', () => {
-  const cur = source.current();
-  if (!cur) return;
-  download(dotName(), cur.text, 'text/vnd.graphviz');
-  source.markClean();
-  updateEditBar();
-});
-el.editPage.addEventListener('click', () => {
-  if (!pageHtml) return;
-  const json = JSON.stringify(source.embedded().map(({ name, text }) => ({ name, text }))).replace(/</g, '\\u003c');
-  const name = decodeURIComponent(location.pathname.split('/').pop() || '') || 'linemap.html';
-  download(/\.html?$/i.test(name) ? name : `${name}.html`, pageHtml.replace(SLOT, () => SLOT.replace('[]', json)), 'text/html');
-  source.markClean();
-  updateEditBar();
-});
 for (const b of document.querySelectorAll('dialog [data-close]')) b.addEventListener('click', () => b.closest('dialog').close('cancel'));
 // edits that are only in this page
 window.addEventListener('beforeunload', (e) => { sourcePanel.flush(); if (source.dirty() || sourcePanel.pending()) { e.preventDefault(); e.returnValue = ''; } });
@@ -658,6 +637,7 @@ el.fileName.addEventListener('click', (e) => {
   if (!el.recent.hidden) { el.recent.hidden = true; return; }
   showThemes(false);
   throughSplit.close();
+  downloadSplit.close();
   renderRecent();
   el.recent.hidden = false;
 });
@@ -776,9 +756,40 @@ function select(entry) {
 
 // ---------- actions ----------
 const baseName = () => (source.current()?.name ?? 'linemap').replace(/\.(dot|gv|txt)$/i, '');
-el.export.addEventListener('click', () => {
-  if (!shown) return;
-  download(`${baseName()}.svg`, pipeline.exportSvg(shown.model, shown.theme));
+const isBaked = (cur) => cur?.flow !== null && cur?.flow !== undefined;
+// the flows a downloaded page has in it: a baked-in flow goes with the others of this page (its
+// edits too), any other flow alone
+const pageFlows = (cur) => (isBaked(cur) ? source.embedded() : [cur]).map(({ name, text }) => ({ name, text }));
+const DOWNLOADS = {
+  svg: { icon: 'image', label: 'SVG', ext: '.svg', desc: () => 'The map as shown, with its legend' },
+  page: {
+    icon: 'page', label: 'Embedded', ext: '.html',
+    desc: (cur) => (!pageHtml ? 'Only from a built studio page' : pageFlows(cur).length > 1 ? `This studio in one file, with its ${pageFlows(cur).length} flows` : 'This studio in one file, with the flow in it'),
+  },
+  dot: { icon: 'code', label: 'DOT', ext: '.dot', desc: () => 'The source of the flow, with your edits' },
+};
+const downloadAs = {
+  svg: () => download(`${baseName()}.svg`, pipeline.exportSvg(shown.model, shown.theme)),
+  page: (cur) => {
+    const json = JSON.stringify(pageFlows(cur)).replace(/</g, '\\u003c');
+    const here = decodeURIComponent(location.pathname.split('/').pop() || '') || 'linemap.html';
+    const name = isBaked(cur) ? (/\.html?$/i.test(here) ? here : `${here}.html`) : `${baseName()}.html`;
+    download(name, pageHtml.replace(SLOT, () => SLOT.replace('[]', json)), 'text/html');
+    source.markClean();
+  },
+  dot: (cur) => { download(`${baseName()}.dot`, cur.text, 'text/vnd.graphviz'); source.markClean(); },
+};
+const downloadSplit = createSplit(document.getElementById('download-split'), {
+  attr: 'dl',
+  renderMenu: () => Object.entries(DOWNLOADS).map(([k, d]) => `<button class="item" role="menuitem" data-dl="${k}"${k === 'page' && !pageHtml ? ' disabled' : ''}><svg class="icon"><use href="#i-${d.icon}"/></svg><span class="txt"><span class="nm">${d.label}</span><span class="desc">${esc(d.desc(source.current()))}</span></span><kbd>${d.ext}</kbd></button>`).join(''),
+  onOpen: () => { el.recent.hidden = true; throughSplit.close(); themeSplit.close(); },
+  onPick: (k) => {
+    const cur = source.current();
+    if (!shown || !cur || (k === 'page' && !pageHtml)) return;
+    downloadAs[k](cur);
+    setMenu(false);
+    updateEditBar();
+  },
 });
 const openHelp = () => { if (!el.help.open) el.help.showModal(); };
 el.helpBtn.addEventListener('click', openHelp);
@@ -823,7 +834,7 @@ window.addEventListener('keydown', (e) => {
       const cur = effectiveTheme(), next = BASES[(BASES.indexOf(baseOf(cur)) + 1) % BASES.length];
       setTheme(isFancy(cur) && THEMES[next + FANCY] ? next + FANCY : next);
     },
-    Escape: () => { el.recent.hidden = true; showThemes(false); throughSplit.close(); setMenu(false); highlight.clearPins(); highlight.foldNotes(); hideBanner(); },
+    Escape: () => { el.recent.hidden = true; showThemes(false); throughSplit.close(); downloadSplit.close(); setMenu(false); highlight.clearPins(); highlight.foldNotes(); hideBanner(); },
   };
   const fn = keys[e.key];
   if (!fn || (!shown && !['/', '?', 'Escape', 's'].includes(e.key))) return;
