@@ -40,4 +40,4 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @linemap/studio exec playwright install --with-deps chromium
-      - run: pnpm test:studio
+      - run: pnpm test:studio # the studio, and the VS Code extension's preview

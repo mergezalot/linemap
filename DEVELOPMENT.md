@@ -10,8 +10,9 @@ pnpm export [flow.dot ...] [-o out.svg|out.html] [options]   # linemap export, f
 pnpm studio [dir] [--port n] [--open]   # linemap studio, the page rebuilt when its sources change
 pnpm review [branch] [--open]   # the studio on a branch (fzf picks one), in its worktree beside this one; --clean removes merged ones
 pnpm build         # the studio page, packages/studio/dist/linemap.html, which export fills
-pnpm test          # builds the studio, then core and CLI (node:test): errors, rendering, the committed SVGs, the CLI
-pnpm test:studio   # the studio in headless Chromium (see below)
+pnpm test          # builds the studio, then core, CLI and VS Code extension (node:test): errors, rendering, the committed SVGs, the CLI
+pnpm test:studio   # the studio and the extension's preview in headless Chromium (see below)
+pnpm vsix          # the VS Code extension, packages/vscode/linemap-<version>.vsix
 pnpm pack-check    # packs the npm packages, installs them in an empty folder, runs npx @linemap/cli
 ```
 
@@ -40,6 +41,25 @@ pnpm export a.dot b.dot -o flows.html   # bakes flows into the page
 
 Smoke test (headless Chromium): `pnpm --filter @linemap/studio exec playwright install chromium`
 once, then `pnpm test:studio`.
+
+## VS Code extension
+
+`packages/vscode` (`linemap` on the Marketplace, not on npm) shows the studio as the live preview of
+a DOT file. Its webview page is the built studio with a policy and a boot script added
+(`src/lib.mjs`). The boot script sets `window.linemapHost`, which puts the studio in host mode
+(`packages/studio/src/host.mjs`). Text comes from the editor, edits go back with the document
+version they were made on, and downloads and links go through the extension. The extension bundles
+`@linemap/core` for errors in the Problems panel (the parser only, as you type) and for export.
+
+```sh
+pnpm --filter linemap build     # dist/: extension.cjs, studio.html
+pnpm vsix                       # linemap-<version>.vsix; install with code --install-extension
+```
+
+To try it, open `packages/vscode` in VS Code and press F5 (Run Extension), or install the
+`.vsix`. The tests run the built extension against a fake `vscode` module (`test/fake-vscode.mjs`)
+and, in `test:webview`, against the real page in Chromium. Publishing is by hand:
+`pnpm dlx @vscode/vsce publish --no-dependencies` in `packages/vscode`, with the publisher's token.
 
 ## Design notes
 

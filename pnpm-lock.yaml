@@ -203,6 +203,21 @@ importers:
         specifier: 1.65.0
         version: 1.65.0
 
+  packages/vscode:
+    devDependencies:
+      '@linemap/core':
+        specifier: workspace:*
+        version: link:../core
+      '@linemap/studio':
+        specifier: workspace:*
+        version: link:../studio
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
+      playwright:
+        specifier: 1.65.0
+        version: 1.65.0
+
 packages:
 
   '@esbuild/aix-ppc64@0.28.2':

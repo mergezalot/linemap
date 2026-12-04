@@ -1,0 +1,14 @@
+{
+  // F5 with packages/vscode open: a VS Code window with the extension, built first
+  // (open a .dot file there, e.g. from the repository's examples/)
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run Extension",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": ["--extensionDevelopmentPath=${workspaceFolder}", "${workspaceFolder}/../../examples"],
+      "preLaunchTask": "build"
+    }
+  ]
+}
