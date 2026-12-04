@@ -189,6 +189,8 @@ code { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; back
 .theme-pick { position: relative; }
 .theme-btn .cur { display: inline-flex; align-items: center; gap: 7px; }
 .theme-menu { min-width: 180px; }
+/* the download list opens leftwards: its button is at the toolbar's right end */
+.download-menu { left: auto; right: 0; min-width: 300px; }
 /* a row per theme: the plain one, then a sparkles button for its fancy variant */
 .theme-menu .row { display: flex; align-items: center; gap: 2px; }
 .theme-menu .row > .item:first-child { flex: 1; min-width: 0; }
@@ -418,7 +420,6 @@ body.source-open { --src-right: var(--src-w); }
 .src-title { font-weight: 600; color: var(--ink); }
 .src-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .src-find-btn, .src-collapse { padding: 0 6px; }
-.src-dl { padding: 0 6px; gap: 4px; font-size: 12px; }
 /* collapsed: a strip at the edge, the rest hidden */
 .src-expand { display: none; }
 .source-panel.collapsed > :not(.src-expand) { display: none; }
@@ -472,7 +473,7 @@ body.source-open { --src-right: var(--src-w); }
 .source-panel.resizing { user-select: none; }
 
 /* before the first map: only the ways to load one */
-body.nomap .through-group, body.nomap .theme-group, body.nomap .notes-group, body.nomap .edit-group, body.nomap .search, body.nomap #export, body.nomap .tb-sep, body.nomap .zoom { display: none; }
+body.nomap .through-group, body.nomap .theme-group, body.nomap .notes-group, body.nomap .edit-group, body.nomap .search, body.nomap #download-split, body.nomap .tb-sep, body.nomap .zoom { display: none; }
 
 /* ---------- narrow screens ---------- */
 /* Labels go before the toolbar would wrap: main.mjs sets .compact when the file name would be
@@ -511,9 +512,11 @@ body.nomap .through-group, body.nomap .theme-group, body.nomap .notes-group, bod
   .tb-more .fancy-btn { border: 1px solid var(--line); }
   .tb-more .theme-btn .icon.small { margin-left: auto; }
   .tb-more .split { display: flex; flex-wrap: wrap; }
-  .tb-more #through-split .split-main { flex: 1; }
+  .tb-more #through-split .split-main, .tb-more #download { flex: 1; }
+  .tb-more #download .icon.small { margin-left: auto; }
   .tb-more > .tb-sep:first-child { display: none; } /* (it parts the file name from the rest on wide screens) */
-  .tb-more .through-menu, .tb-more .theme-menu { flex-basis: 100%; }
+  .tb-more .through-menu, .tb-more .theme-menu, .tb-more .download-menu { flex-basis: 100%; }
+  .tb-more .download-menu { position: static; margin-top: 4px; min-width: 0; max-width: none; box-shadow: none; }
   .tb-more .through-menu { position: static; margin-top: 4px; min-width: 0; max-width: none; box-shadow: none; }
   .tb-more .theme-menu { position: static; margin-top: 4px; min-width: 0; max-width: none; box-shadow: none; }
   .tb-more .seg button { flex: 1; height: 30px; justify-content: center; }

@@ -60,6 +60,13 @@ async function fileMenuHas(page, act) {
 // the dot beside the file name: the map follows saves
 const following = (page) => page.isVisible('#file-name .live');
 // lines through nodes: pick a mode from the split button's menu; the mode shown on it
+// a download from the toolbar's Download menu: svg, page or dot
+async function downloadAs(page, kind) {
+  await page.click('#download');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click(`#download-menu [data-dl="${kind}"]`)]);
+  return { name: dl.suggestedFilename(), text: fs.readFileSync(await dl.path(), 'utf8') };
+}
+const flowsIn = (html) => JSON.parse(/<script type="application\/json" id="linemap-flows">(.*?)<\/script>/s.exec(html)[1]);
 async function pickThrough(page, mode) {
   await page.click('#through-split .split-arrow');
   await page.click(`#through-menu [data-value="${mode}"]`);
@@ -388,10 +395,19 @@ for (const src of EXAMPLES) {
   await page.waitForTimeout(400);
   check(await viewBox(page) !== vb0, 'Enter zooms to the result');
 
-  // export
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#export')]);
-  const svgText = fs.readFileSync(await dl.path(), 'utf8');
-  check(dl.suggestedFilename() === `${name}.svg` && svgText.startsWith('<svg') && svgText.includes('class="legend"') && !svgText.includes('lm-link-icon'), `SVG export ${dl.suggestedFilename()} with legend`);
+  // downloads
+  await page.click('#download');
+  const items = await page.evaluate(() => [...document.querySelectorAll('#download-menu [data-dl]')].map((b) => `${b.dataset.dl}${b.disabled ? '-off' : ''}`).join());
+  check(items === 'svg,page,dot', `the Download menu offers SVG, Embedded and DOT (${items})`);
+  await page.keyboard.press('Escape');
+  check(await page.isHidden('#download-menu'), 'Esc closes the Download menu');
+  const svg = await downloadAs(page, 'svg');
+  check(svg.name === `${name}.svg` && svg.text.startsWith('<svg') && svg.text.includes('class="legend"') && !svg.text.includes('lm-link-icon') && await page.isHidden('#download-menu'), `SVG export ${svg.name} with legend; the menu closes`);
+  const dot = await downloadAs(page, 'dot');
+  check(dot.name === `${name}.dot` && dot.text === readFlow(src), `DOT download ${dot.name} is the file`);
+  const pg = await downloadAs(page, 'page');
+  const flows = flowsIn(pg.text);
+  check(pg.name === `${name}.html` && flows.length === 1 && flows[0].name === `${name}.dot` && flows[0].text === dot.text && pg.text.length > 500000, `Embedded downloads the studio with this flow baked in (${pg.name}: ${flows.map((f) => f.name).join(', ')})`);
 
   check(page.errors.length === 0, `no page errors${page.errors.length ? `: ${page.errors.join(' | ')}` : ''}`);
   await page.close();
@@ -500,8 +516,7 @@ console.log('notes off: the map without them, a badge for each');
   // the download is what the studio shows, without badges: hidden lines, theme, notes left out
   await page.click('#legend li:first-child');
   await page.waitForTimeout(500);
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#export')]);
-  const svgText = fs.readFileSync(await dl.path(), 'utf8');
+  const { text: svgText } = await downloadAs(page, 'svg');
   const shownSvg = await page.evaluate(() => ({ theme: document.querySelector('#map svg').dataset.theme, edges: document.querySelectorAll('#map g.edge').length }));
   check(!/class="(note|lm-note)/.test(svgText) && /class="legend"/.test(svgText), 'SVG export with notes off leaves them out, no badges');
   check(svgText.includes(`data-theme="${shownSvg.theme}"`) && (svgText.match(/<g class="edge"/g) ?? []).length === shownSvg.edges && /opacity="0.35"/.test(svgText), 'SVG export has the theme and hidden lines on screen');
@@ -675,9 +690,14 @@ console.log('phone width');
     h: document.querySelector('.toolbar').offsetHeight,
     open: document.querySelector('.toolbar').classList.contains('menu-open'),
   }));
-  check((await tb()).h < 50 && !(await page.isVisible('#export')) && await page.isVisible('#menu-btn'), 'toolbar is one row; the rest behind the menu button');
+  check((await tb()).h < 50 && !(await page.isVisible('#download')) && await page.isVisible('#menu-btn'), 'toolbar is one row; the rest behind the menu button');
   await page.click('#menu-btn');
-  check((await tb()).open && await page.isVisible('#export') && await page.isVisible('#theme-btn'), 'menu button opens the menu');
+  check((await tb()).open && await page.isVisible('#download') && await page.isVisible('#theme-btn'), 'menu button opens the menu');
+  await page.click('#download');
+  check((await tb()).open && await page.isVisible('#download-menu [data-dl="dot"]'), 'the Download list opens in the menu');
+  await shot(page, 'phone-download');
+  await page.click('#download');
+  check((await tb()).open && await page.isHidden('#download-menu'), 'and closes again, the menu kept');
   await pickThrough(page, 'all');
   check((await tb()).open && await throughMode(page) === 'all', 'a through choice leaves the menu open');
   await page.click('#through');
@@ -704,7 +724,7 @@ console.log('phone width');
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 1600, height: 800 });
   await page.waitForTimeout(100);
-  check(await page.isVisible('#export') && !(await page.isVisible('#menu-btn')), 'wide again: controls back in the toolbar');
+  check(await page.isVisible('#download') && !(await page.isVisible('#menu-btn')), 'wide again: controls back in the toolbar');
   await page.setViewportSize({ width: 390, height: 800 });
   await page.waitForTimeout(100);
   check((await tb()).h < 50, 'the toolbar shrinks back after a resize');
@@ -1817,14 +1837,16 @@ console.log('edit mode, flows baked in: kept in the page, downloaded');
     await page.mouse.up();
   });
   await page.waitForTimeout(300);
-  check(/stay in this page/.test(await page.textContent('#toast')) && await page.isVisible('#edit-page'), `edits of a baked-in flow stay in the page, and it says so ("${await page.textContent('#toast')}")`);
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#edit-dot')]);
-  const dot = fs.readFileSync(await dl.path(), 'utf8');
-  check(dl.suggestedFilename() === 'webshop.dot' && /web +\[label="Web shop", pos="\d+,\d+"\]/.test(dot) && dot !== readFlow('examples/webshop.dot'), `.dot downloads the edited flow (${dl.suggestedFilename()})`);
-  const [dp] = await Promise.all([page.waitForEvent('download'), page.click('#edit-page')]);
-  const html = fs.readFileSync(await dp.path(), 'utf8');
-  const flows = JSON.parse(/<script type="application\/json" id="linemap-flows">(.*?)<\/script>/s.exec(html)[1]);
-  check(flows.length === 2 && flows[0].text === dot && flows[1].name === 'postal.dot' && html.length > 500000, `Page downloads the studio with the edited flow baked in (${flows.map((f) => f.name).join(', ')})`);
+  check(/stay in this page/.test(await page.textContent('#toast')), `edits of a baked-in flow stay in the page, and it says so ("${await page.textContent('#toast')}")`);
+  await page.click('#download');
+  const desc = await page.textContent('#download-menu [data-dl="page"] .desc');
+  check(/2 flows/.test(desc), `Embedded says it has the page's flows ("${desc}")`);
+  await page.keyboard.press('Escape');
+  const { name: dlName, text: dot } = await downloadAs(page, 'dot');
+  check(dlName === 'webshop.dot' && /web +\[label="Web shop", pos="\d+,\d+"\]/.test(dot) && dot !== readFlow('examples/webshop.dot'), `DOT downloads the edited flow (${dlName})`);
+  const { name: pageName, text: html } = await downloadAs(page, 'page');
+  const flows = flowsIn(html);
+  check(pageName === '_smoke-edit.html' && flows.length === 2 && flows[0].text === dot && flows[1].name === 'postal.dot' && html.length > 500000, `Embedded downloads the studio with the edited flow baked in (${flows.map((f) => f.name).join(', ')})`);
   // that page opens with the edit
   fs.writeFileSync(file, html);
   const again = await newPage();
