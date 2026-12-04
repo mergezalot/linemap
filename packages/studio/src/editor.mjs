@@ -54,7 +54,7 @@
 // here, and the texts the source sidebar commits (commitText: one pause in typing, one step);
 // any other change of the text (a reload, another file) forgets them.
 // The adorner, a small toolbar above the selection (below it when there is no room on screen):
-// for a node or note Delete · Pin/Unpin · Resize, for an edge or one of its lines Delete · Lines….
+// for a node or note Delete · Pin/Unpin · Resize · Size, for an edge or one of its lines Delete · Lines….
 // A node's adorner also has Add note: it asks for the text (several lines) and adds a note,
 // unpinned, in the node's container, attached by an edge without lines, as one edit (one undo);
 // the note is then selected. Text with <b>, <i>, <u>, <s>, <br/> or <font color="…"> is written as
@@ -67,7 +67,9 @@
 // text left blank or unchanged changes nothing.
 // Pin/Unpin shows the state (the pin, highlighted, when pinned; a struck-out pin when not) and
 // switches it: pinning writes `pos` where the box is, unpinning lets the layout place it. It
-// hides while something is dragged. The edit bar keeps the same actions for the keyboard.
+// hides while something is dragged. Size (after Resize) works the same way for the size: set
+// (highlighted; a click takes width and height away, so the box or note fits its text) or not (a
+// struck-out mark; a click writes the size it has now); for several boxes as Pin/Unpin all. The edit bar keeps the same actions for the keyboard.
 // Every pinned node and note carries a pin mark inside its top-right corner (not while it is
 // resized, nor when the box is too small on screen); a click on the mark unpins the box, a drag
 // from it moves the box like a drag anywhere on it.
@@ -701,6 +703,8 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
           n.pinned ? { act: 'unpin', icon: 'i-pin', on: true, title: 'Pinned here: click to unpin it, so the layout places it (P)' }
             : { act: 'pin', icon: 'i-unpin', title: 'Not pinned: click to pin it where it is (P)' },
           { act: 'resize', icon: 'i-resize', on: sizing, title: sizing ? 'Resizing: click to move it again (or click the box)' : 'Resize (or click the box again)' },
+          n.sized ? { act: 'unsize', icon: 'i-size', on: true, title: `Size set: click to take it away, so the ${n.kind === 'note' ? 'note' : 'box'} fits its text` }
+            : { act: 'size', icon: 'i-unsize', title: `Fits its text: click to keep the ${n.kind === 'note' ? 'note' : 'box'} at this size` },
           ...(n.kind === 'node' ? [{ act: 'note', icon: 'i-note-add', title: 'Add a note to this box' }] : []),
           { act: 'text', icon: 'i-text-edit', title: `Edit the text of the ${n.kind === 'note' ? 'note' : 'box'} (F2, Enter or double-click)` },
         ],
@@ -723,6 +727,8 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
           all ? { act: 'unpin', icon: 'i-pin', on: true, title: 'All pinned: click to unpin them, so the layout places them (P)' }
             : { act: 'pin', icon: 'i-unpin', title: `${ns.some((n) => n.pinned) ? 'Not all' : 'None'} pinned: click to pin them all where they are (P)` },
           { act: 'resize', icon: 'i-resize', on: sizing, title: sizing ? 'Resizing all to one size: click to move them again (or click one of them)' : 'Resize them all to one size (or click one of them again)' },
+          ns.every((n) => n.sized) ? { act: 'unsize', icon: 'i-size', on: true, title: 'All sized: click to take their sizes away, so each fits its text' }
+            : { act: 'size', icon: 'i-unsize', title: `${ns.some((n) => n.sized) ? 'Not all' : 'None'} sized: click to keep each at its size` },
           ...(openAlign ? [{ act: 'align', icon: 'i-align-left', title: 'Align or distribute them…' }] : []),
           ...containerTools(),
           ...(textTarget()?.kind === 'group' ? [{ act: 'text', icon: 'i-text-edit', title: `Rename ${groupLabel(sel.group)} (F2, Enter or double-click its title)` }] : []),
@@ -818,6 +824,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
     // the menu (main.mjs) is put by the button
     if (act === 'align') return openAlign?.(svg.querySelector('.lm-edit-tool[data-act="align"]'));
     if (act === 'pin' || act === 'unpin') return togglePin();
+    if (act === 'size' || act === 'unsize') return toggleSize();
     if (act === 'resize' && sel?.kind === 'node') sel = { ...sel, mode: sel.mode === 'size' ? 'move' : 'size' };
     if (act === 'resize' && sel?.kind === 'nodes') sel = sel.mode === 'size' ? { kind: 'nodes', ids: sel.ids } : { ...sel, mode: 'size', main: sel.ids[0] };
     if (act === 'resize') {
@@ -832,6 +839,17 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
     if (!ns.length) return false;
     apply(ns.every((n) => n.pinned) ? ns.map((n) => ({ op: 'unpin', id: n.id }))
       : ns.filter((n) => !n.pinned).map((n) => ({ op: 'pos', id: n.id, x: n.x, y: n.y })));
+    draw();
+    onChange?.();
+    return true;
+  }
+  // keep the selected boxes at the size they have, or take their sizes away (each fits its text
+  // again) when all have one; false when no box is selected
+  function toggleSize() {
+    const ns = selectedIds().map(itemOf).filter((n) => n && n.kind !== 'legend');
+    if (!ns.length) return false;
+    apply(ns.every((n) => n.sized) ? ns.map((n) => ({ op: 'unsize', id: n.id }))
+      : ns.filter((n) => !n.sized).map((n) => ({ op: 'size', id: n.id, w: n.w, h: n.h })));
     draw();
     onChange?.();
     return true;
@@ -1269,6 +1287,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
       onChange?.();
     },
     togglePin,
+    toggleSize,
     // the container actions that apply to the selection (group, merge, split, ungroup), and one done
     containerActions: () => Object.keys(containerPlan()),
     containerAction: (act) => containerActs[act]?.(),

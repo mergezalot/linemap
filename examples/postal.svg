@@ -28,136 +28,140 @@
 <defs><linearGradient id="lm-sheen-minimal-30" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f4f8" stop-opacity="1"/><stop offset="0.3" stop-color="#f1f4f8" stop-opacity="0"/></linearGradient><linearGradient id="lm-sheen-minimal-45" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f4f8" stop-opacity="1"/><stop offset="0.45" stop-color="#f1f4f8" stop-opacity="0"/></linearGradient></defs>
 <rect x="-200" y="-600.5" width="4581.4" height="3633" class="lm-bg" fill="#f1f3f6"/>
 <g class="group" id="cluster_office" data-label="Post office">
-<rect x="275" y="49.5" width="680" height="661" rx="24" class="lm-group-box" style="fill:#e3e0d4;stroke:#d3cbac"/>
+<rect x="290" y="49.5" width="640" height="661" rx="24" class="lm-group-box" style="fill:#e3e0d4;stroke:#d3cbac"/>
 </g>
 <g class="group" id="cluster_customs" data-label="Customs">
-<rect x="275" y="799.5" width="684.5" height="441" rx="24" class="lm-group-box" style="fill:#ded5e9;stroke:#c9b2da"/>
+<rect x="300" y="799.5" width="700" height="441" rx="24" class="lm-group-box" style="fill:#ded5e9;stroke:#c9b2da"/>
 </g>
 <g class="group" id="cluster_sorting" data-label="Sorting centre">
-<rect x="1035" y="239.5" width="1440" height="1031" rx="24" class="lm-group-box" style="fill:#d7dbdf;stroke:#b9bfc4"/>
+<rect x="1060.5" y="239.5" width="1399.5" height="1031" rx="24" class="lm-group-box" style="fill:#d7dbdf;stroke:#b9bfc4"/>
 </g>
 <g class="group" id="cluster_letters" data-label="Letter hall">
-<rect x="1455" y="269.5" width="990" height="441" rx="24" class="lm-group-box" style="fill:#d2dfee;stroke:#afc8e6"/>
+<rect x="1490" y="269.5" width="940" height="441" rx="24" class="lm-group-box" style="fill:#d2dfee;stroke:#afc8e6"/>
 </g>
 <g class="group" id="cluster_parcels" data-label="Parcel hall">
-<rect x="1065" y="799.5" width="1380" height="441" rx="24" class="lm-group-box" style="fill:#ead9d5;stroke:#e2bab0"/>
+<rect x="1100" y="799.5" width="1320" height="441" rx="24" class="lm-group-box" style="fill:#ead9d5;stroke:#e2bab0"/>
 </g>
 <g class="group" id="cluster_depot" data-label="Delivery depot">
-<rect x="2555" y="269.5" width="680" height="1361" rx="24" class="lm-group-box" style="fill:#d3ded8;stroke:#b1c6b6"/>
+<rect x="2580" y="269.5" width="630" height="1361" rx="24" class="lm-group-box" style="fill:#d3ded8;stroke:#b1c6b6"/>
 </g>
 <g class="group" id="cluster_town" data-label="Neighbourhood">
-<rect x="3300.5" y="269.5" width="774.5" height="1191" rx="24" class="lm-group-box" style="fill:#e1e2d7;stroke:#d0ceb3"/>
+<rect x="3300.5" y="269.5" width="769.5" height="1191" rx="24" class="lm-group-box" style="fill:#e1e2d7;stroke:#d0ceb3"/>
 </g>
 <g class="group" id="cluster_warehouse" data-label="Supplies warehouse">
-<rect x="275" y="-530.5" width="680" height="221" rx="24" class="lm-group-box" style="fill:#dad8da;stroke:#c0baba"/>
+<rect x="320" y="-530.5" width="610" height="221" rx="24" class="lm-group-box" style="fill:#dad8da;stroke:#c0baba"/>
 </g>
 <g class="group" id="cluster_hq" data-label="Head office">
-<rect x="1735" y="-560.5" width="2330" height="281" rx="24" class="lm-group-box" style="fill:#d9dadd;stroke:#bdbec0"/>
+<rect x="1760" y="-560.5" width="2270" height="281" rx="24" class="lm-group-box" style="fill:#d9dadd;stroke:#bdbec0"/>
 </g>
 <g class="group" id="cluster_it" data-label="IT department">
-<rect x="1765" y="-530.5" width="680" height="221" rx="24" class="lm-group-box" style="fill:#f2e3d7;stroke:#f2d0b3"/>
+<rect x="1790" y="-530.5" width="640" height="221" rx="24" class="lm-group-box" style="fill:#f2e3d7;stroke:#f2d0b3"/>
 </g>
 <g class="group" id="cluster_complaints" data-label="Complaints">
-<rect x="3355" y="-530.5" width="680" height="221" rx="24" class="lm-group-box" style="fill:#e7d4e0;stroke:#ddb0c6"/>
+<rect x="3370" y="-530.5" width="630" height="221" rx="24" class="lm-group-box" style="fill:#e7d4e0;stroke:#ddb0c6"/>
 </g>
 <g class="group" id="cluster_rail" data-label="Mail rail yard">
-<rect x="1065" y="1919.5" width="370" height="561" rx="24" class="lm-group-box" style="fill:#d0e2ee;stroke:#a9cee5"/>
+<rect x="1100" y="1919.5" width="300" height="561" rx="24" class="lm-group-box" style="fill:#d0e2ee;stroke:#a9cee5"/>
 </g>
 <g class="group" id="cluster_regions" data-label="Other regions">
-<rect x="245" y="1889.5" width="430" height="621" rx="24" class="lm-group-box" style="fill:#dbe4da;stroke:#c2d4ba"/>
+<rect x="240" y="1889.5" width="440" height="621" rx="24" class="lm-group-box" style="fill:#dbe4da;stroke:#c2d4ba"/>
 </g>
 <g class="group" id="cluster_north" data-label="North">
-<rect x="275" y="1919.5" width="370" height="221" rx="24" class="lm-group-box"/>
+<rect x="270" y="1919.5" width="380" height="221" rx="24" class="lm-group-box"/>
 </g>
 <g class="group" id="cluster_south" data-label="South">
-<rect x="275" y="2259.5" width="370" height="221" rx="24" class="lm-group-box"/>
+<rect x="270" y="2259.5" width="380" height="221" rx="24" class="lm-group-box"/>
 </g>
 <path d="M460,-14 L460,109.5" class="lm-note-link"/>
 <path d="M1950,146 L1950,329.5" class="lm-note-link"/>
 <path d="M1591,1345 L1627.5,1345 L1627.5,1180.5" class="lm-note-link"/>
 <path d="M770,1305 L770,1180.5" class="lm-note-link"/>
-<path d="M2740,1016 L2740,1079.5" class="lm-note-link"/>
-<path d="M2740,1390.5 L2740,1469.5" class="lm-note-link"/>
+<path d="M2800.5,927 L2747.5,927 L2747.5,1079.5" class="lm-note-link"/>
+<path d="M2714,1390.5 L2714,1469.5" class="lm-note-link"/>
 <path d="M1250,-74 L1250,-10.5" class="lm-note-link"/>
-<path d="M1973.5,1420 L2055,1420" class="lm-note-link"/>
+<path d="M1973.5,1420 L2060,1420" class="lm-note-link"/>
 <g class="edge" data-from="pen_pal" data-to="postbox" data-lines="A">
-<path d="M130,160 L335,160" class="lm-casing" stroke-width="14"/>
-<path d="M130,160 L335,160" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
+<path d="M130,160 L350,160" class="lm-casing" stroke-width="14"/>
+<path d="M130,160 L350,160" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
 <g class="lm-marks" data-line="A">
-<polygon points="329,160 318.7,157.3 318.7,162.7" fill="#ffffff"/>
+<polygon points="344,160 333.7,157.3 333.7,162.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="lawyer" data-to="counter" data-lines="B E">
-<path d="M130,363.1 L335,363.1" class="lm-casing" stroke-width="23"/>
-<path d="M130,358.6 L335,358.6" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
-<path d="M130,367.6 L335,367.6" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
+<path d="M130,363.1 L380,363.1" class="lm-casing" stroke-width="23"/>
+<path d="M130,358.6 L380,358.6" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
+<path d="M130,367.6 L380,367.6" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
 <g class="lm-marks" data-line="B">
-<polygon points="329,358.6 318.7,355.9 318.7,361.3" fill="#ffffff"/>
+<polygon points="374,358.6 363.7,355.9 363.7,361.3" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="E">
-<polygon points="329,367.6 318.7,364.9 318.7,370.3" fill="#ffffff"/>
+<polygon points="374,367.6 363.7,364.9 363.7,370.3" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="shop" data-to="counter" data-lines="C">
-<path d="M185,583.1 L210,583.1 A32,32 0 0 0 242,551.1 L242,428.9 A32,32 0 0 1 274,396.9 L335,396.9" class="lm-casing" stroke-width="14"/>
-<path d="M185,583.1 L210,583.1 A32,32 0 0 0 242,551.1 L242,428.9 A32,32 0 0 1 274,396.9 L335,396.9" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
+<path d="M160,583.1 L206.5,583.1 A32,32 0 0 0 238.5,551.1 L238.5,428.9 A32,32 0 0 1 270.5,396.9 L380,396.9" class="lm-casing" stroke-width="14"/>
+<path d="M160,583.1 L206.5,583.1 A32,32 0 0 0 238.5,551.1 L238.5,428.9 A32,32 0 0 1 270.5,396.9 L380,396.9" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
 <g class="lm-marks" data-line="C">
-<polygon points="329,396.9 318.6,394.2 318.6,399.6" fill="#ffffff"/>
+<polygon points="374,396.9 363.7,394.2 363.7,399.6" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="shop" data-to="pickup" data-lines="E">
-<path d="M185,600 L335,600" class="lm-casing" stroke-width="14"/>
-<path d="M185,600 L335,600" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
+<path d="M160,600 L370,600" class="lm-casing" stroke-width="14"/>
+<path d="M160,600 L370,600" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
 <g class="lm-marks" data-line="E">
-<polygon points="329,600 318.7,597.3 318.7,602.7" fill="#ffffff"/>
+<polygon points="364,600 353.7,597.3 353.7,602.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="postbox" data-to="truck" data-lines="A">
-<path d="M585,160 L738,160 A32,32 0 0 1 770,192 L770,329.5" class="lm-casing" stroke-width="14"/>
-<path d="M585,160 L738,160 A32,32 0 0 1 770,192 L770,329.5" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
+<path d="M570,160 L738,160 A32,32 0 0 1 770,192 L770,329.5" class="lm-casing" stroke-width="14"/>
+<path d="M570,160 L738,160 A32,32 0 0 1 770,192 L770,329.5" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
 <g class="lm-marks" data-line="A">
 <polygon points="770,323.5 772.7,313.2 767.3,313.2" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="counter" data-to="truck" data-lines="B C E">
-<path d="M585,380 L645,380" class="lm-casing" stroke-width="32"/>
-<path d="M585,371 L645,371" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
-<path d="M585,380 L645,380" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
-<path d="M585,389 L645,389" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
+<path d="M540,380 L670,380" class="lm-casing" stroke-width="32"/>
+<path d="M540,371 L670,371" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
+<path d="M540,380 L670,380" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
+<path d="M540,389 L670,389" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
 <g class="lm-marks" data-line="B">
-<polygon points="639,371 628.7,368.3 628.7,373.7" fill="#ffffff"/>
+<polygon points="664,371 653.7,368.3 653.7,373.7" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="C">
-<polygon points="639,380 628.7,377.3 628.7,382.7" fill="#ffffff"/>
+<polygon points="664,380 653.7,377.3 653.7,382.7" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="E">
-<polygon points="639,389 628.7,386.3 628.7,391.7" fill="#ffffff"/>
+<polygon points="664,389 653.7,386.3 653.7,391.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="pickup" data-to="truck" data-lines="E">
-<path d="M585,600 L738,600 A32,32 0 0 0 770,568 L770,430.5" class="lm-casing" stroke-width="14"/>
-<path d="M585,600 L738,600 A32,32 0 0 0 770,568 L770,430.5" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
+<path d="M550,600 L738,600 A32,32 0 0 0 770,568 L770,430.5" class="lm-casing" stroke-width="14"/>
+<path d="M550,600 L738,600 A32,32 0 0 0 770,568 L770,430.5" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
 <g class="lm-marks" data-line="E">
 <polygon points="770,436.5 767.3,446.9 772.7,446.9" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="truck" data-to="intake" data-lines="A B C E">
-<path d="M895,380 L1125,380" class="lm-casing" stroke-width="41"/>
-<path d="M895,366.5 L1125,366.5" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
-<path d="M895,375.5 L1125,375.5" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
-<path d="M895,384.5 L1125,384.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
-<path d="M895,393.5 L1125,393.5" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
+<path d="M870,380 L1160,380" class="lm-casing" stroke-width="41"/>
+<path d="M870,366.5 L1160,366.5" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
+<path d="M870,375.5 L1160,375.5" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
+<path d="M870,384.5 L1160,384.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
+<path d="M870,393.5 L1160,393.5" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
 <g class="lm-marks" data-line="A">
-<polygon points="1119,366.5 1108.7,363.8 1108.7,369.2" fill="#ffffff"/>
+<polygon points="1154,366.5 1143.7,363.8 1143.7,369.2" fill="#ffffff"/>
+<polygon points="914,366.5 903.7,363.8 903.7,369.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="B">
-<polygon points="1119,375.5 1108.7,372.8 1108.7,378.2" fill="#ffffff"/>
+<polygon points="1154,375.5 1143.7,372.8 1143.7,378.2" fill="#ffffff"/>
+<polygon points="914,375.5 903.7,372.8 903.7,378.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="C">
-<polygon points="1119,384.5 1108.7,381.8 1108.7,387.2" fill="#ffffff"/>
+<polygon points="1154,384.5 1143.7,381.8 1143.7,387.2" fill="#ffffff"/>
+<polygon points="914,384.5 903.7,381.8 903.7,387.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="E">
-<polygon points="1119,393.5 1108.7,390.8 1108.7,396.2" fill="#ffffff"/>
+<polygon points="1154,393.5 1143.7,390.8 1143.7,396.2" fill="#ffffff"/>
+<polygon points="914,393.5 903.7,390.8 903.7,396.2" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="bank" data-to="intake" data-lines="G">
@@ -191,25 +195,25 @@
 </g>
 </g>
 <g class="edge" data-from="split" data-to="ocr" data-lines="A B G" data-label="Letter">
-<path d="M1342.9,600 L1515,600" class="lm-casing" stroke-width="32"/>
-<path d="M1342.9,591 L1515,591" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
-<path d="M1342.9,600 L1515,600" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
-<path d="M1342.9,609 L1515,609" class="lm-strand" stroke="#2e7d32" stroke-width="9" data-line="G"><title>Bulk mail</title></path>
+<path d="M1342.9,600 L1550,600" class="lm-casing" stroke-width="32"/>
+<path d="M1342.9,591 L1550,591" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
+<path d="M1342.9,600 L1550,600" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
+<path d="M1342.9,609 L1550,609" class="lm-strand" stroke="#2e7d32" stroke-width="9" data-line="G"><title>Bulk mail</title></path>
 <g class="lm-marks" data-line="A">
-<polygon points="1509,591 1498.7,588.3 1498.7,593.7" fill="#ffffff"/>
+<polygon points="1544,591 1533.7,588.3 1533.7,593.7" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="B">
-<polygon points="1509,600 1498.7,597.3 1498.7,602.7" fill="#ffffff"/>
+<polygon points="1544,600 1533.7,597.3 1533.7,602.7" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="G">
-<polygon points="1509,609 1498.7,606.3 1498.7,611.7" fill="#ffffff"/>
+<polygon points="1544,609 1533.7,606.3 1533.7,611.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="ocr" data-to="readable" data-lines="A B G">
-<path d="M1765,600 L1857.1,600" class="lm-casing" stroke-width="32"/>
-<path d="M1765,591 L1857.1,591" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
-<path d="M1765,600 L1857.1,600" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
-<path d="M1765,609 L1857.1,609" class="lm-strand" stroke="#2e7d32" stroke-width="9" data-line="G"><title>Bulk mail</title></path>
+<path d="M1730,600 L1857.1,600" class="lm-casing" stroke-width="32"/>
+<path d="M1730,591 L1857.1,591" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
+<path d="M1730,600 L1857.1,600" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
+<path d="M1730,609 L1857.1,609" class="lm-strand" stroke="#2e7d32" stroke-width="9" data-line="G"><title>Bulk mail</title></path>
 <g class="lm-marks" data-line="A">
 <polygon points="1779.9,591 1769.5,588.3 1769.5,593.7" fill="#ffffff"/>
 </g>
@@ -221,18 +225,18 @@
 </g>
 </g>
 <g class="edge" data-from="readable" data-to="letter_sorter" data-lines="A B G" data-label="Yes">
-<path d="M2042.9,600 L2135,600" class="lm-casing" stroke-width="32"/>
-<path d="M2042.9,591 L2135,591" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
-<path d="M2042.9,600 L2135,600" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
-<path d="M2042.9,609 L2135,609" class="lm-strand" stroke="#2e7d32" stroke-width="9" data-line="G"><title>Bulk mail</title></path>
+<path d="M2042.9,600 L2150,600" class="lm-casing" stroke-width="32"/>
+<path d="M2042.9,591 L2150,591" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
+<path d="M2042.9,600 L2150,600" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
+<path d="M2042.9,609 L2150,609" class="lm-strand" stroke="#2e7d32" stroke-width="9" data-line="G"><title>Bulk mail</title></path>
 <g class="lm-marks" data-line="A">
-<polygon points="2129,591 2118.6,588.3 2118.6,593.7" fill="#ffffff"/>
+<polygon points="2144,591 2133.6,588.3 2133.6,593.7" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="B">
-<polygon points="2129,600 2118.6,597.3 2118.6,602.7" fill="#ffffff"/>
+<polygon points="2144,600 2133.6,597.3 2133.6,602.7" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="G">
-<polygon points="2129,609 2118.6,606.3 2118.6,611.7" fill="#ffffff"/>
+<polygon points="2144,609 2133.6,606.3 2133.6,611.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="readable" data-to="human" data-lines="A B" data-label="No">
@@ -247,9 +251,9 @@
 </g>
 </g>
 <g class="edge" data-from="human" data-to="letter_sorter" data-lines="A B">
-<path d="M2075,380 L2228,380 A32,32 0 0 1 2260,412 L2260,549.5" class="lm-casing" stroke-width="23"/>
-<path d="M2075,375.5 L2228,375.5 A36.5,36.5 0 0 1 2264.5,412 L2264.5,549.5" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
-<path d="M2075,384.5 L2228,384.5 A27.5,27.5 0 0 1 2255.5,412 L2255.5,549.5" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
+<path d="M2050,380 L2228,380 A32,32 0 0 1 2260,412 L2260,549.5" class="lm-casing" stroke-width="23"/>
+<path d="M2050,375.5 L2228,375.5 A36.5,36.5 0 0 1 2264.5,412 L2264.5,549.5" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
+<path d="M2050,384.5 L2228,384.5 A27.5,27.5 0 0 1 2255.5,412 L2255.5,549.5" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
 <g class="lm-marks" data-line="A">
 <polygon points="2264.5,543.5 2267.2,533.2 2261.8,533.2" fill="#ffffff"/>
 </g>
@@ -258,15 +262,15 @@
 </g>
 </g>
 <g class="edge" data-from="abroad" data-to="airport" data-lines="D">
-<path d="M185,910 L335,910" class="lm-casing" stroke-width="14"/>
-<path d="M185,910 L335,910" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
+<path d="M150,910 L360,910" class="lm-casing" stroke-width="14"/>
+<path d="M150,910 L360,910" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
 <g class="lm-marks" data-line="D">
-<polygon points="329,910 318.7,907.3 318.7,912.7" fill="#ffffff"/>
+<polygon points="354,910 343.7,907.3 343.7,912.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="airport" data-to="duties" data-lines="D">
-<path d="M585,910 L654,910" class="lm-casing" stroke-width="14"/>
-<path d="M585,910 L654,910" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
+<path d="M560,910 L654,910" class="lm-casing" stroke-width="14"/>
+<path d="M560,910 L654,910" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
 <g class="lm-marks" data-line="D">
 <polygon points="623,910 612.6,907.3 612.6,912.7" fill="#ffffff"/>
 </g>
@@ -279,17 +283,17 @@
 </g>
 </g>
 <g class="edge" data-from="held" data-to="airport" data-lines="D" data-label="Paid up">
-<path d="M645,1130 L492,1130 A32,32 0 0 1 460,1098 L460,960.5" class="lm-casing" stroke-width="14"/>
-<path d="M645,1130 L492,1130 A32,32 0 0 1 460,1098 L460,960.5" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
+<path d="M600,1130 L492,1130 A32,32 0 0 1 460,1098 L460,960.5" class="lm-casing" stroke-width="14"/>
+<path d="M600,1130 L492,1130 A32,32 0 0 1 460,1098 L460,960.5" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
 <g class="lm-marks" data-line="D">
 <polygon points="460,966.5 457.3,976.9 462.7,976.9" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="duties" data-to="scan" data-lines="D" data-label="Yes">
-<path d="M886,910 L1125,910" class="lm-casing" stroke-width="14"/>
-<path d="M886,910 L1125,910" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
+<path d="M886,910 L1160,910" class="lm-casing" stroke-width="14"/>
+<path d="M886,910 L1160,910" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
 <g class="lm-marks" data-line="D">
-<polygon points="1119,910 1108.7,907.3 1108.7,912.7" fill="#ffffff"/>
+<polygon points="1154,910 1143.7,907.3 1143.7,912.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="split" data-to="scan" data-lines="C E" data-label="Parcel">
@@ -304,11 +308,11 @@
 </g>
 </g>
 <g class="edge" data-from="scan" data-to="fits" data-lines="C H D E">
-<path d="M1375,910 L1558.7,910" class="lm-casing" stroke-width="41"/>
-<path d="M1375,896.5 L1558.7,896.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
-<path d="M1375,905.5 L1558.7,905.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
-<path d="M1375,914.5 L1558.7,914.5" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
-<path d="M1375,923.5 L1558.7,923.5" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
+<path d="M1340,910 L1558.7,910" class="lm-casing" stroke-width="41"/>
+<path d="M1340,896.5 L1558.7,896.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
+<path d="M1340,905.5 L1558.7,905.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
+<path d="M1340,914.5 L1558.7,914.5" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
+<path d="M1340,923.5 L1558.7,923.5" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
 <g class="lm-marks" data-line="C">
 <polygon points="1458.3,896.5 1448,893.8 1448,899.2" fill="#ffffff"/>
 </g>
@@ -323,26 +327,26 @@
 </g>
 </g>
 <g class="edge" data-from="fits" data-to="parcel_sorter" data-lines="C H D E" data-label="Yes">
-<path d="M1721.3,910 L2135,910" class="lm-casing" stroke-width="41"/>
-<path d="M1721.3,896.5 L2135,896.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
-<path d="M1721.3,905.5 L2135,905.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
-<path d="M1721.3,914.5 L2135,914.5" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
-<path d="M1721.3,923.5 L2135,923.5" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
+<path d="M1721.3,910 L2160,910" class="lm-casing" stroke-width="41"/>
+<path d="M1721.3,896.5 L2160,896.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
+<path d="M1721.3,905.5 L2160,905.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
+<path d="M1721.3,914.5 L2160,914.5" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
+<path d="M1721.3,923.5 L2160,923.5" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
 <g class="lm-marks" data-line="C">
-<polygon points="2129,896.5 2118.6,893.8 2118.6,899.2" fill="#ffffff"/>
-<polygon points="1889,896.5 1878.7,893.8 1878.7,899.2" fill="#ffffff"/>
+<polygon points="2154,896.5 2143.6,893.8 2143.6,899.2" fill="#ffffff"/>
+<polygon points="1914,896.5 1903.7,893.8 1903.7,899.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="H">
-<polygon points="2129,905.5 2118.6,902.8 2118.6,908.2" fill="#ffffff"/>
-<polygon points="1889,905.5 1878.7,902.8 1878.7,908.2" fill="#ffffff"/>
+<polygon points="2154,905.5 2143.6,902.8 2143.6,908.2" fill="#ffffff"/>
+<polygon points="1914,905.5 1903.7,902.8 1903.7,908.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="D">
-<polygon points="2129,914.5 2118.6,911.8 2118.6,917.2" fill="#ffffff"/>
-<polygon points="1889,914.5 1878.7,911.8 1878.7,917.2" fill="#ffffff"/>
+<polygon points="2154,914.5 2143.6,911.8 2143.6,917.2" fill="#ffffff"/>
+<polygon points="1914,914.5 1903.7,911.8 1903.7,917.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="E">
-<polygon points="2129,923.5 2118.6,920.8 2118.6,926.2" fill="#ffffff"/>
-<polygon points="1889,923.5 1878.7,920.8 1878.7,926.2" fill="#ffffff"/>
+<polygon points="2154,923.5 2143.6,920.8 2143.6,926.2" fill="#ffffff"/>
+<polygon points="1914,923.5 1903.7,920.8 1903.7,926.2" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="fits" data-to="forklift" data-lines="C H D E" data-label="No">
@@ -365,122 +369,129 @@
 </g>
 </g>
 <g class="edge" data-from="forklift" data-to="parcel_sorter" data-lines="C H D E">
-<path d="M1765,1130 L2202,1130 A32,32 0 0 0 2234,1098 L2234,960.5" class="lm-casing" stroke-width="41"/>
-<path d="M1765,1116.5 L2202,1116.5 A18.5,18.5 0 0 0 2220.5,1098 L2220.5,960.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
-<path d="M1765,1125.5 L2202,1125.5 A27.5,27.5 0 0 0 2229.5,1098 L2229.5,960.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
-<path d="M1765,1134.5 L2202,1134.5 A36.5,36.5 0 0 0 2238.5,1098 L2238.5,960.5" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
-<path d="M1765,1143.5 L2202,1143.5 A45.5,45.5 0 0 0 2247.5,1098 L2247.5,960.5" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
+<path d="M1760,1130 L2177.8,1130 A32,32 0 0 0 2209.8,1098 L2209.8,960.5" class="lm-casing" stroke-width="41"/>
+<path d="M1760,1116.5 L2177.8,1116.5 A18.5,18.5 0 0 0 2196.3,1098 L2196.3,960.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
+<path d="M1760,1125.5 L2177.8,1125.5 A27.5,27.5 0 0 0 2205.3,1098 L2205.3,960.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
+<path d="M1760,1134.5 L2177.8,1134.5 A36.5,36.5 0 0 0 2214.3,1098 L2214.3,960.5" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
+<path d="M1760,1143.5 L2177.8,1143.5 A45.5,45.5 0 0 0 2223.3,1098 L2223.3,960.5" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
 <g class="lm-marks" data-line="C">
-<polygon points="1979.4,1116.5 1969.1,1113.8 1969.1,1119.2" fill="#ffffff"/>
-<polygon points="2220.5,966.5 2217.8,976.9 2223.2,976.9" fill="#ffffff"/>
+<polygon points="1964.8,1116.5 1954.5,1113.8 1954.5,1119.2" fill="#ffffff"/>
+<polygon points="2196.3,966.5 2193.6,976.9 2199,976.9" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="H">
-<polygon points="1979.4,1125.5 1969.1,1122.8 1969.1,1128.2" fill="#ffffff"/>
-<polygon points="2229.5,966.5 2226.8,976.9 2232.2,976.9" fill="#ffffff"/>
+<polygon points="1964.8,1125.5 1954.5,1122.8 1954.5,1128.2" fill="#ffffff"/>
+<polygon points="2205.3,966.5 2202.6,976.9 2208,976.9" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="D">
-<polygon points="1979.4,1134.5 1969.1,1131.8 1969.1,1137.2" fill="#ffffff"/>
-<polygon points="2238.5,966.5 2235.8,976.9 2241.2,976.9" fill="#ffffff"/>
+<polygon points="1964.8,1134.5 1954.5,1131.8 1954.5,1137.2" fill="#ffffff"/>
+<polygon points="2214.3,966.5 2211.6,976.9 2217,976.9" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="E">
-<polygon points="1979.4,1143.5 1969.1,1140.8 1969.1,1146.2" fill="#ffffff"/>
-<polygon points="2247.5,966.5 2244.8,976.9 2250.2,976.9" fill="#ffffff"/>
+<polygon points="1964.8,1143.5 1954.5,1140.8 1954.5,1146.2" fill="#ffffff"/>
+<polygon points="2223.3,966.5 2220.6,976.9 2226,976.9" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="letter_sorter" data-to="planner" data-lines="A B G">
-<path d="M2385,600 L2615,600" class="lm-casing" stroke-width="32"/>
-<path d="M2385,591 L2615,591" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
-<path d="M2385,600 L2615,600" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
-<path d="M2385,609 L2615,609" class="lm-strand" stroke="#2e7d32" stroke-width="9" data-line="G"><title>Bulk mail</title></path>
+<path d="M2370,600 L2660,600" class="lm-casing" stroke-width="32"/>
+<path d="M2370,591 L2660,591" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
+<path d="M2370,600 L2660,600" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
+<path d="M2370,609 L2660,609" class="lm-strand" stroke="#2e7d32" stroke-width="9" data-line="G"><title>Bulk mail</title></path>
 <g class="lm-marks" data-line="A">
-<polygon points="2609,591 2598.6,588.3 2598.6,593.7" fill="#ffffff"/>
+<polygon points="2654,591 2643.6,588.3 2643.6,593.7" fill="#ffffff"/>
+<polygon points="2414,591 2403.6,588.3 2403.6,593.7" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="B">
-<polygon points="2609,600 2598.6,597.3 2598.6,602.7" fill="#ffffff"/>
+<polygon points="2654,600 2643.6,597.3 2643.6,602.7" fill="#ffffff"/>
+<polygon points="2414,600 2403.6,597.3 2403.6,602.7" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="G">
-<polygon points="2609,609 2598.6,606.3 2598.6,611.7" fill="#ffffff"/>
+<polygon points="2654,609 2643.6,606.3 2643.6,611.7" fill="#ffffff"/>
+<polygon points="2414,609 2403.6,606.3 2403.6,611.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="parcel_sorter" data-to="planner" data-lines="C H D">
-<path d="M2385,907.8 L2708,907.8 A32,32 0 0 0 2740,875.8 L2740,650.5" class="lm-casing" stroke-width="32"/>
-<path d="M2385,898.8 L2708,898.8 A23,23 0 0 0 2731,875.8 L2731,650.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
-<path d="M2385,907.8 L2708,907.8 A32,32 0 0 0 2740,875.8 L2740,650.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
-<path d="M2385,916.8 L2708,916.8 A41,41 0 0 0 2749,875.8 L2749,650.5" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
+<path d="M2360,910 L2657,910 A32,32 0 0 0 2689,878 L2689,650.5" class="lm-casing" stroke-width="32"/>
+<path d="M2360,901 L2657,901 A23,23 0 0 0 2680,878 L2680,650.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
+<path d="M2360,910 L2657,910 A32,32 0 0 0 2689,878 L2689,650.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
+<path d="M2360,919 L2657,919 A41,41 0 0 0 2698,878 L2698,650.5" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
 <g class="lm-marks" data-line="C">
-<polygon points="2544.7,898.8 2534.3,896.1 2534.3,901.5" fill="#ffffff"/>
-<polygon points="2731,656.5 2728.3,666.8 2733.7,666.8" fill="#ffffff"/>
+<polygon points="2506.7,901 2496.3,898.3 2496.3,903.7" fill="#ffffff"/>
+<polygon points="2680,656.5 2677.3,666.8 2682.7,666.8" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="H">
-<polygon points="2544.7,907.8 2534.3,905.1 2534.3,910.5" fill="#ffffff"/>
-<polygon points="2740,656.5 2737.3,666.8 2742.7,666.8" fill="#ffffff"/>
+<polygon points="2506.7,910 2496.3,907.3 2496.3,912.7" fill="#ffffff"/>
+<polygon points="2689,656.5 2686.3,666.8 2691.7,666.8" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="D">
-<polygon points="2544.7,916.8 2534.3,914.1 2534.3,919.5" fill="#ffffff"/>
-<polygon points="2749,656.5 2746.3,666.8 2751.7,666.8" fill="#ffffff"/>
+<polygon points="2506.7,919 2496.3,916.3 2496.3,921.7" fill="#ffffff"/>
+<polygon points="2698,656.5 2695.3,666.8 2700.7,666.8" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="parcel_sorter" data-to="express" data-lines="E">
-<path d="M2286,960.5 L2286,1098 A32,32 0 0 0 2318,1130 L2615,1130" class="lm-casing" stroke-width="14"/>
-<path d="M2286,960.5 L2286,1098 A32,32 0 0 0 2318,1130 L2615,1130" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
+<path d="M2310.2,960.5 L2310.2,1098 A32,32 0 0 0 2342.2,1130 L2640,1130" class="lm-casing" stroke-width="14"/>
+<path d="M2310.2,960.5 L2310.2,1098 A32,32 0 0 0 2342.2,1130 L2640,1130" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
 <g class="lm-marks" data-line="E">
-<polygon points="2609,1130 2598.6,1127.3 2598.6,1132.7" fill="#ffffff"/>
-<polygon points="2369,1130 2358.6,1127.3 2358.6,1132.7" fill="#ffffff"/>
+<polygon points="2634,1130 2623.6,1127.3 2623.6,1132.7" fill="#ffffff"/>
+<polygon points="2394,1130 2383.6,1127.3 2383.6,1132.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="planner" data-to="postie" data-lines="A B G">
-<path d="M2740,549.5 L2740,412 A32,32 0 0 1 2772,380 L2925,380" class="lm-casing" stroke-width="32"/>
-<path d="M2731,549.5 L2731,412 A41,41 0 0 1 2772,371 L2925,371" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
-<path d="M2740,549.5 L2740,412 A32,32 0 0 1 2772,380 L2925,380" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
-<path d="M2749,549.5 L2749,412 A23,23 0 0 1 2772,389 L2925,389" class="lm-strand" stroke="#2e7d32" stroke-width="9" data-line="G"><title>Bulk mail</title></path>
+<path d="M2740,549.5 L2740,412 A32,32 0 0 1 2772,380 L2950,380" class="lm-casing" stroke-width="32"/>
+<path d="M2731,549.5 L2731,412 A41,41 0 0 1 2772,371 L2950,371" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
+<path d="M2740,549.5 L2740,412 A32,32 0 0 1 2772,380 L2950,380" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
+<path d="M2749,549.5 L2749,412 A23,23 0 0 1 2772,389 L2950,389" class="lm-strand" stroke="#2e7d32" stroke-width="9" data-line="G"><title>Bulk mail</title></path>
 <g class="lm-marks" data-line="A">
-<polygon points="2919,371 2908.6,368.3 2908.6,373.7" fill="#ffffff"/>
+<polygon points="2944,371 2933.6,368.3 2933.6,373.7" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="B">
-<polygon points="2919,380 2908.6,377.3 2908.6,382.7" fill="#ffffff"/>
+<polygon points="2944,380 2933.6,377.3 2933.6,382.7" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="G">
-<polygon points="2919,389 2908.6,386.3 2908.6,391.7" fill="#ffffff"/>
+<polygon points="2944,389 2933.6,386.3 2933.6,391.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="planner" data-to="van" data-lines="B C H D">
-<path d="M2865,600 L2925,600" class="lm-casing" stroke-width="41"/>
-<path d="M2865,586.5 L2925,586.5" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
-<path d="M2865,595.5 L2925,595.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
-<path d="M2865,604.5 L2925,604.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
-<path d="M2865,613.5 L2925,613.5" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
+<path d="M2820,600 L2970,600" class="lm-casing" stroke-width="41"/>
+<path d="M2820,586.5 L2970,586.5" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
+<path d="M2820,595.5 L2970,595.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
+<path d="M2820,604.5 L2970,604.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
+<path d="M2820,613.5 L2970,613.5" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
 <g class="lm-marks" data-line="B">
-<polygon points="2919,586.5 2908.6,583.8 2908.6,589.2" fill="#ffffff"/>
+<polygon points="2964,586.5 2953.6,583.8 2953.6,589.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="C">
-<polygon points="2919,595.5 2908.6,592.8 2908.6,598.2" fill="#ffffff"/>
+<polygon points="2964,595.5 2953.6,592.8 2953.6,598.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="H">
-<polygon points="2919,604.5 2908.6,601.8 2908.6,607.2" fill="#ffffff"/>
+<polygon points="2964,604.5 2953.6,601.8 2953.6,607.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="D">
-<polygon points="2919,613.5 2908.6,610.8 2908.6,616.2" fill="#ffffff"/>
+<polygon points="2964,613.5 2953.6,610.8 2953.6,616.2" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="postie" data-to="letterbox" data-lines="A G">
-<path d="M3175,380 L3365,380" class="lm-casing" stroke-width="23"/>
-<path d="M3175,375.5 L3365,375.5" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
-<path d="M3175,384.5 L3365,384.5" class="lm-strand" stroke="#2e7d32" stroke-width="9" data-line="G"><title>Bulk mail</title></path>
+<path d="M3150,380 L3420,380" class="lm-casing" stroke-width="23"/>
+<path d="M3150,375.5 L3420,375.5" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
+<path d="M3150,384.5 L3420,384.5" class="lm-strand" stroke="#2e7d32" stroke-width="9" data-line="G"><title>Bulk mail</title></path>
 <g class="lm-marks" data-line="A">
-<polygon points="3359,375.5 3348.7,372.8 3348.7,378.2" fill="#ffffff"/>
+<polygon points="3414,375.5 3403.7,372.8 3403.7,378.2" fill="#ffffff"/>
+<polygon points="3174,375.5 3163.6,372.8 3163.6,378.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="G">
-<polygon points="3359,384.5 3348.7,381.8 3348.7,387.2" fill="#ffffff"/>
+<polygon points="3414,384.5 3403.7,381.8 3403.7,387.2" fill="#ffffff"/>
+<polygon points="3174,384.5 3163.6,381.8 3163.6,387.2" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="letterbox" data-to="recipient" data-lines="A G">
-<path d="M3615,380 L3858,380 A32,32 0 0 1 3890,412 L3890,549.5" class="lm-casing" stroke-width="23"/>
-<path d="M3615,375.5 L3858,375.5 A36.5,36.5 0 0 1 3894.5,412 L3894.5,549.5" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
-<path d="M3615,384.5 L3858,384.5 A27.5,27.5 0 0 1 3885.5,412 L3885.5,549.5" class="lm-strand" stroke="#2e7d32" stroke-width="9" data-line="G"><title>Bulk mail</title></path>
+<path d="M3560,380 L3858,380 A32,32 0 0 1 3890,412 L3890,549.5" class="lm-casing" stroke-width="23"/>
+<path d="M3560,375.5 L3858,375.5 A36.5,36.5 0 0 1 3894.5,412 L3894.5,549.5" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
+<path d="M3560,384.5 L3858,384.5 A27.5,27.5 0 0 1 3885.5,412 L3885.5,549.5" class="lm-strand" stroke="#2e7d32" stroke-width="9" data-line="G"><title>Bulk mail</title></path>
 <g class="lm-marks" data-line="A">
+<polygon points="3709.4,375.5 3699.1,372.8 3699.1,378.2" fill="#ffffff"/>
 <polygon points="3894.5,543.5 3897.2,533.2 3891.8,533.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="G">
+<polygon points="3709.4,384.5 3699.1,381.8 3699.1,387.2" fill="#ffffff"/>
 <polygon points="3885.5,543.5 3888.2,533.2 3882.8,533.2" fill="#ffffff"/>
 </g>
 </g>
@@ -493,11 +504,11 @@
 </g>
 </g>
 <g class="edge" data-from="van" data-to="home" data-lines="B C H D">
-<path d="M3175,600 L3408.7,600" class="lm-casing" stroke-width="41"/>
-<path d="M3175,586.5 L3408.7,586.5" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
-<path d="M3175,595.5 L3408.7,595.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
-<path d="M3175,604.5 L3408.7,604.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
-<path d="M3175,613.5 L3408.7,613.5" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
+<path d="M3130,600 L3408.7,600" class="lm-casing" stroke-width="41"/>
+<path d="M3130,586.5 L3408.7,586.5" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
+<path d="M3130,595.5 L3408.7,595.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
+<path d="M3130,604.5 L3408.7,604.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
+<path d="M3130,613.5 L3408.7,613.5" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
 <g class="lm-marks" data-line="B">
 <polygon points="3308.3,586.5 3298,583.8 3298,589.2" fill="#ffffff"/>
 </g>
@@ -512,33 +523,34 @@
 </g>
 </g>
 <g class="edge" data-from="express" data-to="recipient" data-lines="E">
-<path d="M2865,1113.1 L3253.8,1113.1 A32,32 0 0 0 3285.8,1081.1 L3285.8,814.2 A32,32 0 0 1 3317.8,782.2 L3832,782.2 A32,32 0 0 0 3864,750.2 L3864,650.5" class="lm-casing" stroke-width="14"/>
-<path d="M2865,1113.1 L3253.8,1113.1 A32,32 0 0 0 3285.8,1081.1 L3285.8,814.2 A32,32 0 0 1 3317.8,782.2 L3832,782.2 A32,32 0 0 0 3864,750.2 L3864,650.5" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
+<path d="M2718.3,1079.5 L2718.3,814.2 A32,32 0 0 1 2750.3,782.2 L3832,782.2 A32,32 0 0 0 3864,750.2 L3864,650.5" class="lm-casing" stroke-width="14"/>
+<path d="M2718.3,1079.5 L2718.3,814.2 A32,32 0 0 1 2750.3,782.2 L3832,782.2 A32,32 0 0 0 3864,750.2 L3864,650.5" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
 <g class="lm-marks" data-line="E">
-<polygon points="3062.1,1113.1 3051.7,1110.4 3051.7,1115.8" fill="#ffffff"/>
-<polygon points="3285.8,942.5 3283.1,952.8 3288.5,952.8" fill="#ffffff"/>
-<polygon points="3497.3,782.2 3487,779.5 3487,784.9" fill="#ffffff"/>
-<polygon points="3662.8,782.2 3652.4,779.5 3652.4,784.9" fill="#ffffff"/>
+<polygon points="2718.3,944.2 2715.6,954.5 2721,954.5" fill="#ffffff"/>
+<polygon points="2977.2,782.2 2966.8,779.5 2966.8,784.9" fill="#ffffff"/>
+<polygon points="3189.9,782.2 3179.6,779.5 3179.6,784.9" fill="#ffffff"/>
+<polygon points="3402.7,782.2 3392.3,779.5 3392.3,784.9" fill="#ffffff"/>
+<polygon points="3615.4,782.2 3605.1,779.5 3605.1,784.9" fill="#ffffff"/>
 <polygon points="3864,656.5 3861.3,666.8 3866.7,666.8" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="home" data-to="recipient" data-lines="B C H D" data-label="Yes">
-<path d="M3571.3,600 L3765,600" class="lm-casing" stroke-width="41"/>
-<path d="M3571.3,586.5 L3765,586.5" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
-<path d="M3571.3,595.5 L3765,595.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
-<path d="M3571.3,604.5 L3765,604.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
-<path d="M3571.3,613.5 L3765,613.5" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
+<path d="M3571.3,600 L3810,600" class="lm-casing" stroke-width="41"/>
+<path d="M3571.3,586.5 L3810,586.5" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
+<path d="M3571.3,595.5 L3810,595.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
+<path d="M3571.3,604.5 L3810,604.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
+<path d="M3571.3,613.5 L3810,613.5" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
 <g class="lm-marks" data-line="B">
-<polygon points="3759,586.5 3748.7,583.8 3748.7,589.2" fill="#ffffff"/>
+<polygon points="3804,586.5 3793.7,583.8 3793.7,589.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="C">
-<polygon points="3759,595.5 3748.7,592.8 3748.7,598.2" fill="#ffffff"/>
+<polygon points="3804,595.5 3793.7,592.8 3793.7,598.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="H">
-<polygon points="3759,604.5 3748.7,601.8 3748.7,607.2" fill="#ffffff"/>
+<polygon points="3804,604.5 3793.7,601.8 3793.7,607.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="D">
-<polygon points="3759,613.5 3748.7,610.8 3748.7,616.2" fill="#ffffff"/>
+<polygon points="3804,613.5 3793.7,610.8 3793.7,616.2" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="home" data-to="next_door" data-lines="B C H D" data-label="No">
@@ -561,22 +573,22 @@
 </g>
 </g>
 <g class="edge" data-from="next_door" data-to="neighbour" data-lines="B C H D" data-label="Yes">
-<path d="M3571.3,910 L3765,910" class="lm-casing" stroke-width="41"/>
-<path d="M3571.3,896.5 L3765,896.5" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
-<path d="M3571.3,905.5 L3765,905.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
-<path d="M3571.3,914.5 L3765,914.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
-<path d="M3571.3,923.5 L3765,923.5" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
+<path d="M3571.3,910 L3770,910" class="lm-casing" stroke-width="41"/>
+<path d="M3571.3,896.5 L3770,896.5" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
+<path d="M3571.3,905.5 L3770,905.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
+<path d="M3571.3,914.5 L3770,914.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
+<path d="M3571.3,923.5 L3770,923.5" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
 <g class="lm-marks" data-line="B">
-<polygon points="3759,896.5 3748.7,893.8 3748.7,899.2" fill="#ffffff"/>
+<polygon points="3764,896.5 3753.7,893.8 3753.7,899.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="C">
-<polygon points="3759,905.5 3748.7,902.8 3748.7,908.2" fill="#ffffff"/>
+<polygon points="3764,905.5 3753.7,902.8 3753.7,908.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="H">
-<polygon points="3759,914.5 3748.7,911.8 3748.7,917.2" fill="#ffffff"/>
+<polygon points="3764,914.5 3753.7,911.8 3753.7,917.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="D">
-<polygon points="3759,923.5 3748.7,920.8 3748.7,926.2" fill="#ffffff"/>
+<polygon points="3764,923.5 3753.7,920.8 3753.7,926.2" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="neighbour" data-to="recipient" data-lines="B C H D">
@@ -637,78 +649,76 @@
 </g>
 </g>
 <g class="edge" data-from="collected" data-to="recipient" data-lines="B C H D" data-label="Yes">
-<path d="M3571.3,1350 L3660.3,1350 A32,32 0 0 0 3692.3,1318 L3692.3,648.9 A32,32 0 0 1 3724.3,616.9 L3765,616.9" class="lm-casing" stroke-width="41"/>
-<path d="M3571.3,1336.5 L3660.3,1336.5 A18.5,18.5 0 0 0 3678.8,1318 L3678.8,648.9 A45.5,45.5 0 0 1 3724.3,603.4 L3765,603.4" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
-<path d="M3571.3,1345.5 L3660.3,1345.5 A27.5,27.5 0 0 0 3687.8,1318 L3687.8,648.9 A36.5,36.5 0 0 1 3724.3,612.4 L3765,612.4" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
-<path d="M3571.3,1354.5 L3660.3,1354.5 A36.5,36.5 0 0 0 3696.8,1318 L3696.8,648.9 A27.5,27.5 0 0 1 3724.3,621.4 L3765,621.4" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
-<path d="M3571.3,1363.5 L3660.3,1363.5 A45.5,45.5 0 0 0 3705.8,1318 L3705.8,648.9 A18.5,18.5 0 0 1 3724.3,630.4 L3765,630.4" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
+<path d="M3571.3,1350 L3662.8,1350 A32,32 0 0 0 3694.8,1318 L3694.8,648.9 A32,32 0 0 1 3726.8,616.9 L3810,616.9" class="lm-casing" stroke-width="41"/>
+<path d="M3571.3,1336.5 L3662.8,1336.5 A18.5,18.5 0 0 0 3681.3,1318 L3681.3,648.9 A45.5,45.5 0 0 1 3726.8,603.4 L3810,603.4" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
+<path d="M3571.3,1345.5 L3662.8,1345.5 A27.5,27.5 0 0 0 3690.3,1318 L3690.3,648.9 A36.5,36.5 0 0 1 3726.8,612.4 L3810,612.4" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
+<path d="M3571.3,1354.5 L3662.8,1354.5 A36.5,36.5 0 0 0 3699.3,1318 L3699.3,648.9 A27.5,27.5 0 0 1 3726.8,621.4 L3810,621.4" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
+<path d="M3571.3,1363.5 L3662.8,1363.5 A45.5,45.5 0 0 0 3708.3,1318 L3708.3,648.9 A18.5,18.5 0 0 1 3726.8,630.4 L3810,630.4" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
 <g class="lm-marks" data-line="B">
-<polygon points="3678.8,1082.3 3676.1,1092.7 3681.5,1092.7" fill="#ffffff"/>
-<polygon points="3678.8,874.3 3676.1,884.6 3681.5,884.6" fill="#ffffff"/>
-<polygon points="3759,603.4 3748.7,600.7 3748.7,606.1" fill="#ffffff"/>
+<polygon points="3681.3,1082.3 3678.6,1092.7 3684,1092.7" fill="#ffffff"/>
+<polygon points="3681.3,874.3 3678.6,884.6 3684,884.6" fill="#ffffff"/>
+<polygon points="3804,603.4 3793.7,600.7 3793.7,606.1" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="C">
-<polygon points="3687.8,1082.3 3685.1,1092.7 3690.5,1092.7" fill="#ffffff"/>
-<polygon points="3687.8,874.3 3685.1,884.6 3690.5,884.6" fill="#ffffff"/>
-<polygon points="3759,612.4 3748.7,609.7 3748.7,615.1" fill="#ffffff"/>
+<polygon points="3690.3,1082.3 3687.6,1092.7 3693,1092.7" fill="#ffffff"/>
+<polygon points="3690.3,874.3 3687.6,884.6 3693,884.6" fill="#ffffff"/>
+<polygon points="3804,612.4 3793.7,609.7 3793.7,615.1" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="H">
-<polygon points="3696.8,1082.3 3694.1,1092.7 3699.5,1092.7" fill="#ffffff"/>
-<polygon points="3696.8,874.3 3694.1,884.6 3699.5,884.6" fill="#ffffff"/>
-<polygon points="3759,621.4 3748.7,618.7 3748.7,624.1" fill="#ffffff"/>
+<polygon points="3699.3,1082.3 3696.6,1092.7 3702,1092.7" fill="#ffffff"/>
+<polygon points="3699.3,874.3 3696.6,884.6 3702,884.6" fill="#ffffff"/>
+<polygon points="3804,621.4 3793.7,618.7 3793.7,624.1" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="D">
-<polygon points="3705.8,1082.3 3703.1,1092.7 3708.5,1092.7" fill="#ffffff"/>
-<polygon points="3705.8,874.3 3703.1,884.6 3708.5,884.6" fill="#ffffff"/>
-<polygon points="3759,630.4 3748.7,627.7 3748.7,633.1" fill="#ffffff"/>
+<polygon points="3708.3,1082.3 3705.6,1092.7 3711,1092.7" fill="#ffffff"/>
+<polygon points="3708.3,874.3 3705.6,884.6 3711,884.6" fill="#ffffff"/>
+<polygon points="3804,630.4 3793.7,627.7 3793.7,633.1" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="student" data-to="locker" data-lines="H">
-<path d="M4200,1130 L3615,1130" class="lm-casing" stroke-width="14"/>
-<path d="M4200,1130 L3615,1130" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
+<path d="M4200,1130 L3570,1130" class="lm-casing" stroke-width="14"/>
+<path d="M4200,1130 L3570,1130" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
 <g class="lm-marks" data-line="H">
-<polygon points="3621,1130 3631.4,1132.7 3631.4,1127.3" fill="#ffffff"/>
-<polygon points="3861,1130 3871.4,1132.7 3871.4,1127.3" fill="#ffffff"/>
-<polygon points="4101,1130 4111.4,1132.7 4111.4,1127.3" fill="#ffffff"/>
+<polygon points="3576,1130 3586.4,1132.7 3586.4,1127.3" fill="#ffffff"/>
+<polygon points="3816,1130 3826.4,1132.7 3826.4,1127.3" fill="#ffffff"/>
+<polygon points="4056,1130 4066.4,1132.7 4066.4,1127.3" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="locker" data-to="scan" data-lines="H" data-label="Nightly run">
-<path d="M3365,1146.9 L3299.3,1146.9 A32,32 0 0 0 3267.3,1178.9 L3267.3,1633.3 A32,32 0 0 1 3235.3,1665.3 L2412.5,1665.3 A32,32 0 0 1 2380.5,1633.3 L2380.5,1298.3 A32,32 0 0 0 2348.5,1266.3 L1474.8,1266.3 A32,32 0 0 1 1442.8,1234.3 L1442.8,955.3 A32,32 0 0 0 1410.8,923.3 L1375,923.3" class="lm-casing" stroke-width="14"/>
-<path d="M3365,1146.9 L3299.3,1146.9 A32,32 0 0 0 3267.3,1178.9 L3267.3,1633.3 A32,32 0 0 1 3235.3,1665.3 L2412.5,1665.3 A32,32 0 0 1 2380.5,1633.3 L2380.5,1298.3 A32,32 0 0 0 2348.5,1266.3 L1474.8,1266.3 A32,32 0 0 1 1442.8,1234.3 L1442.8,955.3 A32,32 0 0 0 1410.8,923.3 L1375,923.3" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
+<path d="M3410,1130 L3287.2,1130 A32,32 0 0 0 3255.2,1162 L3255.2,1633.3 A32,32 0 0 1 3223.2,1665.3 L2557,1665.3 A32,32 0 0 1 2525,1633.3 L2525,1326 A32,32 0 0 0 2493,1294 L2292,1294 A32,32 0 0 1 2260,1262 L2260,1052.9 A32,32 0 0 0 2228,1020.9 L1282,1020.9 A32,32 0 0 1 1250,988.9 L1250,960.5" class="lm-casing" stroke-width="14"/>
+<path d="M3410,1130 L3287.2,1130 A32,32 0 0 0 3255.2,1162 L3255.2,1633.3 A32,32 0 0 1 3223.2,1665.3 L2557,1665.3 A32,32 0 0 1 2525,1633.3 L2525,1326 A32,32 0 0 0 2493,1294 L2292,1294 A32,32 0 0 1 2260,1262 L2260,1052.9 A32,32 0 0 0 2228,1020.9 L1282,1020.9 A32,32 0 0 1 1250,988.9 L1250,960.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
 <g class="lm-marks" data-line="H">
-<polygon points="3267.3,1411.3 3270,1400.9 3264.6,1400.9" fill="#ffffff"/>
-<polygon points="3019.9,1665.3 3030.3,1668 3030.3,1662.6" fill="#ffffff"/>
-<polygon points="2818.7,1665.3 2829.1,1668 2829.1,1662.6" fill="#ffffff"/>
-<polygon points="2617.5,1665.3 2627.9,1668 2627.9,1662.6" fill="#ffffff"/>
-<polygon points="2380.5,1460.6 2377.8,1470.9 2383.2,1470.9" fill="#ffffff"/>
-<polygon points="2120.4,1266.3 2130.7,1269 2130.7,1263.6" fill="#ffffff"/>
-<polygon points="1906.5,1266.3 1916.8,1269 1916.8,1263.6" fill="#ffffff"/>
-<polygon points="1692.5,1266.3 1702.9,1269 1702.9,1263.6" fill="#ffffff"/>
-<polygon points="1442.8,1089.6 1440.1,1099.9 1445.5,1099.9" fill="#ffffff"/>
-<polygon points="1381,923.3 1391.4,926 1391.4,920.6" fill="#ffffff"/>
+<polygon points="3255.2,1402.8 3257.9,1392.5 3252.5,1392.5" fill="#ffffff"/>
+<polygon points="2993,1665.3 3003.3,1668 3003.3,1662.6" fill="#ffffff"/>
+<polygon points="2776.9,1665.3 2787.3,1668 2787.3,1662.6" fill="#ffffff"/>
+<polygon points="2525,1474.5 2522.3,1484.8 2527.7,1484.8" fill="#ffffff"/>
+<polygon points="1981.8,1020.9 1992.2,1023.6 1992.2,1018.2" fill="#ffffff"/>
+<polygon points="1749.8,1020.9 1760.2,1023.6 1760.2,1018.2" fill="#ffffff"/>
+<polygon points="1517.8,1020.9 1528.2,1023.6 1528.2,1018.2" fill="#ffffff"/>
+<polygon points="1250,966.5 1247.3,976.9 1252.7,976.9" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="collected" data-to="returns" data-lines="F" data-label="No">
-<path d="M3374,1350 L3144.8,1350 A32,32 0 0 0 3112.8,1382 L3112.8,1488 A32,32 0 0 1 3080.8,1520 L2865,1520" class="lm-casing" stroke-width="14"/>
-<path d="M3374,1350 L3144.8,1350 A32,32 0 0 0 3112.8,1382 L3112.8,1488 A32,32 0 0 1 3080.8,1520 L2865,1520" class="lm-strand" stroke="#5d4037" stroke-width="9" data-line="F"><title>Return to sender</title></path>
+<path d="M3374,1350 L3095.3,1350 A32,32 0 0 0 3063.3,1382 L3063.3,1398 A32,32 0 0 1 3031.3,1430 L2798,1430 A32,32 0 0 0 2766,1462 L2766,1469.5" class="lm-casing" stroke-width="14"/>
+<path d="M3374,1350 L3095.3,1350 A32,32 0 0 0 3063.3,1382 L3063.3,1398 A32,32 0 0 1 3031.3,1430 L2798,1430 A32,32 0 0 0 2766,1462 L2766,1469.5" class="lm-strand" stroke="#5d4037" stroke-width="9" data-line="F"><title>Return to sender</title></path>
 <g class="lm-marks" data-line="F">
-<polygon points="2871,1520 2881.4,1522.7 2881.4,1517.3" fill="#ffffff"/>
+<polygon points="3219.4,1350 3229.8,1352.7 3229.8,1347.3" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="forklift" data-to="returns" data-lines="F" data-label="Crushed">
-<path d="M1640,1180.5 L1640,1488 A32,32 0 0 0 1672,1520 L2615,1520" class="lm-casing" stroke-width="14"/>
-<path d="M1640,1180.5 L1640,1488 A32,32 0 0 0 1672,1520 L2615,1520" class="lm-strand" stroke="#5d4037" stroke-width="9" data-line="F"><title>Return to sender</title></path>
+<path d="M1640,1180.5 L1640,1488 A32,32 0 0 0 1672,1520 L2650,1520" class="lm-casing" stroke-width="14"/>
+<path d="M1640,1180.5 L1640,1488 A32,32 0 0 0 1672,1520 L2650,1520" class="lm-strand" stroke="#5d4037" stroke-width="9" data-line="F"><title>Return to sender</title></path>
 <g class="lm-marks" data-line="F">
 <polygon points="1640,1336.9 1642.7,1326.6 1637.3,1326.6" fill="#ffffff"/>
-<polygon points="2609,1520 2598.6,1517.3 2598.6,1522.7" fill="#ffffff"/>
-<polygon points="2369,1520 2358.6,1517.3 2358.6,1522.7" fill="#ffffff"/>
-<polygon points="2129,1520 2118.6,1517.3 2118.6,1522.7" fill="#ffffff"/>
-<polygon points="1889,1520 1878.7,1517.3 1878.7,1522.7" fill="#ffffff"/>
+<polygon points="2644,1520 2633.6,1517.3 2633.6,1522.7" fill="#ffffff"/>
+<polygon points="2404,1520 2393.6,1517.3 2393.6,1522.7" fill="#ffffff"/>
+<polygon points="2164,1520 2153.6,1517.3 2153.6,1522.7" fill="#ffffff"/>
+<polygon points="1924,1520 1913.7,1517.3 1913.7,1522.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="returns" data-to="shop" data-lines="F">
-<path d="M2740,1570.5 L2740,1668 A32,32 0 0 1 2708,1700 L-128,1700 A32,32 0 0 1 -160,1668 L-160,632 A32,32 0 0 1 -128,600 L-65,600" class="lm-casing" stroke-width="14"/>
-<path d="M2740,1570.5 L2740,1668 A32,32 0 0 1 2708,1700 L-128,1700 A32,32 0 0 1 -160,1668 L-160,632 A32,32 0 0 1 -128,600 L-65,600" class="lm-strand" stroke="#5d4037" stroke-width="9" data-line="F"><title>Return to sender</title></path>
+<path d="M2740,1570.5 L2740,1668 A32,32 0 0 1 2708,1700 L-128,1700 A32,32 0 0 1 -160,1668 L-160,632 A32,32 0 0 1 -128,600 L-40,600" class="lm-casing" stroke-width="14"/>
+<path d="M2740,1570.5 L2740,1668 A32,32 0 0 1 2708,1700 L-128,1700 A32,32 0 0 1 -160,1668 L-160,632 A32,32 0 0 1 -128,600 L-40,600" class="lm-strand" stroke="#5d4037" stroke-width="9" data-line="F"><title>Return to sender</title></path>
 <g class="lm-marks" data-line="F">
 <polygon points="2459,1700 2469.3,1702.7 2469.3,1697.3" fill="#ffffff"/>
 <polygon points="2224.2,1700 2234.5,1702.7 2234.5,1697.3" fill="#ffffff"/>
@@ -725,7 +735,7 @@
 <polygon points="-160,1246.6 -162.7,1257 -157.3,1257" fill="#ffffff"/>
 <polygon points="-160,1043 -162.7,1053.4 -157.3,1053.4" fill="#ffffff"/>
 <polygon points="-160,839.4 -162.7,849.8 -157.3,849.8" fill="#ffffff"/>
-<polygon points="-71,600 -81.3,597.3 -81.3,602.7" fill="#ffffff"/>
+<polygon points="-46,600 -56.3,597.3 -56.3,602.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="cluster_sorting" data-to="dead_letters" data-lines="L" data-label="Lost">
@@ -736,57 +746,58 @@
 </g>
 </g>
 <g class="edge" data-from="dead_letters" data-to="cluster_depot" data-lines="L" data-label="Address found">
-<path d="M2305,1420 L2555,1420" class="lm-casing" stroke-width="14"/>
-<path d="M2305,1420 L2555,1420" class="lm-strand" stroke="#78909c" stroke-width="9" data-line="L"><title>Lost item</title></path>
+<path d="M2300,1420 L2580,1420" class="lm-casing" stroke-width="14"/>
+<path d="M2300,1420 L2580,1420" class="lm-strand" stroke="#78909c" stroke-width="9" data-line="L"><title>Lost item</title></path>
 <g class="lm-marks" data-line="L">
-<polygon points="2549,1420 2538.6,1417.3 2538.6,1422.7" fill="#ffffff"/>
+<polygon points="2574,1420 2563.6,1417.3 2563.6,1422.7" fill="#ffffff"/>
+<polygon points="2334,1420 2323.6,1417.3 2323.6,1422.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="cluster_office" data-to="cluster_it" data-lines="T" data-label="Counter scans">
-<path d="M880,49.5 L880,-118 A32,32 0 0 1 912,-150 L1778,-150 A32,32 0 0 0 1810,-182 L1810,-309.5" class="lm-casing" stroke-width="14"/>
-<path d="M880,49.5 L880,-118 A32,32 0 0 1 912,-150 L1778,-150 A32,32 0 0 0 1810,-182 L1810,-309.5" class="lm-strand" stroke="#fdd835" stroke-width="9" data-line="T"><title>Tracking data</title></path>
+<path d="M880,49.5 L880,-118 A32,32 0 0 1 912,-150 L1778,-150 A32,32 0 0 0 1810,-182 L1810,-196 A32,32 0 0 1 1842,-228 L2052,-228 A32,32 0 0 0 2084,-260 L2084,-309.5" class="lm-casing" stroke-width="14"/>
+<path d="M880,49.5 L880,-118 A32,32 0 0 1 912,-150 L1778,-150 A32,32 0 0 0 1810,-182 L1810,-196 A32,32 0 0 1 1842,-228 L2052,-228 A32,32 0 0 0 2084,-260 L2084,-309.5" class="lm-strand" stroke="#fdd835" stroke-width="9" data-line="T"><title>Tracking data</title></path>
 <g class="lm-marks" data-line="T">
 <polygon points="1138.2,-150 1127.8,-152.7 1127.8,-147.3" fill="rgba(0,0,0,0.6)"/>
 <polygon points="1350.2,-150 1339.8,-152.7 1339.8,-147.3" fill="rgba(0,0,0,0.6)"/>
 <polygon points="1562.2,-150 1551.8,-152.7 1551.8,-147.3" fill="rgba(0,0,0,0.6)"/>
-<polygon points="1810,-303.5 1807.3,-293.1 1812.7,-293.1" fill="rgba(0,0,0,0.6)"/>
+<polygon points="2084,-303.5 2081.3,-293.1 2086.7,-293.1" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
 <g class="edge" data-from="cluster_sorting" data-to="cluster_it" data-lines="T" data-label="Sorter scans">
-<path d="M2105,239.5 L2105,236.8 A32,32 0 0 1 2137,204.8 L2140.5,204.8 A32,32 0 0 0 2172.5,172.8 L2172.5,-49.7 A32,32 0 0 0 2140.5,-81.7 L2137,-81.7 A32,32 0 0 1 2105,-113.7 L2105,-309.5" class="lm-casing" stroke-width="14"/>
-<path d="M2105,239.5 L2105,236.8 A32,32 0 0 1 2137,204.8 L2140.5,204.8 A32,32 0 0 0 2172.5,172.8 L2172.5,-49.7 A32,32 0 0 0 2140.5,-81.7 L2137,-81.7 A32,32 0 0 1 2105,-113.7 L2105,-309.5" class="lm-strand" stroke="#fdd835" stroke-width="9" data-line="T"><title>Tracking data</title></path>
+<path d="M2110,239.5 L2110,236 A31.2,31.2 0 0 1 2141.2,204.8 L2141.2,204.8 A31.2,31.2 0 0 0 2172.5,173.5 L2172.5,-50.5 A31.2,31.2 0 0 0 2141.2,-81.7 L2141.2,-81.7 A31.2,31.2 0 0 1 2110,-113 L2110,-309.5" class="lm-casing" stroke-width="14"/>
+<path d="M2110,239.5 L2110,236 A31.2,31.2 0 0 1 2141.2,204.8 L2141.2,204.8 A31.2,31.2 0 0 0 2172.5,173.5 L2172.5,-50.5 A31.2,31.2 0 0 0 2141.2,-81.7 L2141.2,-81.7 A31.2,31.2 0 0 1 2110,-113 L2110,-309.5" class="lm-strand" stroke="#fdd835" stroke-width="9" data-line="T"><title>Tracking data</title></path>
 <g class="lm-marks" data-line="T">
-<polygon points="2105,-303.5 2102.3,-293.1 2107.7,-293.1" fill="rgba(0,0,0,0.6)"/>
+<polygon points="2110,-303.5 2107.3,-293.1 2112.7,-293.1" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
 <g class="edge" data-from="cluster_depot" data-to="cluster_it" data-lines="T" data-label="Van scans">
-<path d="M2869,269.5 L2869,-388 A32,32 0 0 0 2837,-420 L2445,-420" class="lm-casing" stroke-width="14"/>
-<path d="M2869,269.5 L2869,-388 A32,32 0 0 0 2837,-420 L2445,-420" class="lm-strand" stroke="#fdd835" stroke-width="9" data-line="T"><title>Tracking data</title></path>
+<path d="M2869,269.5 L2869,-388 A32,32 0 0 0 2837,-420 L2430,-420" class="lm-casing" stroke-width="14"/>
+<path d="M2869,269.5 L2869,-388 A32,32 0 0 0 2837,-420 L2430,-420" class="lm-strand" stroke="#fdd835" stroke-width="9" data-line="T"><title>Tracking data</title></path>
 <g class="lm-marks" data-line="T">
 <polygon points="2869,45.5 2866.3,55.8 2871.7,55.8" fill="rgba(0,0,0,0.6)"/>
 <polygon points="2869,-169.3 2866.3,-159 2871.7,-159" fill="rgba(0,0,0,0.6)"/>
-<polygon points="2451,-420 2461.4,-417.3 2461.4,-422.7" fill="rgba(0,0,0,0.6)"/>
-<polygon points="2691,-420 2701.4,-417.3 2701.4,-422.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="2436,-420 2446.4,-417.3 2446.4,-422.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="2676,-420 2686.4,-417.3 2686.4,-422.7" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
 <g class="edge" data-from="tracking_db" data-to="app" data-lines="T">
-<path d="M2075,-420 L2135,-420" class="lm-casing" stroke-width="14"/>
-<path d="M2075,-420 L2135,-420" class="lm-strand" stroke="#fdd835" stroke-width="9" data-line="T"><title>Tracking data</title></path>
+<path d="M2050,-420 L2150,-420" class="lm-casing" stroke-width="14"/>
+<path d="M2050,-420 L2150,-420" class="lm-strand" stroke="#fdd835" stroke-width="9" data-line="T"><title>Tracking data</title></path>
 <g class="lm-marks" data-line="T">
-<polygon points="2129,-420 2118.6,-422.7 2118.6,-417.3" fill="rgba(0,0,0,0.6)"/>
+<polygon points="2144,-420 2133.6,-422.7 2133.6,-417.3" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
 <g class="edge" data-from="cluster_warehouse" data-to="cluster_office" data-lines="S" data-label="Stamps">
-<path d="M668.4,-309.5 L668.4,49.5" class="lm-casing" stroke-width="14"/>
-<path d="M668.4,-309.5 L668.4,49.5" class="lm-strand" stroke="#212121" stroke-width="9" data-line="S"><title>Supplies</title></path>
+<path d="M663.4,-309.5 L663.4,49.5" class="lm-casing" stroke-width="14"/>
+<path d="M663.4,-309.5 L663.4,49.5" class="lm-strand" stroke="#212121" stroke-width="9" data-line="S"><title>Supplies</title></path>
 <g class="lm-marks" data-line="S">
-<polygon points="668.4,43.5 671.1,33.1 665.7,33.1" fill="#ffffff"/>
-<polygon points="668.4,-196.5 671.1,-206.8 665.7,-206.8" fill="#ffffff"/>
+<polygon points="663.4,43.5 666.1,33.1 660.7,33.1" fill="#ffffff"/>
+<polygon points="663.4,-196.5 666.1,-206.8 660.7,-206.8" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="cluster_warehouse" data-to="cluster_sorting" data-lines="S" data-label="Mailbags">
-<path d="M955,-420 L978,-420 A32,32 0 0 1 1010,-388 L1010,730 A25,25 0 0 0 1035,755 L1035,755" class="lm-casing" stroke-width="14"/>
-<path d="M955,-420 L978,-420 A32,32 0 0 1 1010,-388 L1010,730 A25,25 0 0 0 1035,755 L1035,755" class="lm-strand" stroke="#212121" stroke-width="9" data-line="S"><title>Supplies</title></path>
+<path d="M930,-420 L978,-420 A32,32 0 0 1 1010,-388 L1010,723 A32,32 0 0 0 1042,755 L1060.5,755" class="lm-casing" stroke-width="14"/>
+<path d="M930,-420 L978,-420 A32,32 0 0 1 1010,-388 L1010,723 A32,32 0 0 0 1042,755 L1060.5,755" class="lm-strand" stroke="#212121" stroke-width="9" data-line="S"><title>Supplies</title></path>
 <g class="lm-marks" data-line="S">
 <polygon points="1010,-155.2 1012.7,-165.6 1007.3,-165.6" fill="#ffffff"/>
 <polygon points="1010,63.4 1012.7,53 1007.3,53" fill="#ffffff"/>
@@ -804,10 +815,10 @@
 </g>
 </g>
 <g class="edge" data-from="complaints" data-to="apology" data-lines="Q">
-<path d="M3665,-420 L3725,-420" class="lm-casing" stroke-width="14"/>
-<path d="M3665,-420 L3725,-420" class="lm-strand" stroke="#f06292" stroke-width="9" data-line="Q"><title>Complaints</title></path>
+<path d="M3650,-420 L3760,-420" class="lm-casing" stroke-width="14"/>
+<path d="M3650,-420 L3760,-420" class="lm-strand" stroke="#f06292" stroke-width="9" data-line="Q"><title>Complaints</title></path>
 <g class="lm-marks" data-line="Q">
-<polygon points="3719,-420 3708.7,-422.7 3708.7,-417.3" fill="#ffffff"/>
+<polygon points="3754,-420 3743.7,-422.7 3743.7,-417.3" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="apology" data-to="cluster_town" data-lines="Q" data-label="Sorry note">
@@ -820,29 +831,29 @@
 </g>
 </g>
 <g class="edge" data-from="cluster_complaints" data-to="cluster_depot" data-lines="Q" data-label="A stern word">
-<path d="M3355,-420 L2953,-420 A32,32 0 0 0 2921,-388 L2921,269.5" class="lm-casing" stroke-width="14"/>
-<path d="M3355,-420 L2953,-420 A32,32 0 0 0 2921,-388 L2921,269.5" class="lm-strand" stroke="#f06292" stroke-width="9" data-line="Q"><title>Complaints</title></path>
+<path d="M3370,-420 L2953,-420 A32,32 0 0 0 2921,-388 L2921,269.5" class="lm-casing" stroke-width="14"/>
+<path d="M3370,-420 L2953,-420 A32,32 0 0 0 2921,-388 L2921,269.5" class="lm-strand" stroke="#f06292" stroke-width="9" data-line="Q"><title>Complaints</title></path>
 <g class="lm-marks" data-line="Q">
-<polygon points="3151.3,-420 3161.7,-417.3 3161.7,-422.7" fill="#ffffff"/>
+<polygon points="3158.8,-420 3169.2,-417.3 3169.2,-422.7" fill="#ffffff"/>
 <polygon points="2921,263.5 2923.7,253.2 2918.3,253.2" fill="#ffffff"/>
 <polygon points="2921,23.5 2923.7,13.2 2918.3,13.2" fill="#ffffff"/>
 <polygon points="2921,-216.5 2923.7,-226.8 2918.3,-226.8" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="cluster_north" data-to="cluster_rail" data-lines="N">
-<path d="M645,2044 L1065,2044" class="lm-casing" stroke-width="14"/>
-<path d="M645,2044 L1065,2044" class="lm-strand" stroke="#29b6f6" stroke-width="9" data-line="N"><title>Mail train</title></path>
+<path d="M650,2044 L1100,2044" class="lm-casing" stroke-width="14"/>
+<path d="M650,2044 L1100,2044" class="lm-strand" stroke="#29b6f6" stroke-width="9" data-line="N"><title>Mail train</title></path>
 <g class="lm-marks" data-line="N">
-<polygon points="1059,2044 1048.7,2041.3 1048.7,2046.7" fill="rgba(0,0,0,0.6)"/>
-<polygon points="819,2044 808.7,2041.3 808.7,2046.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="1094,2044 1083.7,2041.3 1083.7,2046.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="854,2044 843.7,2041.3 843.7,2046.7" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
 <g class="edge" data-from="cluster_south" data-to="cluster_rail" data-lines="N">
-<path d="M645,2384 L1065,2384" class="lm-casing" stroke-width="14"/>
-<path d="M645,2384 L1065,2384" class="lm-strand" stroke="#29b6f6" stroke-width="9" data-line="N"><title>Mail train</title></path>
+<path d="M650,2384 L1100,2384" class="lm-casing" stroke-width="14"/>
+<path d="M650,2384 L1100,2384" class="lm-strand" stroke="#29b6f6" stroke-width="9" data-line="N"><title>Mail train</title></path>
 <g class="lm-marks" data-line="N">
-<polygon points="1059,2384 1048.7,2381.3 1048.7,2386.7" fill="rgba(0,0,0,0.6)"/>
-<polygon points="819,2384 808.7,2381.3 808.7,2386.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="1094,2384 1083.7,2381.3 1083.7,2386.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="854,2384 843.7,2381.3 843.7,2386.7" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
 <g class="edge" data-from="cluster_rail" data-to="cluster_sorting" data-lines="N">
@@ -864,19 +875,19 @@
 </g>
 </g>
 <g class="edge" data-from="cluster_rail" data-to="cluster_north" data-lines="N">
-<path d="M1065,2069 L645,2069" class="lm-casing" stroke-width="14"/>
-<path d="M1065,2069 L645,2069" class="lm-strand" stroke="#29b6f6" stroke-width="9" data-line="N"><title>Mail train</title></path>
+<path d="M1100,2069 L650,2069" class="lm-casing" stroke-width="14"/>
+<path d="M1100,2069 L650,2069" class="lm-strand" stroke="#29b6f6" stroke-width="9" data-line="N"><title>Mail train</title></path>
 <g class="lm-marks" data-line="N">
-<polygon points="651,2069 661.3,2071.7 661.3,2066.3" fill="rgba(0,0,0,0.6)"/>
-<polygon points="891,2069 901.4,2071.7 901.4,2066.3" fill="rgba(0,0,0,0.6)"/>
+<polygon points="656,2069 666.3,2071.7 666.3,2066.3" fill="rgba(0,0,0,0.6)"/>
+<polygon points="896,2069 906.4,2071.7 906.4,2066.3" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
 <g class="edge" data-from="cluster_rail" data-to="cluster_south" data-lines="N">
-<path d="M1065,2409 L645,2409" class="lm-casing" stroke-width="14"/>
-<path d="M1065,2409 L645,2409" class="lm-strand" stroke="#29b6f6" stroke-width="9" data-line="N"><title>Mail train</title></path>
+<path d="M1100,2409 L650,2409" class="lm-casing" stroke-width="14"/>
+<path d="M1100,2409 L650,2409" class="lm-strand" stroke="#29b6f6" stroke-width="9" data-line="N"><title>Mail train</title></path>
 <g class="lm-marks" data-line="N">
-<polygon points="651,2409 661.3,2411.7 661.3,2406.3" fill="rgba(0,0,0,0.6)"/>
-<polygon points="891,2409 901.4,2411.7 901.4,2406.3" fill="rgba(0,0,0,0.6)"/>
+<polygon points="656,2409 666.3,2411.7 666.3,2406.3" fill="rgba(0,0,0,0.6)"/>
+<polygon points="896,2409 906.4,2411.7 906.4,2406.3" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
 <g class="edge" data-from="platform" data-to="train" data-lines="N">
@@ -886,128 +897,128 @@
 <polygon points="1250,2313.5 1252.7,2303.1 1247.3,2303.1" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
-<g class="group-tab" data-group="cluster_office"><rect x="299" y="36.5" width="116.9" height="26" rx="13" class="lm-group-tab" style="fill:#715c0c"/><text x="310" y="49.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">Post office</text></g>
-<g class="group-tab" data-group="cluster_customs"><rect x="299" y="786.5" width="82.4" height="26" rx="13" class="lm-group-tab" style="fill:#571e80"/><text x="310" y="799.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">Customs</text></g>
-<g class="group-tab" data-group="cluster_sorting"><rect x="1059" y="226.5" width="142.7" height="26" rx="13" class="lm-group-tab" style="fill:#313f47"/><text x="1070" y="239.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">Sorting centre</text></g>
-<g class="group-tab" data-group="cluster_letters"><rect x="1479" y="256.5" width="116.9" height="26" rx="13" class="lm-group-tab" style="fill:#17559c"/><text x="1490" y="269.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">Letter hall</text></g>
-<g class="group-tab" data-group="cluster_parcels"><rect x="1089" y="786.5" width="116.9" height="26" rx="13" class="lm-group-tab" style="fill:#973215"/><text x="1100" y="799.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">Parcel hall</text></g>
-<g class="group-tab" data-group="cluster_depot"><rect x="2579" y="256.5" width="142.7" height="26" rx="13" class="lm-group-tab" style="fill:#1c5024"/><text x="2590" y="269.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">Delivery depot</text></g>
+<g class="group-tab" data-group="cluster_office"><rect x="314" y="36.5" width="116.9" height="26" rx="13" class="lm-group-tab" style="fill:#715c0c"/><text x="325" y="49.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">Post office</text></g>
+<g class="group-tab" data-group="cluster_customs"><rect x="324" y="786.5" width="82.4" height="26" rx="13" class="lm-group-tab" style="fill:#571e80"/><text x="335" y="799.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">Customs</text></g>
+<g class="group-tab" data-group="cluster_sorting"><rect x="1084.5" y="226.5" width="142.7" height="26" rx="13" class="lm-group-tab" style="fill:#313f47"/><text x="1095.5" y="239.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">Sorting centre</text></g>
+<g class="group-tab" data-group="cluster_letters"><rect x="1514" y="256.5" width="116.9" height="26" rx="13" class="lm-group-tab" style="fill:#17559c"/><text x="1525" y="269.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">Letter hall</text></g>
+<g class="group-tab" data-group="cluster_parcels"><rect x="1124" y="786.5" width="116.9" height="26" rx="13" class="lm-group-tab" style="fill:#973215"/><text x="1135" y="799.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">Parcel hall</text></g>
+<g class="group-tab" data-group="cluster_depot"><rect x="2604" y="256.5" width="142.7" height="26" rx="13" class="lm-group-tab" style="fill:#1c5024"/><text x="2615" y="269.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">Delivery depot</text></g>
 <g class="group-tab" data-group="cluster_town"><rect x="3324.5" y="256.5" width="134.1" height="26" rx="13" class="lm-group-tab" style="fill:#69631d"/><text x="3335.5" y="269.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">Neighbourhood</text></g>
-<g class="group-tab" data-group="cluster_warehouse"><rect x="299" y="-543.5" width="177.2" height="26" rx="13" class="lm-group-tab" style="fill:#42302f"/><text x="310" y="-530.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">Supplies warehouse</text></g>
-<g class="group-tab" data-group="cluster_hq"><rect x="1759" y="-573.5" width="116.9" height="26" rx="13" class="lm-group-tab" style="fill:#393b3e"/><text x="1770" y="-560.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">Head office</text></g>
-<g class="group-tab" data-group="cluster_it"><rect x="1789" y="-543.5" width="134.1" height="26" rx="13" class="lm-group-tab" style="fill:#bf691d"/><text x="1800" y="-530.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">IT department</text></g>
-<g class="group-tab" data-group="cluster_complaints"><rect x="3379" y="-543.5" width="108.2" height="26" rx="13" class="lm-group-tab" style="fill:#89184d"/><text x="3390" y="-530.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">Complaints</text></g>
-<g class="group-tab" data-group="cluster_rail"><rect x="1089" y="1906.5" width="142.7" height="26" rx="13" class="lm-group-tab" style="fill:#09639a"/><text x="1100" y="1919.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">Mail rail yard</text></g>
-<g class="group-tab" data-group="cluster_regions"><rect x="269" y="1876.5" width="134.1" height="26" rx="13" class="lm-group-tab" style="fill:#47722f"/><text x="280" y="1889.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">Other regions</text></g>
-<g class="group-tab" data-group="cluster_north"><rect x="299" y="1906.5" width="65.1" height="26" rx="13" class="lm-group-tab"/><text x="310" y="1919.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab">North</text></g>
-<g class="group-tab" data-group="cluster_south"><rect x="299" y="2246.5" width="65.1" height="26" rx="13" class="lm-group-tab"/><text x="310" y="2259.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab">South</text></g>
+<g class="group-tab" data-group="cluster_warehouse"><rect x="344" y="-543.5" width="177.2" height="26" rx="13" class="lm-group-tab" style="fill:#42302f"/><text x="355" y="-530.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">Supplies warehouse</text></g>
+<g class="group-tab" data-group="cluster_hq"><rect x="1784" y="-573.5" width="116.9" height="26" rx="13" class="lm-group-tab" style="fill:#393b3e"/><text x="1795" y="-560.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">Head office</text></g>
+<g class="group-tab" data-group="cluster_it"><rect x="1814" y="-543.5" width="134.1" height="26" rx="13" class="lm-group-tab" style="fill:#bf691d"/><text x="1825" y="-530.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">IT department</text></g>
+<g class="group-tab" data-group="cluster_complaints"><rect x="3394" y="-543.5" width="108.2" height="26" rx="13" class="lm-group-tab" style="fill:#89184d"/><text x="3405" y="-530.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">Complaints</text></g>
+<g class="group-tab" data-group="cluster_rail"><rect x="1124" y="1906.5" width="142.7" height="26" rx="13" class="lm-group-tab" style="fill:#09639a"/><text x="1135" y="1919.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">Mail rail yard</text></g>
+<g class="group-tab" data-group="cluster_regions"><rect x="264" y="1876.5" width="134.1" height="26" rx="13" class="lm-group-tab" style="fill:#47722f"/><text x="275" y="1889.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">Other regions</text></g>
+<g class="group-tab" data-group="cluster_north"><rect x="294" y="1906.5" width="65.1" height="26" rx="13" class="lm-group-tab"/><text x="305" y="1919.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab">North</text></g>
+<g class="group-tab" data-group="cluster_south"><rect x="294" y="2246.5" width="65.1" height="26" rx="13" class="lm-group-tab"/><text x="305" y="2259.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab">South</text></g>
 <g class="node" id="pen_pal" data-label="Pen pal" data-shape="person"><circle cx="60" cy="132" r="23.8" class="lm-person"/><path d="M9.6,230 V199.2 Q9.6,162.8 60,162.8 Q110.4,162.8 110.4,199.2 V230 Z" class="lm-person"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label lm-halo" stroke-width="5" stroke-linejoin="round" paint-order="stroke" style="font-weight:600"><tspan x="60" y="247.5">Pen pal</tspan></text></g>
 <g class="node" id="lawyer" data-label="Lawyer" data-shape="person"><circle cx="60" cy="352" r="23.8" class="lm-person"/><path d="M9.6,450 V419.2 Q9.6,382.8 60,382.8 Q110.4,382.8 110.4,419.2 V450 Z" class="lm-person"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label lm-halo" stroke-width="5" stroke-linejoin="round" paint-order="stroke" style="font-weight:600"><tspan x="60" y="467.5">Lawyer</tspan></text></g>
-<g class="node" id="shop" data-label="Online shop&#10;(sells only socks)" data-shape="box"><rect x="-65" y="549.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="-65" y="549.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="60" y="590.5">Online shop</tspan><tspan x="60" y="609.5">(sells only socks)</tspan></text></g>
-<g class="node" id="abroad" data-label="Foreign postal&#10;service" data-shape="box"><rect x="-65" y="859.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="-65" y="859.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="60" y="900.5">Foreign postal</tspan><tspan x="60" y="919.5">service</tspan></text></g>
-<g class="node" id="bank" data-label="Bank&#10;(statements by&#10;the million)" data-shape="box"><rect x="1125" y="-10.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="1125" y="-10.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1250" y="21">Bank</tspan><tspan x="1250" y="40">(statements by</tspan><tspan x="1250" y="59">the million)</tspan></text></g>
+<g class="node" id="shop" data-label="Online shop&#10;(sells only socks)" data-shape="box"><rect x="-40" y="549.5" width="200" height="101" rx="16" class="lm-shape"/><rect x="-40" y="549.5" width="200" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="60" y="590.5">Online shop</tspan><tspan x="60" y="609.5">(sells only socks)</tspan></text></g>
+<g class="node" id="abroad" data-label="Foreign postal&#10;service" data-shape="box"><rect x="-30" y="859.5" width="180" height="101" rx="16" class="lm-shape"/><rect x="-30" y="859.5" width="180" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="60" y="900.5">Foreign postal</tspan><tspan x="60" y="919.5">service</tspan></text></g>
+<g class="node" id="bank" data-label="Bank&#10;(statements by&#10;the million)" data-shape="box"><rect x="1150" y="-10.5" width="200" height="101" rx="16" class="lm-shape"/><rect x="1150" y="-10.5" width="200" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1250" y="21">Bank</tspan><tspan x="1250" y="40">(statements by</tspan><tspan x="1250" y="59">the million)</tspan></text></g>
 <g class="node" id="student" data-label="Student&#10;(laundry for mum)" data-shape="person"><circle cx="4270" cy="1102" r="23.8" class="lm-person"/><path d="M4219.6,1200 V1169.2 Q4219.6,1132.8 4270,1132.8 Q4320.4,1132.8 4320.4,1169.2 V1200 Z" class="lm-person"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label lm-halo" stroke-width="5" stroke-linejoin="round" paint-order="stroke" style="font-weight:600"><tspan x="4270" y="1217.5">Student</tspan><tspan x="4270" y="1236.5">(laundry for mum)</tspan></text></g>
-<g class="node" id="postbox" data-label="Yellow postbox" data-shape="queue"><path d="M351,109.5 H569 A16,50.5 0 0 1 569,210.5 H351 A16,50.5 0 0 1 351,109.5 Z" class="lm-shape"/><path d="M351,109.5 H569 A16,50.5 0 0 1 569,210.5 H351 A16,50.5 0 0 1 351,109.5 Z" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><path d="M569,109.5 A16,50.5 0 0 0 569,210.5" class="lm-shape-line"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="452" y="160">Yellow postbox</tspan></text></g>
-<g class="node" id="counter" data-label="Counter&#10;(queue of 12)" data-shape="box"><rect x="335" y="329.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="335" y="329.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="460" y="370.5">Counter</tspan><tspan x="460" y="389.5">(queue of 12)</tspan></text></g>
-<g class="node" id="pickup" data-label="Business pickup" data-shape="box"><rect x="335" y="549.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="335" y="549.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="460" y="600">Business pickup</tspan></text></g>
-<g class="node" id="truck" data-label="Collection truck" data-shape="box"><rect x="645" y="329.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="645" y="329.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="770" y="380">Collection truck</tspan></text></g>
-<g class="node" id="airport" data-label="Airport mail unit" data-shape="cylinder"><path d="M335,873.5 A125,14 0 0 1 585,873.5 V946.5 A125,14 0 0 1 335,946.5 Z" class="lm-shape"/><path d="M335,873.5 A125,14 0 0 1 585,873.5 V946.5 A125,14 0 0 1 335,946.5 Z" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><path d="M335,873.5 A125,14 0 0 0 585,873.5" class="lm-shape-line"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="460" y="917">Airport mail unit</tspan></text></g>
+<g class="node" id="postbox" data-label="Yellow postbox" data-shape="queue"><path d="M366,109.5 H554 A16,50.5 0 0 1 554,210.5 H366 A16,50.5 0 0 1 366,109.5 Z" class="lm-shape"/><path d="M366,109.5 H554 A16,50.5 0 0 1 554,210.5 H366 A16,50.5 0 0 1 366,109.5 Z" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><path d="M554,109.5 A16,50.5 0 0 0 554,210.5" class="lm-shape-line"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="452" y="160">Yellow postbox</tspan></text></g>
+<g class="node" id="counter" data-label="Counter&#10;(queue of 12)" data-shape="box"><rect x="380" y="329.5" width="160" height="101" rx="16" class="lm-shape"/><rect x="380" y="329.5" width="160" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="460" y="370.5">Counter</tspan><tspan x="460" y="389.5">(queue of 12)</tspan></text></g>
+<g class="node" id="pickup" data-label="Business pickup" data-shape="box"><rect x="370" y="549.5" width="180" height="101" rx="16" class="lm-shape"/><rect x="370" y="549.5" width="180" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="460" y="600">Business pickup</tspan></text></g>
+<g class="node" id="truck" data-label="Collection truck" data-shape="box"><rect x="670" y="329.5" width="200" height="101" rx="16" class="lm-shape"/><rect x="670" y="329.5" width="200" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="770" y="380">Collection truck</tspan></text></g>
+<g class="node" id="airport" data-label="Airport mail unit" data-shape="cylinder"><path d="M360,873.5 A100,14 0 0 1 560,873.5 V946.5 A100,14 0 0 1 360,946.5 Z" class="lm-shape"/><path d="M360,873.5 A100,14 0 0 1 560,873.5 V946.5 A100,14 0 0 1 360,946.5 Z" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><path d="M360,873.5 A100,14 0 0 0 560,873.5" class="lm-shape-line"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="460" y="917">Airport mail unit</tspan></text></g>
 <g class="node" id="duties" data-label="Duties&#10;paid?" data-shape="diamond"><polygon points="770,859.5 899.5,910 770,960.5 640.5,910" class="lm-shape"/><polygon points="770,859.5 899.5,910 770,960.5 640.5,910" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="770" y="900.5">Duties</tspan><tspan x="770" y="919.5">paid?</tspan></text></g>
-<g class="node" id="held" data-label="Held at customs&#10;(a stern letter is sent)" data-url="https://en.wikipedia.org/wiki/Customs" data-shape="box"><a href="https://en.wikipedia.org/wiki/Customs"><rect x="645" y="1079.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="645" y="1079.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="770" y="1120.5">Held at customs</tspan><tspan x="770" y="1139.5">(a stern letter is sent)</tspan></text></a></g>
-<g class="node" id="intake" data-label="Intake dock" data-shape="queue"><path d="M1141,329.5 H1359 A16,50.5 0 0 1 1359,430.5 H1141 A16,50.5 0 0 1 1141,329.5 Z" class="lm-shape"/><path d="M1141,329.5 H1359 A16,50.5 0 0 1 1359,430.5 H1141 A16,50.5 0 0 1 1141,329.5 Z" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><path d="M1359,329.5 A16,50.5 0 0 0 1359,430.5" class="lm-shape-line"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1242" y="380">Intake dock</tspan></text></g>
+<g class="node" id="held" data-label="Held at customs&#10;(a stern letter is sent)" data-url="https://en.wikipedia.org/wiki/Customs" data-shape="box"><a href="https://en.wikipedia.org/wiki/Customs"><rect x="600" y="1079.5" width="340" height="101" rx="16" class="lm-shape"/><rect x="600" y="1079.5" width="340" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="770" y="1120.5">Held at customs</tspan><tspan x="770" y="1139.5">(a stern letter is sent)</tspan></text></a></g>
+<g class="node" id="intake" data-label="Intake dock" data-shape="queue"><path d="M1176,329.5 H1324 A16,50.5 0 0 1 1324,430.5 H1176 A16,50.5 0 0 1 1176,329.5 Z" class="lm-shape"/><path d="M1176,329.5 H1324 A16,50.5 0 0 1 1324,430.5 H1176 A16,50.5 0 0 1 1176,329.5 Z" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><path d="M1324,329.5 A16,50.5 0 0 0 1324,430.5" class="lm-shape-line"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1242" y="380">Intake dock</tspan></text></g>
 <g class="node" id="split" data-label="Letter or&#10;parcel?" data-shape="diamond"><polygon points="1250,549.5 1379.5,600 1250,650.5 1120.5,600" class="lm-shape"/><polygon points="1250,549.5 1379.5,600 1250,650.5 1120.5,600" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1250" y="590.5">Letter or</tspan><tspan x="1250" y="609.5">parcel?</tspan></text></g>
-<g class="node" id="ocr" data-label="Address reader&#10;(OCR)" data-shape="box"><rect x="1515" y="549.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="1515" y="549.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1640" y="590.5">Address reader</tspan><tspan x="1640" y="609.5">(OCR)</tspan></text></g>
+<g class="node" id="ocr" data-label="Address reader&#10;(OCR)" data-shape="box"><rect x="1550" y="549.5" width="180" height="101" rx="16" class="lm-shape"/><rect x="1550" y="549.5" width="180" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1640" y="590.5">Address reader</tspan><tspan x="1640" y="609.5">(OCR)</tspan></text></g>
 <g class="node" id="readable" data-label="Readable?" data-shape="diamond"><polygon points="1950,549.5 2079.5,600 1950,650.5 1820.5,600" class="lm-shape"/><polygon points="1950,549.5 2079.5,600 1950,650.5 1820.5,600" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1950" y="600">Readable?</tspan></text></g>
-<g class="node" id="human" data-label="Human decoder&#10;(reads doctors'&#10;handwriting)" data-shape="box"><rect x="1825" y="329.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="1825" y="329.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1950" y="361">Human decoder</tspan><tspan x="1950" y="380">(reads doctors'</tspan><tspan x="1950" y="399">handwriting)</tspan></text></g>
-<g class="node" id="letter_sorter" data-label="Letter sorter&#10;(30,000 an hour)" data-shape="queue"><path d="M2151,549.5 H2369 A16,50.5 0 0 1 2369,650.5 H2151 A16,50.5 0 0 1 2151,549.5 Z" class="lm-shape"/><path d="M2151,549.5 H2369 A16,50.5 0 0 1 2369,650.5 H2151 A16,50.5 0 0 1 2151,549.5 Z" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><path d="M2369,549.5 A16,50.5 0 0 0 2369,650.5" class="lm-shape-line"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="2252" y="590.5">Letter sorter</tspan><tspan x="2252" y="609.5">(30,000 an hour)</tspan></text></g>
-<g class="node" id="scan" data-label="Parcel scanner" data-shape="box"><rect x="1125" y="859.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="1125" y="859.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1250" y="910">Parcel scanner</tspan></text></g>
+<g class="node" id="human" data-label="Human decoder&#10;(reads doctors'&#10;handwriting)" data-shape="box"><rect x="1850" y="329.5" width="200" height="101" rx="16" class="lm-shape"/><rect x="1850" y="329.5" width="200" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1950" y="361">Human decoder</tspan><tspan x="1950" y="380">(reads doctors'</tspan><tspan x="1950" y="399">handwriting)</tspan></text></g>
+<g class="node" id="letter_sorter" data-label="Letter sorter&#10;(30,000 an hour)" data-shape="queue"><path d="M2166,549.5 H2354 A16,50.5 0 0 1 2354,650.5 H2166 A16,50.5 0 0 1 2166,549.5 Z" class="lm-shape"/><path d="M2166,549.5 H2354 A16,50.5 0 0 1 2354,650.5 H2166 A16,50.5 0 0 1 2166,549.5 Z" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><path d="M2354,549.5 A16,50.5 0 0 0 2354,650.5" class="lm-shape-line"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="2252" y="590.5">Letter sorter</tspan><tspan x="2252" y="609.5">(30,000 an hour)</tspan></text></g>
+<g class="node" id="scan" data-label="Parcel scanner" data-shape="box"><rect x="1160" y="859.5" width="180" height="101" rx="16" class="lm-shape"/><rect x="1160" y="859.5" width="180" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1250" y="910">Parcel scanner</tspan></text></g>
 <g class="node" id="fits" data-label="Fits the&#10;conveyor?" data-shape="diamond"><polygon points="1640,859.5 1769.5,910 1640,960.5 1510.5,910" class="lm-shape"/><polygon points="1640,859.5 1769.5,910 1640,960.5 1510.5,910" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1640" y="900.5">Fits the</tspan><tspan x="1640" y="919.5">conveyor?</tspan></text></g>
-<g class="node" id="forklift" data-label="Forklift&#10;(driven by Gerald)" data-shape="box"><rect x="1515" y="1079.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="1515" y="1079.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1640" y="1120.5">Forklift</tspan><tspan x="1640" y="1139.5">(driven by Gerald)</tspan></text></g>
-<g class="node" id="parcel_sorter" data-label="Parcel sorter" data-shape="queue"><path d="M2151,859.5 H2369 A16,50.5 0 0 1 2369,960.5 H2151 A16,50.5 0 0 1 2151,859.5 Z" class="lm-shape"/><path d="M2151,859.5 H2369 A16,50.5 0 0 1 2369,960.5 H2151 A16,50.5 0 0 1 2151,859.5 Z" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><path d="M2369,859.5 A16,50.5 0 0 0 2369,960.5" class="lm-shape-line"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="2252" y="910">Parcel sorter</tspan></text></g>
-<g class="node" id="planner" data-label="Route planner" data-shape="box"><rect x="2615" y="549.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="2615" y="549.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="2740" y="600">Route planner</tspan></text></g>
-<g class="node" id="postie" data-label="Postie on a bike" data-shape="box"><rect x="2925" y="329.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="2925" y="329.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="3050" y="380">Postie on a bike</tspan></text></g>
-<g class="node" id="van" data-label="Delivery van" data-shape="box"><rect x="2925" y="549.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="2925" y="549.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="3050" y="600">Delivery van</tspan></text></g>
-<g class="node" id="express" data-label="Express hub&#10;(the fast van)" data-shape="box"><rect x="2615" y="1079.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="2615" y="1079.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="2740" y="1120.5">Express hub</tspan><tspan x="2740" y="1139.5">(the fast van)</tspan></text></g>
-<g class="node" id="returns" data-label="Returns desk" data-shape="box"><rect x="2615" y="1469.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="2615" y="1469.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="2740" y="1520">Returns desk</tspan></text></g>
+<g class="node" id="forklift" data-label="Forklift&#10;(driven by Gerald)" data-shape="box"><rect x="1520" y="1079.5" width="240" height="101" rx="16" class="lm-shape"/><rect x="1520" y="1079.5" width="240" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1640" y="1120.5">Forklift</tspan><tspan x="1640" y="1139.5">(driven by Gerald)</tspan></text></g>
+<g class="node" id="parcel_sorter" data-label="Parcel sorter" data-shape="queue"><path d="M2176,859.5 H2344 A16,50.5 0 0 1 2344,960.5 H2176 A16,50.5 0 0 1 2176,859.5 Z" class="lm-shape"/><path d="M2176,859.5 H2344 A16,50.5 0 0 1 2344,960.5 H2176 A16,50.5 0 0 1 2176,859.5 Z" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><path d="M2344,859.5 A16,50.5 0 0 0 2344,960.5" class="lm-shape-line"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="2252" y="910">Parcel sorter</tspan></text></g>
+<g class="node" id="planner" data-label="Route planner" data-shape="box"><rect x="2660" y="549.5" width="160" height="101" rx="16" class="lm-shape"/><rect x="2660" y="549.5" width="160" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="2740" y="600">Route planner</tspan></text></g>
+<g class="node" id="postie" data-label="Postie on a bike" data-shape="box"><rect x="2950" y="329.5" width="200" height="101" rx="16" class="lm-shape"/><rect x="2950" y="329.5" width="200" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="3050" y="380">Postie on a bike</tspan></text></g>
+<g class="node" id="van" data-label="Delivery van" data-shape="box"><rect x="2970" y="549.5" width="160" height="101" rx="16" class="lm-shape"/><rect x="2970" y="549.5" width="160" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="3050" y="600">Delivery van</tspan></text></g>
+<g class="node" id="express" data-label="Express hub&#10;(the fast van)" data-shape="box"><rect x="2640" y="1079.5" width="200" height="101" rx="16" class="lm-shape"/><rect x="2640" y="1079.5" width="200" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="2740" y="1120.5">Express hub</tspan><tspan x="2740" y="1139.5">(the fast van)</tspan></text></g>
+<g class="node" id="returns" data-label="Returns desk" data-shape="box"><rect x="2650" y="1469.5" width="180" height="101" rx="16" class="lm-shape"/><rect x="2650" y="1469.5" width="180" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="2740" y="1520">Returns desk</tspan></text></g>
 <g class="node" id="home" data-label="Anyone&#10;home?" data-shape="diamond"><polygon points="3490,549.5 3619.5,600 3490,650.5 3360.5,600" class="lm-shape"/><polygon points="3490,549.5 3619.5,600 3490,650.5 3360.5,600" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="3490" y="590.5">Anyone</tspan><tspan x="3490" y="609.5">home?</tspan></text></g>
 <g class="node" id="next_door" data-label="Neighbour&#10;home?" data-shape="diamond"><polygon points="3490,859.5 3619.5,910 3490,960.5 3360.5,910" class="lm-shape"/><polygon points="3490,859.5 3619.5,910 3490,960.5 3360.5,910" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="3490" y="900.5">Neighbour</tspan><tspan x="3490" y="919.5">home?</tspan></text></g>
-<g class="node" id="locker" data-label="Pickup point&#10;(open 7 days)" data-shape="box"><rect x="3365" y="1079.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="3365" y="1079.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="3490" y="1120.5">Pickup point</tspan><tspan x="3490" y="1139.5">(open 7 days)</tspan></text></g>
+<g class="node" id="locker" data-label="Pickup point&#10;(open 7 days)" data-shape="box"><rect x="3410" y="1079.5" width="160" height="101" rx="16" class="lm-shape"/><rect x="3410" y="1079.5" width="160" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="3490" y="1120.5">Pickup point</tspan><tspan x="3490" y="1139.5">(open 7 days)</tspan></text></g>
 <g class="node" id="collected" data-label="Collected&#10;in 7 days?" data-shape="diamond"><polygon points="3490,1299.5 3619.5,1350 3490,1400.5 3360.5,1350" class="lm-shape"/><polygon points="3490,1299.5 3619.5,1350 3490,1400.5 3360.5,1350" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="3490" y="1340.5">Collected</tspan><tspan x="3490" y="1359.5">in 7 days?</tspan></text></g>
-<g class="node" id="recipient" data-label="Recipient's&#10;front door" data-shape="box"><rect x="3765" y="549.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="3765" y="549.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="3890" y="590.5">Recipient's</tspan><tspan x="3890" y="609.5">front door</tspan></text></g>
-<g class="node" id="letterbox" data-label="Letterbox" data-shape="box"><rect x="3365" y="329.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="3365" y="329.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="3490" y="380">Letterbox</tspan></text></g>
-<g class="node" id="neighbour" data-label="Nosy neighbour&#10;(signs for everything)" data-shape="box"><rect x="3765" y="859.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="3765" y="859.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="3890" y="900.5">Nosy neighbour</tspan><tspan x="3890" y="919.5">(signs for everything)</tspan></text></g>
-<g class="node" id="dead_letters" data-label="Dead letter office&#10;(opens everything)" data-shape="box"><rect x="2055" y="1369.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="2055" y="1369.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="2180" y="1410.5">Dead letter office</tspan><tspan x="2180" y="1429.5">(opens everything)</tspan></text></g>
-<g class="node" id="stamps" data-label="Stamp printer" data-shape="box"><rect x="335" y="-470.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="335" y="-470.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="460" y="-420">Stamp printer</tspan></text></g>
-<g class="node" id="bags" data-label="Mailbag store&#10;(mostly holes)" data-shape="queue"><path d="M661,-470.5 H879 A16,50.5 0 0 1 879,-369.5 H661 A16,50.5 0 0 1 661,-470.5 Z" class="lm-shape"/><path d="M661,-470.5 H879 A16,50.5 0 0 1 879,-369.5 H661 A16,50.5 0 0 1 661,-470.5 Z" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><path d="M879,-470.5 A16,50.5 0 0 0 879,-369.5" class="lm-shape-line"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="762" y="-429.5">Mailbag store</tspan><tspan x="762" y="-410.5">(mostly holes)</tspan></text></g>
-<g class="node" id="tracking_db" data-label="Tracking database" data-shape="cylinder"><path d="M1825,-456.5 A125,14 0 0 1 2075,-456.5 V-383.5 A125,14 0 0 1 1825,-383.5 Z" class="lm-shape"/><path d="M1825,-456.5 A125,14 0 0 1 2075,-456.5 V-383.5 A125,14 0 0 1 1825,-383.5 Z" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><path d="M1825,-456.5 A125,14 0 0 0 2075,-456.5" class="lm-shape-line"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1950" y="-413">Tracking database</tspan></text></g>
-<g class="node" id="app" data-label="Tracking app&#10;(&quot;out for delivery&quot;)" data-shape="box"><rect x="2135" y="-470.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="2135" y="-470.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="2260" y="-429.5">Tracking app</tspan><tspan x="2260" y="-410.5">(&quot;out for delivery&quot;)</tspan></text></g>
-<g class="node" id="complaints" data-label="Complaints desk" data-shape="queue"><path d="M3431,-470.5 H3649 A16,50.5 0 0 1 3649,-369.5 H3431 A16,50.5 0 0 1 3431,-470.5 Z" class="lm-shape"/><path d="M3431,-470.5 H3649 A16,50.5 0 0 1 3649,-369.5 H3431 A16,50.5 0 0 1 3431,-470.5 Z" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><path d="M3649,-470.5 A16,50.5 0 0 0 3649,-369.5" class="lm-shape-line"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="3532" y="-420">Complaints desk</tspan></text></g>
-<g class="node" id="apology" data-label="Apology writer&#10;(fountain pen)" data-shape="box"><rect x="3725" y="-470.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="3725" y="-470.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="3850" y="-429.5">Apology writer</tspan><tspan x="3850" y="-410.5">(fountain pen)</tspan></text></g>
-<g class="node" id="platform" data-label="Platform 9" data-shape="queue"><path d="M1141,1979.5 H1359 A16,50.5 0 0 1 1359,2080.5 H1141 A16,50.5 0 0 1 1141,1979.5 Z" class="lm-shape"/><path d="M1141,1979.5 H1359 A16,50.5 0 0 1 1359,2080.5 H1141 A16,50.5 0 0 1 1141,1979.5 Z" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><path d="M1359,1979.5 A16,50.5 0 0 0 1359,2080.5" class="lm-shape-line"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1242" y="2030">Platform 9</tspan></text></g>
-<g class="node" id="train" data-label="Night train&#10;(leaves 23:40)" data-shape="box"><rect x="1125" y="2319.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="1125" y="2319.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1250" y="2360.5">Night train</tspan><tspan x="1250" y="2379.5">(leaves 23:40)</tspan></text></g>
-<g class="node" id="north" data-label="Northern sorting centre" data-shape="box"><rect x="335" y="1979.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="335" y="1979.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="460" y="2030">Northern sorting centre</tspan></text></g>
-<g class="node" id="south" data-label="Southern sorting centre" data-shape="box"><rect x="335" y="2319.5" width="250" height="101" rx="16" class="lm-shape"/><rect x="335" y="2319.5" width="250" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="460" y="2370">Southern sorting centre</tspan></text></g>
+<g class="node" id="recipient" data-label="Recipient's&#10;front door" data-shape="box"><rect x="3810" y="549.5" width="160" height="101" rx="16" class="lm-shape"/><rect x="3810" y="549.5" width="160" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="3890" y="590.5">Recipient's</tspan><tspan x="3890" y="609.5">front door</tspan></text></g>
+<g class="node" id="letterbox" data-label="Letterbox" data-shape="box"><rect x="3420" y="329.5" width="140" height="101" rx="16" class="lm-shape"/><rect x="3420" y="329.5" width="140" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="3490" y="380">Letterbox</tspan></text></g>
+<g class="node" id="neighbour" data-label="Nosy neighbour&#10;(signs for everything)" data-shape="box"><rect x="3770" y="859.5" width="240" height="101" rx="16" class="lm-shape"/><rect x="3770" y="859.5" width="240" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="3890" y="900.5">Nosy neighbour</tspan><tspan x="3890" y="919.5">(signs for everything)</tspan></text></g>
+<g class="node" id="dead_letters" data-label="Dead letter office&#10;(opens everything)" data-shape="box"><rect x="2060" y="1369.5" width="240" height="101" rx="16" class="lm-shape"/><rect x="2060" y="1369.5" width="240" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="2180" y="1410.5">Dead letter office</tspan><tspan x="2180" y="1429.5">(opens everything)</tspan></text></g>
+<g class="node" id="stamps" data-label="Stamp printer" data-shape="box"><rect x="380" y="-470.5" width="160" height="101" rx="16" class="lm-shape"/><rect x="380" y="-470.5" width="160" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="460" y="-420">Stamp printer</tspan></text></g>
+<g class="node" id="bags" data-label="Mailbag store&#10;(mostly holes)" data-shape="queue"><path d="M686,-470.5 H854 A16,50.5 0 0 1 854,-369.5 H686 A16,50.5 0 0 1 686,-470.5 Z" class="lm-shape"/><path d="M686,-470.5 H854 A16,50.5 0 0 1 854,-369.5 H686 A16,50.5 0 0 1 686,-470.5 Z" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><path d="M854,-470.5 A16,50.5 0 0 0 854,-369.5" class="lm-shape-line"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="762" y="-429.5">Mailbag store</tspan><tspan x="762" y="-410.5">(mostly holes)</tspan></text></g>
+<g class="node" id="tracking_db" data-label="Tracking database" data-shape="cylinder"><path d="M1850,-456.5 A100,14 0 0 1 2050,-456.5 V-383.5 A100,14 0 0 1 1850,-383.5 Z" class="lm-shape"/><path d="M1850,-456.5 A100,14 0 0 1 2050,-456.5 V-383.5 A100,14 0 0 1 1850,-383.5 Z" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><path d="M1850,-456.5 A100,14 0 0 0 2050,-456.5" class="lm-shape-line"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1950" y="-413">Tracking database</tspan></text></g>
+<g class="node" id="app" data-label="Tracking app&#10;(&quot;out for delivery&quot;)" data-shape="box"><rect x="2150" y="-470.5" width="220" height="101" rx="16" class="lm-shape"/><rect x="2150" y="-470.5" width="220" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="2260" y="-429.5">Tracking app</tspan><tspan x="2260" y="-410.5">(&quot;out for delivery&quot;)</tspan></text></g>
+<g class="node" id="complaints" data-label="Complaints desk" data-shape="queue"><path d="M3446,-470.5 H3634 A16,50.5 0 0 1 3634,-369.5 H3446 A16,50.5 0 0 1 3446,-470.5 Z" class="lm-shape"/><path d="M3446,-470.5 H3634 A16,50.5 0 0 1 3634,-369.5 H3446 A16,50.5 0 0 1 3446,-470.5 Z" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><path d="M3634,-470.5 A16,50.5 0 0 0 3634,-369.5" class="lm-shape-line"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="3532" y="-420">Complaints desk</tspan></text></g>
+<g class="node" id="apology" data-label="Apology writer&#10;(fountain pen)" data-shape="box"><rect x="3760" y="-470.5" width="180" height="101" rx="16" class="lm-shape"/><rect x="3760" y="-470.5" width="180" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="3850" y="-429.5">Apology writer</tspan><tspan x="3850" y="-410.5">(fountain pen)</tspan></text></g>
+<g class="node" id="platform" data-label="Platform 9" data-shape="queue"><path d="M1176,1979.5 H1324 A16,50.5 0 0 1 1324,2080.5 H1176 A16,50.5 0 0 1 1176,1979.5 Z" class="lm-shape"/><path d="M1176,1979.5 H1324 A16,50.5 0 0 1 1324,2080.5 H1176 A16,50.5 0 0 1 1176,1979.5 Z" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><path d="M1324,1979.5 A16,50.5 0 0 0 1324,2080.5" class="lm-shape-line"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1242" y="2030">Platform 9</tspan></text></g>
+<g class="node" id="train" data-label="Night train&#10;(leaves 23:40)" data-shape="box"><rect x="1160" y="2319.5" width="180" height="101" rx="16" class="lm-shape"/><rect x="1160" y="2319.5" width="180" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1250" y="2360.5">Night train</tspan><tspan x="1250" y="2379.5">(leaves 23:40)</tspan></text></g>
+<g class="node" id="north" data-label="Northern sorting centre" data-shape="box"><rect x="330" y="1979.5" width="260" height="101" rx="16" class="lm-shape"/><rect x="330" y="1979.5" width="260" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="460" y="2030">Northern sorting centre</tspan></text></g>
+<g class="node" id="south" data-label="Southern sorting centre" data-shape="box"><rect x="330" y="2319.5" width="260" height="101" rx="16" class="lm-shape"/><rect x="330" y="2319.5" width="260" height="101" rx="16" class="lm-sheen" fill="url(#lm-sheen-minimal-45)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="460" y="2370">Southern sorting centre</tspan></text></g>
 <g class="note" id="note_postbox" data-label="Emptied twice a day,&#10;or once if it is raining."><rect x="356.5" y="-72" width="207" height="58" rx="10" class="lm-note-box"/><text font-size="13" class="lm-note-text" dominant-baseline="central"><tspan x="368.5" y="-51.5">Emptied twice a day,</tspan><tspan x="368.5" y="-34.5">or once if it is raining.</tspan></text></g>
 <g class="note" id="note_human" data-label="About 1 in 200 letters needs a human.&#10;Most of them are birthday cards."><rect x="1803" y="88" width="294" height="58" rx="10" class="lm-note-box"/><text font-size="13" class="lm-note-text" dominant-baseline="central"><tspan x="1815" y="108.5">About 1 in 200 letters needs a human.</tspan><tspan x="1815" y="125.5">Most of them are birthday cards.</tspan></text></g>
 <g class="note" id="note_forklift" data-label="Anything over 31.5 kg.&#10;Gerald has seen things."><rect x="1399" y="1316" width="192" height="58" rx="10" class="lm-note-box"/><text font-size="13" class="lm-note-text" dominant-baseline="central"><tspan x="1411" y="1336.5">Anything over 31.5 kg.</tspan><tspan x="1411" y="1353.5">Gerald has seen things.</tspan></text></g>
 <g class="note" id="note_held" data-label="Unpaid parcels wait 20 days,&#10;then they are sent back."><rect x="656" y="1305" width="228" height="58" rx="10" class="lm-note-box"/><text font-size="13" class="lm-note-text" dominant-baseline="central"><tspan x="668" y="1325.5">Unpaid parcels wait 20 days,</tspan><tspan x="668" y="1342.5">then they are sent back.</tspan></text></g>
-<g class="note" id="note_express" data-label="Express skips the route planner&#10;and the neighbour, and never waits."><rect x="2600.5" y="958" width="279" height="58" rx="10" class="lm-note-box"/><text font-size="13" class="lm-note-text" dominant-baseline="central"><tspan x="2612.5" y="978.5">Express skips the route planner</tspan><tspan x="2612.5" y="995.5">and the neighbour, and never waits.</tspan></text></g>
+<g class="note" id="note_express" data-label="Express skips the route planner&#10;and the neighbour, and never waits."><rect x="2800.5" y="898" width="279" height="58" rx="10" class="lm-note-box"/><text font-size="13" class="lm-note-text" dominant-baseline="central"><tspan x="2812.5" y="918.5">Express skips the route planner</tspan><tspan x="2812.5" y="935.5">and the neighbour, and never waits.</tspan></text></g>
 <g class="note" id="note_returns" data-label="The socks travel home the long way."><rect x="2600.5" y="1349.5" width="279" height="41" rx="10" class="lm-note-box"/><text font-size="13" class="lm-note-text" dominant-baseline="central"><tspan x="2612.5" y="1370">The socks travel home the long way.</tspan></text></g>
 <g class="note" id="note_bank" data-label="Printed addresses:&#10;the OCR never says no."><rect x="1157.5" y="-132" width="185" height="58" rx="10" class="lm-note-box"/><text font-size="13" class="lm-note-text" dominant-baseline="central"><tspan x="1169.5" y="-111.5">Printed addresses:</tspan><tspan x="1169.5" y="-94.5">the OCR never says no.</tspan></text></g>
 <g class="note" id="note_dead" data-label="Anything without a readable address,&#10;from any hall of the sorting centre."><rect x="1686.5" y="1391" width="287" height="58" rx="10" class="lm-note-box"/><text font-size="13" class="lm-note-text" dominant-baseline="central"><tspan x="1698.5" y="1411.5">Anything without a readable address,</tspan><tspan x="1698.5" y="1428.5">from any hall of the sorting centre.</tspan></text></g>
-<g class="lm-edge-label-group"><rect x="1418.1" y="557.5" width="58.3" height="23" rx="11.5" class="lm-edge-label-box"/>
-<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="1447.3" y="569">Letter</tspan></text></g>
+<g class="lm-edge-label-group"><rect x="1414.3" y="557.5" width="58.3" height="23" rx="11.5" class="lm-edge-label-box"/>
+<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="1443.4" y="569">Letter</tspan></text></g>
 <g class="lm-edge-label-group"><rect x="2060.4" y="557.5" width="38.2" height="23" rx="11.5" class="lm-edge-label-box"/>
 <text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="2079.5" y="569">Yes</tspan></text></g>
 <g class="lm-edge-label-group"><rect x="1903.6" y="493.4" width="31.4" height="23" rx="11.5" class="lm-edge-label-box"/>
 <text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="1919.3" y="504.9">No</tspan></text></g>
 <g class="lm-edge-label-group"><rect x="780.5" y="993.6" width="31.4" height="23" rx="11.5" class="lm-edge-label-box"/>
 <text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="796.2" y="1005.1">No</tspan></text></g>
-<g class="lm-edge-label-group"><rect x="543.1" y="1140.5" width="65" height="23" rx="11.5" class="lm-edge-label-box"/>
-<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="575.6" y="1152">Paid up</tspan></text></g>
-<g class="lm-edge-label-group"><rect x="936.8" y="876.5" width="38.2" height="23" rx="11.5" class="lm-edge-label-box"/>
-<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="955.9" y="888">Yes</tspan></text></g>
+<g class="lm-edge-label-group"><rect x="497.5" y="1140.5" width="65" height="23" rx="11.5" class="lm-edge-label-box"/>
+<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="530" y="1152">Paid up</tspan></text></g>
+<g class="lm-edge-label-group"><rect x="945.5" y="876.5" width="38.2" height="23" rx="11.5" class="lm-edge-label-box"/>
+<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="964.6" y="888">Yes</tspan></text></g>
 <g class="lm-edge-label-group"><rect x="1265" y="691.3" width="58.3" height="23" rx="11.5" class="lm-edge-label-box"/>
 <text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="1294.2" y="702.8">Parcel</tspan></text></g>
-<g class="lm-edge-label-group"><rect x="1841.8" y="863" width="38.2" height="23" rx="11.5" class="lm-edge-label-box"/>
-<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="1860.9" y="874.5">Yes</tspan></text></g>
+<g class="lm-edge-label-group"><rect x="1799.2" y="863" width="38.2" height="23" rx="11.5" class="lm-edge-label-box"/>
+<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="1818.3" y="874.5">Yes</tspan></text></g>
 <g class="lm-edge-label-group"><rect x="1664" y="993.6" width="31.4" height="23" rx="11.5" class="lm-edge-label-box"/>
 <text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="1679.7" y="1005.1">No</tspan></text></g>
-<g class="lm-edge-label-group"><rect x="3655" y="553" width="38.2" height="23" rx="11.5" class="lm-edge-label-box"/>
-<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="3674.1" y="564.5">Yes</tspan></text></g>
+<g class="lm-edge-label-group"><rect x="3648" y="553" width="38.2" height="23" rx="11.5" class="lm-edge-label-box"/>
+<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="3667.1" y="564.5">Yes</tspan></text></g>
 <g class="lm-edge-label-group"><rect x="3514" y="691.3" width="31.4" height="23" rx="11.5" class="lm-edge-label-box"/>
 <text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="3529.7" y="702.8">No</tspan></text></g>
-<g class="lm-edge-label-group"><rect x="3655" y="863" width="38.2" height="23" rx="11.5" class="lm-edge-label-box"/>
-<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="3674.1" y="874.5">Yes</tspan></text></g>
+<g class="lm-edge-label-group"><rect x="3656.9" y="863" width="38.2" height="23" rx="11.5" class="lm-edge-label-box"/>
+<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="3675.9" y="874.5">Yes</tspan></text></g>
 <g class="lm-edge-label-group"><rect x="3514" y="993.6" width="31.4" height="23" rx="11.5" class="lm-edge-label-box"/>
 <text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="3529.7" y="1005.1">No</tspan></text></g>
-<g class="lm-edge-label-group"><rect x="3655" y="1374" width="38.2" height="23" rx="11.5" class="lm-edge-label-box"/>
-<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="3674.1" y="1385.5">Yes</tspan></text></g>
-<g class="lm-edge-label-group"><rect x="3164.9" y="1297.4" width="91.9" height="23" rx="11.5" class="lm-edge-label-box"/>
-<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="3210.8" y="1308.9">Nightly run</tspan></text></g>
-<g class="lm-edge-label-group"><rect x="3298.3" y="1360.5" width="31.4" height="23" rx="11.5" class="lm-edge-label-box"/>
-<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="3314" y="1372">No</tspan></text></g>
-<g class="lm-edge-label-group"><rect x="1650.5" y="1338.8" width="65" height="23" rx="11.5" class="lm-edge-label-box"/>
-<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="1683" y="1350.3">Crushed</tspan></text></g>
-<g class="lm-edge-label-group"><rect x="2190.5" y="1296.1" width="44.9" height="23" rx="11.5" class="lm-edge-label-box"/>
-<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="2212.9" y="1307.6">Lost</tspan></text></g>
-<g class="lm-edge-label-group"><rect x="2439.8" y="1386.5" width="105.4" height="23" rx="11.5" class="lm-edge-label-box"/>
-<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="2492.5" y="1398">Address found</tspan></text></g>
+<g class="lm-edge-label-group"><rect x="3656.9" y="1374" width="38.2" height="23" rx="11.5" class="lm-edge-label-box"/>
+<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="3675.9" y="1385.5">Yes</tspan></text></g>
+<g class="lm-edge-label-group"><rect x="3209.3" y="1096.5" width="91.9" height="23" rx="11.5" class="lm-edge-label-box"/>
+<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="3255.2" y="1108">Nightly run</tspan></text></g>
+<g class="lm-edge-label-group"><rect x="3121.8" y="1360.5" width="31.4" height="23" rx="11.5" class="lm-edge-label-box"/>
+<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="3137.6" y="1372">No</tspan></text></g>
+<g class="lm-edge-label-group"><rect x="1650.5" y="1253.9" width="65" height="23" rx="11.5" class="lm-edge-label-box"/>
+<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="1683" y="1265.4">Crushed</tspan></text></g>
+<g class="lm-edge-label-group"><rect x="2124.6" y="1259" width="44.9" height="23" rx="11.5" class="lm-edge-label-box"/>
+<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="2147.1" y="1270.5">Lost</tspan></text></g>
+<g class="lm-edge-label-group"><rect x="2352.3" y="1386.5" width="105.4" height="23" rx="11.5" class="lm-edge-label-box"/>
+<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="2405" y="1398">Address found</tspan></text></g>
 <g class="lm-edge-label-group"><rect x="764.1" y="38" width="105.4" height="23" rx="11.5" class="lm-edge-label-box"/>
 <text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="816.8" y="49.5">Counter scans</tspan></text></g>
-<g class="lm-edge-label-group"><rect x="1995.9" y="228" width="98.6" height="23" rx="11.5" class="lm-edge-label-box"/>
-<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="2045.2" y="239.5">Sorter scans</tspan></text></g>
-<g class="lm-edge-label-group"><rect x="2780" y="258" width="78.5" height="23" rx="11.5" class="lm-edge-label-box"/>
-<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="2819.3" y="269.5">Van scans</tspan></text></g>
-<g class="lm-edge-label-group"><rect x="678.9" y="-321" width="58.3" height="23" rx="11.5" class="lm-edge-label-box"/>
-<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="708.1" y="-309.5">Stamps</tspan></text></g>
-<g class="lm-edge-label-group"><rect x="960.4" y="-453.5" width="71.8" height="23" rx="11.5" class="lm-edge-label-box"/>
-<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="996.3" y="-442">Mailbags</tspan></text></g>
+<g class="lm-edge-label-group"><rect x="2000.9" y="228" width="98.6" height="23" rx="11.5" class="lm-edge-label-box"/>
+<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="2050.2" y="239.5">Sorter scans</tspan></text></g>
+<g class="lm-edge-label-group"><rect x="2780" y="171.8" width="78.5" height="23" rx="11.5" class="lm-edge-label-box"/>
+<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="2819.3" y="183.3">Van scans</tspan></text></g>
+<g class="lm-edge-label-group"><rect x="673.9" y="-321" width="58.3" height="23" rx="11.5" class="lm-edge-label-box"/>
+<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="703.1" y="-309.5">Stamps</tspan></text></g>
+<g class="lm-edge-label-group"><rect x="954.1" y="-453.5" width="71.8" height="23" rx="11.5" class="lm-edge-label-box"/>
+<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="990" y="-442">Mailbags</tspan></text></g>
 <g class="lm-edge-label-group"><rect x="3550.5" y="258" width="98.6" height="23" rx="11.5" class="lm-edge-label-box"/>
 <text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="3599.8" y="269.5">Where is it?</tspan></text></g>
 <g class="lm-edge-label-group"><rect x="3860.5" y="-301.1" width="85.2" height="23" rx="11.5" class="lm-edge-label-box"/>
 <text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="3903.1" y="-289.6">Sorry note</tspan></text></g>
-<g class="lm-edge-label-group"><rect x="3197.2" y="-409.5" width="98.6" height="23" rx="11.5" class="lm-edge-label-box"/>
-<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="3246.5" y="-398">A stern word</tspan></text></g>
+<g class="lm-edge-label-group"><rect x="3208.4" y="-409.5" width="98.6" height="23" rx="11.5" class="lm-edge-label-box"/>
+<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="3257.8" y="-398">A stern word</tspan></text></g>
 <g class="legend"><rect x="-160" y="2570.5" width="270.8" height="422" rx="12" class="lm-legend-box"/><text x="-142" y="2592.5" font-size="12" class="lm-legend-title" dominant-baseline="central">LINES</text><g class="legend-row" data-line="A"><line x1="-138" y1="2620.5" x2="-86" y2="2620.5" stroke="#1565c0" stroke-width="9" stroke-linecap="round"/><polygon points="-107,2620.5 -117,2617.8 -117,2623.2" fill="#ffffff"/><text x="-68" y="2620.5" font-size="14" class="lm-legend-text" dominant-baseline="central">Letter</text></g><g class="legend-row" data-line="B"><line x1="-138" y1="2648.5" x2="-86" y2="2648.5" stroke="#00838f" stroke-width="9" stroke-linecap="round"/><polygon points="-107,2648.5 -117,2645.8 -117,2651.2" fill="#ffffff"/><text x="-68" y="2648.5" font-size="14" class="lm-legend-text" dominant-baseline="central">Registered letter</text></g><g class="legend-row" data-line="G"><line x1="-138" y1="2676.5" x2="-86" y2="2676.5" stroke="#2e7d32" stroke-width="9" stroke-linecap="round"/><polygon points="-107,2676.5 -117,2673.8 -117,2679.2" fill="#ffffff"/><text x="-68" y="2676.5" font-size="14" class="lm-legend-text" dominant-baseline="central">Bulk mail</text></g><g class="legend-row" data-line="C"><line x1="-138" y1="2704.5" x2="-86" y2="2704.5" stroke="#ef6c00" stroke-width="9" stroke-linecap="round"/><polygon points="-107,2704.5 -117,2701.8 -117,2707.2" fill="#ffffff"/><text x="-68" y="2704.5" font-size="14" class="lm-legend-text" dominant-baseline="central">Parcel</text></g><g class="legend-row" data-line="H"><line x1="-138" y1="2732.5" x2="-86" y2="2732.5" stroke="#ad1457" stroke-width="9" stroke-linecap="round"/><polygon points="-107,2732.5 -117,2729.8 -117,2735.2" fill="#ffffff"/><text x="-68" y="2732.5" font-size="14" class="lm-legend-text" dominant-baseline="central">Locker drop-off</text></g><g class="legend-row" data-line="D"><line x1="-138" y1="2760.5" x2="-86" y2="2760.5" stroke="#6a1b9a" stroke-width="9" stroke-linecap="round"/><polygon points="-107,2760.5 -117,2757.8 -117,2763.2" fill="#ffffff"/><text x="-68" y="2760.5" font-size="14" class="lm-legend-text" dominant-baseline="central">International parcel</text></g><g class="legend-row" data-line="E"><line x1="-138" y1="2788.5" x2="-86" y2="2788.5" stroke="#c62828" stroke-width="9" stroke-linecap="round"/><polygon points="-107,2788.5 -117,2785.8 -117,2791.2" fill="#ffffff"/><text x="-68" y="2788.5" font-size="14" class="lm-legend-text" dominant-baseline="central">Express</text></g><g class="legend-row" data-line="F"><line x1="-138" y1="2816.5" x2="-86" y2="2816.5" stroke="#5d4037" stroke-width="9" stroke-linecap="round"/><polygon points="-107,2816.5 -117,2813.8 -117,2819.2" fill="#ffffff"/><text x="-68" y="2816.5" font-size="14" class="lm-legend-text" dominant-baseline="central">Return to sender</text></g><g class="legend-row" data-line="L"><line x1="-138" y1="2844.5" x2="-86" y2="2844.5" stroke="#78909c" stroke-width="9" stroke-linecap="round"/><polygon points="-107,2844.5 -117,2841.8 -117,2847.2" fill="#ffffff"/><text x="-68" y="2844.5" font-size="14" class="lm-legend-text" dominant-baseline="central">Lost item</text></g><g class="legend-row" data-line="N"><line x1="-138" y1="2872.5" x2="-86" y2="2872.5" stroke="#29b6f6" stroke-width="9" stroke-linecap="round"/><polygon points="-107,2872.5 -117,2869.8 -117,2875.2" fill="rgba(0,0,0,0.6)"/><text x="-68" y="2872.5" font-size="14" class="lm-legend-text" dominant-baseline="central">Mail train</text></g><g class="legend-row" data-line="T"><line x1="-138" y1="2900.5" x2="-86" y2="2900.5" stroke="#fdd835" stroke-width="9" stroke-linecap="round"/><polygon points="-107,2900.5 -117,2897.8 -117,2903.2" fill="rgba(0,0,0,0.6)"/><text x="-68" y="2900.5" font-size="14" class="lm-legend-text" dominant-baseline="central">Tracking data</text></g><g class="legend-row" data-line="S"><line x1="-138" y1="2928.5" x2="-86" y2="2928.5" stroke="#212121" stroke-width="9" stroke-linecap="round"/><polygon points="-107,2928.5 -117,2925.8 -117,2931.2" fill="#ffffff"/><text x="-68" y="2928.5" font-size="14" class="lm-legend-text" dominant-baseline="central">Supplies</text></g><g class="legend-row" data-line="Q"><line x1="-138" y1="2956.5" x2="-86" y2="2956.5" stroke="#f06292" stroke-width="9" stroke-linecap="round"/><polygon points="-107,2956.5 -117,2953.8 -117,2959.2" fill="#ffffff"/><text x="-68" y="2956.5" font-size="14" class="lm-legend-text" dominant-baseline="central">Complaints</text></g></g>
 </svg>

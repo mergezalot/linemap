@@ -63,6 +63,7 @@ digraph example {
   same subgraph. A node belongs to the deepest cluster it is mentioned in.
 - An edge may be written several times; its lines are merged.
 - Shapes: `box` (default), `diamond`, `person`, `cylinder`, `queue`, `note`.
+- A box or note without `width` or `height` fits its text (persons, and boxes with `through=true`, keep their size).
 - `through=true` on a box, queue or cylinder joins the lines inside it, so they can merge,
   split and cross there. A line that only arrives or only leaves ends in a bar.
 - Attributes. Graph: `label`, `theme`, `legend`/`legendpos` (where the legend goes). Node:

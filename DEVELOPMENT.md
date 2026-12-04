@@ -45,6 +45,9 @@ once, then `pnpm test:studio`.
 
 ![The linemap pipeline](docs/pipeline.svg)
 
+- **Sizes.** A box without `width`/`height` fits its label, measured by an estimate (no font
+  engine), at least a minimum, as wide and high as its widest bundle needs, and with room
+  beside the text for its link and note badges.
 - **Stages.** Load, place, route, bundle, inside, render. Each adds to one model and none moves
   what an earlier one placed, so hiding lines or switching themes reruns cheaply.
 - **One connector per bundle.** The router sees one connection per node pair; `bundle.mjs`
