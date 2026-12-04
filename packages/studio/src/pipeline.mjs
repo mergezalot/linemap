@@ -53,7 +53,7 @@ export function createPipeline({ onResult }) {
     last = { base, key, model };
     const used = theme ?? model.theme ?? DEFAULT_THEME;
     paintLines(base.model.lines, THEMES[used]); // the legend and search show the base model's lines
-    return { ok: true, model, base: base.model, theme: used, svg: render(model, { legend: false, theme: used, noteIcons: true }), ms: performance.now() - t0 };
+    return { ok: true, model, base: base.model, theme: used, svg: render(model, { legend: false, theme: used, noteIcons: true, linkIcons: true }), ms: performance.now() - t0 };
   }
 
   // Runs now, or after the run in flight; requests made meanwhile collapse into the latest one

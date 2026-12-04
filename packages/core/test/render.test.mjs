@@ -148,6 +148,53 @@ test('notes: hide lays the map out without them; noteIcons puts badges on their 
   assert.throws(() => layout(parseFlow(dot), { notes: 'icon' }), /layout: notes must be show or hide, not "icon"/);
 });
 
+test('linkIcons puts a link badge on each node with a URL, outermost, its note badge beside it', () => {
+  const dot = `digraph t { subgraph lines { A }
+    a [URL="https://example.com/a?x=1&y=2"]; b; c [URL="https://example.com/c"]
+    d [shape=diamond, href="https://example.com/d"]; p [shape=person, URL="https://example.com/p"]
+    a -> b -> c -> d -> p [lines=A]
+    n1 [shape=note, label="On a"]; n1 -> a
+    n2 [shape=note, label="On b"]; n2 -> b
+    n3 [shape=note, label="On d"]; n3 -> d
+    n4 [shape=note, label="On p"]; n4 -> p
+  }`;
+  const model = layout(parseFlow(dot), { notes: 'hide' });
+  const plain = render(model, { noteIcons: true });
+  const svg = render(model, { noteIcons: true, linkIcons: true });
+  assertWellFormed(svg);
+  assert.doesNotMatch(plain, /lm-link-icon/);
+  assert.doesNotMatch(render(model, { linkIcons: false }), /lm-link-icon/);
+  const icons = new Map([...svg.matchAll(/<g class="lm-link-icon" data-node="([^"]+)"><a href="([^"]+)" target="_blank" rel="noopener"><rect x="([\d.-]+)" y="([\d.-]+)" width="22"/g)]
+    .map(([, id, href, x, y]) => [id, { href, x0: +x, y0: +y, x1: +x + 22, y1: +y + 22 }]));
+  assert.deepEqual([...icons.keys()].sort(), ['a', 'c', 'd', 'p']);
+  assert.equal(icons.get('a').href, 'https://example.com/a?x=1&amp;y=2');
+  const notes = new Map(badgesOf(svg).map((b) => [b.id, b]));
+  const notesBefore = new Map(badgesOf(plain).map((b) => [b.id, b]));
+  const near = (v, w) => Math.abs(v - w) < 0.11;
+  const centre = (r) => [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2];
+  for (const id of ['a', 'c', 'd', 'p']) {
+    const n = model.items.get(id), [cx, cy] = centre(icons.get(id));
+    // the link badge takes the note badge's spot: a box's top right corner, a diamond's upper right
+    // side, a person's chest
+    const spot = { diamond: [n.x + n.w / 4, n.y - n.h / 4], person: [n.x + n.w * 0.2, n.y + n.h * 0.25] }[n.shape] ?? [n.x + n.w / 2 - 18, n.y - n.h / 2 + 18];
+    assert.ok(near(cx, spot[0]) && near(cy, spot[1]), `link badge on ${id} (${n.shape}) at the outermost spot`);
+    const note = notes.get(id);
+    if (!note) continue;
+    // its note badge beside it, to the left, on the same row, 7 px apart
+    assert.ok(near(note.y0, icons.get(id).y0) && near(note.x1 + 7, icons.get(id).x0), `note badge on ${id} left of its link badge (${JSON.stringify([note, icons.get(id)])})`);
+    assert.ok(!overlap(note, icons.get(id)), `the badges on ${id} do not overlap`);
+  }
+  // a note badge on a node without a link stays where it was
+  assert.deepEqual(notes.get('b'), notesBefore.get('b'));
+  // an open note leaves the link badge in sight
+  const full = /<g class="note lm-note-folded[^>]*data-attach="a"[^]*?<g class="lm-note-full">[^]*?<rect x="([\d.-]+)" y="([\d.-]+)" width="([\d.-]+)" height="([\d.-]+)"/.exec(svg).slice(1).map(Number);
+  assert.ok(!overlap({ x0: full[0], y0: full[1], x1: full[0] + full[2], y1: full[1] + full[3] }, icons.get('a')), 'the note on a opens clear of its link badge');
+  assert.match(svg, /\.lm-link-icon\{opacity:\.55/);
+  // the badges are not laid out: the map is drawn exactly as without them
+  const strip = (x) => x.replace(/<style>[^]*?<\/style>/, '').replace(/\n<g class="lm-link-icon"[^]*?<\/a><\/g>/g, '').replace(/\n<g class="note lm-note-folded[^]*?<\/g><\/g>/g, '');
+  assert.equal(strip(svg), strip(plain));
+});
+
 test('noteIcons: a note with no node has its badge in the top right corner of the map', () => {
   const dot = `digraph t { subgraph lines { A }
     a -> b [lines=A]

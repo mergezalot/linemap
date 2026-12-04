@@ -7,15 +7,27 @@
 //   a person: on the right of its chest
 //   no node: inside the top right corner of its container, or of the map
 
+// A node with a link (render's `linkIcons`) has its link badge in that spot, outermost; a note
+// badge on it then goes beside it, to its left, the same INSET apart.
+
 export const BADGE = 22;  // the badge's width and height
 const INSET = 7;          // between the badge and the corner it sits in
 
+// the spot on a node: n laid out
+export function nodeBadgeAt(n) {
+  if (n.shape === 'diamond') return { x: n.x + n.w / 4, y: n.y - n.h / 4 };
+  if (n.shape === 'person') return { x: n.x + n.w * 0.2, y: n.y + n.h * 0.25 };
+  return { x: n.x + n.w / 2 - INSET - BADGE / 2, y: n.y - n.h / 2 + INSET + BADGE / 2 };
+}
+
 // note: a hidden note; model: laid out; groups: render's container rectangles; map: the
-// drawing's extent. Returns the badge's centre.
-export function badgeAt(note, model, groups, map) {
+// drawing's extent; linked: the ids of the nodes with a link badge. Returns the badge's centre.
+export function badgeAt(note, model, groups, map, linked = new Set()) {
   const n = note.attach ? model.items.get(note.attach) : null;
-  if (n?.shape === 'diamond') return { x: n.x + n.w / 4, y: n.y - n.h / 4 };
-  if (n?.shape === 'person') return { x: n.x + n.w * 0.2, y: n.y + n.h * 0.25 };
-  const r = n ? { x1: n.x + n.w / 2, y0: n.y - n.h / 2 } : groups.get(note.group) ?? map;
+  if (n) {
+    const c = nodeBadgeAt(n);
+    return linked.has(n.id) ? { x: c.x - BADGE - INSET, y: c.y } : c;
+  }
+  const r = groups.get(note.group) ?? map;
   return { x: r.x1 - INSET - BADGE / 2, y: r.y0 + INSET + BADGE / 2 };
 }
