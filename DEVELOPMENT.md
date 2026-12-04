@@ -8,6 +8,7 @@ pnpm install       # also bundles MSAGL into packages/core/vendor/
 pnpm example       # redraws examples/*.svg, docs/pipeline.svg and the studio screenshot docs/studio.png
 pnpm export [flow.dot ...] [-o out.svg|out.html] [options]   # linemap export, from the sources
 pnpm studio [dir] [--port n] [--open]   # linemap studio, the page rebuilt when its sources change
+pnpm review [branch] [--open]   # the studio on a branch (fzf picks one), in its worktree beside this one; --clean removes merged ones
 pnpm build         # the studio page, packages/studio/dist/linemap.html, which export fills
 pnpm test          # builds the studio, then core and CLI (node:test): errors, rendering, the committed SVGs, the CLI
 pnpm test:studio   # the studio in headless Chromium (see below)
