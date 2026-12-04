@@ -693,7 +693,7 @@ document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#tb-mor
 matchMedia('(max-width: 860px)').addEventListener('change', () => setMenu(false));
 
 // ---------- empty state ----------
-const EXAMPLES = ['examples/webshop.dot', 'examples/platform.dot', 'examples/postal.dot', 'docs/pipeline.dot'];
+const EXAMPLES = ['examples/webshop.dot', 'examples/platform.dot', 'examples/postal.dot', 'examples/europe.dot', 'docs/pipeline.dot'];
 let examplesChecked = false;
 async function renderEmpty() {
   const flows = source.embedded();

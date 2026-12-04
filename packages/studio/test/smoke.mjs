@@ -18,7 +18,7 @@ const shotsArg = process.argv.indexOf('--shots');
 const shots = shotsArg > 0 ? process.argv[shotsArg + 1] : null;
 if (shots) fs.mkdirSync(shots, { recursive: true });
 
-const EXAMPLES = ['examples/webshop.dot', 'examples/platform.dot', 'examples/postal.dot', 'docs/pipeline.dot'];
+const EXAMPLES = ['examples/webshop.dot', 'examples/platform.dot', 'examples/postal.dot', 'examples/europe.dot', 'docs/pipeline.dot'];
 
 let failures = 0;
 const check = (ok, what) => {

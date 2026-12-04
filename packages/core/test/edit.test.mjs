@@ -311,7 +311,7 @@ test('removeGroup: members and nested containers go to its parent, one indent le
 });
 
 test('every example takes a round of edits and stays valid', () => {
-  for (const f of ['examples/webshop.dot', 'examples/platform.dot', 'examples/postal.dot', 'docs/pipeline.dot']) {
+  for (const f of ['examples/webshop.dot', 'examples/platform.dot', 'examples/postal.dot', 'examples/europe.dot', 'docs/pipeline.dot']) {
     const text = fs.readFileSync(new URL(`../../../${f}`, import.meta.url), 'utf8');
     const model = parseFlow(text);
     const [e] = model.edges, [n] = model.nodes;
@@ -325,7 +325,7 @@ test('every example takes a round of edits and stays valid', () => {
 });
 
 test('every example takes container edits and stays valid', () => {
-  for (const f of ['examples/webshop.dot', 'examples/platform.dot', 'examples/postal.dot', 'docs/pipeline.dot']) {
+  for (const f of ['examples/webshop.dot', 'examples/platform.dot', 'examples/postal.dot', 'examples/europe.dot', 'docs/pipeline.dot']) {
     const text = fs.readFileSync(new URL(`../../../${f}`, import.meta.url), 'utf8');
     const model = parseFlow(text);
     for (const g of model.groups) {
@@ -473,7 +473,7 @@ test('removeGroup deep: the container, nested ones, members, their notes and edg
   assert.throws(() => editDot(t, { op: 'removeGroup', id: 'cluster_z', deep: true }), /no container cluster_z/);
 });
 test('every example takes label edits and deep container removal and stays valid', () => {
-  for (const f of ['examples/webshop.dot', 'examples/platform.dot', 'examples/postal.dot', 'docs/pipeline.dot']) {
+  for (const f of ['examples/webshop.dot', 'examples/platform.dot', 'examples/postal.dot', 'examples/europe.dot', 'docs/pipeline.dot']) {
     const text = fs.readFileSync(new URL(`../../../${f}`, import.meta.url), 'utf8');
     const model = parseFlow(text);
     for (const n of [...model.nodes, ...model.notes].slice(0, 6)) {
