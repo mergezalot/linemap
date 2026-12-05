@@ -1,0 +1,43 @@
+name: Preview
+
+# Publishes the studio of each pull request, examples baked in, to
+# https://mergezalot.github.io/linemap/pr-preview/pr-<number>/, posts the link on the pull request
+# and removes the preview when the pull request is closed. Pull requests from forks get none: their
+# workflows cannot push to gh-pages.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+permissions:
+  contents: write # push to gh-pages
+  pull-requests: write # the comment with the link
+
+# one run per pull request at a time; a newer push replaces a waiting one
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        if: github.event.action != 'closed'
+      - uses: actions/setup-node@v4
+        if: github.event.action != 'closed'
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        if: github.event.action != 'closed'
+      - name: Build the studio page
+        if: github.event.action != 'closed'
+        run: pnpm build && pnpm export examples/*.dot -o _site/index.html
+      - uses: rossjrw/pr-preview-action@v1
+        with:
+          source-dir: _site
+          preview-branch: gh-pages
+          umbrella-dir: pr-preview
