@@ -70,8 +70,24 @@ test('--notes hide leaves the notes out, --notes show draws them', () => {
   assert.match(fs.readFileSync(out, 'utf8'), /<g class="note"/);
 });
 
+test('--splines octilinear routes at 45 degrees too, --splines ortho at right angles only', () => {
+  const flow = path.join(tmp, 'diagonal.dot');
+  fs.writeFileSync(flow, 'digraph g { subgraph lines { A } a [pos="0,0"]  b [pos="600,600"]  a -> b [lines=A] }');
+  // the points of the bundle's casing (M, L and the ends of arcs), in order: any two 45 degrees apart?
+  const diagonal = () => {
+    const d = /<path d="([^"]*)" class="lm-casing"/.exec(fs.readFileSync(out, 'utf8'))[1];
+    const pts = [...d.matchAll(/(?:[ML]|A\S+ \S+ \S+ \S+ )(-?[\d.]+),(-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    return pts.some(([x, y], i) => i && Math.abs(x - pts[i - 1][0]) > 50 && Math.abs(Math.abs(x - pts[i - 1][0]) - Math.abs(y - pts[i - 1][1])) < 1);
+  };
+  assert.equal(run('export', flow, '-o', out, '--splines', 'octilinear').code, 0);
+  assert.ok(diagonal());
+  assert.equal(run('export', flow, '-o', out, '--splines', 'ortho').code, 0);
+  assert.ok(!diagonal());
+});
+
 test('an unknown flag is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--bogus'), /Unknown option '--bogus'/));
 test('an unknown notes mode is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--notes', 'icon'), /unknown notes mode "icon" \(known: show, hide\)/));
+test('an unknown splines kind is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--splines', 'curved'), /unknown splines "curved" \(known: ortho, octilinear\)/));
 test('an unknown theme is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--theme', 'sepia'), /unknown theme "sepia"/));
 test('no command is wrong usage', () => usageError(run(), /no command/));
 test('the old form without a command is wrong usage', () => usageError(run(pipeline, out), /unknown command ".*pipeline\.dot" \(known: export, studio\)/));

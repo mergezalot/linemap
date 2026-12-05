@@ -49,7 +49,15 @@ once, then `pnpm test:studio`.
   what an earlier one placed, so hiding lines or switching themes reruns cheaply.
 - **One connector per bundle.** The router sees one connection per node pair; `bundle.mjs`
   splits it into lanes. Lane order is the order of `subgraph lines`, the same for every edge.
-- **Routing is MSAGL's.** `route.mjs` decides where each edge ends and hands one request to
+- **Octilinear routing is our own** (`splines=octilinear`). `route.mjs` hands the same request
+  to `octi.mjs`: A* on a square grid over (vertex, direction), so a bend costs by its angle;
+  boxes kept clear by a distance field, container borders and other bundles as costs, so a
+  route is always found. Shortest connections go first, and each one leaves a band that later
+  ones may cross but not run along. Ends are moved off the grid onto their exact points
+  afterwards, and bundles at one side of a box are packed side by side (`spread`).
+  `test/octi.test.mjs` checks every example for 45-degree runs, boxes kept clear and no
+  overlaps.
+- **Routing at right angles is MSAGL's.** `route.mjs` decides where each edge ends and hands one request to
   `msagl.mjs`, which runs Microsoft's rectilinear router and its nudger.
 - **Placement is MSAGL's layered layout**, top to bottom, containers included. With nothing
   pinned it is used as it is. With pins, it is scaled and shifted to fit them, and each unpinned
