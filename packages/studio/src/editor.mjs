@@ -565,10 +565,9 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
     // one line of a bundle selected: the others of that edge fade
     for (const x of svg.querySelectorAll('.lm-edit-dim')) x.classList.remove('lm-edit-dim');
     const standins = stale() ? staleEdges() : [];
-    for (const { e } of standins) edgeG(e)?.classList.add('lm-edit-dim');
+    for (const { e } of standins) for (const ge of edgeGs(e)) ge.classList.add('lm-edit-dim');
     if (on && sel?.kind === 'edge' && sel.line) {
-      const ge = edgeG(sel);
-      for (const x of ge?.querySelectorAll('[data-line]') ?? []) if (x.getAttribute('data-line') !== sel.line) x.classList.add('lm-edit-dim');
+      for (const ge of edgeGs(sel)) for (const x of ge.querySelectorAll('[data-line]')) if (x.getAttribute('data-line') !== sel.line) x.classList.add('lm-edit-dim');
     }
     // a selected container, and those in it: a drag on them moves it (the move cursor, style.css)
     for (const x of svg.querySelectorAll('.lm-edit-on')) x.classList.remove('lm-edit-on');
@@ -836,7 +835,17 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
     onChange?.();
     return true;
   }
-  const edgeG = (e) => svg.querySelector(`g.edge[data-from="${CSS.escape(e.from)}"][data-to="${CSS.escape(e.to)}"]`);
+  // The drawn bundles (g.edge, one per stretch of corridor, data-seg) edge e runs in. Edges that
+  // share a corridor are drawn as one bundle there.
+  const edgeGs = (e) => (edgeOf(e.from, e.to)?.route ?? [])
+    .map(({ seg }) => svg.querySelector(`g.edge[data-seg="${CSS.escape(seg.id)}"]`)).filter(Boolean);
+  // The edge a press on drawn bundle g picks: of the edges along it, one carrying `line` (the
+  // selected edge first, so that a second click keeps it).
+  function edgeIn(g, line) {
+    const seg = model?.net?.segs.find((s) => s.id === g.dataset.seg);
+    const edges = (seg?.edges ?? []).map((u) => u.e).filter((e) => !line || e.lines.some((l) => l.id === line));
+    return edges.find((e) => sel?.kind === 'edge' && e.from === sel.from && e.to === sel.to) ?? edges[0] ?? null;
+  }
   // While the map is stale: the edges the drag changes, each with a straight stand-in route from
   // where its ends are (the dragged box's centre) through its via points.
   function staleEdges() {
@@ -938,7 +947,9 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
         const orig = new Map(ids.map((id) => [id, { x: itemOf(id).x, y: itemOf(id).y }]));
         drag = { kind: 'move', start, base, id: g.id, ids, orig, shift: e.shiftKey, off: { x: p.x - n.x, y: p.y - n.y }, at: { x: n.x, y: n.y }, unpin };
       } else if (edge) {
-        drag = { kind: 'bend', start, base, from: edge.dataset.from, to: edge.dataset.to, p, line: lineAt(edge, e) };
+        const line = lineAt(edge, e), ed = edgeIn(edge, line);
+        if (!ed) return;
+        drag = { kind: 'bend', start, base, from: ed.from, to: ed.to, p, line };
       } else if (!e.shiftKey && grp && sel?.kind === 'group' && isGroup(sel.id) && isGroup(grp) && within(grp, sel.id)) {
         // the selected container (or one in it): a drag moves all it holds, snapped as its first
         // box; a click (end() leaves it to the click handler) selects as a click on it does.

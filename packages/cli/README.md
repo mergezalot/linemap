@@ -31,7 +31,7 @@ Or install it once with `npm install -g @linemap/cli` and run `linemap` with the
 - `--notes hide` draws the map as if the notes were not there, so boxes and lines may take their room.
 - `--splines octilinear` routes the lines at 45 degrees too, `--splines ortho` at right angles
   only, whatever the file's `splines` says. At 45 degrees `--routing balanced|transit|direct`
-  picks a preset, and `--pull 0-50` (how strongly bundles from one box keep together, in %) and
+  picks a preset, and `--pull 0-50` (how strongly lines keep to corridors others run in, in %) and
   `--corners on|off` (lines may leave boxes at their corners) change one setting of it. With
   `studio`, the links it prints and opens carry them; the studio's routing button (key `O`)
   changes them too.

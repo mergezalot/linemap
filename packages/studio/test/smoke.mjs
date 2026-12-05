@@ -481,11 +481,11 @@ console.log('line routing: the split button overrides the file, boxes stay');
   const items = await page.evaluate(() => [...document.querySelectorAll('#splines-menu [data-value]')].map((b) => `${b.dataset.value}${b.getAttribute('aria-checked') === 'true' ? '*' : ''}${b.querySelector('.faint') ? '(file)' : ''}`).join(' '));
   check(items === 'ortho(file) balanced* transit direct', `the menu lists every preset (${items})`);
   const panel = () => page.evaluate(() => `${document.querySelector('#pull').value} ${document.querySelector('#pull-out').textContent} ${document.querySelector('#corners').checked} ${document.querySelector('#pull').disabled}`);
-  check(await panel() === '10 10% false false', `the settings show balanced's (${await panel()})`);
+  check(await panel() === '30 30% false false', `the settings show balanced's (${await panel()})`);
   // the slider: a new pull lays the map out again, the label says custom, the hash has it
-  await rerun(page, () => page.evaluate(() => { const p = document.querySelector('#pull'); p.value = '30'; p.dispatchEvent(new Event('input', { bubbles: true })); p.dispatchEvent(new Event('change', { bubbles: true })); }));
+  await rerun(page, () => page.evaluate(() => { const p = document.querySelector('#pull'); p.value = '40'; p.dispatchEvent(new Event('input', { bubbles: true })); p.dispatchEvent(new Event('change', { bubbles: true })); }));
   await page.waitForTimeout(400);
-  check(await routing() === 'custom' && (await hash()).includes('pull=30'), `keep together 30%: custom, pull=30 in the hash (${await routing()}, ${await hash()})`);
+  check(await routing() === 'custom' && (await hash()).includes('pull=40'), `keep together 40%: custom, pull=40 in the hash (${await routing()}, ${await hash()})`);
   check(!(await page.isHidden('#splines-menu')), 'the panel stays open while the slider moves');
   check(await page.evaluate(() => document.querySelector('#splines-menu [aria-checked="true"]')) === null, 'no preset checked for custom settings');
   await rerun(page, () => page.click('#corners'));
