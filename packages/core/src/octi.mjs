@@ -42,6 +42,7 @@ const BLOCKED = 4000;
 const OVERLAP = 1500;
 const SHARE = 1;                 // per step in the end run of a bundle that ends at the same box
 const BUSY_BEND = 1500;
+const CORNER_EXITS = globalThis.process?.env?.OCTI_CORNERS === '1'; // experiment switch
 const PENALTY = 1000;            // a route that costs more broke a rule
 
 const turn = (a, b) => { const t = Math.abs(a - b); return t > 4 ? 8 - t : t; };
@@ -262,8 +263,16 @@ export function octi(req, { directions = 8 } = {}) {
       const k = cornerOf.get(end);
       return fixed({ x: s.x + CORNERS[k][0] * s.w, y: s.y + CORNERS[k][1] * s.h }, CORNER_DIR[k]);
     }
-    // a box: straight out of any side, away from its corners
+    // a box: straight out of any side, away from its corners; a plain box also diagonally out of
+    // any corner (the lanes run on under the box, which is drawn on top of them)
     const out = [];
+    if (s.corners && CORNER_EXITS) {
+      for (const [sx, sy, d] of [[1, -1, 7], [1, 1, 1], [-1, 1, 3], [-1, -1, 5]]) {
+        const P = { x: s.x + sx * s.w / 2, y: s.y + sy * s.h / 2 };
+        const t = (h + PAD) * Math.SQRT2 + G / 2; // along each axis: clear of both sides
+        out.push({ v: nearJ(P.y + sy * t) * W + nearI(P.x + sx * t), d, P, fit: true });
+      }
+    }
     const keep = h + 6;
     const along = (lo, hi, centre, near, toCoord) => {
       let a = Math.ceil((lo + keep) / G), b = Math.floor((hi - keep) / G);

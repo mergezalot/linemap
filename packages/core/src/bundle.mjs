@@ -98,8 +98,8 @@ function roundedPath(pts, radii, d) {
 export function bundle(model) {
   for (const e of model.edges) {
     const pts = e.path;
-    const startIn = diamondInset(model.items.get(e.from), pts[0], pts[1], n0(e));
-    const endIn = diamondInset(model.items.get(e.to), pts[pts.length - 1], pts[pts.length - 2], n0(e));
+    const startIn = diamondInset(model.items.get(e.from), pts[0], pts[1], n0(e)) || cornerInset(model.items.get(e.from), pts[0], pts[1], n0(e));
+    const endIn = diamondInset(model.items.get(e.to), pts[pts.length - 1], pts[pts.length - 2], n0(e)) || cornerInset(model.items.get(e.to), pts[pts.length - 1], pts[pts.length - 2], n0(e));
     const lines = [...e.lines].sort((a, b) => a.index - b.index);
     const n = lines.length;
     e.width = n * STYLE.linePitch;
@@ -190,6 +190,15 @@ function diamondInset(shape, end, next, lanes) {
   const half = (lanes * STYLE.linePitch) / 2;
   const horizontal = Math.abs(next.x - end.x) > Math.abs(next.y - end.y);
   return horizontal ? half * (shape.w / shape.h) : half * (shape.h / shape.w);
+}
+
+// How far a bundle that leaves a box diagonally (from a corner, octilinear routing) runs on into
+// it, so that every lane starts under the box, which is drawn on top. Zero for any other end.
+function cornerInset(shape, end, next, lanes) {
+  if (!shape || shape.shape === 'diamond' || !next) return 0;
+  const dx = Math.abs(next.x - end.x), dy = Math.abs(next.y - end.y);
+  if (dx < 0.5 || dy < 0.5 || Math.abs(dx - dy) > 0.5) return 0;
+  return (lanes * STYLE.linePitch) / 2 + 3;
 }
 
 // Lengthen the first and last segment of a polyline (into the shapes at either end).

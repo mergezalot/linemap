@@ -254,6 +254,9 @@ export function route(model) {
     } else if (n.kind === 'node' && n.shape !== 'person') {
       // bundles from a level neighbour run straight in
       s.ports = sidePorts(n);
+      // a plain box may also be left at 45 degrees from a corner (octi.mjs); a through node's
+      // lines are joined inside it, so they meet its sides square
+      if (n.shape === 'box' && !n.through) s.corners = true;
     }
     shapes.push(s);
   }
