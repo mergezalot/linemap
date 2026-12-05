@@ -18,6 +18,8 @@ export const STYLE = {
 // lowest first: BASE, the shape's defaults, the attributes (including `node [...]` defaults).
 // Colours come from the theme (theme.mjs) unless the DOT file sets them.
 const BASE = { 'font-size': 15 };
+// `size`: the size of a node with lines through it (`through=true`) or a person; other nodes fit
+// their label (`fit`), notes their text.
 const SHAPES = {
   box: { size: [250, 170] },
   diamond: { size: [300, 200] },
@@ -27,6 +29,29 @@ const SHAPES = {
   // A note is sized from its text and left-aligned.
   note: { 'font-size': 13, italic: true },
 };
+// A node with no width or height fits its label: the text plus a margin, at least MIN_SIZE (and
+// wide enough for the widest bundle at it, see parseFlow), rounded up to whole SIZE_STEPs so
+// boxes of similar labels come out alike and their sides stay on the grid.
+const MIN_SIZE = { box: [120, 60], queue: [130, 60], cylinder: [120, 80], diamond: [160, 80] };
+const SIZE_STEP = 20;
+const LANE_MARGIN = 16; // a bundle keeps this far from a node's corners
+const step = (v) => Math.ceil(v / SIZE_STEP) * SIZE_STEP;
+// `badges`: how many badges it may carry in its top right corner (a link, a hidden note's; see
+// badges.mjs), which then keep clear of the text: beside it, or above it in a diamond.
+const BADGE_ROOM = 29; // a badge and the gap before it (badges.mjs: BADGE + INSET)
+function fit(shape, label, style, badges = 0) {
+  const rows = label.split('\n');
+  const tw = Math.max(...rows.map((r) => textWidth(r, style.fontSize))) * (style.bold ? BOLD_WIDER : 1);
+  const th = rows.length * style.lineHeight;
+  const [mw, mh] = MIN_SIZE[shape];
+  const [w, h] = shape === 'diamond' ? [2 * tw + 40, 2 * th + 30] // the text's corners inside the diamond
+    : shape === 'queue' ? [tw + 48 + 32, th + 40] // its rounded ends
+      : shape === 'cylinder' ? [tw + 48, th + 40 + 28] // its top
+        : [tw + 48, th + 40];
+  const room = !badges ? [0, 0] : shape === 'diamond' ? [badges > 1 ? 2 * tw + 40 + 4 * BADGE_ROOM : 0, 2 * th + 60]
+    : [tw + 12 + 2 * badges * BADGE_ROOM + (shape === 'queue' ? 32 : 0), 0];
+  return { w: step(Math.max(mw, w, room[0])), h: step(Math.max(mh, h, room[1])) };
+}
 const SHAPE_ALIASES = { rect: 'box', rectangle: 'box' };
 // Shapes whose inside is a plain rectangle, so lines can be drawn through them (`through=true`).
 const THROUGH_SHAPES = ['box', 'queue', 'cylinder'];
@@ -201,10 +226,18 @@ export function parseFlow(text) {
       notes.push(item);
     } else {
       item.kind = 'node';
-      item.w = own.width ?? SHAPES[shape].size[0];
-      item.h = own.height ?? SHAPES[shape].size[1];
+      const fixed = shape === 'person' || through;
+      const size = (badges) => {
+        const auto = fixed ? { w: SHAPES[shape].size[0], h: SHAPES[shape].size[1] } : fit(shape, item.label, style, badges);
+        item.w = own.width ?? auto.w;
+        item.h = own.height ?? auto.h;
+      };
+      size(item.url ? 1 : 0);
+      item.fits = { w: own.width === undefined && !fixed, h: own.height === undefined && !fixed, size };
       nodes.push(item);
     }
+    // its own statements set its size (not `node [...]` defaults): the studio can take it away
+    item.sized = n.own.has('width') || n.own.has('height');
   }
   if (!nodes.length && !notes.length) throw new Error('the graph has no nodes');
   const items = new Map([...nodes, ...notes].map((n) => [n.id, n]));
@@ -270,6 +303,21 @@ export function parseFlow(text) {
   // Lane order inside a bundle follows the order of the line declarations.
   for (const e of edgeById.values()) e.lines.sort((a, b) => a.index - b.index);
   const edges = [...edgeById.values()];
+  // a node that fits its label leaves room for the badge of a note attached to it too
+  for (const note of notes) {
+    const n = note.attach && items.get(note.attach);
+    if (n?.kind === 'node' && !n.fits.noted) { n.fits.noted = true; n.fits.size((n.url ? 1 : 0) + 1); }
+  }
+  // and it is wide and high enough for the widest bundle at it
+  for (const e of edges) {
+    const need = step(e.lines.length * STYLE.linePitch + 2 * LANE_MARGIN);
+    for (const n of [items.get(e.from), items.get(e.to)]) {
+      if (n?.kind !== 'node') continue;
+      if (n.fits.w) n.w = Math.max(n.w, need);
+      if (n.fits.h) n.h = Math.max(n.h, need);
+    }
+  }
+  for (const n of nodes) delete n.fits;
 
   return { theme, lines, groups, groupById, nodes, notes, items, edges, legend };
 }

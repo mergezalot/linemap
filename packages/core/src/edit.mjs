@@ -18,6 +18,8 @@
 //   { op: 'removeEdge', from, to }
 //   { op: 'moveEdge', from, to, newFrom, newTo }      the same edge (lines, label, via), new ends
 //   { op: 'size', id, w, h }                          a node's or note's size, px (written in inches)
+//   { op: 'unsize', id }                              its width and height go, as the pos for unpin,
+//                                                     so it fits its text (`node [...]` defaults stay)
 //   { op: 'lines', from, to, lines: [ids] }           the lines the edge carries, at least one
 // Containers (cluster subgraphs). A node is in the deepest cluster it is mentioned in, so moving
 // it moves its mentions: its node statements go into the new container, and its edges written in
@@ -402,6 +404,19 @@ const commonChain = (a, b) => {
 };
 const bodyOf = (doc, chain) => (chain.length ? clusterBody(doc, chain.at(-1)) : doc.graph);
 
+// Takes attribute `key` from every statement of node `id`. A statement that set nothing else
+// goes, unless it is what keeps the node in its container (or in the graph): then it stays, bare.
+function unset(doc, id, key) {
+  if (!known(doc, id)) throw new Error(`no node ${id}`);
+  const withKey = doc.stmts.filter((st) => st.kind === 'node' && st.id === id && ownAttr(st, key));
+  return withKey.map((st) => {
+    const only = st.s.children.filter((c) => c.type === 'Attribute').length === 1;
+    const cluster = st.body.cluster;
+    const kept = doc.stmts.some((o) => o !== st && mentions(o, id) && (!cluster || o.body.chain.includes(cluster)));
+    return only && kept ? replaceStmt(doc.text, st.s, []) : removeAttr(doc.text, st, key);
+  });
+}
+
 const OPS = {
   pos(doc, { id, x, y }) {
     const value = pointText([x, y]);
@@ -414,17 +429,19 @@ const OPS = {
     return [appendTo(doc.text, first.body, `${idText(id)} [pos=${quote(value)}]`)];
   },
 
-  // A statement that set nothing but the pos goes, unless it is what keeps the node in its
-  // container (or in the graph): then it stays, bare.
   unpin(doc, { id }) {
+    return unset(doc, id, 'pos');
+  },
+
+  // width, then height (one at a time: both may be in one attribute list)
+  unsize(doc, { id }) {
     if (!known(doc, id)) throw new Error(`no node ${id}`);
-    const withPos = doc.stmts.filter((st) => st.kind === 'node' && st.id === id && ownAttr(st, 'pos'));
-    return withPos.map((st) => {
-      const onlyPos = st.s.children.filter((c) => c.type === 'Attribute').length === 1;
-      const cluster = st.body.cluster;
-      const kept = doc.stmts.some((o) => o !== st && mentions(o, id) && (!cluster || o.body.chain.includes(cluster)));
-      return onlyPos && kept ? replaceStmt(doc.text, st.s, []) : removeAttr(doc.text, st, 'pos');
-    });
+    return { ops: [{ op: 'unset', id, key: 'width' }, { op: 'unset', id, key: 'height' }] };
+  },
+  // (unsize's steps)
+  unset(doc, { id, key }) {
+    if (key !== 'width' && key !== 'height') throw new Error(`editDot: unset ${key}`);
+    return unset(doc, id, key);
   },
 
   via(doc, { from, to, points }) {

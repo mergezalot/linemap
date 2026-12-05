@@ -3,6 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseFlow, layout, render, positions, THEME_NAMES } from '../index.mjs';
+import { textWidth } from '../src/model.mjs';
+import { badgeAt, nodeBadgeAt, BADGE } from '../src/badges.mjs';
 import { readFlow } from '../../../scripts/flows.mjs';
 
 const draw = (dot, opts) => render(layout(parseFlow(dot)), opts);
@@ -315,4 +317,51 @@ test('boxes pinned on top of each other lay out and render', () => {
       assert.doesNotMatch(svg, /NaN|undefined/, `${shape} at ${at}`);
     }
   }
+});
+
+test('a node without a size fits its label; one with a size keeps it', () => {
+  const m = parseFlow(`digraph { subgraph lines { A B C D E F G H I J }
+    a [label="A"]; b [label="A rather long label for a box\\nwith a second row"]; c [label="C", width=3, height=2]
+    d [label="Decide?", shape=diamond]; p [shape=person]; t [through=true]; h [label="H", height=1.5]
+    n [shape=note, label="hi"]; n -> a
+    a -> b [lines=A]; b -> c [lines=A]; c -> d [lines=A]; d -> p [lines=A]; p -> t [lines=A]; t -> h [lines=A]
+    x -> y [lines="A B C D E F G H I J"] }`);
+  const size = (id) => { const n = m.items.get(id); return [n.w, n.h]; };
+  assert.deepEqual(size('a'), [120, 60]); // the smallest box
+  const [bw, bh] = size('b');
+  assert.ok(bw > 250 && bh >= 80, `b grows with its label (${bw}x${bh})`);
+  assert.deepEqual(size('c'), [216, 144]);
+  assert.deepEqual(size('h'), [120, 108]); // the height set, the width fitted
+  assert.deepEqual(size('p'), [140, 140]); // persons and nodes with lines through keep their size
+  assert.deepEqual(size('t'), [250, 170]);
+  assert.ok(size('d')[0] < 300, 'a short decision is a small diamond');
+  // wide enough for the widest bundle at it
+  assert.ok(size('x').every((v) => v >= 10 * 9 + 32), `x fits its bundle (${size('x')})`);
+  // notes fit their text
+  assert.ok(size('n')[0] < 60);
+  assert.deepEqual(['a', 'c', 'h', 'n'].map((id) => m.items.get(id).sized), [false, true, true, false]);
+  assert.doesNotMatch(render(layout(m)), /NaN|undefined/);
+});
+
+test('a box that fits its label leaves room for its link and note badges beside the text', () => {
+  const m = layout(parseFlow(`digraph { subgraph lines { A }
+    a [label="Web shop", URL="https://x"]; b [label="Mobile app"]; c [label="Payment provider\\n(external)", URL="https://x"]
+    d [label="In stock?", shape=diamond]; e [label="Paid?", shape=diamond, URL="https://x"]; f [label="Event bus", shape=queue, URL="https://x"]
+    n1 [shape=note, label="n"]; n1 -> a; n2 [shape=note, label="n"]; n2 -> b; n3 [shape=note, label="n"]; n3 -> e; n4 [shape=note, label="n"]; n4 -> d
+    a -> b -> c [lines=A]; d -> e -> f [lines=A] }`), { notes: 'hide' });
+  const linked = new Set(m.nodes.filter((n) => n.url).map((n) => n.id));
+  for (const n of m.nodes) {
+    const rows = n.label.split('\n');
+    const tw = Math.max(...rows.map((r) => textWidth(r, n.style.fontSize))), th = rows.length * n.style.lineHeight;
+    const text = { x0: n.x - tw / 2 - (n.shape === 'queue' ? 8 : 0), x1: n.x + tw / 2, y0: n.y - th / 2, y1: n.y + th / 2 };
+    const spots = [];
+    if (linked.has(n.id)) spots.push(nodeBadgeAt(n));
+    const note = ['a', 'b', 'd', 'e'].includes(n.id) ? { attach: n.id } : null; // n1..n4
+    if (note) spots.push(badgeAt(note, m, new Map(), null, linked));
+    for (const c of spots) {
+      const r = { x0: c.x - BADGE / 2, x1: c.x + BADGE / 2, y0: c.y - BADGE / 2, y1: c.y + BADGE / 2 };
+      assert.ok(r.x1 <= text.x0 || text.x1 <= r.x0 || r.y1 <= text.y0 || text.y1 <= r.y0, `${n.id}: a badge at ${JSON.stringify(c)} covers its text ${JSON.stringify(text)}`);
+    }
+  }
+  assert.ok(m.items.get('c').w < 300, 'a link takes only the room it needs');
 });

@@ -83,15 +83,24 @@ export function msagl(req) {
   // ends on one point (two boxes pinned on top of each other, a `via` point on a port): the router
   // would take it for a self-loop and draw a curve round the shape, so it is not routed; its path
   // is that point, twice
-  const same = (g) => {
-    const [a, b] = [g.sourcePort.Location, g.targetPort.Location];
-    return Math.round(a.x) === Math.round(b.x) && Math.round(a.y) === Math.round(b.y);
+  // The same for ends of which one lies in the other's box (a box dropped on a bigger one): the
+  // router cannot cut such a route at the boxes, and throws.
+  const byId = new Map(req.shapes.map((n) => [n.id, n]));
+  const within = (p, end) => {
+    const n = end.shape !== undefined && byId.get(end.shape);
+    return n && Math.abs(p.x - n.x) < n.w / 2 && Math.abs(p.y - n.y) < n.h / 2;
   };
-  for (const g of edges) if (!same(g)) router.AddEdgeGeometryToRoute(g);
+  const same = (g, i) => {
+    const [a, b] = [g.sourcePort.Location, g.targetPort.Location];
+    const { from, to } = req.conns[i];
+    return (Math.round(a.x) === Math.round(b.x) && Math.round(a.y) === Math.round(b.y))
+      || (from.shape !== to.shape && (within(a, to) || within(b, from)));
+  };
+  edges.forEach((g, i) => { if (!same(g, i)) router.AddEdgeGeometryToRoute(g); });
   router.run();
 
   return edges.map((g, i) => ({
-    path: same(g) ? [g.sourcePort.Location, g.targetPort.Location].map((p) => ({ x: p.x, y: p.y }))
+    path: same(g, i) ? [g.sourcePort.Location, g.targetPort.Location].map((p) => ({ x: p.x, y: p.y }))
       : g.curve ? Array.from(g.curve, (p) => ({ x: p.x, y: p.y })) : [],
     pins: [pinOf.get(req.conns[i].from), pinOf.get(req.conns[i].to)],
   }));
