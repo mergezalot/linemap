@@ -37,6 +37,7 @@ const CROSS = 6;
 const FOREIGN = 120;
 const BLOCKED = 4000;
 const OVERLAP = 1500;
+const SHARE = 1;                 // per step in the end run of a bundle that ends at the same box
 const BUSY_BEND = 1500;
 const PENALTY = 1000;            // a route that costs more broke a rule
 
@@ -157,24 +158,60 @@ export function octi(req, { directions = 8 } = {}) {
   };
 
   // Bands of the bundles routed so far: per axis, how much half-width a bundle running along that
-  // axis may have at each vertex.
+  // axis may have at each vertex. The first and last run of a route that ends at a box go in bands
+  // of their own, owned by that box (-2: by more than one): a bundle that ends at the same box may
+  // run in them at a small cost, as spread() packs such runs side by side afterwards.
   const free = [0, 1, 2, 3].map(() => new Float32Array(N).fill(Infinity));
-  const stamp = (pts, h) => {
+  const endFree = [0, 1, 2, 3].map(() => new Float32Array(N).fill(Infinity));
+  const endOwner = [0, 1, 2, 3].map(() => new Int32Array(N).fill(-1));
+  const shapeNo = new Map(req.shapes.map((s, k) => [s.id, k]));
+  const stampSegment = (a, b, h, owner) => {
+    if (a.x === b.x && a.y === b.y) return;
     const R = h + GAP + hmax + G;
-    for (let k = 1; k < pts.length; k++) {
-      const a = pts[k - 1], b = pts[k];
-      if (a.x === b.x && a.y === b.y) continue;
-      const ang = Math.atan2(b.y - a.y, b.x - a.x);
-      const axis = ((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 4;
-      const band = free[axis];
-      for (let j = clampJ(Math.ceil((Math.min(a.y, b.y) - R) / G) - j0); j <= clampJ(Math.floor((Math.max(a.y, b.y) + R) / G) - j0); j++) {
-        for (let i = clampI(Math.ceil((Math.min(a.x, b.x) - R) / G) - i0); i <= clampI(Math.floor((Math.max(a.x, b.x) + R) / G) - i0); i++) {
-          const v = j * W + i;
-          const f = segDist(X(i), Y(j), a, b) - h - GAP;
-          if (f < band[v]) band[v] = f;
-        }
+    const ang = Math.atan2(b.y - a.y, b.x - a.x);
+    const axis = ((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 4;
+    const band = owner >= 0 ? endFree[axis] : free[axis], own = endOwner[axis];
+    for (let j = clampJ(Math.ceil((Math.min(a.y, b.y) - R) / G) - j0); j <= clampJ(Math.floor((Math.max(a.y, b.y) + R) / G) - j0); j++) {
+      for (let i = clampI(Math.ceil((Math.min(a.x, b.x) - R) / G) - i0); i <= clampI(Math.floor((Math.max(a.x, b.x) + R) / G) - i0); i++) {
+        const v = j * W + i;
+        const f = segDist(X(i), Y(j), a, b) - h - GAP;
+        if (f >= h + hmax) continue;
+        if (f < band[v]) band[v] = f;
+        if (owner >= 0) own[v] = own[v] === -1 || own[v] === owner ? owner : -2;
       }
     }
+  };
+  const stamp = (pts, h, first = -1, last = -1) => {
+    const n = pts.length - 1;
+    if (n === 1 && first >= 0 && last >= 0) {
+      // one run from box to box: each half is its box's
+      const m = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      stampSegment(pts[0], m, h, first);
+      stampSegment(m, pts[1], h, last);
+      return;
+    }
+    for (let k = 1; k <= n; k++) stampSegment(pts[k - 1], pts[k], h, k === 1 ? first : k === n ? last : -1);
+  };
+  // What running along `axis` into v costs a bundle of half-width h that ends at boxes ownA, ownB.
+  const along = (axis, v, h, ownA, ownB) => {
+    if (free[axis][v] < h) return OVERLAP;
+    if (endFree[axis][v] < h) {
+      const o = endOwner[axis][v];
+      return o >= 0 && (o === ownA || o === ownB) ? SHARE : OVERLAP;
+    }
+    return 0;
+  };
+  // Is v inside a band of any axis but `skip` (for a bend: of any axis)?
+  const inBand = (v, h, skip, ownA, ownB) => {
+    for (let a = 0; a < 4; a++) {
+      if (a === skip) continue;
+      if (free[a][v] < h) return true;
+      if (endFree[a][v] < h) {
+        const o = endOwner[a][v];
+        if (!(o >= 0 && (o === ownA || o === ownB))) return true;
+      }
+    }
+    return false;
   };
 
   // Diamond corners, chosen before routing (as for MSAGL).
@@ -199,17 +236,24 @@ export function octi(req, { directions = 8 } = {}) {
       return [{ v: nearJ(end.point.y) * W + nearI(end.point.x), d: -1, P: end.point, fit: true }];
     }
     const s = shapes.get(end.shape);
-    const fixed = (P, d) => {
+    const [left, right, top, bottom] = [s.x - s.w / 2, s.x + s.w / 2, s.y - s.h / 2, s.y + s.h / 2];
+    // the side of the box an end leaves from, for spread(): its stretch, and where it is across
+    const sideOf = (d) => ({
+      shape: s.id, d,
+      stretch: d === 2 || d === 6 ? [left, right] : [top, bottom],
+      edge: [right, bottom, left, top][d / 2],
+    });
+    const fixed = (P, d, box) => {
       const vertical = d === 2 || d === 6;
       const v = vertical ? beyond(d, P.y, h) * W + nearI(P.x) : nearJ(P.y) * W + beyond(d, P.x, h);
-      return [{ v, d, P, fit: true }];
+      return [{ v, d, P, fit: true, box }];
     };
     const port = end.port !== undefined && s.ports?.find((p) => p.id === end.port);
     if (port) {
       const P = port.side === 'left' || port.side === 'right'
         ? { x: s.x + (port.side === 'left' ? -1 : 1) * s.w / 2, y: port.at }
         : { x: port.at, y: s.y + (port.side === 'top' ? -1 : 1) * s.h / 2 };
-      return fixed(P, SIDE_DIR[port.side]);
+      return fixed(P, SIDE_DIR[port.side], s.diamond ? undefined : sideOf(SIDE_DIR[port.side]));
     }
     if (cornerOf.has(end)) {
       const k = cornerOf.get(end);
@@ -217,7 +261,6 @@ export function octi(req, { directions = 8 } = {}) {
     }
     // a box: straight out of any side, away from its corners
     const out = [];
-    const [left, right, top, bottom] = [s.x - s.w / 2, s.x + s.w / 2, s.y - s.h / 2, s.y + s.h / 2];
     const keep = h + 6;
     const along = (lo, hi, centre, near, toCoord) => {
       let a = Math.ceil((lo + keep) / G), b = Math.floor((hi - keep) / G);
@@ -230,11 +273,11 @@ export function octi(req, { directions = 8 } = {}) {
       const vertical = d === 2 || d === 6;
       const line = beyond(d, d === 0 ? right : d === 4 ? left : d === 2 ? bottom : top, h);
       if (vertical) {
-        const slide = { lo: left + keep, hi: right - keep };
-        for (const i of along(left, right, s.x, (k) => clampI(k - i0), (i) => i)) out.push({ v: line * W + i, d, P: { x: X(i), y: s.y }, fit: false, slide });
+        const slide = { lo: left + keep, hi: right - keep }, box = sideOf(d);
+        for (const i of along(left, right, s.x, (k) => clampI(k - i0), (i) => i)) out.push({ v: line * W + i, d, P: { x: X(i), y: s.y }, fit: false, slide, box });
       } else {
-        const slide = { lo: top + keep, hi: bottom - keep };
-        for (const j of along(top, bottom, s.y, (k) => clampJ(k - j0), (j) => j)) out.push({ v: j * W + line, d, P: { x: s.x, y: Y(j) }, fit: false, slide });
+        const slide = { lo: top + keep, hi: bottom - keep }, box = sideOf(d);
+        for (const j of along(top, bottom, s.y, (k) => clampJ(k - j0), (j) => j)) out.push({ v: j * W + line, d, P: { x: s.x, y: Y(j) }, fit: false, slide, box });
       }
     }
     return out;
@@ -246,7 +289,7 @@ export function octi(req, { directions = 8 } = {}) {
   let generation = 0;
   const step = directions === 4 ? 2 : 1;
 
-  function search(sources, targets, h, crossable, win, startTurn) {
+  function search(sources, targets, h, crossable, win, startTurn, ownA = -1, ownB = -1) {
     generation++;
     const heap = new Heap();
     const tv = new Map();
@@ -271,19 +314,16 @@ export function octi(req, { directions = 8 } = {}) {
     for (const a of sources) {
       for (let d = 0; d < 8; d += step) {
         if (a.d >= 0 && d !== a.d) continue;
-        const c = startTurn === undefined || startTurn < 0 ? 0 : BEND[turn(startTurn, d)];
+        let c = startTurn === undefined || startTurn < 0 ? 0 : BEND[turn(startTurn, d)];
         if (c === Infinity) continue;
+        // the stub from a box to its first vertex must not lie on another bundle's
+        if (a.d >= 0) c += along(d & 3, a.v, h, ownA, ownB);
         const s = a.v * 8 + d;
         if (gen[s] === generation && g[s] <= c) continue;
         startOf.set(s, a);
         open(s, c, -1);
       }
     }
-    const bandAt = (v, skip) => {
-      let m = Infinity;
-      for (let a = 0; a < 4; a++) if (a !== skip && free[a][v] < m) m = free[a][v];
-      return m;
-    };
     const foreignCache = new Map();
     const foreign = (a, b) => {
       const key = a * 65536 + b;
@@ -311,12 +351,12 @@ export function octi(req, { directions = 8 } = {}) {
       const hits = tv.get(v);
       if (hits) {
         for (const t of hits) {
-          const extra = t.d < 0 ? 0 : BEND[turn(d, (t.d + 4) % 8)];
+          const extra = t.d < 0 ? 0 : BEND[turn(d, (t.d + 4) % 8)] + along(t.d & 3, v, h, ownA, ownB);
           if (cost + extra < goalCost) { goalCost = cost + extra; goal = { s, t }; heap.push(goalCost, GOAL); }
         }
       }
       const i = v % W, j = (v / W) | 0;
-      const busyHere = bandAt(v, -1) < h;
+      const busyHere = inBand(v, h, -1, ownA, ownB);
       for (let nd = 0; nd < 8; nd += step) {
         const t = turn(d, nd);
         if (BEND[t] === Infinity) continue;
@@ -327,8 +367,9 @@ export function octi(req, { directions = 8 } = {}) {
         if (t && busyHere) c += BUSY_BEND;
         if (dist[w] < h + PAD) c += BLOCKED;
         const axis = nd & 3;
-        if (free[axis][w] < h) c += OVERLAP;
-        else if (bandAt(w, axis) < h && !(bandAt(v, axis) < h)) c += CROSS;
+        const run = along(axis, w, h, ownA, ownB);
+        if (run) c += run;
+        else if (inBand(w, h, axis, -1, -1) && !inBand(v, h, axis, -1, -1)) c += CROSS;
         if (inner[v] !== inner[w]) c += foreign(inner[v], inner[w]);
         open(nd + w * 8, cost + c, s);
       }
@@ -384,9 +425,10 @@ export function octi(req, { directions = 8 } = {}) {
       const { box } = r;
       const m = grow === Infinity ? Infinity : grow * Math.max(10, Math.ceil(0.5 * Math.max(box[1] - box[0], box[3] - box[2])));
       const win = { i0: Math.max(0, box[0] - m), i1: Math.min(W - 1, box[1] + m), j0: Math.max(0, box[2] - m), j1: Math.min(H - 1, box[3] + m) };
-      const f = search(r.A, r.B, r.h, r.crossable, win, arrived);
+      const f = search(r.A, r.B, r.h, r.crossable, win, arrived, r.ownA, r.ownB);
       if (f && (!found || f.cost < found.cost)) found = f;
-      if (found && found.cost < PENALTY) break;
+      // a dear route rarely gets cheaper in the whole grid, and searching all of it takes long
+      if (found && (found.cost < PENALTY || grow === 3)) break;
       if (win.i0 === 0 && win.j0 === 0 && win.i1 === W - 1 && win.j1 === H - 1) break;
     }
     return found;
@@ -407,7 +449,8 @@ export function octi(req, { directions = 8 } = {}) {
       const vs = [...A, ...B].map((a) => a.v);
       const is = vs.map((v) => v % W), js = vs.map((v) => (v / W) | 0);
       const box = [Math.min(...is), Math.max(...is), Math.min(...js), Math.max(...js)];
-      const r = { k, h, A, B, crossable, box };
+      const own = (e) => (e.shape !== undefined && !shapes.get(e.shape).diamond ? shapeNo.get(e.shape) : -1);
+      const r = { k, h, A, B, crossable, box, ownA: own(c.from), ownB: own(c.to) };
       const found = find(r, arrived);
       if (!found) {
         out[k] = { path: [A[0].P, B[0].P] };
@@ -415,13 +458,102 @@ export function octi(req, { directions = 8 } = {}) {
         continue;
       }
       const path = polyline(found);
-      stamp(path, h);
-      out[k] = { path };
+      stamp(path, h, found.from.box ? r.ownA : -1, found.to.box ? r.ownB : -1);
+      out[k] = { path, from: found.from, to: found.to, w: c.width ?? 0 };
       arrived = found.to.d < 0 ? found.states[found.states.length - 1] % 8 : undefined;
     }
   }
 
-  return out;
+  spread(out.filter((r) => r?.from));
+  return out.map((r) => ({ path: r.path }));
+}
+
+// Bundles that leave one side of a box from the same grid line lie on top of one another until
+// they part (a busy box has more bundles than its sides have grid lines). Where any do, the
+// bundles on that side are packed side by side along it, ordered by where they are and then by
+// where they head, so that they do not cross by the box, each moved as little as it can be. Ports
+// stay where they are, and so does a straight route to another box (it would have to move at both
+// ends); a moved bundle's first run shifts sideways, its bend sliding along the next run, and keeps
+// a straight stub out of the box.
+const TIGHT = 3; // px between packed bundles
+function spread(routes) {
+  const sides = new Map();
+  for (const r of routes) {
+    for (const end of ['from', 'to']) {
+      const acc = r[end];
+      if (!acc.box) continue;
+      const pts = end === 'from' ? r.path : r.path.slice().reverse();
+      if (pts.length < 2) continue;
+      const horizontal = acc.d === 0 || acc.d === 4; // leaves along x, so its place on the side is a y
+      const key = `${acc.box.shape} ${acc.d}`;
+      if (!sides.has(key)) sides.set(key, []);
+      const ahead = pointAlong(pts, 150);
+      sides.get(key).push({
+        r, end, pts, horizontal, box: acc.box,
+        fixed: !acc.slide || pts.length === 2,
+        at: horizontal ? pts[0].y : pts[0].x, heads: horizontal ? ahead.y : ahead.x,
+      });
+    }
+  }
+  for (const list of sides.values()) {
+    if (list.length < 2) continue;
+    list.sort((p, q) => p.at - q.at || p.heads - q.heads);
+    const gap = (i) => (list[i].r.w + list[i + 1].r.w) / 2 + TIGHT;
+    if (list.every((p, i) => !i || p.at - list[i - 1].at >= gap(i - 1) - 0.5)) continue;
+    // as little displacement as it takes: push right past each neighbour, then back left of the
+    // next where that went too far (or ran into something fixed)
+    const at = list.map((p) => p.at);
+    for (let i = 1; i < list.length; i++) if (!list[i].fixed) at[i] = Math.max(at[i], at[i - 1] + gap(i - 1));
+    const [lo, hi] = list[0].box.stretch;
+    const last = list.length - 1;
+    if (!list[last].fixed) at[last] = Math.min(at[last], hi - list[last].r.w / 2 - 4);
+    for (let i = last - 1; i >= 0; i--) if (!list[i].fixed) at[i] = Math.min(at[i], at[i + 1] - gap(i));
+    if (!list[0].fixed) at[0] = Math.max(at[0], lo + list[0].r.w / 2 + 4);
+    for (let i = 1; i < list.length; i++) if (!list[i].fixed) at[i] = Math.max(at[i], at[i - 1] + gap(i - 1));
+    list.forEach((p, i) => {
+      if (p.fixed || Math.abs(at[i] - p.at) < 0.01) return;
+      // (the other end may have moved since: start from the path as it is now)
+      const pts = p.end === 'from' ? p.r.path : p.r.path.slice().reverse();
+      const moved = moveFirstRun(pts, p.horizontal, at[i], p.box.edge, p.r.w / 2 + 6);
+      if (moved) p.r.path = p.end === 'from' ? moved : moved.reverse();
+    });
+  }
+}
+
+// The point `d` px along a polyline (its end if it is shorter).
+function pointAlong(pts, d) {
+  for (let k = 1; k < pts.length; k++) {
+    const a = pts[k - 1], b = pts[k];
+    const l = Math.hypot(b.x - a.x, b.y - a.y);
+    if (l >= d) return { x: a.x + (b.x - a.x) * d / l, y: a.y + (b.y - a.y) * d / l };
+    d -= l;
+  }
+  return pts[pts.length - 1];
+}
+
+// Move the first run of `pts` (along x if `horizontal`, else along y) to `at` across it, its far
+// end sliding along the next run. That end must stay at least `stub` px out of the box, whose side
+// is at `edge`: where it would not, the run keeps a stub that long and joins its old line with a
+// 45-degree jog. Null where there is no room for either.
+function moveFirstRun(pts, horizontal, at, edge, stub) {
+  const [a, b, c] = pts;
+  const out = (p) => Math.abs((horizontal ? p.x : p.y) - edge); // how far out of the box
+  const along = (p, v) => (horizontal ? { x: p.x, y: v } : { x: v, y: p.y });
+  const w = { x: c.x - b.x, y: c.y - b.y };
+  const t = horizontal ? (w.y ? (at - b.y) / w.y : NaN) : (w.x ? (at - b.x) / w.x : NaN);
+  if (t < 1 - 1e-6) {
+    const q = { x: b.x + t * w.x, y: b.y + t * w.y };
+    const forward = horizontal ? (q.x - a.x) * (b.x - a.x) > 0 : (q.y - a.y) * (b.y - a.y) > 0;
+    if (forward && out(q) >= stub) return [along(a, at), q, ...pts.slice(2)];
+  }
+  // a stub, then a jog back onto the old run before its bend
+  const shift = Math.abs(at - (horizontal ? a.y : a.x));
+  const dir = Math.sign(horizontal ? b.x - a.x : b.y - a.y);
+  const s0 = edge + dir * stub, s1 = s0 + dir * shift;
+  if (Math.abs(s1 - edge) > out(b) - 0.5) return null;
+  const p0 = horizontal ? { x: s0, y: at } : { x: at, y: s0 };
+  const p1 = horizontal ? { x: s1, y: a.y } : { x: a.x, y: s1 };
+  return [along(a, at), p0, p1, ...pts.slice(1)];
 }
 
 // Drop repeated points and the middle of three points in line (running on in the same direction).

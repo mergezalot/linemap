@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { parseFlow, layout, crowding, render, positions, legendPosition, THEMES, THEME_NAMES, NOTE_MODES } from '@linemap/core';
+import { parseFlow, layout, crowding, render, positions, legendPosition, THEMES, THEME_NAMES, NOTE_MODES, SPLINES } from '@linemap/core';
 import { studioHtml, serve, announce, openBrowser } from '@linemap/studio';
 
 const USAGE = `usage: linemap <command> [options]
@@ -24,6 +24,8 @@ linemap export [flow.dot ...] [-o <out.svg|out.html>] [options]
                      or \`legendpos="x,y"\`
   --notes <mode>     ${NOTE_MODES.join(', ')}: hide draws the map as if the notes were not there,
                      so boxes and lines may take their room (default: show; SVG only)
+  --splines <kind>   ${SPLINES.join(', ')}: lines at right angles, or at 45 degrees too
+                     (default: the DOT file's \`splines\`, else ortho; SVG only)
   --positions        also print the computed position of every unpinned node and note,
                      ready to paste into the DOT file as \`pos\` to pin it, and the legend's
                      as \`legendpos\` (SVG only)
@@ -55,6 +57,7 @@ const COMMANDS = {
     legend: { type: 'string' },
     positions: { type: 'boolean' },
     notes: { type: 'string' },
+    splines: { type: 'string' },
   },
   studio: {
     port: { type: 'string' },
@@ -106,7 +109,7 @@ function load(file, text = read(file)) {
 
 function exportSvg(input, output, heading = false) {
   const legend = o.legend !== 'hide';
-  const model = layout(load(input), { notes: o.notes, legend });
+  const model = layout(load(input), { notes: o.notes, legend, splines: o.splines });
   for (const w of crowding(model)) console.error(`warning: ${w}`);
   const svg = render(model, { legend, theme: o.theme, css: o.css !== undefined ? read(o.css) : '' });
   write(output, svg);
@@ -145,12 +148,13 @@ function exportCommand() {
     if (o.legend !== undefined && !['show', 'hide'].includes(o.legend)) usage(`--legend must be show or hide, got "${o.legend}"`);
     if (o.theme !== undefined && !THEMES[o.theme]) usage(`unknown theme "${o.theme}" (known: ${THEME_NAMES.join(', ')})`);
     if (o.notes !== undefined && !NOTE_MODES.includes(o.notes)) usage(`unknown notes mode "${o.notes}" (known: ${NOTE_MODES.join(', ')})`);
+    if (o.splines !== undefined && !SPLINES.includes(o.splines)) usage(`unknown splines "${o.splines}" (known: ${SPLINES.join(', ')})`);
     if (o.out !== undefined) return exportSvg(inputs[0], output);
     for (const input of inputs) exportSvg(input, input.replace(/(\.[^./\\]*)?$/, '.svg'), inputs.length > 1);
     return;
   }
   if (ext === '.html' || ext === '.htm') {
-    const svgOnly = ['theme', 'css', 'legend', 'positions', 'notes'].filter((k) => o[k] !== undefined);
+    const svgOnly = ['theme', 'css', 'legend', 'positions', 'notes', 'splines'].filter((k) => o[k] !== undefined);
     if (svgOnly.length) usage(`${svgOnly.map((k) => `--${k}`).join(', ')} only ${svgOnly.length === 1 ? 'applies' : 'apply'} to an SVG export`);
     return exportHtml(inputs, output);
   }

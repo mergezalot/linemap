@@ -25,14 +25,21 @@ export { editDot, labelSource, statementsOf, parseFlow, crowding, render, canThr
 //   legend       false: `legendpos` is ignored, so nothing keeps clear of it; for an SVG without
 //                a legend (render with { legend: false }), or one whose legend is drawn elsewhere.
 //                A legend rendered anyway goes outside the map, by its `legend` anchor.
-// Routing (MSAGL) comes after placement, so it never moves a box.
+//   splines      'ortho' (right angles) or 'octilinear' (45 degrees too): overrides the file's
+//                `splines`.
+// Routing (MSAGL's, or octi.mjs's with splines=octilinear) comes after placement, so it never moves a box.
 export const NOTE_MODES = ['show', 'hide'];
-export function layout(model, { hiddenLines, through, fixed, notes = 'show', legend = true } = {}) {
+export const SPLINES = ['ortho', 'octilinear'];
+export function layout(model, { hiddenLines, through, fixed, notes = 'show', legend = true, splines } = {}) {
   // Stages write into the model (positions, paths, strands), so a second run would build on the
   // first one's results.
   if (model.laidOut) throw new Error('layout: this model is already laid out; parse the DOT text again');
   model.laidOut = true;
   if (!NOTE_MODES.includes(notes)) throw new Error(`layout: notes must be ${NOTE_MODES.join(' or ')}, not "${notes}"`);
+  if (splines !== undefined) {
+    if (!SPLINES.includes(splines)) throw new Error(`layout: splines must be ${SPLINES.join(' or ')}, not "${splines}"`);
+    model.splines = splines;
+  }
   model.hiddenNotes = [];
   if (notes === 'hide') {
     model.hiddenNotes = model.notes;
