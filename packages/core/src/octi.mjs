@@ -19,9 +19,9 @@
 //            packs the bundles at each side of a box side by side.
 // The rules are costs, not walls, so a route is always found; a route that breaks one is searched
 // for again in a larger window before it is taken. Each search looks only near its ends at first.
-// `directions: 4` routes at right angles only. `trunks: true` keeps siblings (bundles that share
-// an end box) together: a step right beside one costs less than a step on its own, and squeeze()
-// then packs them tight, so they run as one trunk and branch off late.
+// `directions: 4` routes at right angles only. `pull` (0 to 0.5) keeps siblings (bundles that
+// share an end box) together: a step on its own costs 1 + pull times a step right beside one, and
+// squeeze() then packs them tight, so they run as one trunk and branch off late.
 //
 // A box end leaves its box straight out of one of its sides, away from the corners, or, for a
 // shape marked `corners: true`, also at 45 degrees out of a corner; a port or a
@@ -46,7 +46,6 @@ const OVERLAP = 1500;
 const SHARE = 1;                 // per step in the end run of a bundle that ends at the same box
 const BUSY_BEND = 1500;
 const PENALTY = 1000;            // a route that costs more broke a rule
-const LONE = 1.5;                // with trunks: a step away from a sibling's side costs this much more
 
 const turn = (a, b) => { const t = Math.abs(a - b); return t > 4 ? 8 - t : t; };
 const unitOf = (d) => { const [x, y] = DIRS[d]; const l = Math.hypot(x, y); return { x: x / l, y: y / l }; };
@@ -61,6 +60,17 @@ function polyDist(x, y, poly) {
     best = Math.min(best, segDist(x, y, a, b));
   }
   return pos === 0 || neg === 0 ? 0 : best;
+}
+// Distance from segment a-b to a convex polygon, 0 where they meet.
+function segPolyDist(a, b, poly) {
+  let best = Math.min(polyDist(a.x, a.y, poly), polyDist(b.x, b.y, poly));
+  for (let k = 0; k < poly.length && best > 0; k++) {
+    const p = poly[k], q = poly[(k + 1) % poly.length];
+    const side = (o, u, v) => (u.x - o.x) * (v.y - o.y) - (u.y - o.y) * (v.x - o.x);
+    if (side(a, b, p) * side(a, b, q) < 0 && side(p, q, a) * side(p, q, b) < 0) return 0;
+    best = Math.min(best, segDist(p.x, p.y, a, b));
+  }
+  return best;
 }
 function segDist(x, y, a, b) {
   const dx = b.x - a.x, dy = b.y - a.y;
@@ -103,7 +113,9 @@ class Heap {
   }
 }
 
-export function octi(req, { directions = 8, trunks = false } = {}) {
+export function octi(req, { directions = 8, pull = 0 } = {}) {
+  const trunks = pull > 0;
+  const LONE = 1 + pull; // a step away from a sibling's side costs this much more
   const shapes = new Map(req.shapes.map((s) => [s.id, s]));
   const hmax = Math.max(1, ...req.conns.map((c) => c.width ?? 0)) / 2;
 
@@ -172,7 +184,7 @@ export function octi(req, { directions = 8, trunks = false } = {}) {
   const endFree = [0, 1, 2, 3].map(() => new Float32Array(N).fill(Infinity));
   const endOwner = [0, 1, 2, 3].map(() => new Int32Array(N).fill(-1));
   const shapeNo = new Map(req.shapes.map((s, k) => [s.id, k]));
-  // With trunks: the strip just beside each routed bundle, per axis, where a sibling (a bundle
+  // With a pull: the strip just beside each routed bundle, per axis, where a sibling (a bundle
   // that shares an end box with it) runs at the plain step cost; elsewhere a step costs LONE
   // times as much, so siblings run together as long as they can and branch off late.
   // Per axis and vertex, the nearest such bundle: its end boxes, and how far v is outside its band.
@@ -333,7 +345,7 @@ export function octi(req, { directions = 8, trunks = false } = {}) {
       const [i, j] = [t.v % W, (t.v / W) | 0];
       ti0 = Math.min(ti0, i); ti1 = Math.max(ti1, i); tj0 = Math.min(tj0, j); tj1 = Math.max(tj1, j);
     }
-    // (with trunks most steps cost LONE: estimating so finds a route as quickly, a little less
+    // (with a pull most steps cost LONE: estimating so finds a route as quickly, a little less
     // surely the cheapest one)
     const hw = sib ? LONE : 1;
     const heur = (v) => {
@@ -507,7 +519,7 @@ export function octi(req, { directions = 8, trunks = false } = {}) {
   spread(out.filter((r) => r?.from));
   return out.map((r) => ({ path: r.path }));
 
-  // With trunks: where two siblings run side by side, the later one is moved in beside the
+  // With a pull: where two siblings run side by side, the later one is moved in beside the
   // earlier, TIGHT apart, so that together they read as one trunk. Only runs between two bends
   // move (spread() packs the runs at the boxes); the bends slide along the runs before and after.
   // A move is made only if it passes no other bundle and keeps clear of the boxes.
@@ -533,10 +545,7 @@ export function octi(req, { directions = 8, trunks = false } = {}) {
           const a = pts[k - 1], b = pts[k];
           if (Math.max(a.x, b.x) < s.x - s.w / 2 - r.w || Math.min(a.x, b.x) > s.x + s.w / 2 + r.w) continue;
           if (Math.max(a.y, b.y) < s.y - s.h / 2 - r.w || Math.min(a.y, b.y) > s.y + s.h / 2 + r.w) continue;
-          for (let m = 0; m <= 8; m++) {
-            const x = a.x + (b.x - a.x) * m / 8, y = a.y + (b.y - a.y) * m / 8;
-            if (polyDist(x, y, s.outline) < r.w / 2 + 2) return false;
-          }
+          if (segPolyDist(a, b, s.outline) < r.w / 2 + 2) return false;
         }
       }
       return true;

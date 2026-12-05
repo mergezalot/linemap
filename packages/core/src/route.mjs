@@ -21,9 +21,9 @@
 // The answer: [{ path: [{x, y}], pins: [start?, end?] }], `pins` being the points MSAGL
 // meant a route's ends to be at, where nudging may have moved them off.
 //
-// With `splines=octilinear` (or `octilinear_corners`, `octilinear_trunks`) the same request goes to
-// octi.mjs instead, which routes at 45 degrees too; with `octilinear_corners` plain boxes are marked
-// `corners: true`, with `octilinear_trunks` octi.mjs keeps bundles from one box together. It also
+// With `splines=octilinear` the same request goes to octi.mjs instead, which routes at 45 degrees
+// too, as `model.routing` says (routing.mjs): with `corners` plain boxes are marked `corners: true`,
+// and `pull` tells octi.mjs how strongly to keep bundles from one box together. It also
 // gets each connection's `width` and the containers at their drawn size, marked `container: true`,
 // and answers with paths that already end where they should: they are only
 // clipped to the shapes here.
@@ -149,8 +149,8 @@ function orthogonal(pts) {
 }
 
 export function route(model) {
-  const octilinear = model.splines.startsWith('octilinear');
-  const corners = model.splines === 'octilinear_corners'; // lines may leave a plain box at a corner
+  const octilinear = model.splines === 'octilinear';
+  const corners = octilinear && model.routing.corners; // lines may leave a plain box at a corner
   const widest = Math.max(1, ...model.edges.map((e) => e.lines.length)) * STYLE.linePitch;
   // Clearance around shapes. Two clearances must fit in the smallest gap between shapes
   // (60 px in the grid used so far), or the router treats the gap as blocked and detours.
@@ -299,7 +299,7 @@ export function route(model) {
     return { note: n, index: conns.length - 1 };
   });
 
-  if (octilinear) return finishOctilinear(model, octi({ shapes, conns, padding, spacing }, { trunks: model.splines === 'octilinear_trunks' }), jobs, notes, shapeOf);
+  if (octilinear) return finishOctilinear(model, octi({ shapes, conns, padding, spacing }, { pull: model.routing.pull / 100 }), jobs, notes, shapeOf);
   const routes = msagl({ shapes, conns, padding, spacing });
 
   for (const { e, first, count } of jobs) {

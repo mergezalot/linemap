@@ -187,6 +187,14 @@ code { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; back
 .stack > span.on { visibility: visible; }
 .menu .item .txt { display: flex; flex-direction: column; min-width: 0; }
 .menu .item .desc { color: var(--muted); font-size: 12px; }
+/* the routing settings below the presets: a slider and a toggle */
+.menu .tune { display: flex; flex-direction: column; gap: 6px; padding: 4px 8px 6px; }
+.menu .tune.off { opacity: .45; }
+.menu .tune-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.menu .tune-row output { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+.menu .tune-row input[type="range"] { flex-basis: 100%; margin: 0; accent-color: var(--accent); }
+.menu .tune-check input { margin: 0; accent-color: var(--accent); }
+.menu .tune-check .desc { color: var(--muted); font-size: 12px; }
 .theme-pick { position: relative; }
 .theme-btn .cur { display: inline-flex; align-items: center; gap: 7px; }
 .theme-menu { min-width: 180px; }

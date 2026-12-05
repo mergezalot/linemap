@@ -110,18 +110,16 @@
 </g>
 </g>
 <g class="edge" data-from="paris" data-to="bruxelles" data-lines="THA NOR">
-<path d="M2380,4923 L2380,4923 A55.5,55.5 0 0 1 2396.3,4883.7 L2797.4,4482.6 A77.3,77.3 0 0 0 2820,4428 L2820,4377" class="lm-casing" stroke-width="23"/>
-<path d="M2375.5,4923 L2375.5,4923 A60,60 0 0 1 2393.1,4880.6 L2794.2,4479.4 A72.8,72.8 0 0 0 2815.5,4428 L2815.5,4377" class="lm-strand" stroke="#a5741d" stroke-width="9" data-line="THA"><title>Thalys Paris to Amsterdam</title></path>
-<path d="M2384.5,4923 L2384.5,4923 A51,51 0 0 1 2399.4,4886.9 L2800.6,4485.8 A81.8,81.8 0 0 0 2824.5,4428 L2824.5,4377" class="lm-strand" stroke="#7d22bf" stroke-width="9" data-line="NOR"><title>Nord Express</title></path>
+<path d="M2380,4923 L2380,4872 A77.3,77.3 0 0 1 2402.6,4817.4 L2803.7,4416.3 A55.5,55.5 0 0 0 2820,4377 L2820,4377" class="lm-casing" stroke-width="23"/>
+<path d="M2375.5,4923 L2375.5,4872 A81.8,81.8 0 0 1 2399.4,4814.2 L2800.6,4413.1 A51,51 0 0 0 2815.5,4377 L2815.5,4377" class="lm-strand" stroke="#a5741d" stroke-width="9" data-line="THA"><title>Thalys Paris to Amsterdam</title></path>
+<path d="M2384.5,4923 L2384.5,4872 A72.8,72.8 0 0 1 2405.8,4820.6 L2806.9,4419.4 A60,60 0 0 0 2824.5,4377 L2824.5,4377" class="lm-strand" stroke="#7d22bf" stroke-width="9" data-line="NOR"><title>Nord Express</title></path>
 <g class="lm-marks" data-line="THA">
-<polygon points="2537.9,4735.8 2528.6,4741.2 2532.5,4745" fill="#ffffff"/>
-<polygon points="2663.1,4610.5 2653.9,4616 2657.7,4619.8" fill="#ffffff"/>
-<polygon points="2815.5,4383 2812.8,4393.4 2818.2,4393.4" fill="#ffffff"/>
+<polygon points="2537.9,4675.8 2528.6,4681.2 2532.5,4685" fill="#ffffff"/>
+<polygon points="2663.1,4550.5 2653.9,4556 2657.7,4559.8" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="NOR">
-<polygon points="2544.2,4742.1 2535,4747.5 2538.8,4751.4" fill="#ffffff"/>
-<polygon points="2669.5,4616.9 2660.2,4622.3 2664,4626.1" fill="#ffffff"/>
-<polygon points="2824.5,4383 2821.8,4393.4 2827.2,4393.4" fill="#ffffff"/>
+<polygon points="2544.2,4682.1 2535,4687.5 2538.8,4691.4" fill="#ffffff"/>
+<polygon points="2669.5,4556.9 2660.2,4562.3 2664,4566.1" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="bruxelles" data-to="liege" data-lines="NOR ICB NJB OWE">
@@ -206,24 +204,21 @@
 </g>
 </g>
 <g class="edge" data-from="paris" data-to="dijon" data-lines="SIM MED TBL">
-<path d="M2389.5,4977 L2389.5,4977.5 A77.3,77.3 0 0 0 2412.1,5032.1 L2797.4,5417.4 A77.3,77.3 0 0 1 2820,5472 L2820,5523" class="lm-casing" stroke-width="32"/>
-<path d="M2398.5,4977 L2398.5,4977.5 A68.3,68.3 0 0 0 2418.5,5025.8 L2803.7,5411 A86.3,86.3 0 0 1 2829,5472 L2829,5523" class="lm-strand" stroke="#9ebf22" stroke-width="9" data-line="SIM"><title>Simplon-Orient</title></path>
-<path d="M2389.5,4977 L2389.5,4977.5 A77.3,77.3 0 0 0 2412.1,5032.1 L2797.4,5417.4 A77.3,77.3 0 0 1 2820,5472 L2820,5523" class="lm-strand" stroke="#a5941d" stroke-width="9" data-line="MED"><title>Paris to the Côte d'Azur</title></path>
-<path d="M2380.5,4977 L2380.5,4977.5 A86.3,86.3 0 0 0 2405.8,5038.5 L2791,5423.7 A68.3,68.3 0 0 1 2811,5472 L2811,5523" class="lm-strand" stroke="#26d9b6" stroke-width="9" data-line="TBL"><title>Le Train Bleu</title></path>
+<path d="M2375.5,4977 L2375.5,5023.5 A77.3,77.3 0 0 0 2398.1,5078.1 L2803.7,5483.7 A55.5,55.5 0 0 1 2820,5523 L2820,5523" class="lm-casing" stroke-width="32"/>
+<path d="M2384.5,4977 L2384.5,5023.5 A68.3,68.3 0 0 0 2404.5,5071.8 L2810.1,5477.4 A64.5,64.5 0 0 1 2829,5523 L2829,5523" class="lm-strand" stroke="#9ebf22" stroke-width="9" data-line="SIM"><title>Simplon-Orient</title></path>
+<path d="M2375.5,4977 L2375.5,5023.5 A77.3,77.3 0 0 0 2398.1,5078.1 L2803.7,5483.7 A55.5,55.5 0 0 1 2820,5523 L2820,5523" class="lm-strand" stroke="#a5941d" stroke-width="9" data-line="MED"><title>Paris to the Côte d'Azur</title></path>
+<path d="M2366.5,4977 L2366.5,5023.5 A86.3,86.3 0 0 0 2391.8,5084.5 L2797.4,5490.1 A46.5,46.5 0 0 1 2811,5523 L2811,5523" class="lm-strand" stroke="#26d9b6" stroke-width="9" data-line="TBL"><title>Le Train Bleu</title></path>
 <g class="lm-marks" data-line="SIM">
-<polygon points="2554.8,5162.1 2549.4,5152.9 2545.6,5156.7" fill="rgba(0,0,0,0.6)"/>
-<polygon points="2674.7,5282 2669.3,5272.8 2665.5,5276.6" fill="rgba(0,0,0,0.6)"/>
-<polygon points="2829,5517 2831.7,5506.7 2826.3,5506.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="2545.5,5212.7 2540.1,5203.5 2536.2,5207.3" fill="rgba(0,0,0,0.6)"/>
+<polygon points="2670.1,5337.3 2664.7,5328.1 2660.8,5331.9" fill="rgba(0,0,0,0.6)"/>
 </g>
 <g class="lm-marks" data-line="MED">
-<polygon points="2548.4,5168.4 2543,5159.2 2539.2,5163" fill="#ffffff"/>
-<polygon points="2668.4,5288.4 2663,5279.1 2659.1,5283" fill="#ffffff"/>
-<polygon points="2820,5517 2822.7,5506.7 2817.3,5506.7" fill="#ffffff"/>
+<polygon points="2539.1,5219.1 2533.7,5209.9 2529.9,5213.7" fill="#ffffff"/>
+<polygon points="2663.7,5343.7 2658.3,5334.5 2654.5,5338.3" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="TBL">
-<polygon points="2542.1,5174.8 2536.7,5165.6 2532.9,5169.4" fill="rgba(0,0,0,0.6)"/>
-<polygon points="2662,5294.7 2656.6,5285.5 2652.8,5289.3" fill="rgba(0,0,0,0.6)"/>
-<polygon points="2811,5517 2813.7,5506.7 2808.3,5506.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="2532.7,5225.5 2527.3,5216.2 2523.5,5220.1" fill="rgba(0,0,0,0.6)"/>
+<polygon points="2657.3,5350.1 2651.9,5340.8 2648.1,5344.7" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
 <g class="edge" data-from="dijon" data-to="lyon" data-lines="RRH MED TBL">
@@ -244,35 +239,35 @@
 <polygon points="2851,5727 2853.7,5716.7 2848.3,5716.7" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
-<g class="edge" data-from="lyon" data-to="avignon" data-lines="EMA RRH MED TBL TBM CAT">
+<g class="edge" data-from="lyon" data-to="avignon" data-lines="RRH MED TBL TBM EMA CAT">
 <path d="M2860,6027 L2860,6573" class="lm-casing" stroke-width="59"/>
-<path d="M2882.5,6027 L2882.5,6573" class="lm-strand" stroke="#2660d9" stroke-width="9" data-line="EMA"><title>Eurostar London to Marseille</title></path>
-<path d="M2873.5,6027 L2873.5,6573" class="lm-strand" stroke="#5fa51d" stroke-width="9" data-line="RRH"><title>TGV Rhin-Rhône</title></path>
-<path d="M2864.5,6027 L2864.5,6573" class="lm-strand" stroke="#a5941d" stroke-width="9" data-line="MED"><title>Paris to the Côte d'Azur</title></path>
-<path d="M2855.5,6027 L2855.5,6573" class="lm-strand" stroke="#26d9b6" stroke-width="9" data-line="TBL"><title>Le Train Bleu</title></path>
-<path d="M2846.5,6027 L2846.5,6573" class="lm-strand" stroke="#bf229c" stroke-width="9" data-line="TBM"><title>TGV Bruxelles to Marseille</title></path>
+<path d="M2882.5,6027 L2882.5,6573" class="lm-strand" stroke="#5fa51d" stroke-width="9" data-line="RRH"><title>TGV Rhin-Rhône</title></path>
+<path d="M2873.5,6027 L2873.5,6573" class="lm-strand" stroke="#a5941d" stroke-width="9" data-line="MED"><title>Paris to the Côte d'Azur</title></path>
+<path d="M2864.5,6027 L2864.5,6573" class="lm-strand" stroke="#26d9b6" stroke-width="9" data-line="TBL"><title>Le Train Bleu</title></path>
+<path d="M2855.5,6027 L2855.5,6573" class="lm-strand" stroke="#bf229c" stroke-width="9" data-line="TBM"><title>TGV Bruxelles to Marseille</title></path>
+<path d="M2846.5,6027 L2846.5,6573" class="lm-strand" stroke="#2660d9" stroke-width="9" data-line="EMA"><title>Eurostar London to Marseille</title></path>
 <path d="M2837.5,6027 L2837.5,6573" class="lm-strand" stroke="#d99e26" stroke-width="9" data-line="CAT"><title>Catalan Talgo</title></path>
-<g class="lm-marks" data-line="EMA">
+<g class="lm-marks" data-line="RRH">
 <polygon points="2882.5,6567 2885.2,6556.7 2879.8,6556.7" fill="#ffffff"/>
 <polygon points="2882.5,6327 2885.2,6316.7 2879.8,6316.7" fill="#ffffff"/>
 <polygon points="2882.5,6087 2885.2,6076.7 2879.8,6076.7" fill="#ffffff"/>
 </g>
-<g class="lm-marks" data-line="RRH">
+<g class="lm-marks" data-line="MED">
 <polygon points="2873.5,6567 2876.2,6556.7 2870.8,6556.7" fill="#ffffff"/>
 <polygon points="2873.5,6327 2876.2,6316.7 2870.8,6316.7" fill="#ffffff"/>
 <polygon points="2873.5,6087 2876.2,6076.7 2870.8,6076.7" fill="#ffffff"/>
 </g>
-<g class="lm-marks" data-line="MED">
-<polygon points="2864.5,6567 2867.2,6556.7 2861.8,6556.7" fill="#ffffff"/>
-<polygon points="2864.5,6327 2867.2,6316.7 2861.8,6316.7" fill="#ffffff"/>
-<polygon points="2864.5,6087 2867.2,6076.7 2861.8,6076.7" fill="#ffffff"/>
-</g>
 <g class="lm-marks" data-line="TBL">
-<polygon points="2855.5,6567 2858.2,6556.7 2852.8,6556.7" fill="rgba(0,0,0,0.6)"/>
-<polygon points="2855.5,6327 2858.2,6316.7 2852.8,6316.7" fill="rgba(0,0,0,0.6)"/>
-<polygon points="2855.5,6087 2858.2,6076.7 2852.8,6076.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="2864.5,6567 2867.2,6556.7 2861.8,6556.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="2864.5,6327 2867.2,6316.7 2861.8,6316.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="2864.5,6087 2867.2,6076.7 2861.8,6076.7" fill="rgba(0,0,0,0.6)"/>
 </g>
 <g class="lm-marks" data-line="TBM">
+<polygon points="2855.5,6567 2858.2,6556.7 2852.8,6556.7" fill="#ffffff"/>
+<polygon points="2855.5,6327 2858.2,6316.7 2852.8,6316.7" fill="#ffffff"/>
+<polygon points="2855.5,6087 2858.2,6076.7 2852.8,6076.7" fill="#ffffff"/>
+</g>
+<g class="lm-marks" data-line="EMA">
 <polygon points="2846.5,6567 2849.2,6556.7 2843.8,6556.7" fill="#ffffff"/>
 <polygon points="2846.5,6327 2849.2,6316.7 2843.8,6316.7" fill="#ffffff"/>
 <polygon points="2846.5,6087 2849.2,6076.7 2843.8,6076.7" fill="#ffffff"/>
@@ -283,30 +278,30 @@
 <polygon points="2837.5,6087 2840.2,6076.7 2834.8,6076.7" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
-<g class="edge" data-from="avignon" data-to="marseille" data-lines="AMA EMA RRH MED TBL TBM">
+<g class="edge" data-from="avignon" data-to="marseille" data-lines="AMA RRH MED TBL TBM EMA">
 <path d="M2925,6600 L2928,6600 A77.3,77.3 0 0 1 2982.6,6622.6 L3091.9,6731.9 A77.3,77.3 0 0 1 3114.5,6786.5 L3114.5,6873" class="lm-casing" stroke-width="59"/>
 <path d="M2925,6577.5 L2928,6577.5 A99.8,99.8 0 0 1 2998.5,6606.7 L3107.8,6716 A99.8,99.8 0 0 1 3137,6786.5 L3137,6873" class="lm-strand" stroke="#4422bf" stroke-width="9" data-line="AMA"><title>AVE Madrid to Marseille</title></path>
-<path d="M2925,6586.5 L2928,6586.5 A90.8,90.8 0 0 1 2992.2,6613.1 L3101.4,6722.3 A90.8,90.8 0 0 1 3128,6786.5 L3128,6873" class="lm-strand" stroke="#2660d9" stroke-width="9" data-line="EMA"><title>Eurostar London to Marseille</title></path>
-<path d="M2925,6595.5 L2928,6595.5 A81.8,81.8 0 0 1 2985.8,6619.4 L3095.1,6728.7 A81.8,81.8 0 0 1 3119,6786.5 L3119,6873" class="lm-strand" stroke="#5fa51d" stroke-width="9" data-line="RRH"><title>TGV Rhin-Rhône</title></path>
-<path d="M2925,6604.5 L2928,6604.5 A72.8,72.8 0 0 1 2979.4,6625.8 L3088.7,6735.1 A72.8,72.8 0 0 1 3110,6786.5 L3110,6873" class="lm-strand" stroke="#a5941d" stroke-width="9" data-line="MED"><title>Paris to the Côte d'Azur</title></path>
-<path d="M2925,6613.5 L2928,6613.5 A63.8,63.8 0 0 1 2973.1,6632.2 L3082.3,6741.4 A63.8,63.8 0 0 1 3101,6786.5 L3101,6873" class="lm-strand" stroke="#26d9b6" stroke-width="9" data-line="TBL"><title>Le Train Bleu</title></path>
-<path d="M2925,6622.5 L2928,6622.5 A54.8,54.8 0 0 1 2966.7,6638.5 L3076,6747.8 A54.8,54.8 0 0 1 3092,6786.5 L3092,6873" class="lm-strand" stroke="#bf229c" stroke-width="9" data-line="TBM"><title>TGV Bruxelles to Marseille</title></path>
+<path d="M2925,6586.5 L2928,6586.5 A90.8,90.8 0 0 1 2992.2,6613.1 L3101.4,6722.3 A90.8,90.8 0 0 1 3128,6786.5 L3128,6873" class="lm-strand" stroke="#5fa51d" stroke-width="9" data-line="RRH"><title>TGV Rhin-Rhône</title></path>
+<path d="M2925,6595.5 L2928,6595.5 A81.8,81.8 0 0 1 2985.8,6619.4 L3095.1,6728.7 A81.8,81.8 0 0 1 3119,6786.5 L3119,6873" class="lm-strand" stroke="#a5941d" stroke-width="9" data-line="MED"><title>Paris to the Côte d'Azur</title></path>
+<path d="M2925,6604.5 L2928,6604.5 A72.8,72.8 0 0 1 2979.4,6625.8 L3088.7,6735.1 A72.8,72.8 0 0 1 3110,6786.5 L3110,6873" class="lm-strand" stroke="#26d9b6" stroke-width="9" data-line="TBL"><title>Le Train Bleu</title></path>
+<path d="M2925,6613.5 L2928,6613.5 A63.8,63.8 0 0 1 2973.1,6632.2 L3082.3,6741.4 A63.8,63.8 0 0 1 3101,6786.5 L3101,6873" class="lm-strand" stroke="#bf229c" stroke-width="9" data-line="TBM"><title>TGV Bruxelles to Marseille</title></path>
+<path d="M2925,6622.5 L2928,6622.5 A54.8,54.8 0 0 1 2966.7,6638.5 L3076,6747.8 A54.8,54.8 0 0 1 3092,6786.5 L3092,6873" class="lm-strand" stroke="#2660d9" stroke-width="9" data-line="EMA"><title>Eurostar London to Marseille</title></path>
 <g class="lm-marks" data-line="AMA">
 <polygon points="3137,6867 3139.7,6856.7 3134.3,6856.7" fill="#ffffff"/>
 </g>
-<g class="lm-marks" data-line="EMA">
+<g class="lm-marks" data-line="RRH">
 <polygon points="3128,6867 3130.7,6856.7 3125.3,6856.7" fill="#ffffff"/>
 </g>
-<g class="lm-marks" data-line="RRH">
+<g class="lm-marks" data-line="MED">
 <polygon points="3119,6867 3121.7,6856.7 3116.3,6856.7" fill="#ffffff"/>
 </g>
-<g class="lm-marks" data-line="MED">
-<polygon points="3110,6867 3112.7,6856.7 3107.3,6856.7" fill="#ffffff"/>
-</g>
 <g class="lm-marks" data-line="TBL">
-<polygon points="3101,6867 3103.7,6856.7 3098.3,6856.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="3110,6867 3112.7,6856.7 3107.3,6856.7" fill="rgba(0,0,0,0.6)"/>
 </g>
 <g class="lm-marks" data-line="TBM">
+<polygon points="3101,6867 3103.7,6856.7 3098.3,6856.7" fill="#ffffff"/>
+</g>
+<g class="lm-marks" data-line="EMA">
 <polygon points="3092,6867 3094.7,6856.7 3089.3,6856.7" fill="#ffffff"/>
 </g>
 </g>
@@ -329,11 +324,11 @@
 </g>
 </g>
 <g class="edge" data-from="tours" data-to="bordeaux" data-lines="SUD">
-<path d="M2040,5577 L2040,5888 A77.3,77.3 0 0 1 2017.4,5942.6 L1862.6,6097.4 A77.3,77.3 0 0 0 1840,6152 L1840,6273" class="lm-casing" stroke-width="14"/>
-<path d="M2040,5577 L2040,5888 A77.3,77.3 0 0 1 2017.4,5942.6 L1862.6,6097.4 A77.3,77.3 0 0 0 1840,6152 L1840,6273" class="lm-strand" stroke="#26bbd9" stroke-width="9" data-line="SUD"><title>Sud Express</title></path>
+<path d="M2040,5577 L2040,5577 A55.5,55.5 0 0 1 2023.7,5616.3 L1862.6,5777.4 A77.3,77.3 0 0 0 1840,5832 L1840,6273" class="lm-casing" stroke-width="14"/>
+<path d="M2040,5577 L2040,5577 A55.5,55.5 0 0 1 2023.7,5616.3 L1862.6,5777.4 A77.3,77.3 0 0 0 1840,5832 L1840,6273" class="lm-strand" stroke="#26bbd9" stroke-width="9" data-line="SUD"><title>Sud Express</title></path>
 <g class="lm-marks" data-line="SUD">
-<polygon points="2040,5735.2 2042.7,5724.8 2037.3,5724.8" fill="rgba(0,0,0,0.6)"/>
 <polygon points="1840,6267 1842.7,6256.7 1837.3,6256.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="1840,6027 1842.7,6016.7 1837.3,6016.7" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
 <g class="edge" data-from="bordeaux" data-to="irun" data-lines="SUD">
@@ -344,18 +339,18 @@
 </g>
 </g>
 <g class="edge" data-from="irun" data-to="valladolid" data-lines="SUD SXL">
-<path d="M1495,6900 L1452,6900 A77.3,77.3 0 0 1 1397.4,6877.4 L1382.6,6862.6 A77.3,77.3 0 0 0 1328,6840 L1272,6840 A77.3,77.3 0 0 0 1217.4,6862.6 L842.6,7237.4 A77.3,77.3 0 0 0 820,7292 L820,7323" class="lm-casing" stroke-width="23"/>
-<path d="M1495,6904.5 L1452,6904.5 A81.8,81.8 0 0 1 1394.2,6880.6 L1379.4,6865.8 A72.8,72.8 0 0 0 1328,6844.5 L1272,6844.5 A72.8,72.8 0 0 0 1220.6,6865.8 L845.8,7240.6 A72.8,72.8 0 0 0 824.5,7292 L824.5,7323" class="lm-strand" stroke="#26bbd9" stroke-width="9" data-line="SUD"><title>Sud Express</title></path>
-<path d="M1495,6895.5 L1452,6895.5 A72.8,72.8 0 0 1 1400.6,6874.2 L1385.8,6859.4 A81.8,81.8 0 0 0 1328,6835.5 L1272,6835.5 A81.8,81.8 0 0 0 1214.2,6859.4 L839.4,7234.2 A81.8,81.8 0 0 0 815.5,7292 L815.5,7323" class="lm-strand" stroke="#33d926" stroke-width="9" data-line="SXL"><title>Sud Express Lisboa to Hendaye</title></path>
+<path d="M1495,6900 L1452,6900 A77.3,77.3 0 0 0 1397.4,6922.6 L1002.6,7317.4 A77.3,77.3 0 0 1 948,7340 L845,7340" class="lm-casing" stroke-width="23"/>
+<path d="M1495,6904.5 L1452,6904.5 A72.8,72.8 0 0 0 1400.6,6925.8 L1005.8,7320.6 A81.8,81.8 0 0 1 948,7344.5 L845,7344.5" class="lm-strand" stroke="#26bbd9" stroke-width="9" data-line="SUD"><title>Sud Express</title></path>
+<path d="M1495,6895.5 L1452,6895.5 A81.8,81.8 0 0 0 1394.2,6919.4 L999.4,7314.2 A72.8,72.8 0 0 1 948,7335.5 L845,7335.5" class="lm-strand" stroke="#33d926" stroke-width="9" data-line="SXL"><title>Sud Express Lisboa to Hendaye</title></path>
 <g class="lm-marks" data-line="SUD">
-<polygon points="1088.8,6997.6 1098,6992.2 1094.2,6988.3" fill="rgba(0,0,0,0.6)"/>
-<polygon points="970.2,7116.1 979.5,7110.7 975.7,7106.9" fill="rgba(0,0,0,0.6)"/>
-<polygon points="824.5,7317 827.2,7306.7 821.8,7306.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="1262.1,7064.2 1271.4,7058.8 1267.5,7055" fill="rgba(0,0,0,0.6)"/>
+<polygon points="1136.9,7189.5 1146.1,7184 1142.3,7180.2" fill="rgba(0,0,0,0.6)"/>
+<polygon points="851,7344.5 861.4,7347.2 861.4,7341.8" fill="rgba(0,0,0,0.6)"/>
 </g>
 <g class="lm-marks" data-line="SXL">
-<polygon points="1082.4,6991.2 1091.7,6985.8 1087.8,6982" fill="rgba(0,0,0,0.6)"/>
-<polygon points="963.9,7109.8 973.1,7104.3 969.3,7100.5" fill="rgba(0,0,0,0.6)"/>
-<polygon points="815.5,7317 818.2,7306.7 812.8,7306.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="1255.8,7057.9 1265,7052.5 1261.2,7048.6" fill="rgba(0,0,0,0.6)"/>
+<polygon points="1130.5,7183.1 1139.8,7177.7 1136,7173.9" fill="rgba(0,0,0,0.6)"/>
+<polygon points="851,7335.5 861.4,7338.2 861.4,7332.8" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
 <g class="edge" data-from="valladolid" data-to="madrid" data-lines="SUD GAL">
@@ -364,19 +359,18 @@
 <path d="M815.5,7377 L815.5,7528 A81.8,81.8 0 0 0 839.4,7585.8 L974.2,7720.6 A72.8,72.8 0 0 1 995.5,7772 L995.5,7773" class="lm-strand" stroke="#1d3ea5" stroke-width="9" data-line="GAL"><title>Galicia to València</title></path>
 </g>
 <g class="edge" data-from="paris" data-to="rennes" data-lines="BRE">
-<path d="M2275,4960 L2092,4960 A77.3,77.3 0 0 0 2037.4,4982.6 L1802.6,5217.4 A77.3,77.3 0 0 1 1748,5240 L1625,5240" class="lm-casing" stroke-width="14"/>
-<path d="M2275,4960 L2092,4960 A77.3,77.3 0 0 0 2037.4,4982.6 L1802.6,5217.4 A77.3,77.3 0 0 1 1748,5240 L1625,5240" class="lm-strand" stroke="#bf2277" stroke-width="9" data-line="BRE"><title>Bretagne</title></path>
+<path d="M2275,4960 L1952,4960 A77.3,77.3 0 0 0 1897.4,4982.6 L1650.6,5229.4 A36.2,36.2 0 0 1 1625,5240 L1625,5240" class="lm-casing" stroke-width="14"/>
+<path d="M2275,4960 L1952,4960 A77.3,77.3 0 0 0 1897.4,4982.6 L1650.6,5229.4 A36.2,36.2 0 0 1 1625,5240 L1625,5240" class="lm-strand" stroke="#bf2277" stroke-width="9" data-line="BRE"><title>Bretagne</title></path>
 <g class="lm-marks" data-line="BRE">
-<polygon points="1916.3,5103.7 1925.6,5098.2 1921.8,5094.4" fill="#ffffff"/>
-<polygon points="1631,5240 1641.4,5242.7 1641.4,5237.3" fill="#ffffff"/>
+<polygon points="2110.8,4960 2121.2,4962.7 2121.2,4957.3" fill="#ffffff"/>
+<polygon points="1776.3,5103.7 1785.6,5098.2 1781.8,5094.4" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="rennes" data-to="brest" data-lines="BRE">
-<path d="M1495,5240 L1132,5240 A77.3,77.3 0 0 1 1077.4,5217.4 L982.6,5122.6 A77.3,77.3 0 0 0 928,5100 L845,5100" class="lm-casing" stroke-width="14"/>
-<path d="M1495,5240 L1132,5240 A77.3,77.3 0 0 1 1077.4,5217.4 L982.6,5122.6 A77.3,77.3 0 0 0 928,5100 L845,5100" class="lm-strand" stroke="#bf2277" stroke-width="9" data-line="BRE"><title>Bretagne</title></path>
+<path d="M1495,5240 L1032,5240 A77.3,77.3 0 0 1 977.4,5217.4 L870.6,5110.6 A36.2,36.2 0 0 0 845,5100 L845,5100" class="lm-casing" stroke-width="14"/>
+<path d="M1495,5240 L1032,5240 A77.3,77.3 0 0 1 977.4,5217.4 L870.6,5110.6 A36.2,36.2 0 0 0 845,5100 L845,5100" class="lm-strand" stroke="#bf2277" stroke-width="9" data-line="BRE"><title>Bretagne</title></path>
 <g class="lm-marks" data-line="BRE">
-<polygon points="1310.8,5240 1321.2,5242.7 1321.2,5237.3" fill="#ffffff"/>
-<polygon points="851,5100 861.4,5102.7 861.4,5097.3" fill="#ffffff"/>
+<polygon points="1260.8,5240 1271.2,5242.7 1271.2,5237.3" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="lehavre" data-to="rouen" data-lines="LOI">
@@ -476,11 +470,10 @@
 <path d="M3965,5109 L3988,5109 A68.3,68.3 0 0 1 4036.3,5129 L4097.4,5190.1 A46.5,46.5 0 0 1 4111,5223 L4111,5223" class="lm-strand" stroke="#22bf7f" stroke-width="9" data-line="ORI"><title>Orient Express</title></path>
 </g>
 <g class="edge" data-from="orleans" data-to="limoges" data-lines="CAP">
-<path d="M2320,5277 L2320,5588 A77.3,77.3 0 0 1 2297.4,5642.6 L2142.6,5797.4 A77.3,77.3 0 0 0 2120,5852 L2120,5973" class="lm-casing" stroke-width="14"/>
-<path d="M2320,5277 L2320,5588 A77.3,77.3 0 0 1 2297.4,5642.6 L2142.6,5797.4 A77.3,77.3 0 0 0 2120,5852 L2120,5973" class="lm-strand" stroke="#bf5622" stroke-width="9" data-line="CAP"><title>Le Capitole</title></path>
+<path d="M2320,5277 L2320,5728 A77.3,77.3 0 0 1 2297.4,5782.6 L2129.2,5950.8 A31.4,31.4 0 0 0 2120,5973 L2120,5973" class="lm-casing" stroke-width="14"/>
+<path d="M2320,5277 L2320,5728 A77.3,77.3 0 0 1 2297.4,5782.6 L2129.2,5950.8 A31.4,31.4 0 0 0 2120,5973 L2120,5973" class="lm-strand" stroke="#bf5622" stroke-width="9" data-line="CAP"><title>Le Capitole</title></path>
 <g class="lm-marks" data-line="CAP">
-<polygon points="2320,5435.2 2322.7,5424.8 2317.3,5424.8" fill="#ffffff"/>
-<polygon points="2120,5967 2122.7,5956.7 2117.3,5956.7" fill="#ffffff"/>
+<polygon points="2320,5505.2 2322.7,5494.8 2317.3,5494.8" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="limoges" data-to="toulouse" data-lines="CAP">
@@ -664,16 +657,16 @@
 <path d="M4745,5873.5 L4788,5873.5 A63.8,63.8 0 0 1 4833.1,5892.2 L4867.8,5926.9 A63.8,63.8 0 0 1 4886.5,5972 L4886.5,5973" class="lm-strand" stroke="#9ebf22" stroke-width="9" data-line="SIM"><title>Simplon-Orient</title></path>
 </g>
 <g class="edge" data-from="zagreb" data-to="beograd" data-lines="OPT SIM">
-<path d="M5005,6000 L5148,6000 A77.3,77.3 0 0 1 5202.6,6022.6 L5457.4,6277.4 A77.3,77.3 0 0 0 5512,6300 L5655,6300" class="lm-casing" stroke-width="23"/>
-<path d="M5005,5995.5 L5148,5995.5 A81.8,81.8 0 0 1 5205.8,6019.4 L5460.6,6274.2 A72.8,72.8 0 0 0 5512,6295.5 L5655,6295.5" class="lm-strand" stroke="#2275bf" stroke-width="9" data-line="OPT"><title>Optima Express</title></path>
-<path d="M5005,6004.5 L5148,6004.5 A72.8,72.8 0 0 1 5199.4,6025.8 L5454.2,6280.6 A81.8,81.8 0 0 0 5512,6304.5 L5655,6304.5" class="lm-strand" stroke="#9ebf22" stroke-width="9" data-line="SIM"><title>Simplon-Orient</title></path>
+<path d="M5005,6000 L5288,6000 A77.3,77.3 0 0 1 5342.6,6022.6 L5597.4,6277.4 A77.3,77.3 0 0 0 5652,6300 L5655,6300" class="lm-casing" stroke-width="23"/>
+<path d="M5005,5995.5 L5288,5995.5 A81.8,81.8 0 0 1 5345.8,6019.4 L5600.6,6274.2 A72.8,72.8 0 0 0 5652,6295.5 L5655,6295.5" class="lm-strand" stroke="#2275bf" stroke-width="9" data-line="OPT"><title>Optima Express</title></path>
+<path d="M5005,6004.5 L5288,6004.5 A72.8,72.8 0 0 1 5339.4,6025.8 L5594.2,6280.6 A81.8,81.8 0 0 0 5652,6304.5 L5655,6304.5" class="lm-strand" stroke="#9ebf22" stroke-width="9" data-line="SIM"><title>Simplon-Orient</title></path>
 <g class="lm-marks" data-line="OPT">
-<polygon points="5336.8,6150.5 5331.4,6141.2 5327.6,6145.1" fill="#ffffff"/>
-<polygon points="5649,6295.5 5638.7,6292.8 5638.7,6298.2" fill="#ffffff"/>
+<polygon points="5146.9,5995.5 5136.6,5992.8 5136.6,5998.2" fill="#ffffff"/>
+<polygon points="5476.8,6150.5 5471.4,6141.2 5467.6,6145.1" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="SIM">
-<polygon points="5330.5,6156.8 5325.1,6147.6 5321.2,6151.4" fill="rgba(0,0,0,0.6)"/>
-<polygon points="5649,6304.5 5638.7,6301.8 5638.7,6307.2" fill="rgba(0,0,0,0.6)"/>
+<polygon points="5146.9,6004.5 5136.6,6001.8 5136.6,6007.2" fill="rgba(0,0,0,0.6)"/>
+<polygon points="5470.5,6156.8 5465.1,6147.6 5461.2,6151.4" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
 <g class="edge" data-from="beograd" data-to="nis" data-lines="OPT SIM HEL">
@@ -928,12 +921,12 @@
 </g>
 </g>
 <g class="edge" data-from="basel" data-to="zuerich" data-lines="WWA VAU NJZ LYR VSO">
-<path d="M3400,5427 L3400,5445.9 A34.1,34.1 0 0 0 3410,5470 L3410,5470 A34.1,34.1 0 0 0 3434.1,5480 L3668,5480 A77.3,77.3 0 0 0 3722.6,5457.4 L3777.4,5402.6 A77.3,77.3 0 0 0 3800,5348 L3800,5293.5 A32,32 0 0 1 3832,5261.5 L3835,5261.5" class="lm-casing" stroke-width="50"/>
-<path d="M3418,5427 L3418,5445.9 A16.1,16.1 0 0 0 3422.7,5457.3 L3422.7,5457.3 A16.1,16.1 0 0 0 3434.1,5462 L3668,5462 A59.3,59.3 0 0 0 3709.9,5444.6 L3764.6,5389.9 A59.3,59.3 0 0 0 3782,5348 L3782,5293.5 A50,50 0 0 1 3832,5243.5 L3835,5243.5" class="lm-strand" stroke="#301da5" stroke-width="9" data-line="WWA"><title>Wiener Walzer</title></path>
-<path d="M3409,5427 L3409,5445.9 A25.1,25.1 0 0 0 3416.4,5463.6 L3416.4,5463.6 A25.1,25.1 0 0 0 3434.1,5471 L3668,5471 A68.3,68.3 0 0 0 3716.3,5451 L3771,5396.3 A68.3,68.3 0 0 0 3791,5348 L3791,5293.5 A41,41 0 0 1 3832,5252.5 L3835,5252.5" class="lm-strand" stroke="#22bfb9" stroke-width="9" data-line="VAU"><title>Vauban</title></path>
-<path d="M3400,5427 L3400,5445.9 A34.1,34.1 0 0 0 3410,5470 L3410,5470 A34.1,34.1 0 0 0 3434.1,5480 L3668,5480 A77.3,77.3 0 0 0 3722.6,5457.4 L3777.4,5402.6 A77.3,77.3 0 0 0 3800,5348 L3800,5293.5 A32,32 0 0 1 3832,5261.5 L3835,5261.5" class="lm-strand" stroke="#bf223a" stroke-width="9" data-line="NJZ"><title>Nightjet Hamburg to Zürich</title></path>
-<path d="M3391,5427 L3391,5445.9 A43.1,43.1 0 0 0 3403.6,5476.4 L3403.6,5476.4 A43.1,43.1 0 0 0 3434.1,5489 L3668,5489 A86.3,86.3 0 0 0 3729,5463.7 L3783.7,5409 A86.3,86.3 0 0 0 3809,5348 L3809,5293.5 A23,23 0 0 1 3832,5270.5 L3835,5270.5" class="lm-strand" stroke="#bf22b0" stroke-width="9" data-line="LYR"><title>TGV Lyria Paris to Zürich</title></path>
-<path d="M3382,5427 L3382,5445.9 A52.1,52.1 0 0 0 3397.3,5482.7 L3397.3,5482.7 A52.1,52.1 0 0 0 3434.1,5498 L3668,5498 A95.3,95.3 0 0 0 3735.4,5470.1 L3790.1,5415.4 A95.3,95.3 0 0 0 3818,5348 L3818,5293.5 A14,14 0 0 1 3832,5279.5 L3835,5279.5" class="lm-strand" stroke="#d95d26" stroke-width="9" data-line="VSO"><title>Venice Simplon-Orient-Express</title></path>
+<path d="M3400,5427 L3400,5428 A32,32 0 0 0 3432,5460 L3688,5460 A77.3,77.3 0 0 0 3742.6,5437.4 L3777.4,5402.6 A77.3,77.3 0 0 0 3800,5348 L3800,5293.5 A32,32 0 0 1 3832,5261.5 L3835,5261.5" class="lm-casing" stroke-width="50"/>
+<path d="M3418,5427 L3418,5428 A14,14 0 0 0 3432,5442 L3688,5442 A59.3,59.3 0 0 0 3729.9,5424.6 L3764.6,5389.9 A59.3,59.3 0 0 0 3782,5348 L3782,5293.5 A50,50 0 0 1 3832,5243.5 L3835,5243.5" class="lm-strand" stroke="#301da5" stroke-width="9" data-line="WWA"><title>Wiener Walzer</title></path>
+<path d="M3409,5427 L3409,5428 A23,23 0 0 0 3432,5451 L3688,5451 A68.3,68.3 0 0 0 3736.3,5431 L3771,5396.3 A68.3,68.3 0 0 0 3791,5348 L3791,5293.5 A41,41 0 0 1 3832,5252.5 L3835,5252.5" class="lm-strand" stroke="#22bfb9" stroke-width="9" data-line="VAU"><title>Vauban</title></path>
+<path d="M3400,5427 L3400,5428 A32,32 0 0 0 3432,5460 L3688,5460 A77.3,77.3 0 0 0 3742.6,5437.4 L3777.4,5402.6 A77.3,77.3 0 0 0 3800,5348 L3800,5293.5 A32,32 0 0 1 3832,5261.5 L3835,5261.5" class="lm-strand" stroke="#bf223a" stroke-width="9" data-line="NJZ"><title>Nightjet Hamburg to Zürich</title></path>
+<path d="M3391,5427 L3391,5428 A41,41 0 0 0 3432,5469 L3688,5469 A86.3,86.3 0 0 0 3749,5443.7 L3783.7,5409 A86.3,86.3 0 0 0 3809,5348 L3809,5293.5 A23,23 0 0 1 3832,5270.5 L3835,5270.5" class="lm-strand" stroke="#bf22b0" stroke-width="9" data-line="LYR"><title>TGV Lyria Paris to Zürich</title></path>
+<path d="M3382,5427 L3382,5428 A50,50 0 0 0 3432,5478 L3688,5478 A95.3,95.3 0 0 0 3755.4,5450.1 L3790.1,5415.4 A95.3,95.3 0 0 0 3818,5348 L3818,5293.5 A14,14 0 0 1 3832,5279.5 L3835,5279.5" class="lm-strand" stroke="#d95d26" stroke-width="9" data-line="VSO"><title>Venice Simplon-Orient-Express</title></path>
 </g>
 <g class="edge" data-from="zuerich" data-to="chur" data-lines="VAU RJX">
 <path d="M3929.5,5277 L3929.5,5277.5 A77.3,77.3 0 0 0 3952.1,5332.1 L3977.4,5357.4 A77.3,77.3 0 0 1 4000,5412 L4000,5565.9 A34.1,34.1 0 0 1 3990,5590 L3987.1,5592.9 A24.1,24.1 0 0 1 3970,5600 L3970,5600 A24.1,24.1 0 0 0 3952.9,5607.1 L3944.8,5615.3 A52.1,52.1 0 0 0 3929.5,5652.1 L3929.5,5673" class="lm-casing" stroke-width="23"/>
@@ -1017,12 +1010,12 @@
 </g>
 </g>
 <g class="edge" data-from="wien" data-to="budapest" data-lines="KWI ORI KAL RJX WWA">
-<path d="M5005,5260 L5028,5260 A77.3,77.3 0 0 1 5082.6,5282.6 L5177.4,5377.4 A77.3,77.3 0 0 0 5232,5400 L5395,5400" class="lm-casing" stroke-width="50"/>
-<path d="M5005,5242 L5028,5242 A95.3,95.3 0 0 1 5095.4,5269.9 L5190.1,5364.6 A59.3,59.3 0 0 0 5232,5382 L5395,5382" class="lm-strand" stroke="#d9268c" stroke-width="9" data-line="KWI"><title>Kyiv to Wien</title></path>
-<path d="M5005,5251 L5028,5251 A86.3,86.3 0 0 1 5089,5276.3 L5183.7,5371 A68.3,68.3 0 0 0 5232,5391 L5395,5391" class="lm-strand" stroke="#22bf7f" stroke-width="9" data-line="ORI"><title>Orient Express</title></path>
-<path d="M5005,5260 L5028,5260 A77.3,77.3 0 0 1 5082.6,5282.6 L5177.4,5377.4 A77.3,77.3 0 0 0 5232,5400 L5395,5400" class="lm-strand" stroke="#bfbb22" stroke-width="9" data-line="KAL"><title>Kálmán Imre</title></path>
-<path d="M5005,5269 L5028,5269 A68.3,68.3 0 0 1 5076.3,5289 L5171,5383.7 A86.3,86.3 0 0 0 5232,5409 L5395,5409" class="lm-strand" stroke="#a51d82" stroke-width="9" data-line="RJX"><title>Railjet Zürich to Budapest</title></path>
-<path d="M5005,5278 L5028,5278 A59.3,59.3 0 0 1 5069.9,5295.4 L5164.6,5390.1 A95.3,95.3 0 0 0 5232,5418 L5395,5418" class="lm-strand" stroke="#301da5" stroke-width="9" data-line="WWA"><title>Wiener Walzer</title></path>
+<path d="M5005,5260 L5008,5260 A77.3,77.3 0 0 1 5062.6,5282.6 L5157.4,5377.4 A77.3,77.3 0 0 0 5212,5400 L5395,5400" class="lm-casing" stroke-width="50"/>
+<path d="M5005,5242 L5008,5242 A95.3,95.3 0 0 1 5075.4,5269.9 L5170.1,5364.6 A59.3,59.3 0 0 0 5212,5382 L5395,5382" class="lm-strand" stroke="#d9268c" stroke-width="9" data-line="KWI"><title>Kyiv to Wien</title></path>
+<path d="M5005,5251 L5008,5251 A86.3,86.3 0 0 1 5069,5276.3 L5163.7,5371 A68.3,68.3 0 0 0 5212,5391 L5395,5391" class="lm-strand" stroke="#22bf7f" stroke-width="9" data-line="ORI"><title>Orient Express</title></path>
+<path d="M5005,5260 L5008,5260 A77.3,77.3 0 0 1 5062.6,5282.6 L5157.4,5377.4 A77.3,77.3 0 0 0 5212,5400 L5395,5400" class="lm-strand" stroke="#bfbb22" stroke-width="9" data-line="KAL"><title>Kálmán Imre</title></path>
+<path d="M5005,5269 L5008,5269 A68.3,68.3 0 0 1 5056.3,5289 L5151,5383.7 A86.3,86.3 0 0 0 5212,5409 L5395,5409" class="lm-strand" stroke="#a51d82" stroke-width="9" data-line="RJX"><title>Railjet Zürich to Budapest</title></path>
+<path d="M5005,5278 L5008,5278 A59.3,59.3 0 0 1 5049.9,5295.4 L5144.6,5390.1 A95.3,95.3 0 0 0 5212,5418 L5395,5418" class="lm-strand" stroke="#301da5" stroke-width="9" data-line="WWA"><title>Wiener Walzer</title></path>
 <g class="lm-marks" data-line="KWI">
 <polygon points="5389,5382 5378.7,5379.3 5378.7,5384.7" fill="#ffffff"/>
 </g>
@@ -1062,10 +1055,10 @@
 </g>
 </g>
 <g class="edge" data-from="bolzano" data-to="verona" data-lines="BRN VSO MNI">
-<path d="M4160,5727 L4160,5745.9 A34.1,34.1 0 0 0 4170,5770 L4170,5770 A34.1,34.1 0 0 0 4194.1,5780 L4200,5780 A48.3,48.3 0 0 1 4234.1,5794.1 L4240,5800 A68.3,68.3 0 0 1 4260,5848.3 L4260,6025.9 A34.1,34.1 0 0 1 4250,6050 L4250,6050 A34.1,34.1 0 0 1 4225.9,6060 L4220,6060 A48.3,48.3 0 0 0 4185.9,6074.1 L4176.3,6083.7 A55.5,55.5 0 0 0 4160,6123 L4160,6123" class="lm-casing" stroke-width="32"/>
-<path d="M4169,5727 L4169,5745.9 A25.1,25.1 0 0 0 4176.4,5763.6 L4176.4,5763.6 A25.1,25.1 0 0 0 4194.1,5771 L4200,5771 A57.3,57.3 0 0 1 4240.5,5787.8 L4246.4,5793.6 A77.3,77.3 0 0 1 4269,5848.3 L4269,6025.9 A43.1,43.1 0 0 1 4256.4,6056.4 L4256.4,6056.4 A43.1,43.1 0 0 1 4225.9,6069 L4220,6069 A39.3,39.3 0 0 0 4192.2,6080.5 L4182.6,6090.1 A46.5,46.5 0 0 0 4169,6123 L4169,6123" class="lm-strand" stroke="#78d926" stroke-width="9" data-line="BRN"><title>Brenner and the Adriatic</title></path>
-<path d="M4160,5727 L4160,5745.9 A34.1,34.1 0 0 0 4170,5770 L4170,5770 A34.1,34.1 0 0 0 4194.1,5780 L4200,5780 A48.3,48.3 0 0 1 4234.1,5794.1 L4240,5800 A68.3,68.3 0 0 1 4260,5848.3 L4260,6025.9 A34.1,34.1 0 0 1 4250,6050 L4250,6050 A34.1,34.1 0 0 1 4225.9,6060 L4220,6060 A48.3,48.3 0 0 0 4185.9,6074.1 L4176.3,6083.7 A55.5,55.5 0 0 0 4160,6123 L4160,6123" class="lm-strand" stroke="#d95d26" stroke-width="9" data-line="VSO"><title>Venice Simplon-Orient-Express</title></path>
-<path d="M4151,5727 L4151,5745.9 A43.1,43.1 0 0 0 4163.6,5776.4 L4163.6,5776.4 A43.1,43.1 0 0 0 4194.1,5789 L4200,5789 A39.3,39.3 0 0 1 4227.8,5800.5 L4233.6,5806.4 A59.3,59.3 0 0 1 4251,5848.3 L4251,6025.9 A25.1,25.1 0 0 1 4243.6,6043.6 L4243.6,6043.6 A25.1,25.1 0 0 1 4225.9,6051 L4220,6051 A57.3,57.3 0 0 0 4179.5,6067.8 L4169.9,6077.4 A64.5,64.5 0 0 0 4151,6123 L4151,6123" class="lm-strand" stroke="#bf3122" stroke-width="9" data-line="MNI"><title>Moskva to Nice</title></path>
+<path d="M4160,5727 L4160,5745.9 A34.1,34.1 0 0 0 4170,5770 L4170,5770 A34.1,34.1 0 0 0 4194.1,5780 L4200,5780 A48.3,48.3 0 0 1 4234.1,5794.1 L4240,5800 A68.3,68.3 0 0 1 4260,5848.3 L4260,6011.7 A68.3,68.3 0 0 1 4240,6060 L4234.1,6065.9 A48.3,48.3 0 0 1 4200,6080 L4194.1,6080 A34.1,34.1 0 0 0 4170,6090 L4170,6090 A34.1,34.1 0 0 0 4160,6114.1 L4160,6123" class="lm-casing" stroke-width="32"/>
+<path d="M4169,5727 L4169,5745.9 A25.1,25.1 0 0 0 4176.4,5763.6 L4176.4,5763.6 A25.1,25.1 0 0 0 4194.1,5771 L4200,5771 A57.3,57.3 0 0 1 4240.5,5787.8 L4246.4,5793.6 A77.3,77.3 0 0 1 4269,5848.3 L4269,6011.7 A77.3,77.3 0 0 1 4246.4,6066.4 L4240.5,6072.2 A57.3,57.3 0 0 1 4200,6089 L4194.1,6089 A25.1,25.1 0 0 0 4176.4,6096.4 L4176.4,6096.4 A25.1,25.1 0 0 0 4169,6114.1 L4169,6123" class="lm-strand" stroke="#78d926" stroke-width="9" data-line="BRN"><title>Brenner and the Adriatic</title></path>
+<path d="M4160,5727 L4160,5745.9 A34.1,34.1 0 0 0 4170,5770 L4170,5770 A34.1,34.1 0 0 0 4194.1,5780 L4200,5780 A48.3,48.3 0 0 1 4234.1,5794.1 L4240,5800 A68.3,68.3 0 0 1 4260,5848.3 L4260,6011.7 A68.3,68.3 0 0 1 4240,6060 L4234.1,6065.9 A48.3,48.3 0 0 1 4200,6080 L4194.1,6080 A34.1,34.1 0 0 0 4170,6090 L4170,6090 A34.1,34.1 0 0 0 4160,6114.1 L4160,6123" class="lm-strand" stroke="#d95d26" stroke-width="9" data-line="VSO"><title>Venice Simplon-Orient-Express</title></path>
+<path d="M4151,5727 L4151,5745.9 A43.1,43.1 0 0 0 4163.6,5776.4 L4163.6,5776.4 A43.1,43.1 0 0 0 4194.1,5789 L4200,5789 A39.3,39.3 0 0 1 4227.8,5800.5 L4233.6,5806.4 A59.3,59.3 0 0 1 4251,5848.3 L4251,6011.7 A59.3,59.3 0 0 1 4233.6,6053.6 L4227.8,6059.5 A39.3,39.3 0 0 1 4200,6071 L4194.1,6071 A43.1,43.1 0 0 0 4163.6,6083.6 L4163.6,6083.6 A43.1,43.1 0 0 0 4151,6114.1 L4151,6123" class="lm-strand" stroke="#bf3122" stroke-width="9" data-line="MNI"><title>Moskva to Nice</title></path>
 </g>
 <g class="edge" data-from="verona" data-to="bologna" data-lines="BRN">
 <path d="M4160,6177 L4160,6423" class="lm-casing" stroke-width="14"/>
@@ -1168,16 +1161,16 @@
 <path d="M4451,7377 L4451,7388 A86.3,86.3 0 0 0 4476.3,7449 L4617.4,7590.1 A46.5,46.5 0 0 1 4631,7623 L4631,7623" class="lm-strand" stroke="#4dbf22" stroke-width="9" data-line="ICN"><title>Intercity Notte Milano to Palermo</title></path>
 </g>
 <g class="edge" data-from="napoli" data-to="reggio" data-lines="FRC ICN">
-<path d="M4720,7677 L4720,8048 A77.3,77.3 0 0 0 4742.6,8102.6 L4877.4,8237.4 A77.3,77.3 0 0 1 4900,8292 L4900,8523" class="lm-casing" stroke-width="23"/>
-<path d="M4724.5,7677 L4724.5,8048 A72.8,72.8 0 0 0 4745.8,8099.4 L4880.6,8234.2 A81.8,81.8 0 0 1 4904.5,8292 L4904.5,8523" class="lm-strand" stroke="#223bbf" stroke-width="9" data-line="FRC"><title>Frecciarossa</title></path>
-<path d="M4715.5,7677 L4715.5,8048 A81.8,81.8 0 0 0 4739.4,8105.8 L4874.2,8240.6 A72.8,72.8 0 0 1 4895.5,8292 L4895.5,8523" class="lm-strand" stroke="#4dbf22" stroke-width="9" data-line="ICN"><title>Intercity Notte Milano to Palermo</title></path>
+<path d="M4720,7677 L4720,8288 A77.3,77.3 0 0 0 4742.6,8342.6 L4883.7,8483.7 A55.5,55.5 0 0 1 4900,8523 L4900,8523" class="lm-casing" stroke-width="23"/>
+<path d="M4724.5,7677 L4724.5,8288 A72.8,72.8 0 0 0 4745.8,8339.4 L4886.9,8480.6 A60,60 0 0 1 4904.5,8523 L4904.5,8523" class="lm-strand" stroke="#223bbf" stroke-width="9" data-line="FRC"><title>Frecciarossa</title></path>
+<path d="M4715.5,7677 L4715.5,8288 A81.8,81.8 0 0 0 4739.4,8345.8 L4880.6,8486.9 A51,51 0 0 1 4895.5,8523 L4895.5,8523" class="lm-strand" stroke="#4dbf22" stroke-width="9" data-line="ICN"><title>Intercity Notte Milano to Palermo</title></path>
 <g class="lm-marks" data-line="FRC">
-<polygon points="4724.5,7862.9 4727.2,7852.6 4721.8,7852.6" fill="#ffffff"/>
-<polygon points="4904.5,8517 4907.2,8506.7 4901.8,8506.7" fill="#ffffff"/>
+<polygon points="4724.5,7884 4727.2,7873.7 4721.8,7873.7" fill="#ffffff"/>
+<polygon points="4724.5,8081.8 4727.2,8071.5 4721.8,8071.5" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="ICN">
-<polygon points="4715.5,7862.9 4718.2,7852.6 4712.8,7852.6" fill="rgba(0,0,0,0.6)"/>
-<polygon points="4895.5,8517 4898.2,8506.7 4892.8,8506.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="4715.5,7884 4718.2,7873.7 4712.8,7873.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="4715.5,8081.8 4718.2,8071.5 4712.8,8071.5" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
 <g class="edge" data-from="reggio" data-to="palermo" data-lines="FRC ICN">
@@ -1427,9 +1420,9 @@
 </g>
 </g>
 <g class="edge" data-from="osnabrueck" data-to="amsterdam" data-lines="BAM ESL">
-<path d="M3575,3900 L3412,3900 A77.3,77.3 0 0 1 3357.4,3877.4 L3262.6,3782.6 A77.3,77.3 0 0 0 3208,3760 L2925,3760" class="lm-casing" stroke-width="23"/>
-<path d="M3575,3904.5 L3412,3904.5 A81.8,81.8 0 0 1 3354.2,3880.6 L3259.4,3785.8 A72.8,72.8 0 0 0 3208,3764.5 L2925,3764.5" class="lm-strand" stroke="#26a4d9" stroke-width="9" data-line="BAM"><title>Berlin to Amsterdam</title></path>
-<path d="M3575,3895.5 L3412,3895.5 A72.8,72.8 0 0 1 3360.6,3874.2 L3265.8,3779.4 A81.8,81.8 0 0 0 3208,3755.5 L2925,3755.5" class="lm-strand" stroke="#2676d9" stroke-width="9" data-line="ESL"><title>European Sleeper</title></path>
+<path d="M3575,3900 L3532,3900 A77.3,77.3 0 0 1 3477.4,3877.4 L3382.6,3782.6 A77.3,77.3 0 0 0 3328,3760 L2925,3760" class="lm-casing" stroke-width="23"/>
+<path d="M3575,3904.5 L3532,3904.5 A81.8,81.8 0 0 1 3474.2,3880.6 L3379.4,3785.8 A72.8,72.8 0 0 0 3328,3764.5 L2925,3764.5" class="lm-strand" stroke="#26a4d9" stroke-width="9" data-line="BAM"><title>Berlin to Amsterdam</title></path>
+<path d="M3575,3895.5 L3532,3895.5 A72.8,72.8 0 0 1 3480.6,3874.2 L3385.8,3779.4 A81.8,81.8 0 0 0 3328,3755.5 L2925,3755.5" class="lm-strand" stroke="#2676d9" stroke-width="9" data-line="ESL"><title>European Sleeper</title></path>
 <g class="lm-marks" data-line="BAM">
 <polygon points="2931,3764.5 2941.4,3767.2 2941.4,3761.8" fill="#ffffff"/>
 <polygon points="3171,3764.5 3181.4,3767.2 3181.4,3761.8" fill="#ffffff"/>
@@ -1565,11 +1558,8 @@
 <path d="M4640,3723 L4640,3592 A77.3,77.3 0 0 0 4617.4,3537.4 L4462.6,3382.6 A77.3,77.3 0 0 1 4440,3328 L4440,3327" class="lm-strand" stroke="#4526d9" stroke-width="9" data-line="OSL"><title>Berlin to Oslo</title></path>
 </g>
 <g class="edge" data-from="rostock" data-to="kobenhavn" data-lines="OSL">
-<path d="M4420,3273 L4420,2992 A77.3,77.3 0 0 1 4442.6,2937.4 L4478.8,2901.2 A72.4,72.4 0 0 0 4500,2850 L4500,2850 A72.4,72.4 0 0 0 4478.8,2798.8 L4429.2,2749.2 A31.4,31.4 0 0 1 4420,2727 L4420,2727" class="lm-casing" stroke-width="14"/>
-<path d="M4420,3273 L4420,2992 A77.3,77.3 0 0 1 4442.6,2937.4 L4478.8,2901.2 A72.4,72.4 0 0 0 4500,2850 L4500,2850 A72.4,72.4 0 0 0 4478.8,2798.8 L4429.2,2749.2 A31.4,31.4 0 0 1 4420,2727 L4420,2727" class="lm-strand" stroke="#4526d9" stroke-width="9" data-line="OSL"><title>Berlin to Oslo</title></path>
-<g class="lm-marks" data-line="OSL">
-<polygon points="4420,3129.8 4417.3,3140.2 4422.7,3140.2" fill="#ffffff"/>
-</g>
+<path d="M4420,3273 L4420,3152 A77.3,77.3 0 0 1 4442.6,3097.4 L4477.4,3062.6 A77.3,77.3 0 0 0 4500,3008 L4500,2852 A77.3,77.3 0 0 0 4477.4,2797.4 L4429.2,2749.2 A31.4,31.4 0 0 1 4420,2727 L4420,2727" class="lm-casing" stroke-width="14"/>
+<path d="M4420,3273 L4420,3152 A77.3,77.3 0 0 1 4442.6,3097.4 L4477.4,3062.6 A77.3,77.3 0 0 0 4500,3008 L4500,2852 A77.3,77.3 0 0 0 4477.4,2797.4 L4429.2,2749.2 A31.4,31.4 0 0 1 4420,2727 L4420,2727" class="lm-strand" stroke="#4526d9" stroke-width="9" data-line="OSL"><title>Berlin to Oslo</title></path>
 </g>
 <g class="edge" data-from="kobenhavn" data-to="goteborg" data-lines="OSL">
 <path d="M4420,2673 L4420,2127" class="lm-casing" stroke-width="14"/>
@@ -1581,18 +1571,17 @@
 </g>
 </g>
 <g class="edge" data-from="goteborg" data-to="oslo" data-lines="OSL">
-<path d="M4380,2073 L4380,1712 A77.3,77.3 0 0 0 4357.4,1657.4 L4222.6,1522.6 A77.3,77.3 0 0 1 4200,1468 L4200,1377" class="lm-casing" stroke-width="14"/>
-<path d="M4380,2073 L4380,1712 A77.3,77.3 0 0 0 4357.4,1657.4 L4222.6,1522.6 A77.3,77.3 0 0 1 4200,1468 L4200,1377" class="lm-strand" stroke="#4526d9" stroke-width="9" data-line="OSL"><title>Berlin to Oslo</title></path>
+<path d="M4380,2073 L4380,1612 A77.3,77.3 0 0 0 4357.4,1557.4 L4216.3,1416.3 A55.5,55.5 0 0 1 4200,1377 L4200,1377" class="lm-casing" stroke-width="14"/>
+<path d="M4380,2073 L4380,1612 A77.3,77.3 0 0 0 4357.4,1557.4 L4216.3,1416.3 A55.5,55.5 0 0 1 4200,1377 L4200,1377" class="lm-strand" stroke="#4526d9" stroke-width="9" data-line="OSL"><title>Berlin to Oslo</title></path>
 <g class="lm-marks" data-line="OSL">
-<polygon points="4380,1889.8 4377.3,1900.2 4382.7,1900.2" fill="#ffffff"/>
-<polygon points="4200,1383 4197.3,1393.4 4202.7,1393.4" fill="#ffffff"/>
+<polygon points="4380,1839.8 4377.3,1850.2 4382.7,1850.2" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="hamburg" data-to="flensburg" data-lines="AHH NPI SNO">
-<path d="M3900,3423 L3900,3312 A77.3,77.3 0 0 0 3877.4,3257.4 L3821.2,3201.2 A72.4,72.4 0 0 1 3800,3150 L3800,3150 A72.4,72.4 0 0 1 3821.2,3098.8 L3845.9,3074.1 A48.3,48.3 0 0 1 3880,3060 L3880,3060 A20,20 0 0 0 3900,3040 L3900,3027" class="lm-casing" stroke-width="32"/>
-<path d="M3891,3423 L3891,3312 A68.3,68.3 0 0 0 3871,3263.7 L3814.8,3207.6 A81.4,81.4 0 0 1 3791,3150 L3791,3150 A81.4,81.4 0 0 1 3814.8,3092.4 L3839.5,3067.8 A57.3,57.3 0 0 1 3880,3051 L3880,3051 A11,11 0 0 0 3891,3040 L3891,3027" class="lm-strand" stroke="#6c22bf" stroke-width="9" data-line="AHH"><title>Aarhus to Hamburg</title></path>
-<path d="M3900,3423 L3900,3312 A77.3,77.3 0 0 0 3877.4,3257.4 L3821.2,3201.2 A72.4,72.4 0 0 1 3800,3150 L3800,3150 A72.4,72.4 0 0 1 3821.2,3098.8 L3845.9,3074.1 A48.3,48.3 0 0 1 3880,3060 L3880,3060 A20,20 0 0 0 3900,3040 L3900,3027" class="lm-strand" stroke="#bf6a22" stroke-width="9" data-line="NPI"><title>Nordpilen</title></path>
-<path d="M3909,3423 L3909,3312 A86.3,86.3 0 0 0 3883.7,3251 L3827.6,3194.8 A63.4,63.4 0 0 1 3809,3150 L3809,3150 A63.4,63.4 0 0 1 3827.6,3105.2 L3852.2,3080.5 A39.3,39.3 0 0 1 3880,3069 L3880,3069 A29,29 0 0 0 3909,3040 L3909,3027" class="lm-strand" stroke="#7226d9" stroke-width="9" data-line="SNO"><title>Snälltåget Stockholm to Berlin</title></path>
+<path d="M3900,3423 L3900,3332 A77.3,77.3 0 0 0 3877.4,3277.4 L3822.6,3222.6 A77.3,77.3 0 0 1 3800,3168 L3800,3152 A77.3,77.3 0 0 1 3822.6,3097.4 L3845.9,3074.1 A48.3,48.3 0 0 1 3880,3060 L3880,3060 A20,20 0 0 0 3900,3040 L3900,3027" class="lm-casing" stroke-width="32"/>
+<path d="M3891,3423 L3891,3332 A68.3,68.3 0 0 0 3871,3283.7 L3816.3,3229 A86.3,86.3 0 0 1 3791,3168 L3791,3152 A86.3,86.3 0 0 1 3816.3,3091 L3839.5,3067.8 A57.3,57.3 0 0 1 3880,3051 L3880,3051 A11,11 0 0 0 3891,3040 L3891,3027" class="lm-strand" stroke="#6c22bf" stroke-width="9" data-line="AHH"><title>Aarhus to Hamburg</title></path>
+<path d="M3900,3423 L3900,3332 A77.3,77.3 0 0 0 3877.4,3277.4 L3822.6,3222.6 A77.3,77.3 0 0 1 3800,3168 L3800,3152 A77.3,77.3 0 0 1 3822.6,3097.4 L3845.9,3074.1 A48.3,48.3 0 0 1 3880,3060 L3880,3060 A20,20 0 0 0 3900,3040 L3900,3027" class="lm-strand" stroke="#bf6a22" stroke-width="9" data-line="NPI"><title>Nordpilen</title></path>
+<path d="M3909,3423 L3909,3332 A86.3,86.3 0 0 0 3883.7,3271 L3829,3216.3 A68.3,68.3 0 0 1 3809,3168 L3809,3152 A68.3,68.3 0 0 1 3829,3103.7 L3852.2,3080.5 A39.3,39.3 0 0 1 3880,3069 L3880,3069 A29,29 0 0 0 3909,3040 L3909,3027" class="lm-strand" stroke="#7226d9" stroke-width="9" data-line="SNO"><title>Snälltåget Stockholm to Berlin</title></path>
 </g>
 <g class="edge" data-from="flensburg" data-to="fredericia" data-lines="AHH NPI SNO BAL">
 <path d="M3900,2973 L3900,2877" class="lm-casing" stroke-width="41"/>
@@ -1669,11 +1658,11 @@
 </g>
 </g>
 <g class="edge" data-from="gdansk" data-to="szczecin" data-lines="BAL">
-<path d="M5395,3160 L5212,3160 A77.3,77.3 0 0 0 5157.4,3182.6 L4922.6,3417.4 A77.3,77.3 0 0 1 4868,3440 L4745,3440" class="lm-casing" stroke-width="14"/>
-<path d="M5395,3160 L5212,3160 A77.3,77.3 0 0 0 5157.4,3182.6 L4922.6,3417.4 A77.3,77.3 0 0 1 4868,3440 L4745,3440" class="lm-strand" stroke="#1da583" stroke-width="9" data-line="BAL"><title>Baltic coast</title></path>
+<path d="M5395,3160 L5072,3160 A77.3,77.3 0 0 0 5017.4,3182.6 L4770.6,3429.4 A36.2,36.2 0 0 1 4745,3440 L4745,3440" class="lm-casing" stroke-width="14"/>
+<path d="M5395,3160 L5072,3160 A77.3,77.3 0 0 0 5017.4,3182.6 L4770.6,3429.4 A36.2,36.2 0 0 1 4745,3440 L4745,3440" class="lm-strand" stroke="#1da583" stroke-width="9" data-line="BAL"><title>Baltic coast</title></path>
 <g class="lm-marks" data-line="BAL">
-<polygon points="5036.3,3303.7 5045.6,3298.2 5041.8,3294.4" fill="#ffffff"/>
-<polygon points="4751,3440 4761.4,3442.7 4761.4,3437.3" fill="#ffffff"/>
+<polygon points="5230.8,3160 5241.2,3162.7 5241.2,3157.3" fill="#ffffff"/>
+<polygon points="4896.3,3303.7 4905.6,3298.2 4901.8,3294.4" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="szczecin" data-to="rostock" data-lines="BAL">
@@ -1724,12 +1713,11 @@
 <path d="M4615,1500 L4412,1500 A77.3,77.3 0 0 1 4357.4,1477.4 L4250.6,1370.6 A36.2,36.2 0 0 0 4225,1360 L4225,1360" class="lm-strand" stroke="#d926d1" stroke-width="9" data-line="BER"><title>Bergensbanen</title></path>
 </g>
 <g class="edge" data-from="oslo" data-to="bergen" data-lines="BER">
-<path d="M4095,1340 L3732,1340 A77.3,77.3 0 0 1 3677.4,1317.4 L3582.6,1222.6 A77.3,77.3 0 0 0 3528,1200 L3185,1200" class="lm-casing" stroke-width="14"/>
-<path d="M4095,1340 L3732,1340 A77.3,77.3 0 0 1 3677.4,1317.4 L3582.6,1222.6 A77.3,77.3 0 0 0 3528,1200 L3185,1200" class="lm-strand" stroke="#d926d1" stroke-width="9" data-line="BER"><title>Bergensbanen</title></path>
+<path d="M4095,1340 L3372,1340 A77.3,77.3 0 0 1 3317.4,1317.4 L3210.6,1210.6 A36.2,36.2 0 0 0 3185,1200 L3185,1200" class="lm-casing" stroke-width="14"/>
+<path d="M4095,1340 L3372,1340 A77.3,77.3 0 0 1 3317.4,1317.4 L3210.6,1210.6 A36.2,36.2 0 0 0 3185,1200 L3185,1200" class="lm-strand" stroke="#d926d1" stroke-width="9" data-line="BER"><title>Bergensbanen</title></path>
 <g class="lm-marks" data-line="BER">
-<polygon points="3910.8,1340 3921.2,1342.7 3921.2,1337.3" fill="#ffffff"/>
-<polygon points="3191,1200 3201.4,1202.7 3201.4,1197.3" fill="#ffffff"/>
-<polygon points="3431,1200 3441.4,1202.7 3441.4,1197.3" fill="#ffffff"/>
+<polygon points="3849.2,1340 3859.5,1342.7 3859.5,1337.3" fill="#ffffff"/>
+<polygon points="3612.5,1340 3622.8,1342.7 3622.8,1337.3" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="stavanger" data-to="kristiansand" data-lines="NOR2">
@@ -1740,12 +1728,11 @@
 </g>
 </g>
 <g class="edge" data-from="kristiansand" data-to="oslo" data-lines="NOR2">
-<path d="M3680,1923 L3680,1923 A55.5,55.5 0 0 1 3696.3,1883.7 L4097.4,1482.6 A77.3,77.3 0 0 0 4120,1428 L4120,1377" class="lm-casing" stroke-width="14"/>
-<path d="M3680,1923 L3680,1923 A55.5,55.5 0 0 1 3696.3,1883.7 L4097.4,1482.6 A77.3,77.3 0 0 0 4120,1428 L4120,1377" class="lm-strand" stroke="#8abf22" stroke-width="9" data-line="NOR2"><title>Norway north to south</title></path>
+<path d="M3680,1923 L3680,1872 A77.3,77.3 0 0 1 3702.6,1817.4 L4103.7,1416.3 A55.5,55.5 0 0 0 4120,1377 L4120,1377" class="lm-casing" stroke-width="14"/>
+<path d="M3680,1923 L3680,1872 A77.3,77.3 0 0 1 3702.6,1817.4 L4103.7,1416.3 A55.5,55.5 0 0 0 4120,1377 L4120,1377" class="lm-strand" stroke="#8abf22" stroke-width="9" data-line="NOR2"><title>Norway north to south</title></path>
 <g class="lm-marks" data-line="NOR2">
-<polygon points="3840,1740 3830.8,1745.4 3834.6,1749.2" fill="rgba(0,0,0,0.6)"/>
-<polygon points="3967.3,1612.7 3958.1,1618.1 3961.9,1621.9" fill="rgba(0,0,0,0.6)"/>
-<polygon points="4120,1383 4117.3,1393.4 4122.7,1393.4" fill="rgba(0,0,0,0.6)"/>
+<polygon points="3840,1680 3830.8,1685.4 3834.6,1689.2" fill="rgba(0,0,0,0.6)"/>
+<polygon points="3967.3,1552.7 3958.1,1558.1 3961.9,1561.9" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
 <g class="edge" data-from="oslo" data-to="trondheim" data-lines="NOR2">
@@ -1760,41 +1747,37 @@
 </g>
 </g>
 <g class="edge" data-from="trondheim" data-to="sundsvall" data-lines="NOR2">
-<path d="M4225,160 L4225,160 A36.2,36.2 0 0 1 4250.6,170.6 L4657.4,577.4 A77.3,77.3 0 0 0 4712,600 L5135,600" class="lm-casing" stroke-width="14"/>
-<path d="M4225,160 L4225,160 A36.2,36.2 0 0 1 4250.6,170.6 L4657.4,577.4 A77.3,77.3 0 0 0 4712,600 L5135,600" class="lm-strand" stroke="#8abf22" stroke-width="9" data-line="NOR2"><title>Norway north to south</title></path>
+<path d="M4225,160 L4648,160 A77.3,77.3 0 0 1 4702.6,182.6 L5109.4,589.4 A36.2,36.2 0 0 0 5135,600 L5135,600" class="lm-casing" stroke-width="14"/>
+<path d="M4225,160 L4648,160 A77.3,77.3 0 0 1 4702.6,182.6 L5109.4,589.4 A36.2,36.2 0 0 0 5135,600 L5135,600" class="lm-strand" stroke="#8abf22" stroke-width="9" data-line="NOR2"><title>Norway north to south</title></path>
 <g class="lm-marks" data-line="NOR2">
-<polygon points="4400,320 4394.6,310.8 4390.8,314.6" fill="rgba(0,0,0,0.6)"/>
-<polygon points="4527.3,447.3 4521.9,438.1 4518.1,441.9" fill="rgba(0,0,0,0.6)"/>
-<polygon points="5129,600 5118.7,597.3 5118.7,602.7" fill="rgba(0,0,0,0.6)"/>
-<polygon points="4889,600 4878.7,597.3 4878.7,602.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="4439.2,160 4428.8,157.3 4428.8,162.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="4840,320 4834.6,310.8 4830.8,314.6" fill="rgba(0,0,0,0.6)"/>
+<polygon points="4967.3,447.3 4961.9,438.1 4958.1,441.9" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
 <g class="edge" data-from="goteborg" data-to="stockholm" data-lines="NLD">
-<path d="M4485,2100 L4908,2100 A77.3,77.3 0 0 0 4962.6,2077.4 L5437.4,1602.6 A77.3,77.3 0 0 0 5460,1548 L5460,1527" class="lm-casing" stroke-width="14"/>
-<path d="M4485,2100 L4908,2100 A77.3,77.3 0 0 0 4962.6,2077.4 L5437.4,1602.6 A77.3,77.3 0 0 0 5460,1548 L5460,1527" class="lm-strand" stroke="#1d4fa5" stroke-width="9" data-line="NLD"><title>Norrland</title></path>
+<path d="M4485,2100 L4871.3,2100 A77.3,77.3 0 0 0 4926,2077.4 L5448.4,1554.9 A39.4,39.4 0 0 0 5460,1527 L5460,1527" class="lm-casing" stroke-width="14"/>
+<path d="M4485,2100 L4871.3,2100 A77.3,77.3 0 0 0 4926,2077.4 L5448.4,1554.9 A39.4,39.4 0 0 0 5460,1527 L5460,1527" class="lm-strand" stroke="#1d4fa5" stroke-width="9" data-line="NLD"><title>Norrland</title></path>
 <g class="lm-marks" data-line="NLD">
-<polygon points="4699.2,2100 4688.8,2097.3 4688.8,2102.7" fill="#ffffff"/>
-<polygon points="5126.7,1913.3 5117.4,1918.8 5121.2,1922.6" fill="#ffffff"/>
-<polygon points="5280.7,1759.3 5271.4,1764.7 5275.3,1768.6" fill="#ffffff"/>
-<polygon points="5460,1533 5457.3,1543.4 5462.7,1543.4" fill="#ffffff"/>
+<polygon points="4680.8,2100 4670.5,2097.3 4670.5,2102.7" fill="#ffffff"/>
+<polygon points="5102.2,1901.1 5093,1906.5 5096.8,1910.3" fill="#ffffff"/>
+<polygon points="5268.4,1734.9 5259.2,1740.3 5263,1744.1" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="stockholm" data-to="sundsvall" data-lines="NLD">
-<path d="M5440,1473 L5440,1172 A77.3,77.3 0 0 0 5417.4,1117.4 L5262.6,962.6 A77.3,77.3 0 0 1 5240,908 L5240,627" class="lm-casing" stroke-width="14"/>
-<path d="M5440,1473 L5440,1172 A77.3,77.3 0 0 0 5417.4,1117.4 L5262.6,962.6 A77.3,77.3 0 0 1 5240,908 L5240,627" class="lm-strand" stroke="#1d4fa5" stroke-width="9" data-line="NLD"><title>Norrland</title></path>
+<path d="M5440,1473 L5440,872 A77.3,77.3 0 0 0 5417.4,817.4 L5249.2,649.2 A31.4,31.4 0 0 1 5240,627 L5240,627" class="lm-casing" stroke-width="14"/>
+<path d="M5440,1473 L5440,872 A77.3,77.3 0 0 0 5417.4,817.4 L5249.2,649.2 A31.4,31.4 0 0 1 5240,627 L5240,627" class="lm-strand" stroke="#1d4fa5" stroke-width="9" data-line="NLD"><title>Norrland</title></path>
 <g class="lm-marks" data-line="NLD">
-<polygon points="5440,1319.8 5437.3,1330.2 5442.7,1330.2" fill="#ffffff"/>
-<polygon points="5240,633 5237.3,643.3 5242.7,643.3" fill="#ffffff"/>
-<polygon points="5240,873 5237.3,883.4 5242.7,883.4" fill="#ffffff"/>
+<polygon points="5440,1267.8 5437.3,1278.2 5442.7,1278.2" fill="#ffffff"/>
+<polygon points="5440,1071.8 5437.3,1082.2 5442.7,1082.2" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="sundsvall" data-to="umea" data-lines="NLD">
-<path d="M5240,573 L5240,573 A31.4,31.4 0 0 1 5249.2,550.8 L5657.4,142.6 A77.3,77.3 0 0 0 5680,88 L5680,27" class="lm-casing" stroke-width="14"/>
-<path d="M5240,573 L5240,573 A31.4,31.4 0 0 1 5249.2,550.8 L5657.4,142.6 A77.3,77.3 0 0 0 5680,88 L5680,27" class="lm-strand" stroke="#1d4fa5" stroke-width="9" data-line="NLD"><title>Norrland</title></path>
+<path d="M5240,573 L5240,512 A77.3,77.3 0 0 1 5262.6,457.4 L5670.8,49.2 A31.4,31.4 0 0 0 5680,27 L5680,27" class="lm-casing" stroke-width="14"/>
+<path d="M5240,573 L5240,512 A77.3,77.3 0 0 1 5262.6,457.4 L5670.8,49.2 A31.4,31.4 0 0 0 5680,27 L5680,27" class="lm-strand" stroke="#1d4fa5" stroke-width="9" data-line="NLD"><title>Norrland</title></path>
 <g class="lm-marks" data-line="NLD">
-<polygon points="5400,400 5390.8,405.4 5394.6,409.2" fill="#ffffff"/>
-<polygon points="5527.3,272.7 5518.1,278.1 5521.9,281.9" fill="#ffffff"/>
-<polygon points="5680,33 5677.3,43.3 5682.7,43.3" fill="#ffffff"/>
+<polygon points="5400,320 5390.8,325.4 5394.6,329.2" fill="#ffffff"/>
+<polygon points="5527.3,192.7 5518.1,198.1 5521.9,201.9" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="stockholm" data-to="turku" data-lines="RBA">
@@ -1938,11 +1921,10 @@
 </g>
 </g>
 <g class="edge" data-from="warszawa" data-to="krakow" data-lines="CMK">
-<path d="M5956.5,3927 L5956.5,4271.5 A77.3,77.3 0 0 1 5933.9,4326.1 L5782.6,4477.4 A77.3,77.3 0 0 0 5760,4532 L5760,4623" class="lm-casing" stroke-width="14"/>
-<path d="M5956.5,3927 L5956.5,4271.5 A77.3,77.3 0 0 1 5933.9,4326.1 L5782.6,4477.4 A77.3,77.3 0 0 0 5760,4532 L5760,4623" class="lm-strand" stroke="#d9b426" stroke-width="9" data-line="CMK"><title>Gdańsk to Kraków</title></path>
+<path d="M5940,3927 L5940,4388 A77.3,77.3 0 0 1 5917.4,4442.6 L5776.3,4583.7 A55.5,55.5 0 0 0 5760,4623 L5760,4623" class="lm-casing" stroke-width="14"/>
+<path d="M5940,3927 L5940,4388 A77.3,77.3 0 0 1 5917.4,4442.6 L5776.3,4583.7 A55.5,55.5 0 0 0 5760,4623 L5760,4623" class="lm-strand" stroke="#d9b426" stroke-width="9" data-line="CMK"><title>Gdańsk to Kraków</title></path>
 <g class="lm-marks" data-line="CMK">
-<polygon points="5956.5,4101.9 5959.2,4091.6 5953.8,4091.6" fill="rgba(0,0,0,0.6)"/>
-<polygon points="5760,4617 5762.7,4606.7 5757.3,4606.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="5940,4160.2 5942.7,4149.8 5937.3,4149.8" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
 <g class="edge" data-from="szczecin" data-to="poznan" data-lines="E30">
@@ -1985,11 +1967,11 @@
 </g>
 </g>
 <g class="edge" data-from="gdansk" data-to="lodz" data-lines="BAD">
-<path d="M5500,3177 L5500,3548 A77.3,77.3 0 0 0 5522.6,3602.6 L5657.4,3737.4 A77.3,77.3 0 0 1 5680,3792 L5680,4023" class="lm-casing" stroke-width="14"/>
-<path d="M5500,3177 L5500,3548 A77.3,77.3 0 0 0 5522.6,3602.6 L5657.4,3737.4 A77.3,77.3 0 0 1 5680,3792 L5680,4023" class="lm-strand" stroke="#a51d71" stroke-width="9" data-line="BAD"><title>Baltic to Adriatic</title></path>
+<path d="M5500,3177 L5500,3788 A77.3,77.3 0 0 0 5522.6,3842.6 L5663.7,3983.7 A55.5,55.5 0 0 1 5680,4023 L5680,4023" class="lm-casing" stroke-width="14"/>
+<path d="M5500,3177 L5500,3788 A77.3,77.3 0 0 0 5522.6,3842.6 L5663.7,3983.7 A55.5,55.5 0 0 1 5680,4023 L5680,4023" class="lm-strand" stroke="#a51d71" stroke-width="9" data-line="BAD"><title>Baltic to Adriatic</title></path>
 <g class="lm-marks" data-line="BAD">
-<polygon points="5500,3365.2 5502.7,3354.8 5497.3,3354.8" fill="#ffffff"/>
-<polygon points="5680,4017 5682.7,4006.7 5677.3,4006.7" fill="#ffffff"/>
+<polygon points="5500,3385.5 5502.7,3375.2 5497.3,3375.2" fill="#ffffff"/>
+<polygon points="5500,3584.8 5502.7,3574.5 5497.3,3574.5" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="lodz" data-to="katowice" data-lines="BAD">
@@ -2165,11 +2147,10 @@
 </g>
 </g>
 <g class="edge" data-from="zagreb" data-to="split" data-lines="SPL">
-<path d="M4980,6027 L4980,6388 A77.3,77.3 0 0 0 5002.6,6442.6 L5137.4,6577.4 A77.3,77.3 0 0 1 5160,6632 L5160,6723" class="lm-casing" stroke-width="14"/>
-<path d="M4980,6027 L4980,6388 A77.3,77.3 0 0 0 5002.6,6442.6 L5137.4,6577.4 A77.3,77.3 0 0 1 5160,6632 L5160,6723" class="lm-strand" stroke="#a5401d" stroke-width="9" data-line="SPL"><title>Wien to Split</title></path>
+<path d="M4980,6027 L4980,6488 A77.3,77.3 0 0 0 5002.6,6542.6 L5143.7,6683.7 A55.5,55.5 0 0 1 5160,6723 L5160,6723" class="lm-casing" stroke-width="14"/>
+<path d="M4980,6027 L4980,6488 A77.3,77.3 0 0 0 5002.6,6542.6 L5143.7,6683.7 A55.5,55.5 0 0 1 5160,6723 L5160,6723" class="lm-strand" stroke="#a5401d" stroke-width="9" data-line="SPL"><title>Wien to Split</title></path>
 <g class="lm-marks" data-line="SPL">
-<polygon points="4980,6210.2 4982.7,6199.8 4977.3,6199.8" fill="#ffffff"/>
-<polygon points="5160,6717 5162.7,6706.7 5157.3,6706.7" fill="#ffffff"/>
+<polygon points="4980,6260.2 4982.7,6249.8 4977.3,6249.8" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="kosice" data-to="budapest" data-lines="AGR">
@@ -2180,23 +2161,22 @@
 </g>
 </g>
 <g class="edge" data-from="budapest" data-to="zagreb" data-lines="AGR">
-<path d="M5420,5427 L5420,5427 A31.4,31.4 0 0 1 5410.8,5449.2 L5002.6,5857.4 A77.3,77.3 0 0 0 4980,5912 L4980,5973" class="lm-casing" stroke-width="14"/>
-<path d="M5420,5427 L5420,5427 A31.4,31.4 0 0 1 5410.8,5449.2 L5002.6,5857.4 A77.3,77.3 0 0 0 4980,5912 L4980,5973" class="lm-strand" stroke="#26d988" stroke-width="9" data-line="AGR"><title>Košice to Rijeka</title></path>
+<path d="M5420,5427 L5420,5488 A77.3,77.3 0 0 1 5397.4,5542.6 L4989.2,5950.8 A31.4,31.4 0 0 0 4980,5973 L4980,5973" class="lm-casing" stroke-width="14"/>
+<path d="M5420,5427 L5420,5488 A77.3,77.3 0 0 1 5397.4,5542.6 L4989.2,5950.8 A31.4,31.4 0 0 0 4980,5973 L4980,5973" class="lm-strand" stroke="#26d988" stroke-width="9" data-line="AGR"><title>Košice to Rijeka</title></path>
 <g class="lm-marks" data-line="AGR">
-<polygon points="5260,5600 5269.2,5594.6 5265.4,5590.8" fill="rgba(0,0,0,0.6)"/>
-<polygon points="5132.7,5727.3 5141.9,5721.9 5138.1,5718.1" fill="rgba(0,0,0,0.6)"/>
-<polygon points="4980,5967 4982.7,5956.7 4977.3,5956.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="5260,5680 5269.2,5674.6 5265.4,5670.8" fill="rgba(0,0,0,0.6)"/>
+<polygon points="5132.7,5807.3 5141.9,5801.9 5138.1,5798.1" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
 <g class="edge" data-from="zagreb" data-to="rijeka" data-lines="AGR">
-<path d="M4875,6000 L4852,6000 A77.3,77.3 0 0 0 4797.4,6022.6 L4736.3,6083.7 A55.5,55.5 0 0 0 4720,6123 L4720,6123" class="lm-casing" stroke-width="14"/>
-<path d="M4875,6000 L4852,6000 A77.3,77.3 0 0 0 4797.4,6022.6 L4736.3,6083.7 A55.5,55.5 0 0 0 4720,6123 L4720,6123" class="lm-strand" stroke="#26d988" stroke-width="9" data-line="AGR"><title>Košice to Rijeka</title></path>
+<path d="M4875,6000 L4829,6000 A77.3,77.3 0 0 0 4774.3,6022.6 L4742.6,6054.3 A77.3,77.3 0 0 0 4720,6109 L4720,6123" class="lm-casing" stroke-width="14"/>
+<path d="M4875,6000 L4829,6000 A77.3,77.3 0 0 0 4774.3,6022.6 L4742.6,6054.3 A77.3,77.3 0 0 0 4720,6109 L4720,6123" class="lm-strand" stroke="#26d988" stroke-width="9" data-line="AGR"><title>Košice to Rijeka</title></path>
 </g>
 <g class="edge" data-from="budapest" data-to="novisad" data-lines="BAR">
-<path d="M5460,5427 L5460,5668 A77.3,77.3 0 0 0 5482.6,5722.6 L5657.4,5897.4 A77.3,77.3 0 0 1 5680,5952 L5680,6123" class="lm-casing" stroke-width="14"/>
-<path d="M5460,5427 L5460,5668 A77.3,77.3 0 0 0 5482.6,5722.6 L5657.4,5897.4 A77.3,77.3 0 0 1 5680,5952 L5680,6123" class="lm-strand" stroke="#a522bf" stroke-width="9" data-line="BAR"><title>Budapest to the Adriatic</title></path>
+<path d="M5460,5427 L5460,5848 A77.3,77.3 0 0 0 5482.6,5902.6 L5663.7,6083.7 A55.5,55.5 0 0 1 5680,6123 L5680,6123" class="lm-casing" stroke-width="14"/>
+<path d="M5460,5427 L5460,5848 A77.3,77.3 0 0 0 5482.6,5902.6 L5663.7,6083.7 A55.5,55.5 0 0 1 5680,6123 L5680,6123" class="lm-strand" stroke="#a522bf" stroke-width="9" data-line="BAR"><title>Budapest to the Adriatic</title></path>
 <g class="lm-marks" data-line="BAR">
-<polygon points="5680,6117 5682.7,6106.7 5677.3,6106.7" fill="#ffffff"/>
+<polygon points="5460,5640.2 5462.7,5629.8 5457.3,5629.8" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="novisad" data-to="beograd" data-lines="BAR">
@@ -2207,11 +2187,10 @@
 </g>
 </g>
 <g class="edge" data-from="beograd" data-to="podgorica" data-lines="BAR">
-<path d="M5680,6327 L5680,6688 A77.3,77.3 0 0 1 5657.4,6742.6 L5522.6,6877.4 A77.3,77.3 0 0 0 5500,6932 L5500,7023" class="lm-casing" stroke-width="14"/>
-<path d="M5680,6327 L5680,6688 A77.3,77.3 0 0 1 5657.4,6742.6 L5522.6,6877.4 A77.3,77.3 0 0 0 5500,6932 L5500,7023" class="lm-strand" stroke="#a522bf" stroke-width="9" data-line="BAR"><title>Budapest to the Adriatic</title></path>
+<path d="M5720,6327 L5720,6748 A77.3,77.3 0 0 1 5697.4,6802.6 L5516.3,6983.7 A55.5,55.5 0 0 0 5500,7023 L5500,7023" class="lm-casing" stroke-width="14"/>
+<path d="M5720,6327 L5720,6748 A77.3,77.3 0 0 1 5697.4,6802.6 L5516.3,6983.7 A55.5,55.5 0 0 0 5500,7023 L5500,7023" class="lm-strand" stroke="#a522bf" stroke-width="9" data-line="BAR"><title>Budapest to the Adriatic</title></path>
 <g class="lm-marks" data-line="BAR">
-<polygon points="5680,6510.2 5682.7,6499.8 5677.3,6499.8" fill="#ffffff"/>
-<polygon points="5500,7017 5502.7,7006.7 5497.3,7006.7" fill="#ffffff"/>
+<polygon points="5720,6540.2 5722.7,6529.8 5717.3,6529.8" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="budapest" data-to="szeged" data-lines="TRA ORI">
@@ -2300,16 +2279,16 @@
 </g>
 </g>
 <g class="edge" data-from="iasi" data-to="bucuresti" data-lines="PRI">
-<path d="M6980,5577 L6980,5948 A77.3,77.3 0 0 1 6957.4,6002.6 L6822.6,6137.4 A77.3,77.3 0 0 0 6800,6192 L6800,6423" class="lm-casing" stroke-width="14"/>
-<path d="M6980,5577 L6980,5948 A77.3,77.3 0 0 1 6957.4,6002.6 L6822.6,6137.4 A77.3,77.3 0 0 0 6800,6192 L6800,6423" class="lm-strand" stroke="#bf224e" stroke-width="9" data-line="PRI"><title>Prietenia</title></path>
+<path d="M6980,5577 L6980,6188 A77.3,77.3 0 0 1 6957.4,6242.6 L6816.3,6383.7 A55.5,55.5 0 0 0 6800,6423 L6800,6423" class="lm-casing" stroke-width="14"/>
+<path d="M6980,5577 L6980,6188 A77.3,77.3 0 0 1 6957.4,6242.6 L6816.3,6383.7 A55.5,55.5 0 0 0 6800,6423 L6800,6423" class="lm-strand" stroke="#bf224e" stroke-width="9" data-line="PRI"><title>Prietenia</title></path>
 <g class="lm-marks" data-line="PRI">
-<polygon points="6980,5765.2 6982.7,5754.8 6977.3,5754.8" fill="#ffffff"/>
-<polygon points="6800,6417 6802.7,6406.7 6797.3,6406.7" fill="#ffffff"/>
+<polygon points="6980,5785.5 6982.7,5775.2 6977.3,5775.2" fill="#ffffff"/>
+<polygon points="6980,5984.8 6982.7,5974.5 6977.3,5974.5" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="bucuresti" data-to="varna" data-lines="PRI">
-<path d="M6800,6477 L6800,6508 A77.3,77.3 0 0 0 6822.6,6562.6 L6957.4,6697.4 A77.3,77.3 0 0 1 6980,6752 L6980,6873" class="lm-casing" stroke-width="14"/>
-<path d="M6800,6477 L6800,6508 A77.3,77.3 0 0 0 6822.6,6562.6 L6957.4,6697.4 A77.3,77.3 0 0 1 6980,6752 L6980,6873" class="lm-strand" stroke="#bf224e" stroke-width="9" data-line="PRI"><title>Prietenia</title></path>
+<path d="M6800,6477 L6800,6477 A55.5,55.5 0 0 0 6816.3,6516.3 L6957.4,6657.4 A77.3,77.3 0 0 1 6980,6712 L6980,6873" class="lm-casing" stroke-width="14"/>
+<path d="M6800,6477 L6800,6477 A55.5,55.5 0 0 0 6816.3,6516.3 L6957.4,6657.4 A77.3,77.3 0 0 1 6980,6712 L6980,6873" class="lm-strand" stroke="#bf224e" stroke-width="9" data-line="PRI"><title>Prietenia</title></path>
 <g class="lm-marks" data-line="PRI">
 <polygon points="6980,6867 6982.7,6856.7 6977.3,6856.7" fill="#ffffff"/>
 </g>
@@ -2361,18 +2340,16 @@
 </g>
 </g>
 <g class="edge" data-from="lviv" data-to="kyiv" data-lines="UKR KWI">
-<path d="M6565,4640 L6948,4640 A77.3,77.3 0 0 0 7002.6,4617.4 L7097.4,4522.6 A77.3,77.3 0 0 1 7152,4500 L7475,4500" class="lm-casing" stroke-width="23"/>
-<path d="M6565,4635.5 L6948,4635.5 A72.8,72.8 0 0 0 6999.4,4614.2 L7094.2,4519.4 A81.8,81.8 0 0 1 7152,4495.5 L7475,4495.5" class="lm-strand" stroke="#bf7e22" stroke-width="9" data-line="UKR"><title>Košice to Odesa</title></path>
-<path d="M6565,4644.5 L6948,4644.5 A81.8,81.8 0 0 0 7005.8,4620.6 L7100.6,4525.8 A72.8,72.8 0 0 1 7152,4504.5 L7475,4504.5" class="lm-strand" stroke="#d9268c" stroke-width="9" data-line="KWI"><title>Kyiv to Wien</title></path>
+<path d="M6565,4640 L7268,4640 A77.3,77.3 0 0 0 7322.6,4617.4 L7417.4,4522.6 A77.3,77.3 0 0 1 7472,4500 L7475,4500" class="lm-casing" stroke-width="23"/>
+<path d="M6565,4635.5 L7268,4635.5 A72.8,72.8 0 0 0 7319.4,4614.2 L7414.2,4519.4 A81.8,81.8 0 0 1 7472,4495.5 L7475,4495.5" class="lm-strand" stroke="#bf7e22" stroke-width="9" data-line="UKR"><title>Košice to Odesa</title></path>
+<path d="M6565,4644.5 L7268,4644.5 A81.8,81.8 0 0 0 7325.8,4620.6 L7420.6,4525.8 A72.8,72.8 0 0 1 7472,4504.5 L7475,4504.5" class="lm-strand" stroke="#d9268c" stroke-width="9" data-line="KWI"><title>Kyiv to Wien</title></path>
 <g class="lm-marks" data-line="UKR">
-<polygon points="6756.9,4635.5 6746.6,4632.8 6746.6,4638.2" fill="#ffffff"/>
-<polygon points="7469,4495.5 7458.7,4492.8 7458.7,4498.2" fill="#ffffff"/>
-<polygon points="7229,4495.5 7218.7,4492.8 7218.7,4498.2" fill="#ffffff"/>
+<polygon points="6802.7,4635.5 6792.3,4632.8 6792.3,4638.2" fill="#ffffff"/>
+<polygon points="7031.2,4635.5 7020.8,4632.8 7020.8,4638.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="KWI">
-<polygon points="6756.9,4644.5 6746.6,4641.8 6746.6,4647.2" fill="#ffffff"/>
-<polygon points="7469,4504.5 7458.7,4501.8 7458.7,4507.2" fill="#ffffff"/>
-<polygon points="7229,4504.5 7218.7,4501.8 7218.7,4507.2" fill="#ffffff"/>
+<polygon points="6802.7,4644.5 6792.3,4641.8 6792.3,4647.2" fill="#ffffff"/>
+<polygon points="7031.2,4644.5 7020.8,4641.8 7020.8,4647.2" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="kyiv" data-to="odesa" data-lines="UKR">
@@ -2404,16 +2381,14 @@
 <path d="M560,8823 L560,8812 A77.3,77.3 0 0 1 582.6,8757.4 L723.7,8616.3 A55.5,55.5 0 0 0 740,8577 L740,8577" class="lm-strand" stroke="#d926ba" stroke-width="9" data-line="AVE"><title>AVE Sevilla to Barcelona</title></path>
 </g>
 <g class="edge" data-from="cordoba" data-to="madrid" data-lines="AVE CAN">
-<path d="M820,8523 L820,8152 A77.3,77.3 0 0 1 842.6,8097.4 L977.4,7962.6 A77.3,77.3 0 0 0 1000,7908 L1000,7827" class="lm-casing" stroke-width="23"/>
-<path d="M815.5,8523 L815.5,8152 A81.8,81.8 0 0 1 839.4,8094.2 L974.2,7959.4 A72.8,72.8 0 0 0 995.5,7908 L995.5,7827" class="lm-strand" stroke="#d926ba" stroke-width="9" data-line="AVE"><title>AVE Sevilla to Barcelona</title></path>
-<path d="M824.5,8523 L824.5,8152 A72.8,72.8 0 0 1 845.8,8100.6 L980.6,7965.8 A81.8,81.8 0 0 0 1004.5,7908 L1004.5,7827" class="lm-strand" stroke="#d92f26" stroke-width="9" data-line="CAN"><title>Bilbao to Málaga</title></path>
+<path d="M820,8523 L820,8072 A77.3,77.3 0 0 1 842.6,8017.4 L977.4,7882.6 A77.3,77.3 0 0 0 1000,7828 L1000,7827" class="lm-casing" stroke-width="23"/>
+<path d="M815.5,8523 L815.5,8072 A81.8,81.8 0 0 1 839.4,8014.2 L974.2,7879.4 A72.8,72.8 0 0 0 995.5,7828 L995.5,7827" class="lm-strand" stroke="#d926ba" stroke-width="9" data-line="AVE"><title>AVE Sevilla to Barcelona</title></path>
+<path d="M824.5,8523 L824.5,8072 A72.8,72.8 0 0 1 845.8,8020.6 L980.6,7885.8 A81.8,81.8 0 0 0 1004.5,7828 L1004.5,7827" class="lm-strand" stroke="#d92f26" stroke-width="9" data-line="CAN"><title>Bilbao to Málaga</title></path>
 <g class="lm-marks" data-line="AVE">
-<polygon points="815.5,8337.1 812.8,8347.4 818.2,8347.4" fill="#ffffff"/>
-<polygon points="995.5,7833 992.8,7843.4 998.2,7843.4" fill="#ffffff"/>
+<polygon points="815.5,8297.1 812.8,8307.4 818.2,8307.4" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="CAN">
-<polygon points="824.5,8337.1 821.8,8347.4 827.2,8347.4" fill="#ffffff"/>
-<polygon points="1004.5,7833 1001.8,7843.4 1007.2,7843.4" fill="#ffffff"/>
+<polygon points="824.5,8297.1 821.8,8307.4 827.2,8307.4" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="madrid" data-to="zaragoza" data-lines="AVE AMA">
@@ -2428,35 +2403,30 @@
 </g>
 </g>
 <g class="edge" data-from="zaragoza" data-to="barcelona" data-lines="BBA AVE ABC AMA">
-<path d="M1625,7360 L2008,7360 A77.3,77.3 0 0 1 2062.6,7382.6 L2157.4,7477.4 A77.3,77.3 0 0 0 2212,7500 L2275,7500" class="lm-casing" stroke-width="41"/>
-<path d="M1625,7346.5 L2008,7346.5 A90.8,90.8 0 0 1 2072.2,7373.1 L2166.9,7467.8 A63.8,63.8 0 0 0 2212,7486.5 L2275,7486.5" class="lm-strand" stroke="#bf4522" stroke-width="9" data-line="BBA"><title>Bilbao to Barcelona</title></path>
-<path d="M1625,7355.5 L2008,7355.5 A81.8,81.8 0 0 1 2065.8,7379.4 L2160.6,7474.2 A72.8,72.8 0 0 0 2212,7495.5 L2275,7495.5" class="lm-strand" stroke="#d926ba" stroke-width="9" data-line="AVE"><title>AVE Sevilla to Barcelona</title></path>
-<path d="M1625,7364.5 L2008,7364.5 A72.8,72.8 0 0 1 2059.4,7385.8 L2154.2,7480.6 A81.8,81.8 0 0 0 2212,7504.5 L2275,7504.5" class="lm-strand" stroke="#2649d9" stroke-width="9" data-line="ABC"><title>Alvia Barcelona to A Coruña</title></path>
-<path d="M1625,7373.5 L2008,7373.5 A63.8,63.8 0 0 1 2053.1,7392.2 L2147.8,7486.9 A90.8,90.8 0 0 0 2212,7513.5 L2275,7513.5" class="lm-strand" stroke="#4422bf" stroke-width="9" data-line="AMA"><title>AVE Madrid to Marseille</title></path>
+<path d="M1625,7360 L2068,7360 A77.3,77.3 0 0 1 2122.6,7382.6 L2217.4,7477.4 A77.3,77.3 0 0 0 2272,7500 L2275,7500" class="lm-casing" stroke-width="41"/>
+<path d="M1625,7346.5 L2068,7346.5 A90.8,90.8 0 0 1 2132.2,7373.1 L2226.9,7467.8 A63.8,63.8 0 0 0 2272,7486.5 L2275,7486.5" class="lm-strand" stroke="#bf4522" stroke-width="9" data-line="BBA"><title>Bilbao to Barcelona</title></path>
+<path d="M1625,7355.5 L2068,7355.5 A81.8,81.8 0 0 1 2125.8,7379.4 L2220.6,7474.2 A72.8,72.8 0 0 0 2272,7495.5 L2275,7495.5" class="lm-strand" stroke="#d926ba" stroke-width="9" data-line="AVE"><title>AVE Sevilla to Barcelona</title></path>
+<path d="M1625,7364.5 L2068,7364.5 A72.8,72.8 0 0 1 2119.4,7385.8 L2214.2,7480.6 A81.8,81.8 0 0 0 2272,7504.5 L2275,7504.5" class="lm-strand" stroke="#2649d9" stroke-width="9" data-line="ABC"><title>Alvia Barcelona to A Coruña</title></path>
+<path d="M1625,7373.5 L2068,7373.5 A63.8,63.8 0 0 1 2113.1,7392.2 L2207.8,7486.9 A90.8,90.8 0 0 0 2272,7513.5 L2275,7513.5" class="lm-strand" stroke="#4422bf" stroke-width="9" data-line="AMA"><title>AVE Madrid to Marseille</title></path>
 <g class="lm-marks" data-line="BBA">
-<polygon points="1812.4,7346.5 1802.1,7343.8 1802.1,7349.2" fill="#ffffff"/>
-<polygon points="2269,7486.5 2258.6,7483.8 2258.6,7489.2" fill="#ffffff"/>
+<polygon points="1842.4,7346.5 1832.1,7343.8 1832.1,7349.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="AVE">
-<polygon points="1812.4,7355.5 1802.1,7352.8 1802.1,7358.2" fill="#ffffff"/>
-<polygon points="2269,7495.5 2258.6,7492.8 2258.6,7498.2" fill="#ffffff"/>
+<polygon points="1842.4,7355.5 1832.1,7352.8 1832.1,7358.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="ABC">
-<polygon points="1812.4,7364.5 1802.1,7361.8 1802.1,7367.2" fill="#ffffff"/>
-<polygon points="2269,7504.5 2258.6,7501.8 2258.6,7507.2" fill="#ffffff"/>
+<polygon points="1842.4,7364.5 1832.1,7361.8 1832.1,7367.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="AMA">
-<polygon points="1812.4,7373.5 1802.1,7370.8 1802.1,7376.2" fill="#ffffff"/>
-<polygon points="2269,7513.5 2258.6,7510.8 2258.6,7516.2" fill="#ffffff"/>
+<polygon points="1842.4,7373.5 1832.1,7370.8 1832.1,7376.2" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="barcelona" data-to="valencia" data-lines="MDC">
-<path d="M2300,7527 L2300,7527 A31.4,31.4 0 0 1 2290.8,7549.2 L1882.6,7957.4 A77.3,77.3 0 0 0 1860,8012 L1860,8073" class="lm-casing" stroke-width="14"/>
-<path d="M2300,7527 L2300,7527 A31.4,31.4 0 0 1 2290.8,7549.2 L1882.6,7957.4 A77.3,77.3 0 0 0 1860,8012 L1860,8073" class="lm-strand" stroke="#76bf22" stroke-width="9" data-line="MDC"><title>Mediterranean corridor</title></path>
+<path d="M2300,7527 L2300,7588 A77.3,77.3 0 0 1 2277.4,7642.6 L1869.2,8050.8 A31.4,31.4 0 0 0 1860,8073 L1860,8073" class="lm-casing" stroke-width="14"/>
+<path d="M2300,7527 L2300,7588 A77.3,77.3 0 0 1 2277.4,7642.6 L1869.2,8050.8 A31.4,31.4 0 0 0 1860,8073 L1860,8073" class="lm-strand" stroke="#76bf22" stroke-width="9" data-line="MDC"><title>Mediterranean corridor</title></path>
 <g class="lm-marks" data-line="MDC">
-<polygon points="2140,7700 2149.2,7694.6 2145.4,7690.8" fill="rgba(0,0,0,0.6)"/>
-<polygon points="2012.7,7827.3 2021.9,7821.9 2018.1,7818.1" fill="rgba(0,0,0,0.6)"/>
-<polygon points="1860,8067 1862.7,8056.7 1857.3,8056.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="2140,7780 2149.2,7774.6 2145.4,7770.8" fill="rgba(0,0,0,0.6)"/>
+<polygon points="2012.7,7907.3 2021.9,7901.9 2018.1,7898.1" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
 <g class="edge" data-from="valencia" data-to="alicante" data-lines="MDC">
@@ -2493,26 +2463,27 @@
 <path d="M560,7077 L560,7088 A77.3,77.3 0 0 0 582.6,7142.6 L723.7,7283.7 A55.5,55.5 0 0 1 740,7323 L740,7323" class="lm-strand" stroke="#1d3ea5" stroke-width="9" data-line="GAL"><title>Galicia to València</title></path>
 </g>
 <g class="edge" data-from="madrid" data-to="valencia" data-lines="GAL">
-<path d="M1105,7800 L1228,7800 A77.3,77.3 0 0 1 1282.6,7822.6 L1537.4,8077.4 A77.3,77.3 0 0 0 1592,8100 L1755,8100" class="lm-casing" stroke-width="14"/>
-<path d="M1105,7800 L1228,7800 A77.3,77.3 0 0 1 1282.6,7822.6 L1537.4,8077.4 A77.3,77.3 0 0 0 1592,8100 L1755,8100" class="lm-strand" stroke="#1d3ea5" stroke-width="9" data-line="GAL"><title>Galicia to València</title></path>
+<path d="M1105,7800 L1408,7800 A77.3,77.3 0 0 1 1462.6,7822.6 L1729.4,8089.4 A36.2,36.2 0 0 0 1755,8100 L1755,8100" class="lm-casing" stroke-width="14"/>
+<path d="M1105,7800 L1408,7800 A77.3,77.3 0 0 1 1462.6,7822.6 L1729.4,8089.4 A36.2,36.2 0 0 0 1755,8100 L1755,8100" class="lm-strand" stroke="#1d3ea5" stroke-width="9" data-line="GAL"><title>Galicia to València</title></path>
 <g class="lm-marks" data-line="GAL">
-<polygon points="1413.7,7953.7 1408.2,7944.4 1404.4,7948.2" fill="#ffffff"/>
-<polygon points="1749,8100 1738.7,8097.3 1738.7,8102.7" fill="#ffffff"/>
+<polygon points="1259.2,7800 1248.8,7797.3 1248.8,7802.7" fill="#ffffff"/>
+<polygon points="1593.7,7953.7 1588.2,7944.4 1584.4,7948.2" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="malaga" data-to="cordoba" data-lines="CAN">
-<path d="M1000,8973 L1000,8952 A77.3,77.3 0 0 0 977.4,8897.4 L842.6,8762.6 A77.3,77.3 0 0 1 820,8708 L820,8577" class="lm-casing" stroke-width="14"/>
-<path d="M1000,8973 L1000,8952 A77.3,77.3 0 0 0 977.4,8897.4 L842.6,8762.6 A77.3,77.3 0 0 1 820,8708 L820,8577" class="lm-strand" stroke="#d92f26" stroke-width="9" data-line="CAN"><title>Bilbao to Málaga</title></path>
+<path d="M1000,8973 L1000,8973 A31.4,31.4 0 0 0 990.8,8950.8 L842.6,8802.6 A77.3,77.3 0 0 1 820,8748 L820,8577" class="lm-casing" stroke-width="14"/>
+<path d="M1000,8973 L1000,8973 A31.4,31.4 0 0 0 990.8,8950.8 L842.6,8802.6 A77.3,77.3 0 0 1 820,8748 L820,8577" class="lm-strand" stroke="#d92f26" stroke-width="9" data-line="CAN"><title>Bilbao to Málaga</title></path>
 <g class="lm-marks" data-line="CAN">
 <polygon points="820,8583 817.3,8593.3 822.7,8593.3" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="madrid" data-to="bilbao" data-lines="CAN">
-<path d="M1040,7773 L1040,7532 A77.3,77.3 0 0 1 1062.6,7477.4 L1237.4,7302.6 A77.3,77.3 0 0 0 1260,7248 L1260,6927" class="lm-casing" stroke-width="14"/>
-<path d="M1040,7773 L1040,7532 A77.3,77.3 0 0 1 1062.6,7477.4 L1237.4,7302.6 A77.3,77.3 0 0 0 1260,7248 L1260,6927" class="lm-strand" stroke="#d92f26" stroke-width="9" data-line="CAN"><title>Bilbao to Málaga</title></path>
+<path d="M1040,7773 L1040,7773 A39.4,39.4 0 0 1 1051.6,7745.1 L1237.4,7559.3 A77.3,77.3 0 0 0 1260,7504.7 L1260,6927" class="lm-casing" stroke-width="14"/>
+<path d="M1040,7773 L1040,7773 A39.4,39.4 0 0 1 1051.6,7745.1 L1237.4,7559.3 A77.3,77.3 0 0 0 1260,7504.7 L1260,6927" class="lm-strand" stroke="#d92f26" stroke-width="9" data-line="CAN"><title>Bilbao to Málaga</title></path>
 <g class="lm-marks" data-line="CAN">
 <polygon points="1260,6933 1257.3,6943.4 1262.7,6943.4" fill="#ffffff"/>
 <polygon points="1260,7173 1257.3,7183.4 1262.7,7183.4" fill="#ffffff"/>
+<polygon points="1260,7413 1257.3,7423.4 1262.7,7423.4" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="lisboa" data-to="coimbra" data-lines="ATL ALF SXL">
@@ -2572,12 +2543,11 @@
 <path d="M65,8400 L88,8400 A77.3,77.3 0 0 0 142.6,8377.4 L203.7,8316.3 A55.5,55.5 0 0 0 220,8277 L220,8277" class="lm-strand" stroke="#731da5" stroke-width="9" data-line="LUS"><title>Lusitania</title></path>
 </g>
 <g class="edge" data-from="badajoz" data-to="madrid" data-lines="LUS">
-<path d="M325,8240 L325,8240 A36.2,36.2 0 0 0 350.6,8229.4 L757.4,7822.6 A77.3,77.3 0 0 1 812,7800 L975,7800" class="lm-casing" stroke-width="14"/>
-<path d="M325,8240 L325,8240 A36.2,36.2 0 0 0 350.6,8229.4 L757.4,7822.6 A77.3,77.3 0 0 1 812,7800 L975,7800" class="lm-strand" stroke="#731da5" stroke-width="9" data-line="LUS"><title>Lusitania</title></path>
+<path d="M325,8240 L488,8240 A77.3,77.3 0 0 0 542.6,8217.4 L949.4,7810.6 A36.2,36.2 0 0 1 975,7800 L975,7800" class="lm-casing" stroke-width="14"/>
+<path d="M325,8240 L488,8240 A77.3,77.3 0 0 0 542.6,8217.4 L949.4,7810.6 A36.2,36.2 0 0 1 975,7800 L975,7800" class="lm-strand" stroke="#731da5" stroke-width="9" data-line="LUS"><title>Lusitania</title></path>
 <g class="lm-marks" data-line="LUS">
-<polygon points="500,8080 490.8,8085.4 494.6,8089.2" fill="#ffffff"/>
-<polygon points="627.3,7952.7 618.1,7958.1 621.9,7961.9" fill="#ffffff"/>
-<polygon points="969,7800 958.7,7797.3 958.7,7802.7" fill="#ffffff"/>
+<polygon points="680,8080 670.8,8085.4 674.6,8089.2" fill="#ffffff"/>
+<polygon points="807.3,7952.7 798.1,7958.1 801.9,7961.9" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="london" data-to="birmingham" data-lines="WCM">
@@ -2589,8 +2559,8 @@
 <path d="M1495,3740 L1472,3740 A77.3,77.3 0 0 1 1417.4,3717.4 L1349.2,3649.2 A31.4,31.4 0 0 1 1340,3627 L1340,3627" class="lm-strand" stroke="#d9cb26" stroke-width="9" data-line="WCM"><title>West Coast main line</title></path>
 </g>
 <g class="edge" data-from="crewe" data-to="glasgow" data-lines="WCM">
-<path d="M1260,3573 L1260,3552 A77.3,77.3 0 0 0 1237.4,3497.4 L1102.6,3362.6 A77.3,77.3 0 0 1 1080,3308 L1080,2727" class="lm-casing" stroke-width="14"/>
-<path d="M1260,3573 L1260,3552 A77.3,77.3 0 0 0 1237.4,3497.4 L1102.6,3362.6 A77.3,77.3 0 0 1 1080,3308 L1080,2727" class="lm-strand" stroke="#d9cb26" stroke-width="9" data-line="WCM"><title>West Coast main line</title></path>
+<path d="M1260,3573 L1260,3573 A31.4,31.4 0 0 0 1250.8,3550.8 L1102.6,3402.6 A77.3,77.3 0 0 1 1080,3348 L1080,2727" class="lm-casing" stroke-width="14"/>
+<path d="M1260,3573 L1260,3573 A31.4,31.4 0 0 0 1250.8,3550.8 L1102.6,3402.6 A77.3,77.3 0 0 1 1080,3348 L1080,2727" class="lm-strand" stroke="#d9cb26" stroke-width="9" data-line="WCM"><title>West Coast main line</title></path>
 <g class="lm-marks" data-line="WCM">
 <polygon points="1080,2733 1077.3,2743.4 1082.7,2743.4" fill="rgba(0,0,0,0.6)"/>
 <polygon points="1080,2973 1077.3,2983.4 1082.7,2983.4" fill="rgba(0,0,0,0.6)"/>
@@ -2742,12 +2712,11 @@
 </g>
 </g>
 <g class="edge" data-from="dublin" data-to="cork" data-lines="ENT">
-<path d="M480,3477 L480,3477 A55.5,55.5 0 0 1 463.7,3516.3 L62.6,3917.4 A77.3,77.3 0 0 0 40,3972 L40,4023" class="lm-casing" stroke-width="14"/>
-<path d="M480,3477 L480,3477 A55.5,55.5 0 0 1 463.7,3516.3 L62.6,3917.4 A77.3,77.3 0 0 0 40,3972 L40,4023" class="lm-strand" stroke="#26d99f" stroke-width="9" data-line="ENT"><title>Enterprise</title></path>
+<path d="M480,3477 L480,3528 A77.3,77.3 0 0 1 457.4,3582.6 L56.3,3983.7 A55.5,55.5 0 0 0 40,4023 L40,4023" class="lm-casing" stroke-width="14"/>
+<path d="M480,3477 L480,3528 A77.3,77.3 0 0 1 457.4,3582.6 L56.3,3983.7 A55.5,55.5 0 0 0 40,4023 L40,4023" class="lm-strand" stroke="#26d99f" stroke-width="9" data-line="ENT"><title>Enterprise</title></path>
 <g class="lm-marks" data-line="ENT">
-<polygon points="320,3660 329.2,3654.6 325.4,3650.8" fill="rgba(0,0,0,0.6)"/>
-<polygon points="192.7,3787.3 201.9,3781.9 198.1,3778.1" fill="rgba(0,0,0,0.6)"/>
-<polygon points="40,4017 42.7,4006.7 37.3,4006.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="320,3720 329.2,3714.6 325.4,3710.8" fill="rgba(0,0,0,0.6)"/>
+<polygon points="192.7,3847.3 201.9,3841.9 198.1,3838.1" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
 <g class="edge" data-from="glasgow" data-to="edinburgh" data-lines="HIG CAL">
@@ -2777,27 +2746,24 @@
 </g>
 </g>
 <g class="edge" data-from="paris" data-to="strasbourg" data-lines="PMO NJP ORI">
-<path d="M2405,4976.5 L2424.5,4976.5 A77.3,77.3 0 0 1 2479.1,4999.1 L2547.9,5067.9 A77.3,77.3 0 0 0 2602.5,5090.5 L3575,5090.5" class="lm-casing" stroke-width="32"/>
-<path d="M2405,4967.5 L2424.5,4967.5 A86.3,86.3 0 0 1 2485.5,4992.8 L2554.2,5061.5 A68.3,68.3 0 0 0 2602.5,5081.5 L3575,5081.5" class="lm-strand" stroke="#1d2da5" stroke-width="9" data-line="PMO"><title>Paris to Moskva</title></path>
-<path d="M2405,4976.5 L2424.5,4976.5 A77.3,77.3 0 0 1 2479.1,4999.1 L2547.9,5067.9 A77.3,77.3 0 0 0 2602.5,5090.5 L3575,5090.5" class="lm-strand" stroke="#82a51d" stroke-width="9" data-line="NJP"><title>Nightjet Paris to Wien</title></path>
-<path d="M2405,4985.5 L2424.5,4985.5 A68.3,68.3 0 0 1 2472.8,5005.5 L2541.5,5074.2 A86.3,86.3 0 0 0 2602.5,5099.5 L3575,5099.5" class="lm-strand" stroke="#22bf7f" stroke-width="9" data-line="ORI"><title>Orient Express</title></path>
+<path d="M2340,4988.5 L2460.4,4988.5 A19.6,19.6 0 0 1 2474.3,4994.3 L2474.3,4994.3 A19.6,19.6 0 0 0 2488.1,5000 L3408,5000 A77.3,77.3 0 0 1 3462.6,5022.6 L3507.9,5067.9 A77.3,77.3 0 0 0 3562.5,5090.5 L3575,5090.5" class="lm-casing" stroke-width="32"/>
+<path d="M2340,4979.5 L2460.4,4979.5 A28.6,28.6 0 0 1 2480.6,4987.9 L2480.6,4987.9 A10.6,10.6 0 0 0 2488.1,4991 L3408,4991 A86.3,86.3 0 0 1 3469,5016.3 L3514.2,5061.5 A68.3,68.3 0 0 0 3562.5,5081.5 L3575,5081.5" class="lm-strand" stroke="#1d2da5" stroke-width="9" data-line="PMO"><title>Paris to Moskva</title></path>
+<path d="M2340,4988.5 L2460.4,4988.5 A19.6,19.6 0 0 1 2474.3,4994.3 L2474.3,4994.3 A19.6,19.6 0 0 0 2488.1,5000 L3408,5000 A77.3,77.3 0 0 1 3462.6,5022.6 L3507.9,5067.9 A77.3,77.3 0 0 0 3562.5,5090.5 L3575,5090.5" class="lm-strand" stroke="#82a51d" stroke-width="9" data-line="NJP"><title>Nightjet Paris to Wien</title></path>
+<path d="M2340,4997.5 L2460.4,4997.5 A10.6,10.6 0 0 1 2467.9,5000.6 L2467.9,5000.6 A28.6,28.6 0 0 0 2488.1,5009 L3408,5009 A68.3,68.3 0 0 1 3456.3,5029 L3501.5,5074.2 A86.3,86.3 0 0 0 3562.5,5099.5 L3575,5099.5" class="lm-strand" stroke="#22bf7f" stroke-width="9" data-line="ORI"><title>Orient Express</title></path>
 <g class="lm-marks" data-line="PMO">
-<polygon points="3569,5081.5 3558.7,5078.8 3558.7,5084.2" fill="#ffffff"/>
-<polygon points="3329,5081.5 3318.7,5078.8 3318.7,5084.2" fill="#ffffff"/>
-<polygon points="3089,5081.5 3078.6,5078.8 3078.6,5084.2" fill="#ffffff"/>
-<polygon points="2849,5081.5 2838.6,5078.8 2838.6,5084.2" fill="#ffffff"/>
+<polygon points="2750.2,4991 2739.8,4988.3 2739.8,4993.7" fill="#ffffff"/>
+<polygon points="2965.2,4991 2954.8,4988.3 2954.8,4993.7" fill="#ffffff"/>
+<polygon points="3180.2,4991 3169.8,4988.3 3169.8,4993.7" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="NJP">
-<polygon points="3569,5090.5 3558.7,5087.8 3558.7,5093.2" fill="#ffffff"/>
-<polygon points="3329,5090.5 3318.7,5087.8 3318.7,5093.2" fill="#ffffff"/>
-<polygon points="3089,5090.5 3078.6,5087.8 3078.6,5093.2" fill="#ffffff"/>
-<polygon points="2849,5090.5 2838.6,5087.8 2838.6,5093.2" fill="#ffffff"/>
+<polygon points="2750.2,5000 2739.8,4997.3 2739.8,5002.7" fill="#ffffff"/>
+<polygon points="2965.2,5000 2954.8,4997.3 2954.8,5002.7" fill="#ffffff"/>
+<polygon points="3180.2,5000 3169.8,4997.3 3169.8,5002.7" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="ORI">
-<polygon points="3569,5099.5 3558.7,5096.8 3558.7,5102.2" fill="rgba(0,0,0,0.6)"/>
-<polygon points="3329,5099.5 3318.7,5096.8 3318.7,5102.2" fill="rgba(0,0,0,0.6)"/>
-<polygon points="3089,5099.5 3078.6,5096.8 3078.6,5102.2" fill="rgba(0,0,0,0.6)"/>
-<polygon points="2849,5099.5 2838.6,5096.8 2838.6,5102.2" fill="rgba(0,0,0,0.6)"/>
+<polygon points="2750.2,5009 2739.8,5006.3 2739.8,5011.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="2965.2,5009 2954.8,5006.3 2954.8,5011.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="3180.2,5009 3169.8,5006.3 3169.8,5011.7" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
 <g class="edge" data-from="hannover" data-to="berlin" data-lines="JKI ESL NJB">
@@ -2829,16 +2795,16 @@
 <path d="M5420,1473 L5420,1312 A77.3,77.3 0 0 0 5397.4,1257.4 L5256.3,1116.3 A55.5,55.5 0 0 1 5240,1077 L5240,1077" class="lm-strand" stroke="#bf9222" stroke-width="9" data-line="NAR"><title>Night train Stockholm to Narvik</title></path>
 </g>
 <g class="edge" data-from="gavle" data-to="boden" data-lines="NAR">
-<path d="M5240,1023 L5240,1012 A77.3,77.3 0 0 1 5262.6,957.4 L5917.4,302.6 A77.3,77.3 0 0 0 5940,248 L5940,-723" class="lm-casing" stroke-width="14"/>
-<path d="M5240,1023 L5240,1012 A77.3,77.3 0 0 1 5262.6,957.4 L5917.4,302.6 A77.3,77.3 0 0 0 5940,248 L5940,-723" class="lm-strand" stroke="#bf9222" stroke-width="9" data-line="NAR"><title>Night train Stockholm to Narvik</title></path>
+<path d="M5240,1023 L5240,712 A77.3,77.3 0 0 1 5262.6,657.4 L5917.4,2.6 A77.3,77.3 0 0 0 5940,-52 L5940,-723" class="lm-casing" stroke-width="14"/>
+<path d="M5240,1023 L5240,712 A77.3,77.3 0 0 1 5262.6,657.4 L5917.4,2.6 A77.3,77.3 0 0 0 5940,-52 L5940,-723" class="lm-strand" stroke="#bf9222" stroke-width="9" data-line="NAR"><title>Night train Stockholm to Narvik</title></path>
 <g class="lm-marks" data-line="NAR">
-<polygon points="5433.2,786.8 5423.9,792.3 5427.7,796.1" fill="#ffffff"/>
-<polygon points="5593.7,626.3 5584.4,631.8 5588.2,635.6" fill="#ffffff"/>
-<polygon points="5754.2,465.8 5744.9,471.2 5748.8,475.1" fill="#ffffff"/>
+<polygon points="5240,864.8 5237.3,875.2 5242.7,875.2" fill="#ffffff"/>
+<polygon points="5433.2,486.8 5423.9,492.3 5427.7,496.1" fill="#ffffff"/>
+<polygon points="5593.7,326.3 5584.4,331.8 5588.2,335.6" fill="#ffffff"/>
+<polygon points="5754.2,165.8 5744.9,171.2 5748.8,175.1" fill="#ffffff"/>
 <polygon points="5940,-717 5937.3,-706.7 5942.7,-706.7" fill="#ffffff"/>
 <polygon points="5940,-477 5937.3,-466.6 5942.7,-466.6" fill="#ffffff"/>
 <polygon points="5940,-237 5937.3,-226.7 5942.7,-226.7" fill="#ffffff"/>
-<polygon points="5940,3 5937.3,13.3 5942.7,13.3" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="boden" data-to="kiruna" data-lines="NAR MAL">
@@ -2862,25 +2828,23 @@
 <path d="M6175,-600 L6152,-600 A77.3,77.3 0 0 1 6097.4,-622.6 L6036.3,-683.7 A55.5,55.5 0 0 1 6020,-723 L6020,-723" class="lm-strand" stroke="#1da3a5" stroke-width="9" data-line="MAL"><title>Malmbanan</title></path>
 </g>
 <g class="edge" data-from="trondheim" data-to="bodo" data-lines="NLB">
-<path d="M4200,123 L4200,123 A55.5,55.5 0 0 1 4216.3,83.7 L4617.4,-317.4 A77.3,77.3 0 0 0 4640,-372 L4640,-1173" class="lm-casing" stroke-width="14"/>
-<path d="M4200,123 L4200,123 A55.5,55.5 0 0 1 4216.3,83.7 L4617.4,-317.4 A77.3,77.3 0 0 0 4640,-372 L4640,-1173" class="lm-strand" stroke="#d926a3" stroke-width="9" data-line="NLB"><title>Nordlandsbanen</title></path>
+<path d="M4200,123 L4200,-688 A77.3,77.3 0 0 1 4222.6,-742.6 L4630.8,-1150.8 A31.4,31.4 0 0 0 4640,-1173 L4640,-1173" class="lm-casing" stroke-width="14"/>
+<path d="M4200,123 L4200,-688 A77.3,77.3 0 0 1 4222.6,-742.6 L4630.8,-1150.8 A31.4,31.4 0 0 0 4640,-1173 L4640,-1173" class="lm-strand" stroke="#d926a3" stroke-width="9" data-line="NLB"><title>Nordlandsbanen</title></path>
 <g class="lm-marks" data-line="NLB">
-<polygon points="4360,-60 4350.8,-54.6 4354.6,-50.8" fill="#ffffff"/>
-<polygon points="4487.3,-187.3 4478.1,-181.9 4481.9,-178.1" fill="#ffffff"/>
-<polygon points="4640,-1167 4637.3,-1156.6 4642.7,-1156.6" fill="#ffffff"/>
-<polygon points="4640,-927 4637.3,-916.6 4642.7,-916.6" fill="#ffffff"/>
-<polygon points="4640,-687 4637.3,-676.7 4642.7,-676.7" fill="#ffffff"/>
-<polygon points="4640,-447 4637.3,-436.6 4642.7,-436.6" fill="#ffffff"/>
+<polygon points="4200,-85.7 4197.3,-75.3 4202.7,-75.3" fill="#ffffff"/>
+<polygon points="4200,-285.2 4197.3,-274.8 4202.7,-274.8" fill="#ffffff"/>
+<polygon points="4200,-484.7 4197.3,-474.3 4202.7,-474.3" fill="#ffffff"/>
+<polygon points="4360,-880 4350.8,-874.6 4354.6,-870.8" fill="#ffffff"/>
+<polygon points="4487.3,-1007.3 4478.1,-1001.9 4481.9,-998.1" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="tampere" data-to="oulu" data-lines="SCE">
-<path d="M6280,723 L6280,352 A77.3,77.3 0 0 1 6302.6,297.4 L6437.4,162.6 A77.3,77.3 0 0 0 6460,108 L6460,-423" class="lm-casing" stroke-width="14"/>
-<path d="M6280,723 L6280,352 A77.3,77.3 0 0 1 6302.6,297.4 L6437.4,162.6 A77.3,77.3 0 0 0 6460,108 L6460,-423" class="lm-strand" stroke="#62bf22" stroke-width="9" data-line="SCE"><title>Santa Claus Express</title></path>
+<path d="M6280,723 L6280,-188 A77.3,77.3 0 0 1 6302.6,-242.6 L6443.7,-383.7 A55.5,55.5 0 0 0 6460,-423 L6460,-423" class="lm-casing" stroke-width="14"/>
+<path d="M6280,723 L6280,-188 A77.3,77.3 0 0 1 6302.6,-242.6 L6443.7,-383.7 A55.5,55.5 0 0 0 6460,-423 L6460,-423" class="lm-strand" stroke="#62bf22" stroke-width="9" data-line="SCE"><title>Santa Claus Express</title></path>
 <g class="lm-marks" data-line="SCE">
-<polygon points="6280,534.8 6277.3,545.2 6282.7,545.2" fill="rgba(0,0,0,0.6)"/>
-<polygon points="6460,-417 6457.3,-406.7 6462.7,-406.7" fill="rgba(0,0,0,0.6)"/>
-<polygon points="6460,-177 6457.3,-166.7 6462.7,-166.7" fill="rgba(0,0,0,0.6)"/>
-<polygon points="6460,63 6457.3,73.3 6462.7,73.3" fill="rgba(0,0,0,0.6)"/>
+<polygon points="6280,489.3 6277.3,499.7 6282.7,499.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="6280,264.8 6277.3,275.2 6282.7,275.2" fill="rgba(0,0,0,0.6)"/>
+<polygon points="6280,40.3 6277.3,50.7 6282.7,50.7" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
 <g class="edge" data-from="oulu" data-to="rovaniemi" data-lines="SCE">
@@ -2923,94 +2887,89 @@
 </g>
 </g>
 <g class="edge" data-from="brestby" data-to="minsk" data-lines="PMO POL MNI STR">
-<path d="M6540,3873 L6540,3872 A77.3,77.3 0 0 1 6562.6,3817.4 L6957.4,3422.6 A77.3,77.3 0 0 0 6980,3368 L6980,3327" class="lm-casing" stroke-width="41"/>
-<path d="M6526.5,3873 L6526.5,3872 A90.8,90.8 0 0 1 6553.1,3807.8 L6947.8,3413.1 A63.8,63.8 0 0 0 6966.5,3368 L6966.5,3327" class="lm-strand" stroke="#1d2da5" stroke-width="9" data-line="PMO"><title>Paris to Moskva</title></path>
-<path d="M6535.5,3873 L6535.5,3872 A81.8,81.8 0 0 1 6559.4,3814.2 L6954.2,3419.4 A72.8,72.8 0 0 0 6975.5,3368 L6975.5,3327" class="lm-strand" stroke="#2289bf" stroke-width="9" data-line="POL"><title>Polonez</title></path>
-<path d="M6544.5,3873 L6544.5,3872 A72.8,72.8 0 0 1 6565.8,3820.6 L6960.6,3425.8 A81.8,81.8 0 0 0 6984.5,3368 L6984.5,3327" class="lm-strand" stroke="#bf3122" stroke-width="9" data-line="MNI"><title>Moskva to Nice</title></path>
-<path d="M6553.5,3873 L6553.5,3872 A63.8,63.8 0 0 1 6572.2,3826.9 L6966.9,3432.2 A90.8,90.8 0 0 0 6993.5,3368 L6993.5,3327" class="lm-strand" stroke="#1da552" stroke-width="9" data-line="STR"><title>Strizh</title></path>
+<path d="M6540,3873 L6540,3832 A77.3,77.3 0 0 1 6562.6,3777.4 L6957.4,3382.6 A77.3,77.3 0 0 0 6980,3328 L6980,3327" class="lm-casing" stroke-width="41"/>
+<path d="M6526.5,3873 L6526.5,3832 A90.8,90.8 0 0 1 6553.1,3767.8 L6947.8,3373.1 A63.8,63.8 0 0 0 6966.5,3328 L6966.5,3327" class="lm-strand" stroke="#1d2da5" stroke-width="9" data-line="PMO"><title>Paris to Moskva</title></path>
+<path d="M6535.5,3873 L6535.5,3832 A81.8,81.8 0 0 1 6559.4,3774.2 L6954.2,3379.4 A72.8,72.8 0 0 0 6975.5,3328 L6975.5,3327" class="lm-strand" stroke="#2289bf" stroke-width="9" data-line="POL"><title>Polonez</title></path>
+<path d="M6544.5,3873 L6544.5,3832 A72.8,72.8 0 0 1 6565.8,3780.6 L6960.6,3385.8 A81.8,81.8 0 0 0 6984.5,3328 L6984.5,3327" class="lm-strand" stroke="#bf3122" stroke-width="9" data-line="MNI"><title>Moskva to Nice</title></path>
+<path d="M6553.5,3873 L6553.5,3832 A63.8,63.8 0 0 1 6572.2,3786.9 L6966.9,3392.2 A90.8,90.8 0 0 0 6993.5,3328 L6993.5,3327" class="lm-strand" stroke="#1da552" stroke-width="9" data-line="STR"><title>Strizh</title></path>
 <g class="lm-marks" data-line="PMO">
-<polygon points="6693.6,3667.3 6684.4,3672.7 6688.2,3676.5" fill="#ffffff"/>
-<polygon points="6814.6,3546.3 6805.4,3551.7 6809.2,3555.5" fill="#ffffff"/>
-<polygon points="6966.5,3333 6963.8,3343.4 6969.2,3343.4" fill="#ffffff"/>
+<polygon points="6693.6,3627.3 6684.4,3632.7 6688.2,3636.5" fill="#ffffff"/>
+<polygon points="6814.6,3506.3 6805.4,3511.7 6809.2,3515.5" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="POL">
-<polygon points="6700,3673.6 6690.8,3679.1 6694.6,3682.9" fill="#ffffff"/>
-<polygon points="6821,3552.7 6811.7,3558.1 6815.6,3561.9" fill="#ffffff"/>
-<polygon points="6975.5,3333 6972.8,3343.4 6978.2,3343.4" fill="#ffffff"/>
+<polygon points="6700,3633.6 6690.8,3639.1 6694.6,3642.9" fill="#ffffff"/>
+<polygon points="6821,3512.7 6811.7,3518.1 6815.6,3521.9" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="MNI">
-<polygon points="6706.4,3680 6697.1,3685.4 6700.9,3689.2" fill="#ffffff"/>
-<polygon points="6827.3,3559 6818.1,3564.4 6821.9,3568.3" fill="#ffffff"/>
-<polygon points="6984.5,3333 6981.8,3343.4 6987.2,3343.4" fill="#ffffff"/>
+<polygon points="6706.4,3640 6697.1,3645.4 6700.9,3649.2" fill="#ffffff"/>
+<polygon points="6827.3,3519 6818.1,3524.4 6821.9,3528.3" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="STR">
-<polygon points="6712.7,3686.4 6703.5,3691.8 6707.3,3695.6" fill="#ffffff"/>
-<polygon points="6833.7,3565.4 6824.5,3570.8 6828.3,3574.6" fill="#ffffff"/>
-<polygon points="6993.5,3333 6990.8,3343.4 6996.2,3343.4" fill="#ffffff"/>
+<polygon points="6712.7,3646.4 6703.5,3651.8 6707.3,3655.6" fill="#ffffff"/>
+<polygon points="6833.7,3525.4 6824.5,3530.8 6828.3,3534.6" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="minsk" data-to="smolensk" data-lines="VMO PMO POL MNI STR">
-<path d="M7085,3300 L7228,3300 A77.3,77.3 0 0 0 7282.6,3277.4 L7537.4,3022.6 A77.3,77.3 0 0 1 7592,3000 L7735,3000" class="lm-casing" stroke-width="50"/>
-<path d="M7085,3282 L7228,3282 A59.3,59.3 0 0 0 7269.9,3264.6 L7524.6,3009.9 A95.3,95.3 0 0 1 7592,2982 L7735,2982" class="lm-strand" stroke="#cfd926" stroke-width="9" data-line="VMO"><title>Vilnius to Moskva</title></path>
-<path d="M7085,3291 L7228,3291 A68.3,68.3 0 0 0 7276.3,3271 L7531,3016.3 A86.3,86.3 0 0 1 7592,2991 L7735,2991" class="lm-strand" stroke="#1d2da5" stroke-width="9" data-line="PMO"><title>Paris to Moskva</title></path>
-<path d="M7085,3300 L7228,3300 A77.3,77.3 0 0 0 7282.6,3277.4 L7537.4,3022.6 A77.3,77.3 0 0 1 7592,3000 L7735,3000" class="lm-strand" stroke="#2289bf" stroke-width="9" data-line="POL"><title>Polonez</title></path>
-<path d="M7085,3309 L7228,3309 A86.3,86.3 0 0 0 7289,3283.7 L7543.7,3029 A68.3,68.3 0 0 1 7592,3009 L7735,3009" class="lm-strand" stroke="#bf3122" stroke-width="9" data-line="MNI"><title>Moskva to Nice</title></path>
-<path d="M7085,3318 L7228,3318 A95.3,95.3 0 0 0 7295.4,3290.1 L7550.1,3035.4 A59.3,59.3 0 0 1 7592,3018 L7735,3018" class="lm-strand" stroke="#1da552" stroke-width="9" data-line="STR"><title>Strizh</title></path>
+<path d="M7085,3300 L7368,3300 A77.3,77.3 0 0 0 7422.6,3277.4 L7677.4,3022.6 A77.3,77.3 0 0 1 7732,3000 L7735,3000" class="lm-casing" stroke-width="50"/>
+<path d="M7085,3282 L7368,3282 A59.3,59.3 0 0 0 7409.9,3264.6 L7664.6,3009.9 A95.3,95.3 0 0 1 7732,2982 L7735,2982" class="lm-strand" stroke="#cfd926" stroke-width="9" data-line="VMO"><title>Vilnius to Moskva</title></path>
+<path d="M7085,3291 L7368,3291 A68.3,68.3 0 0 0 7416.3,3271 L7671,3016.3 A86.3,86.3 0 0 1 7732,2991 L7735,2991" class="lm-strand" stroke="#1d2da5" stroke-width="9" data-line="PMO"><title>Paris to Moskva</title></path>
+<path d="M7085,3300 L7368,3300 A77.3,77.3 0 0 0 7422.6,3277.4 L7677.4,3022.6 A77.3,77.3 0 0 1 7732,3000 L7735,3000" class="lm-strand" stroke="#2289bf" stroke-width="9" data-line="POL"><title>Polonez</title></path>
+<path d="M7085,3309 L7368,3309 A86.3,86.3 0 0 0 7429,3283.7 L7683.7,3029 A68.3,68.3 0 0 1 7732,3009 L7735,3009" class="lm-strand" stroke="#bf3122" stroke-width="9" data-line="MNI"><title>Moskva to Nice</title></path>
+<path d="M7085,3318 L7368,3318 A95.3,95.3 0 0 0 7435.4,3290.1 L7690.1,3035.4 A59.3,59.3 0 0 1 7732,3018 L7735,3018" class="lm-strand" stroke="#1da552" stroke-width="9" data-line="STR"><title>Strizh</title></path>
 <g class="lm-marks" data-line="VMO">
-<polygon points="7400.9,3133.6 7391.7,3139 7395.5,3142.8" fill="rgba(0,0,0,0.6)"/>
-<polygon points="7729,2982 7718.7,2979.3 7718.7,2984.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="7220.2,3282 7209.8,3279.3 7209.8,3284.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="7540.9,3133.6 7531.7,3139 7535.5,3142.8" fill="rgba(0,0,0,0.6)"/>
 </g>
 <g class="lm-marks" data-line="PMO">
-<polygon points="7407.3,3140 7398.1,3145.4 7401.9,3149.2" fill="#ffffff"/>
-<polygon points="7729,2991 7718.7,2988.3 7718.7,2993.7" fill="#ffffff"/>
+<polygon points="7220.2,3291 7209.8,3288.3 7209.8,3293.7" fill="#ffffff"/>
+<polygon points="7547.3,3140 7538.1,3145.4 7541.9,3149.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="POL">
-<polygon points="7413.7,3146.3 7404.4,3151.8 7408.2,3155.6" fill="#ffffff"/>
-<polygon points="7729,3000 7718.7,2997.3 7718.7,3002.7" fill="#ffffff"/>
+<polygon points="7220.2,3300 7209.8,3297.3 7209.8,3302.7" fill="#ffffff"/>
+<polygon points="7553.7,3146.3 7544.4,3151.8 7548.2,3155.6" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="MNI">
-<polygon points="7420,3152.7 7410.8,3158.1 7414.6,3161.9" fill="#ffffff"/>
-<polygon points="7729,3009 7718.7,3006.3 7718.7,3011.7" fill="#ffffff"/>
+<polygon points="7220.2,3309 7209.8,3306.3 7209.8,3311.7" fill="#ffffff"/>
+<polygon points="7560,3152.7 7550.8,3158.1 7554.6,3161.9" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="STR">
-<polygon points="7426.4,3159.1 7417.2,3164.5 7421,3168.3" fill="#ffffff"/>
-<polygon points="7729,3018 7718.7,3015.3 7718.7,3020.7" fill="#ffffff"/>
+<polygon points="7220.2,3318 7209.8,3315.3 7209.8,3320.7" fill="#ffffff"/>
+<polygon points="7566.4,3159.1 7557.2,3164.5 7561,3168.3" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="smolensk" data-to="moskva" data-lines="VMO PMO POL MNI STR">
-<path d="M7865,3000 L8008,3000 A77.3,77.3 0 0 0 8062.6,2977.4 L8317.4,2722.6 A77.3,77.3 0 0 1 8372,2700 L8515,2700" class="lm-casing" stroke-width="50"/>
-<path d="M7865,2982 L8008,2982 A59.3,59.3 0 0 0 8049.9,2964.6 L8304.6,2709.9 A95.3,95.3 0 0 1 8372,2682 L8515,2682" class="lm-strand" stroke="#cfd926" stroke-width="9" data-line="VMO"><title>Vilnius to Moskva</title></path>
-<path d="M7865,2991 L8008,2991 A68.3,68.3 0 0 0 8056.3,2971 L8311,2716.3 A86.3,86.3 0 0 1 8372,2691 L8515,2691" class="lm-strand" stroke="#1d2da5" stroke-width="9" data-line="PMO"><title>Paris to Moskva</title></path>
-<path d="M7865,3000 L8008,3000 A77.3,77.3 0 0 0 8062.6,2977.4 L8317.4,2722.6 A77.3,77.3 0 0 1 8372,2700 L8515,2700" class="lm-strand" stroke="#2289bf" stroke-width="9" data-line="POL"><title>Polonez</title></path>
-<path d="M7865,3009 L8008,3009 A86.3,86.3 0 0 0 8069,2983.7 L8323.7,2729 A68.3,68.3 0 0 1 8372,2709 L8515,2709" class="lm-strand" stroke="#bf3122" stroke-width="9" data-line="MNI"><title>Moskva to Nice</title></path>
-<path d="M7865,3018 L8008,3018 A95.3,95.3 0 0 0 8075.4,2990.1 L8330.1,2735.4 A59.3,59.3 0 0 1 8372,2718 L8515,2718" class="lm-strand" stroke="#1da552" stroke-width="9" data-line="STR"><title>Strizh</title></path>
+<path d="M7865,3000 L8148,3000 A77.3,77.3 0 0 0 8202.6,2977.4 L8457.4,2722.6 A77.3,77.3 0 0 1 8512,2700 L8515,2700" class="lm-casing" stroke-width="50"/>
+<path d="M7865,2982 L8148,2982 A59.3,59.3 0 0 0 8189.9,2964.6 L8444.6,2709.9 A95.3,95.3 0 0 1 8512,2682 L8515,2682" class="lm-strand" stroke="#cfd926" stroke-width="9" data-line="VMO"><title>Vilnius to Moskva</title></path>
+<path d="M7865,2991 L8148,2991 A68.3,68.3 0 0 0 8196.3,2971 L8451,2716.3 A86.3,86.3 0 0 1 8512,2691 L8515,2691" class="lm-strand" stroke="#1d2da5" stroke-width="9" data-line="PMO"><title>Paris to Moskva</title></path>
+<path d="M7865,3000 L8148,3000 A77.3,77.3 0 0 0 8202.6,2977.4 L8457.4,2722.6 A77.3,77.3 0 0 1 8512,2700 L8515,2700" class="lm-strand" stroke="#2289bf" stroke-width="9" data-line="POL"><title>Polonez</title></path>
+<path d="M7865,3009 L8148,3009 A86.3,86.3 0 0 0 8209,2983.7 L8463.7,2729 A68.3,68.3 0 0 1 8512,2709 L8515,2709" class="lm-strand" stroke="#bf3122" stroke-width="9" data-line="MNI"><title>Moskva to Nice</title></path>
+<path d="M7865,3018 L8148,3018 A95.3,95.3 0 0 0 8215.4,2990.1 L8470.1,2735.4 A59.3,59.3 0 0 1 8512,2718 L8515,2718" class="lm-strand" stroke="#1da552" stroke-width="9" data-line="STR"><title>Strizh</title></path>
 <g class="lm-marks" data-line="VMO">
-<polygon points="8180.9,2833.6 8171.7,2839 8175.5,2842.8" fill="rgba(0,0,0,0.6)"/>
-<polygon points="8509,2682 8498.7,2679.3 8498.7,2684.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="8000.2,2982 7989.8,2979.3 7989.8,2984.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="8320.9,2833.6 8311.7,2839 8315.5,2842.8" fill="rgba(0,0,0,0.6)"/>
 </g>
 <g class="lm-marks" data-line="PMO">
-<polygon points="8187.3,2840 8178.1,2845.4 8181.9,2849.2" fill="#ffffff"/>
-<polygon points="8509,2691 8498.7,2688.3 8498.7,2693.7" fill="#ffffff"/>
+<polygon points="8000.2,2991 7989.8,2988.3 7989.8,2993.7" fill="#ffffff"/>
+<polygon points="8327.3,2840 8318.1,2845.4 8321.9,2849.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="POL">
-<polygon points="8193.7,2846.3 8184.4,2851.8 8188.2,2855.6" fill="#ffffff"/>
-<polygon points="8509,2700 8498.7,2697.3 8498.7,2702.7" fill="#ffffff"/>
+<polygon points="8000.2,3000 7989.8,2997.3 7989.8,3002.7" fill="#ffffff"/>
+<polygon points="8333.7,2846.3 8324.4,2851.8 8328.2,2855.6" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="MNI">
-<polygon points="8200,2852.7 8190.8,2858.1 8194.6,2861.9" fill="#ffffff"/>
-<polygon points="8509,2709 8498.7,2706.3 8498.7,2711.7" fill="#ffffff"/>
+<polygon points="8000.2,3009 7989.8,3006.3 7989.8,3011.7" fill="#ffffff"/>
+<polygon points="8340,2852.7 8330.8,2858.1 8334.6,2861.9" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="STR">
-<polygon points="8206.4,2859.1 8197.2,2864.5 8201,2868.3" fill="#ffffff"/>
-<polygon points="8509,2718 8498.7,2715.3 8498.7,2720.7" fill="#ffffff"/>
+<polygon points="8000.2,3018 7989.8,3015.3 7989.8,3020.7" fill="#ffffff"/>
+<polygon points="8346.4,2859.1 8337.2,2864.5 8341,2868.3" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="helsinki" data-to="peterburg" data-lines="ALG">
-<path d="M6565,1200 L6928,1200 A77.3,77.3 0 0 1 6982.6,1222.6 L7077.4,1317.4 A77.3,77.3 0 0 0 7132,1340 L7215,1340" class="lm-casing" stroke-width="14"/>
-<path d="M6565,1200 L6928,1200 A77.3,77.3 0 0 1 6982.6,1222.6 L7077.4,1317.4 A77.3,77.3 0 0 0 7132,1340 L7215,1340" class="lm-strand" stroke="#d94626" stroke-width="9" data-line="ALG"><title>Allegro</title></path>
+<path d="M6565,1200 L7028,1200 A77.3,77.3 0 0 1 7082.6,1222.6 L7189.4,1329.4 A36.2,36.2 0 0 0 7215,1340 L7215,1340" class="lm-casing" stroke-width="14"/>
+<path d="M6565,1200 L7028,1200 A77.3,77.3 0 0 1 7082.6,1222.6 L7189.4,1329.4 A36.2,36.2 0 0 0 7215,1340 L7215,1340" class="lm-strand" stroke="#d94626" stroke-width="9" data-line="ALG"><title>Allegro</title></path>
 <g class="lm-marks" data-line="ALG">
-<polygon points="6749.2,1200 6738.8,1197.3 6738.8,1202.7" fill="#ffffff"/>
-<polygon points="7209,1340 7198.7,1337.3 7198.7,1342.7" fill="#ffffff"/>
+<polygon points="6799.2,1200 6788.8,1197.3 6788.8,1202.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="peterburg" data-to="moskva" data-lines="RAR">
@@ -3046,11 +3005,10 @@
 </g>
 </g>
 <g class="edge" data-from="tallinn" data-to="peterburg" data-lines="TSP">
-<path d="M6565,1500 L6928,1500 A77.3,77.3 0 0 0 6982.6,1477.4 L7077.4,1382.6 A77.3,77.3 0 0 1 7132,1360 L7215,1360" class="lm-casing" stroke-width="14"/>
-<path d="M6565,1500 L6928,1500 A77.3,77.3 0 0 0 6982.6,1477.4 L7077.4,1382.6 A77.3,77.3 0 0 1 7132,1360 L7215,1360" class="lm-strand" stroke="#a51d4e" stroke-width="9" data-line="TSP"><title>Tallinn to Sankt-Peterburg</title></path>
+<path d="M6565,1500 L7028,1500 A77.3,77.3 0 0 0 7082.6,1477.4 L7189.4,1370.6 A36.2,36.2 0 0 1 7215,1360 L7215,1360" class="lm-casing" stroke-width="14"/>
+<path d="M6565,1500 L7028,1500 A77.3,77.3 0 0 0 7082.6,1477.4 L7189.4,1370.6 A36.2,36.2 0 0 1 7215,1360 L7215,1360" class="lm-strand" stroke="#a51d4e" stroke-width="9" data-line="TSP"><title>Tallinn to Sankt-Peterburg</title></path>
 <g class="lm-marks" data-line="TSP">
-<polygon points="6749.2,1500 6738.8,1497.3 6738.8,1502.7" fill="#ffffff"/>
-<polygon points="7209,1360 7198.7,1357.3 7198.7,1362.7" fill="#ffffff"/>
+<polygon points="6799.2,1500 6788.8,1497.3 6788.8,1502.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="coimbra" data-to="salamanca" data-lines="SXL">
@@ -3062,43 +3020,45 @@
 <path d="M560,7623 L560,7612 A77.3,77.3 0 0 1 582.6,7557.4 L723.7,7416.3 A55.5,55.5 0 0 0 740,7377 L740,7377" class="lm-strand" stroke="#33d926" stroke-width="9" data-line="SXL"><title>Sud Express Lisboa to Hendaye</title></path>
 </g>
 <g class="edge" data-from="paris" data-to="montpellier" data-lines="TPB">
-<path d="M2312,4977 L2312,4980 A77.3,77.3 0 0 0 2334.6,5034.6 L2397.4,5097.4 A77.3,77.3 0 0 1 2420,5152 L2420,6268 A77.3,77.3 0 0 0 2442.6,6322.6 L2803.7,6683.7 A55.5,55.5 0 0 1 2820,6723 L2820,6723" class="lm-casing" stroke-width="14"/>
-<path d="M2312,4977 L2312,4980 A77.3,77.3 0 0 0 2334.6,5034.6 L2397.4,5097.4 A77.3,77.3 0 0 1 2420,5152 L2420,6268 A77.3,77.3 0 0 0 2442.6,6322.6 L2803.7,6683.7 A55.5,55.5 0 0 1 2820,6723 L2820,6723" class="lm-strand" stroke="#a5621d" stroke-width="9" data-line="TPB"><title>TGV Paris to Barcelona</title></path>
+<path d="M2405,4955.5 L2405,4955.5 A15,15 0 0 1 2420,4970.5 L2420,6268 A77.3,77.3 0 0 0 2442.6,6322.6 L2803.7,6683.7 A55.5,55.5 0 0 1 2820,6723 L2820,6723" class="lm-casing" stroke-width="14"/>
+<path d="M2405,4955.5 L2405,4955.5 A15,15 0 0 1 2420,4970.5 L2420,6268 A77.3,77.3 0 0 0 2442.6,6322.6 L2803.7,6683.7 A55.5,55.5 0 0 1 2820,6723 L2820,6723" class="lm-strand" stroke="#a5621d" stroke-width="9" data-line="TPB"><title>TGV Paris to Barcelona</title></path>
 <g class="lm-marks" data-line="TPB">
-<polygon points="2420,5385.8 2422.7,5375.4 2417.3,5375.4" fill="#ffffff"/>
-<polygon points="2420,5605.4 2422.7,5595 2417.3,5595" fill="#ffffff"/>
-<polygon points="2420,5825 2422.7,5814.6 2417.3,5814.6" fill="#ffffff"/>
-<polygon points="2420,6044.6 2422.7,6034.2 2417.3,6034.2" fill="#ffffff"/>
+<polygon points="2420,5212.1 2422.7,5201.7 2417.3,5201.7" fill="#ffffff"/>
+<polygon points="2420,5422.5 2422.7,5412.2 2417.3,5412.2" fill="#ffffff"/>
+<polygon points="2420,5632.9 2422.7,5622.6 2417.3,5622.6" fill="#ffffff"/>
+<polygon points="2420,5843.3 2422.7,5833 2417.3,5833" fill="#ffffff"/>
+<polygon points="2420,6053.8 2422.7,6043.4 2417.3,6043.4" fill="#ffffff"/>
 <polygon points="2566.7,6446.7 2561.2,6437.4 2557.4,6441.2" fill="#ffffff"/>
 <polygon points="2680.7,6560.7 2675.3,6551.4 2671.4,6555.3" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="paris" data-to="mulhouse" data-lines="LYR">
-<path d="M2405,4955.5 L2583.5,4955.5 A77.3,77.3 0 0 1 2638.1,4978.1 L2877.4,5217.4 A77.3,77.3 0 0 0 2932,5240 L3315,5240" class="lm-casing" stroke-width="14"/>
-<path d="M2405,4955.5 L2583.5,4955.5 A77.3,77.3 0 0 1 2638.1,4978.1 L2877.4,5217.4 A77.3,77.3 0 0 0 2932,5240 L3315,5240" class="lm-strand" stroke="#bf22b0" stroke-width="9" data-line="LYR"><title>TGV Lyria Paris to Zürich</title></path>
+<path d="M2405,4967.5 L2995.5,4967.5 A77.3,77.3 0 0 1 3050.1,4990.1 L3289.4,5229.4 A36.2,36.2 0 0 0 3315,5240 L3315,5240" class="lm-casing" stroke-width="14"/>
+<path d="M2405,4967.5 L2995.5,4967.5 A77.3,77.3 0 0 1 3050.1,4990.1 L3289.4,5229.4 A36.2,36.2 0 0 0 3315,5240 L3315,5240" class="lm-strand" stroke="#bf22b0" stroke-width="9" data-line="LYR"><title>TGV Lyria Paris to Zürich</title></path>
 <g class="lm-marks" data-line="LYR">
-<polygon points="2761.4,5101.4 2756,5092.2 2752.2,5096" fill="#ffffff"/>
-<polygon points="3309,5240 3298.7,5237.3 3298.7,5242.7" fill="#ffffff"/>
-<polygon points="3069,5240 3058.6,5237.3 3058.6,5242.7" fill="#ffffff"/>
+<polygon points="2606.7,4967.5 2596.3,4964.8 2596.3,4970.2" fill="#ffffff"/>
+<polygon points="2799.2,4967.5 2788.8,4964.8 2788.8,4970.2" fill="#ffffff"/>
+<polygon points="3167.4,5107.4 3162,5098.2 3158.2,5102" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="paris" data-to="lyon" data-lines="PMI">
-<path d="M2368.5,4977 L2368.5,5136.5 A77.3,77.3 0 0 0 2391.1,5191.1 L2809.4,5609.4 A77.3,77.3 0 0 1 2832,5664 L2832,5973" class="lm-casing" stroke-width="14"/>
-<path d="M2368.5,4977 L2368.5,5136.5 A77.3,77.3 0 0 0 2391.1,5191.1 L2809.4,5609.4 A77.3,77.3 0 0 1 2832,5664 L2832,5973" class="lm-strand" stroke="#70a51d" stroke-width="9" data-line="PMI"><title>TGV Paris to Milano</title></path>
+<path d="M2405,4943.5 L2421.2,4943.5 A77.3,77.3 0 0 1 2475.8,4966.1 L2549.4,5039.7 A77.3,77.3 0 0 1 2572,5094.3 L2572,5680 A77.3,77.3 0 0 0 2594.6,5734.6 L2802.3,5942.3 A43.5,43.5 0 0 1 2815,5973 L2815,5973" class="lm-casing" stroke-width="14"/>
+<path d="M2405,4943.5 L2421.2,4943.5 A77.3,77.3 0 0 1 2475.8,4966.1 L2549.4,5039.7 A77.3,77.3 0 0 1 2572,5094.3 L2572,5680 A77.3,77.3 0 0 0 2594.6,5734.6 L2802.3,5942.3 A43.5,43.5 0 0 1 2815,5973 L2815,5973" class="lm-strand" stroke="#70a51d" stroke-width="9" data-line="PMI"><title>TGV Paris to Milano</title></path>
 <g class="lm-marks" data-line="PMI">
-<polygon points="2536.3,5336.3 2530.9,5327.1 2527.1,5330.9" fill="#ffffff"/>
-<polygon points="2671.5,5471.5 2666.1,5462.3 2662.3,5466.1" fill="#ffffff"/>
-<polygon points="2832,5967 2834.7,5956.7 2829.3,5956.7" fill="#ffffff"/>
-<polygon points="2832,5727 2834.7,5716.7 2829.3,5716.7" fill="#ffffff"/>
+<polygon points="2572,5297.7 2574.7,5287.4 2569.3,5287.4" fill="#ffffff"/>
+<polygon points="2572,5486.9 2574.7,5476.6 2569.3,5476.6" fill="#ffffff"/>
+<polygon points="2697.2,5837.2 2691.7,5827.9 2687.9,5831.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="calais" data-to="lyon" data-lines="EMA">
-<path d="M2380,4377 L2380,4628 A77.3,77.3 0 0 0 2402.6,4682.6 L2497.4,4777.4 A77.3,77.3 0 0 1 2520,4832 L2520,5048 A77.3,77.3 0 0 0 2542.6,5102.6 L2917.4,5477.4 A77.3,77.3 0 0 1 2940,5532 L2940,5848 A77.3,77.3 0 0 1 2917.4,5902.6 L2903.6,5916.4 A77.3,77.3 0 0 0 2881,5971 L2881,5973" class="lm-casing" stroke-width="14"/>
-<path d="M2380,4377 L2380,4628 A77.3,77.3 0 0 0 2402.6,4682.6 L2497.4,4777.4 A77.3,77.3 0 0 1 2520,4832 L2520,5048 A77.3,77.3 0 0 0 2542.6,5102.6 L2917.4,5477.4 A77.3,77.3 0 0 1 2940,5532 L2940,5848 A77.3,77.3 0 0 1 2917.4,5902.6 L2903.6,5916.4 A77.3,77.3 0 0 0 2881,5971 L2881,5973" class="lm-strand" stroke="#2660d9" stroke-width="9" data-line="EMA"><title>Eurostar London to Marseille</title></path>
+<path d="M2380,4377 L2380,4821.3 A77.3,77.3 0 0 0 2402.6,4876 L2589.4,5062.7 A77.3,77.3 0 0 1 2612,5117.3 L2612,5663 A77.3,77.3 0 0 0 2634.6,5717.7 L2804.4,5887.4 A77.3,77.3 0 0 1 2827,5942 L2827,5973" class="lm-casing" stroke-width="14"/>
+<path d="M2380,4377 L2380,4821.3 A77.3,77.3 0 0 0 2402.6,4876 L2589.4,5062.7 A77.3,77.3 0 0 1 2612,5117.3 L2612,5663 A77.3,77.3 0 0 0 2634.6,5717.7 L2804.4,5887.4 A77.3,77.3 0 0 1 2827,5942 L2827,5973" class="lm-strand" stroke="#2660d9" stroke-width="9" data-line="EMA"><title>Eurostar London to Marseille</title></path>
 <g class="lm-marks" data-line="EMA">
-<polygon points="2673.3,5233.3 2667.9,5224.1 2664.1,5227.9" fill="#ffffff"/>
-<polygon points="2794,5354 2788.6,5344.8 2784.8,5348.6" fill="#ffffff"/>
-<polygon points="2940,5695.2 2942.7,5684.8 2937.3,5684.8" fill="#ffffff"/>
+<polygon points="2380,4601.8 2382.7,4591.5 2377.3,4591.5" fill="#ffffff"/>
+<polygon points="2499.7,4973 2494.2,4963.8 2490.4,4967.6" fill="#ffffff"/>
+<polygon points="2612,5307.4 2614.7,5297.1 2609.3,5297.1" fill="#ffffff"/>
+<polygon points="2612,5483.3 2614.7,5473 2609.3,5473" fill="#ffffff"/>
+<polygon points="2827,5967 2829.7,5956.7 2824.3,5956.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="london" data-to="plymouth" data-lines="NRV">
@@ -3131,11 +3091,11 @@
 </g>
 </g>
 <g class="edge" data-from="crewe" data-to="edinburgh" data-lines="CAL">
-<path d="M1325,3573 L1325,3567 A77.3,77.3 0 0 1 1347.6,3512.4 L1357.4,3502.6 A77.3,77.3 0 0 0 1380,3448 L1380,3372 A77.3,77.3 0 0 0 1357.4,3317.4 L1322.6,3282.6 A77.3,77.3 0 0 1 1300,3228 L1300,2727" class="lm-casing" stroke-width="14"/>
-<path d="M1325,3573 L1325,3567 A77.3,77.3 0 0 1 1347.6,3512.4 L1357.4,3502.6 A77.3,77.3 0 0 0 1380,3448 L1380,3372 A77.3,77.3 0 0 0 1357.4,3317.4 L1322.6,3282.6 A77.3,77.3 0 0 1 1300,3228 L1300,2727" class="lm-strand" stroke="#1da541" stroke-width="9" data-line="CAL"><title>Caledonian Sleeper</title></path>
+<path d="M1325,3573 L1325,3567 A77.3,77.3 0 0 1 1347.6,3512.4 L1357.4,3502.6 A77.3,77.3 0 0 0 1380,3448 L1380,2872 A77.3,77.3 0 0 0 1357.4,2817.4 L1322.6,2782.6 A77.3,77.3 0 0 1 1300,2728 L1300,2727" class="lm-casing" stroke-width="14"/>
+<path d="M1325,3573 L1325,3567 A77.3,77.3 0 0 1 1347.6,3512.4 L1357.4,3502.6 A77.3,77.3 0 0 0 1380,3448 L1380,2872 A77.3,77.3 0 0 0 1357.4,2817.4 L1322.6,2782.6 A77.3,77.3 0 0 1 1300,2728 L1300,2727" class="lm-strand" stroke="#1da541" stroke-width="9" data-line="CAL"><title>Caledonian Sleeper</title></path>
 <g class="lm-marks" data-line="CAL">
-<polygon points="1300,2733 1297.3,2743.4 1302.7,2743.4" fill="#ffffff"/>
-<polygon points="1300,2973 1297.3,2983.4 1302.7,2983.4" fill="#ffffff"/>
+<polygon points="1380,3247.8 1377.3,3258.2 1382.7,3258.2" fill="#ffffff"/>
+<polygon points="1380,3061.8 1377.3,3072.2 1382.7,3072.2" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="glasgow" data-to="fortwilliam" data-lines="CAL">
@@ -3155,35 +3115,35 @@
 <path d="M3684.5,4173 L3684.5,4172 A72.8,72.8 0 0 1 3705.8,4120.6 L3840.6,3985.8 A81.8,81.8 0 0 0 3864.5,3928 L3864.5,3927" class="lm-strand" stroke="#a026d9" stroke-width="9" data-line="NJB"><title>Nightjet Berlin to Bruxelles</title></path>
 </g>
 <g class="edge" data-from="warszawa" data-to="katowice" data-lines="CHO MNI">
-<path d="M5940,3927 L5940,3928 A77.3,77.3 0 0 1 5917.4,3982.6 L5502.6,4397.4 A77.3,77.3 0 0 0 5480,4452 L5480,4473" class="lm-casing" stroke-width="23"/>
-<path d="M5944.5,3927 L5944.5,3928 A81.8,81.8 0 0 1 5920.6,3985.8 L5505.8,4400.6 A72.8,72.8 0 0 0 5484.5,4452 L5484.5,4473" class="lm-strand" stroke="#1d92a5" stroke-width="9" data-line="CHO"><title>Chopin</title></path>
-<path d="M5935.5,3927 L5935.5,3928 A72.8,72.8 0 0 1 5914.2,3979.4 L5499.4,4394.2 A81.8,81.8 0 0 0 5475.5,4452 L5475.5,4473" class="lm-strand" stroke="#bf3122" stroke-width="9" data-line="MNI"><title>Moskva to Nice</title></path>
+<path d="M5960,3927 L5960,3944.7 A77.3,77.3 0 0 1 5937.4,3999.3 L5491.6,4445.1 A39.4,39.4 0 0 0 5480,4473 L5480,4473" class="lm-casing" stroke-width="23"/>
+<path d="M5964.5,3927 L5964.5,3944.7 A81.8,81.8 0 0 1 5940.6,4002.5 L5494.7,4448.3 A34.9,34.9 0 0 0 5484.5,4473 L5484.5,4473" class="lm-strand" stroke="#1d92a5" stroke-width="9" data-line="CHO"><title>Chopin</title></path>
+<path d="M5955.5,3927 L5955.5,3944.7 A72.8,72.8 0 0 1 5934.2,3996.1 L5488.4,4441.9 A43.9,43.9 0 0 0 5475.5,4473 L5475.5,4473" class="lm-strand" stroke="#bf3122" stroke-width="9" data-line="MNI"><title>Moskva to Nice</title></path>
 <g class="lm-marks" data-line="CHO">
-<polygon points="5775.5,4130.9 5784.7,4125.5 5780.9,4121.7" fill="#ffffff"/>
-<polygon points="5643.6,4262.8 5652.8,4257.4 5649,4253.6" fill="#ffffff"/>
+<polygon points="5788.8,4154.2 5798,4148.8 5794.2,4145" fill="#ffffff"/>
+<polygon points="5650.2,4292.8 5659.5,4287.4 5655.7,4283.6" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="MNI">
-<polygon points="5769.1,4124.5 5778.3,4119.1 5774.5,4115.3" fill="#ffffff"/>
-<polygon points="5637.2,4256.4 5646.4,4251 5642.6,4247.2" fill="#ffffff"/>
+<polygon points="5782.4,4147.9 5791.7,4142.5 5787.8,4138.6" fill="#ffffff"/>
+<polygon points="5643.9,4286.4 5653.1,4281 5649.3,4277.2" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="lviv" data-to="debrecen" data-lines="KWI">
-<path d="M6480,4677 L6480,4748 A77.3,77.3 0 0 1 6457.4,4802.6 L6042.6,5217.4 A77.3,77.3 0 0 0 6020,5272 L6020,5373" class="lm-casing" stroke-width="14"/>
-<path d="M6480,4677 L6480,4748 A77.3,77.3 0 0 1 6457.4,4802.6 L6042.6,5217.4 A77.3,77.3 0 0 0 6020,5272 L6020,5373" class="lm-strand" stroke="#d9268c" stroke-width="9" data-line="KWI"><title>Kyiv to Wien</title></path>
+<path d="M6480,4677 L6480,4688 A77.3,77.3 0 0 1 6457.4,4742.6 L6042.6,5157.4 A77.3,77.3 0 0 0 6020,5212 L6020,5373" class="lm-casing" stroke-width="14"/>
+<path d="M6480,4677 L6480,4688 A77.3,77.3 0 0 1 6457.4,4742.6 L6042.6,5157.4 A77.3,77.3 0 0 0 6020,5212 L6020,5373" class="lm-strand" stroke="#d9268c" stroke-width="9" data-line="KWI"><title>Kyiv to Wien</title></path>
 <g class="lm-marks" data-line="KWI">
-<polygon points="6313.3,4946.7 6322.6,4941.2 6318.8,4937.4" fill="#ffffff"/>
-<polygon points="6179.3,5080.7 6188.6,5075.3 6184.7,5071.4" fill="#ffffff"/>
+<polygon points="6313.3,4886.7 6322.6,4881.2 6318.8,4877.4" fill="#ffffff"/>
+<polygon points="6179.3,5020.7 6188.6,5015.3 6184.7,5011.4" fill="#ffffff"/>
 <polygon points="6020,5367 6022.7,5356.7 6017.3,5356.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="paris" data-to="basel" data-lines="VSO">
-<path d="M2405,4943.5 L2431.5,4943.5 A77.3,77.3 0 0 1 2486.1,4966.1 L2897.4,5377.4 A77.3,77.3 0 0 0 2952,5400 L3315,5400" class="lm-casing" stroke-width="14"/>
-<path d="M2405,4943.5 L2431.5,4943.5 A77.3,77.3 0 0 1 2486.1,4966.1 L2897.4,5377.4 A77.3,77.3 0 0 0 2952,5400 L3315,5400" class="lm-strand" stroke="#d95d26" stroke-width="9" data-line="VSO"><title>Venice Simplon-Orient-Express</title></path>
+<path d="M2396.5,4977 L2396.5,5014.8 A77.3,77.3 0 0 0 2419.1,5069.4 L2727.1,5377.4 A77.3,77.3 0 0 0 2781.7,5400 L3315,5400" class="lm-casing" stroke-width="14"/>
+<path d="M2396.5,4977 L2396.5,5014.8 A77.3,77.3 0 0 0 2419.1,5069.4 L2727.1,5377.4 A77.3,77.3 0 0 0 2781.7,5400 L3315,5400" class="lm-strand" stroke="#d95d26" stroke-width="9" data-line="VSO"><title>Venice Simplon-Orient-Express</title></path>
 <g class="lm-marks" data-line="VSO">
-<polygon points="2629,5109 2623.6,5099.8 2619.8,5103.6" fill="#ffffff"/>
-<polygon points="2761.8,5241.8 2756.4,5232.6 2752.6,5236.4" fill="#ffffff"/>
+<polygon points="2576.8,5227.1 2571.3,5217.8 2567.5,5221.7" fill="#ffffff"/>
 <polygon points="3309,5400 3298.7,5397.3 3298.7,5402.7" fill="#ffffff"/>
 <polygon points="3069,5400 3058.6,5397.3 3058.6,5402.7" fill="#ffffff"/>
+<polygon points="2829,5400 2818.6,5397.3 2818.6,5402.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="zuerich" data-to="innsbruck" data-lines="WWA NJG VSO">
@@ -3229,16 +3189,14 @@
 </g>
 </g>
 <g class="edge" data-from="arad" data-to="brasov" data-lines="IST BOE">
-<path d="M6045,5860 L6428,5860 A77.3,77.3 0 0 1 6482.6,5882.6 L6591.4,5991.4 A77.3,77.3 0 0 0 6646,6014 L6695,6014" class="lm-casing" stroke-width="23"/>
-<path d="M6045,5855.5 L6428,5855.5 A81.8,81.8 0 0 1 6485.8,5879.4 L6594.6,5988.2 A72.8,72.8 0 0 0 6646,6009.5 L6695,6009.5" class="lm-strand" stroke="#b9d926" stroke-width="9" data-line="IST"><title>Ister</title></path>
-<path d="M6045,5864.5 L6428,5864.5 A72.8,72.8 0 0 1 6479.4,5885.8 L6588.2,5994.6 A81.8,81.8 0 0 0 6646,6018.5 L6695,6018.5" class="lm-strand" stroke="#a51d3d" stroke-width="9" data-line="BOE"><title>Balt-Orient Express</title></path>
+<path d="M6045,5860 L6484.7,5860 A77.3,77.3 0 0 1 6539.3,5882.6 L6653.5,5996.8 A58.7,58.7 0 0 0 6695,6014 L6695,6014" class="lm-casing" stroke-width="23"/>
+<path d="M6045,5855.5 L6484.7,5855.5 A81.8,81.8 0 0 1 6542.5,5879.4 L6656.6,5993.6 A54.2,54.2 0 0 0 6695,6009.5 L6695,6009.5" class="lm-strand" stroke="#b9d926" stroke-width="9" data-line="IST"><title>Ister</title></path>
+<path d="M6045,5864.5 L6484.7,5864.5 A72.8,72.8 0 0 1 6536.1,5885.8 L6650.3,6000 A63.2,63.2 0 0 0 6695,6018.5 L6695,6018.5" class="lm-strand" stroke="#a51d3d" stroke-width="9" data-line="BOE"><title>Balt-Orient Express</title></path>
 <g class="lm-marks" data-line="IST">
-<polygon points="6236.9,5855.5 6226.6,5852.8 6226.6,5858.2" fill="rgba(0,0,0,0.6)"/>
-<polygon points="6689,6009.5 6678.7,6006.8 6678.7,6012.2" fill="rgba(0,0,0,0.6)"/>
+<polygon points="6265.3,5855.5 6254.9,5852.8 6254.9,5858.2" fill="rgba(0,0,0,0.6)"/>
 </g>
 <g class="lm-marks" data-line="BOE">
-<polygon points="6236.9,5864.5 6226.6,5861.8 6226.6,5867.2" fill="#ffffff"/>
-<polygon points="6689,6018.5 6678.7,6015.8 6678.7,6021.2" fill="#ffffff"/>
+<polygon points="6265.3,5864.5 6254.9,5861.8 6254.9,5867.2" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="goteborg" data-to="malmo" data-lines="OSU">
@@ -3249,14 +3207,15 @@
 </g>
 </g>
 <g class="edge" data-from="lille" data-to="lyon" data-lines="TBM">
-<path d="M2640,4377 L2640,5748 A77.3,77.3 0 0 0 2662.6,5802.6 L2810.8,5950.8 A31.4,31.4 0 0 1 2820,5973 L2820,5973" class="lm-casing" stroke-width="14"/>
-<path d="M2640,4377 L2640,5748 A77.3,77.3 0 0 0 2662.6,5802.6 L2810.8,5950.8 A31.4,31.4 0 0 1 2820,5973 L2820,5973" class="lm-strand" stroke="#bf229c" stroke-width="9" data-line="TBM"><title>TGV Bruxelles to Marseille</title></path>
+<path d="M2600,4377 L2600,5668 A77.3,77.3 0 0 0 2622.6,5722.6 L2816.4,5916.4 A77.3,77.3 0 0 1 2839,5971 L2839,5973" class="lm-casing" stroke-width="14"/>
+<path d="M2600,4377 L2600,5668 A77.3,77.3 0 0 0 2622.6,5722.6 L2816.4,5916.4 A77.3,77.3 0 0 1 2839,5971 L2839,5973" class="lm-strand" stroke="#bf229c" stroke-width="9" data-line="TBM"><title>TGV Bruxelles to Marseille</title></path>
 <g class="lm-marks" data-line="TBM">
-<polygon points="2640,4612.5 2642.7,4602.2 2637.3,4602.2" fill="#ffffff"/>
-<polygon points="2640,4838.8 2642.7,4828.5 2637.3,4828.5" fill="#ffffff"/>
-<polygon points="2640,5065.2 2642.7,5054.8 2637.3,5054.8" fill="#ffffff"/>
-<polygon points="2640,5291.5 2642.7,5281.2 2637.3,5281.2" fill="#ffffff"/>
-<polygon points="2640,5517.8 2642.7,5507.5 2637.3,5507.5" fill="#ffffff"/>
+<polygon points="2600,4599.2 2602.7,4588.8 2597.3,4588.8" fill="#ffffff"/>
+<polygon points="2600,4812.2 2602.7,4801.8 2597.3,4801.8" fill="#ffffff"/>
+<polygon points="2600,5025.2 2602.7,5014.8 2597.3,5014.8" fill="#ffffff"/>
+<polygon points="2600,5238.2 2602.7,5227.8 2597.3,5227.8" fill="#ffffff"/>
+<polygon points="2600,5451.2 2602.7,5440.8 2597.3,5440.8" fill="#ffffff"/>
+<polygon points="2723.2,5823.2 2717.7,5813.9 2713.9,5817.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="mulhouse" data-to="dijon" data-lines="RRH">
@@ -3330,22 +3289,22 @@
 </g>
 </g>
 <g class="edge" data-from="paris" data-to="clermont" data-lines="CEV">
-<path d="M2356.5,4977 L2356.5,4984.5 A77.3,77.3 0 0 0 2379.1,5039.1 L2537.4,5197.4 A77.3,77.3 0 0 1 2560,5252 L2560,5973" class="lm-casing" stroke-width="14"/>
-<path d="M2356.5,4977 L2356.5,4984.5 A77.3,77.3 0 0 0 2379.1,5039.1 L2537.4,5197.4 A77.3,77.3 0 0 1 2560,5252 L2560,5973" class="lm-strand" stroke="#bf2288" stroke-width="9" data-line="CEV"><title>Le Cévenol</title></path>
+<path d="M2312,4977 L2312,4989.7 A77.3,77.3 0 0 0 2334.6,5044.3 L2537.4,5247.1 A77.3,77.3 0 0 1 2560,5301.7 L2560,5973" class="lm-casing" stroke-width="14"/>
+<path d="M2312,4977 L2312,4989.7 A77.3,77.3 0 0 0 2334.6,5044.3 L2537.4,5247.1 A77.3,77.3 0 0 1 2560,5301.7 L2560,5973" class="lm-strand" stroke="#bf2288" stroke-width="9" data-line="CEV"><title>Le Cévenol</title></path>
 <g class="lm-marks" data-line="CEV">
+<polygon points="2439.7,5149.4 2434.2,5140.1 2430.4,5143.9" fill="#ffffff"/>
 <polygon points="2560,5967 2562.7,5956.7 2557.3,5956.7" fill="#ffffff"/>
 <polygon points="2560,5727 2562.7,5716.7 2557.3,5716.7" fill="#ffffff"/>
 <polygon points="2560,5487 2562.7,5476.7 2557.3,5476.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="clermont" data-to="marseille" data-lines="CEV">
-<path d="M2640,6027 L2640,6027 A31.4,31.4 0 0 0 2649.2,6049.2 L3126.4,6526.4 A77.3,77.3 0 0 1 3149,6581 L3149,6873" class="lm-casing" stroke-width="14"/>
-<path d="M2640,6027 L2640,6027 A31.4,31.4 0 0 0 2649.2,6049.2 L3126.4,6526.4 A77.3,77.3 0 0 1 3149,6581 L3149,6873" class="lm-strand" stroke="#bf2288" stroke-width="9" data-line="CEV"><title>Le Cévenol</title></path>
+<path d="M2640,6027 L2640,6199.2 A77.3,77.3 0 0 0 2662.6,6253.8 L3126.4,6717.6 A77.3,77.3 0 0 1 3149,6772.2 L3149,6873" class="lm-casing" stroke-width="14"/>
+<path d="M2640,6027 L2640,6199.2 A77.3,77.3 0 0 0 2662.6,6253.8 L3126.4,6717.6 A77.3,77.3 0 0 1 3149,6772.2 L3149,6873" class="lm-strand" stroke="#bf2288" stroke-width="9" data-line="CEV"><title>Le Cévenol</title></path>
 <g class="lm-marks" data-line="CEV">
-<polygon points="2823,6223 2817.6,6213.8 2813.8,6217.6" fill="#ffffff"/>
-<polygon points="2973.3,6373.3 2967.9,6364.1 2964.1,6367.9" fill="#ffffff"/>
+<polygon points="2823,6414.2 2817.6,6405 2813.8,6408.8" fill="#ffffff"/>
+<polygon points="2973.3,6564.5 2967.9,6555.3 2964.1,6559.1" fill="#ffffff"/>
 <polygon points="3149,6867 3151.7,6856.7 3146.3,6856.7" fill="#ffffff"/>
-<polygon points="3149,6627 3151.7,6616.7 3146.3,6616.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="stmoritz" data-to="tirano" data-lines="BEX">
@@ -3356,10 +3315,10 @@
 </g>
 </g>
 <g class="edge" data-from="riga" data-to="kaunas" data-lines="BLX">
-<path d="M6460,2427 L6460,2748 A77.3,77.3 0 0 1 6437.4,2802.6 L6289.2,2950.8 A31.4,31.4 0 0 0 6280,2973 L6280,2973" class="lm-casing" stroke-width="14"/>
-<path d="M6460,2427 L6460,2748 A77.3,77.3 0 0 1 6437.4,2802.6 L6289.2,2950.8 A31.4,31.4 0 0 0 6280,2973 L6280,2973" class="lm-strand" stroke="#2632d9" stroke-width="9" data-line="BLX"><title>Baltic Express</title></path>
+<path d="M6480,2427 L6480,2728 A77.3,77.3 0 0 1 6457.4,2782.6 L6289.2,2950.8 A31.4,31.4 0 0 0 6280,2973 L6280,2973" class="lm-casing" stroke-width="14"/>
+<path d="M6480,2427 L6480,2728 A77.3,77.3 0 0 1 6457.4,2782.6 L6289.2,2950.8 A31.4,31.4 0 0 0 6280,2973 L6280,2973" class="lm-strand" stroke="#2632d9" stroke-width="9" data-line="BLX"><title>Baltic Express</title></path>
 <g class="lm-marks" data-line="BLX">
-<polygon points="6460,2590.2 6462.7,2579.8 6457.3,2579.8" fill="#ffffff"/>
+<polygon points="6480,2580.2 6482.7,2569.8 6477.3,2569.8" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="bilbao" data-to="zaragoza" data-lines="BBA">

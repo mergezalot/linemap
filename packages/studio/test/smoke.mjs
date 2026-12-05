@@ -461,46 +461,61 @@ console.log('line routing: the split button overrides the file, boxes stay');
     return pts.some(([x, y, cmd], i) => i && cmd === 'L' && Math.abs(x - pts[i - 1][0]) > 30 && Math.abs(Math.abs(x - pts[i - 1][0]) - Math.abs(y - pts[i - 1][1])) < 1);
   }));
   const boxes = () => page.evaluate(() => [...document.querySelectorAll('#map g.node')].map((g) => { const b = g.getBBox(); return `${g.id}:${Math.round(b.x)},${Math.round(b.y)}`; }).join(' '));
-  const routing = () => page.getAttribute('#splines', 'data-splines');
+  const routing = () => page.getAttribute('#splines', 'data-routing');
   const hash = () => page.evaluate(() => location.hash);
+  const open = () => page.click('#splines-split .split-arrow');
   const pick = async (k) => {
-    await page.click('#splines-split .split-arrow');
+    await open();
     await rerun(page, () => page.click(`#splines-menu [data-value="${k}"]`));
     await page.waitForTimeout(400);
   };
   const before = await boxes();
   check(!(await diagonal()) && await routing() === 'ortho', 'a file without splines: right angles');
   await rerun(page, () => page.click('#splines'));
-  check(await diagonal() && await routing() === 'octilinear', 'a click on the routing button: 45 degrees');
+  check(await diagonal() && await routing() === 'balanced', 'a click on the routing button: 45 degrees, balanced');
   check(await boxes() === before, 'and no box moves');
   await page.waitForTimeout(400);
-  check((await hash()).includes('splines=octilinear'), 'hash records splines=octilinear');
-  // the arrow lists all three, the current one checked, the file's marked
-  await page.click('#splines-split .split-arrow');
+  check((await hash()).includes('splines=octilinear') && !(await hash()).includes('routing='), 'hash records splines=octilinear (balanced: the default)');
+  // the arrow lists the presets, the current one checked, the file's marked, then the settings
+  await open();
   const items = await page.evaluate(() => [...document.querySelectorAll('#splines-menu [data-value]')].map((b) => `${b.dataset.value}${b.getAttribute('aria-checked') === 'true' ? '*' : ''}${b.querySelector('.faint') ? '(file)' : ''}`).join(' '));
-  check(items === 'ortho(file) octilinear* octilinear_corners octilinear_trunks', `the menu lists every routing (${items})`);
-  await page.click('#splines-split .split-arrow');
-  await pick('octilinear_corners');
-  check(await routing() === 'octilinear_corners' && await diagonal() && (await hash()).includes('splines=octilinear_corners'), 'picked from the menu: 45 degrees and corners, in the hash');
+  check(items === 'ortho(file) balanced* transit direct', `the menu lists every preset (${items})`);
+  const panel = () => page.evaluate(() => `${document.querySelector('#pull').value} ${document.querySelector('#pull-out').textContent} ${document.querySelector('#corners').checked} ${document.querySelector('#pull').disabled}`);
+  check(await panel() === '10 10% false false', `the settings show balanced's (${await panel()})`);
+  // the slider: a new pull lays the map out again, the label says custom, the hash has it
+  await rerun(page, () => page.evaluate(() => { const p = document.querySelector('#pull'); p.value = '30'; p.dispatchEvent(new Event('input', { bubbles: true })); p.dispatchEvent(new Event('change', { bubbles: true })); }));
+  await page.waitForTimeout(400);
+  check(await routing() === 'custom' && (await hash()).includes('pull=30'), `keep together 30%: custom, pull=30 in the hash (${await routing()}, ${await hash()})`);
+  check(!(await page.isHidden('#splines-menu')), 'the panel stays open while the slider moves');
+  check(await page.evaluate(() => document.querySelector('#splines-menu [aria-checked="true"]')) === null, 'no preset checked for custom settings');
+  await rerun(page, () => page.click('#corners'));
+  await page.waitForTimeout(400);
+  check((await hash()).includes('corners=on'), 'corner exits on: corners=on in the hash');
   check(await boxes() === before, 'still no box moves');
+  await page.keyboard.press('Escape');
+  await pick('transit');
+  check(await routing() === 'transit' && await diagonal() && (await hash()).includes('routing=transit') && !(await hash()).includes('pull='), 'transit picked from the menu: in the hash, the settings changed by hand dropped');
   await rerun(page, () => page.keyboard.press('o'));
   await page.waitForTimeout(400);
-  check(await routing() === 'octilinear_trunks' && await diagonal() && (await hash()).includes('splines=octilinear_trunks'), 'O goes on to trunks, in the hash');
+  check(await routing() === 'direct' && (await hash()).includes('routing=direct'), 'O goes on to direct, in the hash');
   await rerun(page, () => page.keyboard.press('o'));
   await page.waitForTimeout(400);
-  check(!(await diagonal()) && await routing() === 'ortho' && !(await hash()).includes('splines='), 'O goes on round to right angles: as in the file, nothing in the hash');
+  check(!(await diagonal()) && await routing() === 'ortho' && !/splines=|routing=/.test(await hash()), 'O goes on round to right angles: as in the file, nothing in the hash');
+  await open();
+  check(await page.evaluate(() => document.querySelector('#pull').disabled && document.querySelector('#corners').disabled), 'at right angles the settings are off');
+  await page.keyboard.press('Escape');
   // a file with splines=octilinear starts so, and the button overrides it
   await rerun(page, () => page.evaluate(() => { location.hash = '#src=examples/europe.dot'; }));
   await page.waitForTimeout(300);
-  check(await routing() === 'octilinear', 'a file with splines=octilinear starts at 45 degrees');
+  check(await routing() === 'balanced', 'a file with splines=octilinear starts at 45 degrees, balanced');
   await pick('ortho');
   check(await routing() === 'ortho' && (await hash()).includes('splines=ortho'), 'right angles picked: hash records splines=ortho');
-  await pick('octilinear');
-  check(await routing() === 'octilinear' && !(await hash()).includes('splines='), 'the file\'s own picked again: nothing in the hash');
-  // a link that names splines opens its file so (as `linemap studio --splines` prints them)
-  await rerun(page, () => page.evaluate(() => { location.hash = '#src=examples/postal.dot&splines=octilinear_corners'; }));
+  await pick('balanced');
+  check(await routing() === 'balanced' && !/splines=|routing=/.test(await hash()), 'the file\'s own picked again: nothing in the hash');
+  // a link that names routing settings opens its file so (as `linemap studio --routing` prints them)
+  await rerun(page, () => page.evaluate(() => { location.hash = '#src=examples/postal.dot&splines=octilinear&routing=direct&corners=on'; }));
   await page.waitForTimeout(300);
-  check(await routing() === 'octilinear_corners' && await diagonal(), 'a #src= link with splines=octilinear_corners opens its file so');
+  check(await routing() === 'custom' && await diagonal() && await page.evaluate(() => document.querySelector('#splines').title.includes('corner exits on')), 'a #src= link with routing=direct&corners=on opens its file so');
   check(page.errors.length === 0, 'no page errors');
   await page.close();
 }

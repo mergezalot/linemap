@@ -69,12 +69,16 @@ digraph example {
 - `through=true` on a box, queue or cylinder joins the lines inside it, so they can merge,
   split and cross there. A line that only arrives or only leaves ends in a bar.
 - `splines=octilinear` on the graph routes the lines like a transit map: horizontal, vertical
-  and at 45 degrees, out of the sides of a box. `splines=octilinear_corners` lets them leave and
-  enter a plain box at its corners too; `splines=octilinear_trunks` keeps the bundles from one box
-  together as long as it can, so they branch off late. Without either (or with Graphviz's `ortho`, `spline`, …)
-  they run at right angles. The studio's routing button (key `O` goes on to the next; its arrow
-  lists them all) and `--splines` switch it without editing the file; boxes stay where they are.
-- Attributes. Graph: `label`, `theme`, `legend`/`legendpos` (where the legend goes), `splines`. Node:
+  and at 45 degrees. Without it (or with Graphviz's `ortho`, `spline`, …) they run at right
+  angles. At 45 degrees `routing` picks a preset: `balanced` (the default: of equally short ways,
+  bundles take the one beside each other), `transit` (bundles from one box keep together and
+  part late, and lines may leave boxes at their corners) or `direct` (each bundle its own
+  shortest way). `pull` (0 to 50, in %: how strongly bundles from one box keep together) and
+  `corners` (true or false) change one setting of it. The studio's routing button (key `O` goes
+  on to the next preset; its arrow lists them, with a Keep together slider and a Corner exits
+  toggle) and `--splines`, `--routing`, `--pull`, `--corners` change it without editing the
+  file; boxes stay where they are.
+- Attributes. Graph: `label`, `theme`, `legend`/`legendpos` (where the legend goes), `splines`, `routing`, `pull`, `corners`. Node:
   `label`, `shape`, `pos`, `width`, `height`, `through`, `class`, `URL`/`href`, `color`,
   `fillcolor`, `fontcolor`, `fontsize`. Cluster: `label` (`""`: no title), `class`, `color`, `fillcolor`,
   `fontcolor`, `fontsize`. Line: `label`, `color`. Edge: `label`, `lines`, `via`.
@@ -96,18 +100,18 @@ Needs Node 22 or later.
 npx @linemap/cli export flow.dot                      # -> flow.svg
 npx @linemap/cli export flow.dot -o map.svg [--positions] [--legend show|hide]
             [--theme minimal|light|dark|neon|neond[-fancy]] [--css extra.css] [--notes show|hide]
-            [--splines ortho|octilinear|octilinear_corners|octilinear_trunks]
+            [--splines ortho|octilinear] [--routing balanced|transit|direct] [--pull 0-50] [--corners on|off]
 npx @linemap/cli export flow.dot -o flow.html         # the studio with the flow baked in
 npx @linemap/cli export a.dot b.dot -o flows.html     # several, picked on the start screen
 npx @linemap/cli export                               # the empty studio: linemap.html
-npx @linemap/cli studio [dir] [--port 8000] [--open] [--splines ortho|octilinear|octilinear_corners|octilinear_trunks]  # serve the DOT files under dir; the map follows saves
+npx @linemap/cli studio [dir] [--port 8000] [--open] [--splines …] [--routing …] [--pull …] [--corners …]  # serve the DOT files under dir; the map follows saves
 ```
 
 `export` writes what the output's extension says: `.svg` is the static map, `.html` is the
 studio as one self-contained file, which works offline, from `file://`, and as an
 embed in pages that cannot fetch files (e.g. Notion). `--positions` prints the computed positions as `name [pos="x,y"]`, ready to paste into the file.
 `--notes hide` draws the map as if the notes were not there, so boxes and lines may take their
-room. `--splines` overrides the file's `splines`. `--theme`, `--css`, `--legend`, `--positions`, `--notes` and `--splines` are for SVG. `linemap --help` lists the options. Exit codes: 0 done, 1 the file could not be drawn, 2 wrong
+room. `--splines`, `--routing`, `--pull` and `--corners` override the file's. `--theme`, `--css`, `--legend`, `--positions`, `--notes` and the routing options are for SVG. `linemap --help` lists the options. Exit codes: 0 done, 1 the file could not be drawn, 2 wrong
 usage. Errors are one line; `LINEMAP_DEBUG=1` prints the stack instead.
 
 To get a PNG, convert the SVG, e.g. `resvg out.svg out.png` or `rsvg-convert`. The text uses

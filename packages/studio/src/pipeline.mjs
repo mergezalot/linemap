@@ -1,8 +1,8 @@
 // DOT text + view settings -> { model, svg }, through @linemap/core.
 // The first run for a text and a notes setting uses the file as it is (no hidden lines, the
 // file's `through`); its positions of unpinned items become `fixed` for every later run of the
-// same text and notes setting, so hiding a line, switching `through` or switching between right
-// angles and octilinear routing (`splines`) never moves a box. Notes
+// same text and notes setting, so hiding a line, switching `through` or changing how lines are
+// routed (`splines`, and at 45 degrees `routing`, `pull` and `corners`) never moves a box. Notes
 // off lays the map out without the notes (as `linemap export --notes hide` does), so lines and
 // boxes may take their room; each note is then drawn as a badge in its node. The theme only
 // paints: a change of theme alone renders the last model again. The legend is an HTML panel, so
@@ -45,13 +45,14 @@ export function createPipeline({ onResult }) {
     const base = baseFor(text, noteMode, carry);
     // routing other than the file's (null, or the same as the file: the file's)
     const splines = settings.splines && settings.splines !== base.model.splines ? settings.splines : null;
+    const tune = { routing: settings.routing ?? undefined, pull: settings.pull ?? undefined, corners: settings.corners ?? undefined };
     const known = new Set(base.model.lines.map((l) => l.id));
     const hiddenLines = new Set([...hidden].filter((id) => known.has(id)));
-    const key = JSON.stringify([mode, [...hiddenLines].sort(), splines]);
+    const key = JSON.stringify([mode, [...hiddenLines].sort(), splines, tune]);
     let model = base.model;
     if (last?.base === base && last.key === key) model = last.model;
-    else if (hiddenLines.size || mode !== 'file' || splines) {
-      model = layout(parseFlow(text), { hiddenLines, through: { mode }, fixed: base.fixed, notes: noteMode, legend: false, splines: splines ?? undefined });
+    else if (hiddenLines.size || mode !== 'file' || splines || Object.values(tune).some((v) => v !== undefined)) {
+      model = layout(parseFlow(text), { hiddenLines, through: { mode }, fixed: base.fixed, notes: noteMode, legend: false, splines: splines ?? undefined, ...tune });
     }
     last = { base, key, model };
     const used = theme ?? model.theme ?? DEFAULT_THEME;

@@ -1,9 +1,9 @@
-// Octilinear routing (splines=octilinear, octilinear_corners and _trunks, src/octi.mjs), on every example:
+// Octilinear routing (splines=octilinear, src/octi.mjs), with every routing preset, on every example:
 // routes run at multiples of 45 degrees, keep out of boxes that are not their ends, never lie on
 // top of one another, and pass through their `via` points.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFlow, layout, render, SPLINES } from '../index.mjs';
+import { parseFlow, layout, render, SPLINES, ROUTINGS } from '../index.mjs';
 import { exampleFlows, readFlow } from '../../../scripts/flows.mjs';
 import { STYLE } from '../src/model.mjs';
 import { outline } from '../src/route.mjs';
@@ -22,16 +22,16 @@ function crosses(a, b, poly) {
   return false;
 }
 
-const octilinear = (text, splines = 'octilinear') => layout(parseFlow(text), { splines });
+const octilinear = (text, options = {}) => layout(parseFlow(text), { splines: 'octilinear', ...options });
 const segments = (path) => path.slice(1).map((b, i) => [path[i], b]);
 const inLine = (a, b) => {
   const dx = Math.abs(b.x - a.x), dy = Math.abs(b.y - a.y);
   return dx < 0.05 || dy < 0.05 || Math.abs(dx - dy) < 0.05;
 };
 
-for (const [dot, splines] of exampleFlows().flatMap((d) => SPLINES.slice(1).map((s) => [d, s]))) {
-  const model = octilinear(readFlow(dot), splines);
-  const name = splines === 'octilinear' ? dot : `${dot} (${splines.split('_')[1]})`;
+for (const [dot, routing] of exampleFlows().flatMap((d) => Object.keys(ROUTINGS).map((r) => [d, r]))) {
+  const model = octilinear(readFlow(dot), { routing });
+  const name = `${dot} (${routing})`;
 
   test(`${name}: every route runs at a multiple of 45 degrees`, () => {
     for (const e of model.edges) {
@@ -93,24 +93,24 @@ test('a diagonal neighbour is reached with a 45-degree run', () => {
   assert.ok(segments(e.path).some(([a, b]) => Math.abs(b.x - a.x) > 100 && Math.abs(Math.abs(b.x - a.x) - Math.abs(b.y - a.y)) < 0.05), JSON.stringify(e.path));
 });
 
-test('with octilinear_corners a diagonal neighbour is reached at a corner; without, at a side', () => {
+test('with corners a diagonal neighbour is reached at a corner; without, at a side', () => {
   const text = `digraph g { subgraph lines { A } a [pos="0,0"]  b [pos="600,600"]  a -> b [lines=A] }`;
-  const diagonalEnds = (splines) => {
-    const [e] = octilinear(text, splines).edges, p = e.path;
+  const diagonalEnds = (corners) => {
+    const [e] = octilinear(text, { corners }).edges, p = e.path;
     const diagonal = (u, v) => Math.abs(u.x - v.x) > 0.5 && Math.abs(u.y - v.y) > 0.5;
     return [diagonal(p[0], p[1]), diagonal(p.at(-1), p.at(-2))];
   };
   // (boxes are wider than tall, so their corners are not on one 45-degree line: one end may jog)
-  assert.ok(diagonalEnds('octilinear_corners').includes(true));
-  assert.deepEqual(diagonalEnds('octilinear'), [false, false]);
+  assert.ok(diagonalEnds(true).includes(true));
+  assert.deepEqual(diagonalEnds(false), [false, false]);
 });
 
-test('with octilinear_trunks two bundles from one box run side by side, tight, before they part', () => {
+test('with a pull two bundles from one box run side by side, tight, before they part', () => {
   // a fans out to b and c, far off in the same direction: the two bundles should leave together
   const text = `digraph g { subgraph lines { A B } a [pos="0,0"]  b [pos="1200,500"]  c [pos="1200,800"]
     a -> b [lines=A]  a -> c [lines=B] }`;
-  const together = (splines) => {
-    const [p, q] = octilinear(text, splines).edges;
+  const together = (pull) => {
+    const [p, q] = octilinear(text, { pull }).edges;
     // the longest stretch along which the two run parallel within a bundle's width and a bit
     let best = 0;
     for (const [a, b] of segments(p.path)) {
@@ -124,7 +124,8 @@ test('with octilinear_trunks two bundles from one box run side by side, tight, b
     }
     return best;
   };
-  assert.ok(together('octilinear_trunks') > 300, `together for ${together('octilinear_trunks').toFixed(0)} px`);
+  // (a small pull only settles ties: here the second bundle cannot leave by the same side)
+  assert.ok(together(50) > 300, `together for ${together(50).toFixed(0)} px`);
 });
 
 test('splines=octilinear in the file, or the layout option, picks the router; the option wins', () => {
@@ -136,16 +137,30 @@ test('splines=octilinear in the file, or the layout option, picks the router; th
   assert.ok(diagonal(layout(parseFlow(dot('splines=octilinear')))));
   assert.ok(!diagonal(layout(parseFlow(dot('splines=octilinear')), { splines: 'ortho' })));
   assert.ok(diagonal(layout(parseFlow(dot('')), { splines: 'octilinear' })));
-  assert.equal(parseFlow(dot('splines=octilinear_corners')).splines, 'octilinear_corners');
-  assert.ok(diagonal(layout(parseFlow(dot('')), { splines: 'octilinear_corners' })));
-  assert.equal(parseFlow(dot('splines=octilinear_trunks')).splines, 'octilinear_trunks');
-  assert.deepEqual(SPLINES, ['ortho', 'octilinear', 'octilinear_corners', 'octilinear_trunks']);
-  assert.throws(() => layout(parseFlow(dot('')), { splines: 'curved' }), /layout: splines must be ortho, octilinear, octilinear_corners or octilinear_trunks, not "curved"/);
+  assert.deepEqual(SPLINES, ['ortho', 'octilinear']);
+  assert.throws(() => layout(parseFlow(dot('')), { splines: 'curved' }), /layout: splines must be ortho or octilinear, not "curved"/);
+});
+
+test('routing: a preset in the file, changed by pull and corners; layout options win', () => {
+  const dot = (attr) => `digraph g { splines=octilinear ${attr} subgraph lines { A } a [pos="0,0"]  b [pos="600,600"]  a -> b [lines=A] }`;
+  const routing = (attr, options) => layout(parseFlow(dot(attr)), options).routing;
+  assert.deepEqual(Object.keys(ROUTINGS), ['balanced', 'transit', 'direct']);
+  assert.deepEqual(routing(''), { name: 'balanced', ...ROUTINGS.balanced });
+  assert.deepEqual(routing('routing=transit'), { name: 'transit', pull: 50, corners: true });
+  assert.deepEqual(routing('routing=transit pull=20'), { name: 'transit', pull: 20, corners: true });
+  assert.deepEqual(routing('pull="25%" corners=true'), { name: 'balanced', pull: 25, corners: true });
+  // a preset named in the options starts afresh from its settings; pull and corners there change it
+  assert.deepEqual(routing('pull=20 corners=true', { routing: 'direct' }), { name: 'direct', pull: 0, corners: false });
+  assert.deepEqual(routing('routing=transit', { pull: 5 }), { name: 'transit', pull: 5, corners: true });
+  assert.deepEqual(routing('', { routing: 'direct', corners: true }), { name: 'direct', pull: 0, corners: true });
+  assert.throws(() => parseFlow(dot('routing=fast')), /graph: routing must be one of balanced, transit, direct, not "fast"/);
+  assert.throws(() => parseFlow(dot('pull=80')), /graph: pull must be a number from 0 to 50, not "80"/);
+  assert.throws(() => parseFlow(dot('corners=yes')), /graph: corners must be true or false, not "yes"/);
+  assert.throws(() => layout(parseFlow(dot('')), { pull: -1 }), /layout: pull must be a number from 0 to 50/);
 });
 
 test('octilinear routing is deterministic', () => {
   const text = readFlow('examples/postal.dot');
   assert.equal(render(octilinear(text)), render(octilinear(text)));
-  assert.equal(render(octilinear(text, 'octilinear_corners')), render(octilinear(text, 'octilinear_corners')));
-  assert.equal(render(octilinear(text, 'octilinear_trunks')), render(octilinear(text, 'octilinear_trunks')));
+  for (const routing of Object.keys(ROUTINGS)) assert.equal(render(octilinear(text, { routing })), render(octilinear(text, { routing })));
 });
