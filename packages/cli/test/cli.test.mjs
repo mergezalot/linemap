@@ -73,11 +73,11 @@ test('--notes hide leaves the notes out, --notes show draws them', () => {
 test('--splines octilinear routes at 45 degrees too, --splines ortho at right angles only', () => {
   const flow = path.join(tmp, 'diagonal.dot');
   fs.writeFileSync(flow, 'digraph g { subgraph lines { A } a [pos="0,0"]  b [pos="600,600"]  a -> b [lines=A] }');
-  // the points of the bundle's casing (M, L and the ends of arcs), in order: any two 45 degrees apart?
+  // the points of the bundle's casing (M, L and the ends of arcs), in order: a straight piece (to an L) at 45 degrees?
   const diagonal = () => {
     const d = /<path d="([^"]*)" class="lm-casing"/.exec(fs.readFileSync(out, 'utf8'))[1];
-    const pts = [...d.matchAll(/(?:[ML]|A\S+ \S+ \S+ \S+ )(-?[\d.]+),(-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
-    return pts.some(([x, y], i) => i && Math.abs(x - pts[i - 1][0]) > 50 && Math.abs(Math.abs(x - pts[i - 1][0]) - Math.abs(y - pts[i - 1][1])) < 1);
+    const pts = [...d.matchAll(/([ML]|A\S+ \S+ \S+ \S+ )(-?[\d.]+),(-?[\d.]+)/g)].map((m) => [Number(m[2]), Number(m[3]), m[1]]);
+    return pts.some(([x, y, cmd], i) => i && cmd === 'L' && Math.abs(x - pts[i - 1][0]) > 50 && Math.abs(Math.abs(x - pts[i - 1][0]) - Math.abs(y - pts[i - 1][1])) < 1);
   };
   assert.equal(run('export', flow, '-o', out, '--splines', 'octilinear').code, 0);
   assert.ok(diagonal());
@@ -180,6 +180,22 @@ test('studio serves the page and the DOT files, and lists them', async () => {
   }
 });
 
+test('studio --splines octilinear puts it in every link', async () => {
+  const dir = path.join(tmp, 'served-octi');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.copyFileSync(pipeline, path.join(dir, 'a.dot'));
+  fs.copyFileSync(pipeline, path.join(dir, 'b.dot'));
+  const { child, out: text } = await studio(dir, '--port', '0', '--splines', 'octilinear');
+  try {
+    assert.match(text, /studio\.html#splines=octilinear\n/);
+    assert.match(text, /studio\.html#src=a\.dot&splines=octilinear\n/);
+    assert.match(text, /studio\.html#src=b\.dot&splines=octilinear\n/);
+  } finally {
+    child.kill();
+  }
+});
+test('studio with an unknown splines kind is wrong usage', () => usageError(run('studio', '--splines', 'curved'), /unknown splines "curved"/));
+
 test('studio on a missing folder is one line', () => {
   const r = run('studio', path.join(tmp, 'nope'));
   assert.equal(r.code, 1);
@@ -192,7 +208,7 @@ test('--help prints the usage with every option', () => {
     const r = run(flag);
     assert.equal(r.code, 0);
     assert.equal(r.err, '');
-    for (const o of ['export', 'studio', '--out', '--theme', '--css', '--legend', '--positions', '--notes', '--port', '--open', '--help', '--version']) assert.match(r.out, new RegExp(o));
+    for (const o of ['export', 'studio', '--out', '--theme', '--css', '--legend', '--positions', '--notes', '--splines', '--port', '--open', '--help', '--version']) assert.match(r.out, new RegExp(o));
   }
 });
 

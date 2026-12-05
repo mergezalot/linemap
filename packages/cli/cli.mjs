@@ -35,6 +35,8 @@ linemap studio [dir] [options]
   open one with #src=<file>, and Watch redraws it on every save
   --port <n>         default 8000
   --open             also open the studio in the browser
+  --splines <kind>   ${SPLINES.join(', ')}: the links route the lines so, whatever the files say
+                     (the studio's 45° button switches it too)
 
   -h, --help         print this help
   -v, --version      print the version`;
@@ -62,6 +64,7 @@ const COMMANDS = {
   studio: {
     port: { type: 'string' },
     open: { type: 'boolean' },
+    splines: { type: 'string' },
   },
 };
 
@@ -167,6 +170,7 @@ async function studioCommand() {
   if (!fs.statSync(dir, { throwIfNoEntry: false })?.isDirectory()) throw new Error(`${positionals[0]}: no such folder`);
   const port = o.port === undefined ? 8000 : Number(o.port);
   if (!Number.isInteger(port) || port < 0 || port > 65535) usage(`--port must be a port number, got "${o.port}"`);
+  if (o.splines !== undefined && !SPLINES.includes(o.splines)) usage(`unknown splines "${o.splines}" (known: ${SPLINES.join(', ')})`);
 
   const html = studioHtml(); // read once: the page does not change while serving
   let server;
@@ -176,7 +180,7 @@ async function studioCommand() {
     if (e.code === 'EADDRINUSE') throw new Error(`port ${port} is in use; pick another with --port`);
     throw e;
   }
-  const { text, url } = announce(server, dir);
+  const { text, url } = announce(server, dir, { splines: o.splines });
   console.log(text);
   if (o.open) openBrowser(url);
 }

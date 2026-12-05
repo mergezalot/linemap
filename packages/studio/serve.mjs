@@ -88,10 +88,12 @@ export function serve({ root, page, port = 8000, onError = console.error }) {
 }
 
 // What a serving command prints: where it serves, the studio's URL, and one #src= link per DOT file.
-export function announce(server, root) {
-  const base = `http://localhost:${server.address().port}/studio.html`;
+// `splines` ('ortho' or 'octilinear'), if given, goes into every link, so the studio routes so.
+export function announce(server, root, { splines } = {}) {
+  const page = `http://localhost:${server.address().port}/studio.html`;
+  const base = splines ? `${page}#splines=${splines}` : page;
   const files = dotFiles(root);
-  const src = (f) => `${base}#src=${f.split('/').map(encodeURIComponent).join('/')}`;
+  const src = (f) => `${page}#src=${f.split('/').map(encodeURIComponent).join('/')}${splines ? `&splines=${splines}` : ''}`;
   return {
     text: [`serving the studio and the DOT files in ${path.resolve(root)} (Ctrl+C stops)`, base, ...files.map(src)].join('\n  '),
     // the one to open: the only flow, or the start screen
