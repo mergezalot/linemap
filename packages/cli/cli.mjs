@@ -24,8 +24,9 @@ linemap export [flow.dot ...] [-o <out.svg|out.html>] [options]
                      or \`legendpos="x,y"\`
   --notes <mode>     ${NOTE_MODES.join(', ')}: hide draws the map as if the notes were not there,
                      so boxes and lines may take their room (default: show; SVG only)
-  --splines <kind>   ${SPLINES.join(', ')}: lines at right angles, at 45 degrees too,
-                     or so and out of box corners too
+  --splines <kind>   ${SPLINES.join(', ')}:
+                     lines at right angles, at 45 degrees too, so and out of box corners
+                     too, or so and kept together in trunks that branch off late
                      (default: the DOT file's \`splines\`, else ortho; SVG only)
   --positions        also print the computed position of every unpinned node and note,
                      ready to paste into the DOT file as \`pos\` to pin it, and the legend's

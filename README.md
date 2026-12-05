@@ -67,9 +67,10 @@ digraph example {
   split and cross there. A line that only arrives or only leaves ends in a bar.
 - `splines=octilinear` on the graph routes the lines like a transit map: horizontal, vertical
   and at 45 degrees, out of the sides of a box. `splines=octilinear_corners` lets them leave and
-  enter a plain box at its corners too. Without either (or with Graphviz's `ortho`, `spline`, …)
+  enter a plain box at its corners too; `splines=octilinear_trunks` keeps the bundles from one box
+  together as long as it can, so they branch off late. Without either (or with Graphviz's `ortho`, `spline`, …)
   they run at right angles. The studio's routing button (key `O` goes on to the next; its arrow
-  lists all three) and `--splines` switch it without editing the file; boxes stay where they are.
+  lists them all) and `--splines` switch it without editing the file; boxes stay where they are.
 - Attributes. Graph: `label`, `theme`, `legend`/`legendpos` (where the legend goes), `splines`. Node:
   `label`, `shape`, `pos`, `width`, `height`, `through`, `class`, `URL`/`href`, `color`,
   `fillcolor`, `fontcolor`, `fontsize`. Cluster: `label` (`""`: no title), `class`, `color`, `fillcolor`,
@@ -92,11 +93,11 @@ Needs Node 22 or later.
 npx @linemap/cli export flow.dot                      # -> flow.svg
 npx @linemap/cli export flow.dot -o map.svg [--positions] [--legend show|hide]
             [--theme minimal|light|dark|neon|neond[-fancy]] [--css extra.css] [--notes show|hide]
-            [--splines ortho|octilinear|octilinear_corners]
+            [--splines ortho|octilinear|octilinear_corners|octilinear_trunks]
 npx @linemap/cli export flow.dot -o flow.html         # the studio with the flow baked in
 npx @linemap/cli export a.dot b.dot -o flows.html     # several, picked on the start screen
 npx @linemap/cli export                               # the empty studio: linemap.html
-npx @linemap/cli studio [dir] [--port 8000] [--open] [--splines ortho|octilinear|octilinear_corners]  # serve the DOT files under dir; the map follows saves
+npx @linemap/cli studio [dir] [--port 8000] [--open] [--splines ortho|octilinear|octilinear_corners|octilinear_trunks]  # serve the DOT files under dir; the map follows saves
 ```
 
 `export` writes what the output's extension says: `.svg` is the static map, `.html` is the

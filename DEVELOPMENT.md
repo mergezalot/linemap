@@ -60,7 +60,11 @@ once, then `pnpm test:studio`.
   ones may cross but not run along. Ends are moved off the grid onto their exact points
   afterwards, and bundles at one side of a box are packed side by side (`spread`). With
   `splines=octilinear_corners` a plain box may also be left at 45 degrees from a corner
-  (`corners: true` on its shape); `bundle.mjs` insets such an end (`cornerInset`).
+  (`corners: true` on its shape); `bundle.mjs` insets such an end (`cornerInset`). With
+  `splines=octilinear_trunks` siblings (bundles that share an end box) attract: a step right beside
+  one costs 1, any other LONE (1.5), so a later sibling follows an earlier one and branches off
+  late; `squeeze` then moves the later one in tight beside it, its bends sliding along the runs
+  before and after.
   `test/octi.test.mjs` checks every example for 45-degree runs, boxes kept clear and no
   overlaps.
 - **Routing at right angles is MSAGL's.** `route.mjs` decides where each edge ends and hands one request to

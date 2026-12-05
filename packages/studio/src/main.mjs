@@ -357,13 +357,14 @@ const toggleNotes = () => {
   state.set({ notes });
 };
 el.notes.addEventListener('click', toggleNotes);
-// How lines are routed: at right angles, at 45 degrees too (octilinear), or so and out of box
-// corners too. As the file's `splines` says until chosen here; choosing what the file says drops the
+// How lines are routed: at right angles, at 45 degrees too (octilinear), so and out of box
+// corners too, or so and kept together in trunks. As the file's `splines` says until chosen here; choosing what the file says drops the
 // override. A split button: a click goes on to the next, the arrow lists them all.
 const ROUTING = {
   ortho: { icon: 'ortho', label: 'Right angles', desc: 'Lines run across and down only' },
   octilinear: { icon: 'octi', label: '45°', desc: 'Lines run at 45 degrees too, out of the sides of a box' },
   octilinear_corners: { icon: 'octi-corners', label: '45° + corners', desc: 'At 45 degrees too, and out of the corners of a box' },
+  octilinear_trunks: { icon: 'octi-trunks', label: '45° + trunks', desc: 'At 45 degrees too; lines from one box run together and branch off late' },
 };
 el.splines.querySelector('.stack').innerHTML = SPLINES.map((k) => `<span data-s="${k}">${ROUTING[k].label}</span>`).join('');
 const fileSplines = () => shown?.base.splines ?? 'ortho';

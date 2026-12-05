@@ -19,7 +19,9 @@
 //            packs the bundles at each side of a box side by side.
 // The rules are costs, not walls, so a route is always found; a route that breaks one is searched
 // for again in a larger window before it is taken. Each search looks only near its ends at first.
-// `directions: 4` routes at right angles only.
+// `directions: 4` routes at right angles only. `trunks: true` keeps siblings (bundles that share
+// an end box) together: a step right beside one costs less than a step on its own, and squeeze()
+// then packs them tight, so they run as one trunk and branch off late.
 //
 // A box end leaves its box straight out of one of its sides, away from the corners, or, for a
 // shape marked `corners: true`, also at 45 degrees out of a corner; a port or a
@@ -44,6 +46,7 @@ const OVERLAP = 1500;
 const SHARE = 1;                 // per step in the end run of a bundle that ends at the same box
 const BUSY_BEND = 1500;
 const PENALTY = 1000;            // a route that costs more broke a rule
+const LONE = 1.5;                // with trunks: a step away from a sibling's side costs this much more
 
 const turn = (a, b) => { const t = Math.abs(a - b); return t > 4 ? 8 - t : t; };
 const unitOf = (d) => { const [x, y] = DIRS[d]; const l = Math.hypot(x, y); return { x: x / l, y: y / l }; };
@@ -100,7 +103,7 @@ class Heap {
   }
 }
 
-export function octi(req, { directions = 8 } = {}) {
+export function octi(req, { directions = 8, trunks = false } = {}) {
   const shapes = new Map(req.shapes.map((s) => [s.id, s]));
   const hmax = Math.max(1, ...req.conns.map((c) => c.width ?? 0)) / 2;
 
@@ -169,9 +172,17 @@ export function octi(req, { directions = 8 } = {}) {
   const endFree = [0, 1, 2, 3].map(() => new Float32Array(N).fill(Infinity));
   const endOwner = [0, 1, 2, 3].map(() => new Int32Array(N).fill(-1));
   const shapeNo = new Map(req.shapes.map((s, k) => [s.id, k]));
-  const stampSegment = (a, b, h, owner) => {
+  // With trunks: the strip just beside each routed bundle, per axis, where a sibling (a bundle
+  // that shares an end box with it) runs at the plain step cost; elsewhere a step costs LONE
+  // times as much, so siblings run together as long as they can and branch off late.
+  // Per axis and vertex, the nearest such bundle: its end boxes, and how far v is outside its band.
+  const RIM = G * 1.01;
+  const rimA = trunks ? [0, 1, 2, 3].map(() => new Int32Array(N).fill(-1)) : null;
+  const rimB = trunks ? [0, 1, 2, 3].map(() => new Int32Array(N).fill(-1)) : null;
+  const rimF = trunks ? [0, 1, 2, 3].map(() => new Float32Array(N).fill(Infinity)) : null;
+  const stampSegment = (a, b, h, owner, sib) => {
     if (a.x === b.x && a.y === b.y) return;
-    const R = h + GAP + hmax + G;
+    const R = h + GAP + hmax + G + (sib ? RIM : 0);
     const ang = Math.atan2(b.y - a.y, b.x - a.x);
     const axis = ((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 4;
     const band = owner >= 0 ? endFree[axis] : free[axis], own = endOwner[axis];
@@ -179,22 +190,32 @@ export function octi(req, { directions = 8 } = {}) {
       for (let i = clampI(Math.ceil((Math.min(a.x, b.x) - R) / G) - i0); i <= clampI(Math.floor((Math.max(a.x, b.x) + R) / G) - i0); i++) {
         const v = j * W + i;
         const f = segDist(X(i), Y(j), a, b) - h - GAP;
+        if (sib && f >= 0 && f < hmax + RIM && f < rimF[axis][v]) {
+          rimF[axis][v] = f; rimA[axis][v] = sib[0]; rimB[axis][v] = sib[1];
+        }
         if (f >= h + hmax) continue;
         if (f < band[v]) band[v] = f;
         if (owner >= 0) own[v] = own[v] === -1 || own[v] === owner ? owner : -2;
       }
     }
   };
-  const stamp = (pts, h, first = -1, last = -1) => {
+  const stamp = (pts, h, first = -1, last = -1, sib = null) => {
     const n = pts.length - 1;
     if (n === 1 && first >= 0 && last >= 0) {
       // one run from box to box: each half is its box's
       const m = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
-      stampSegment(pts[0], m, h, first);
-      stampSegment(m, pts[1], h, last);
+      stampSegment(pts[0], m, h, first, sib);
+      stampSegment(m, pts[1], h, last, sib);
       return;
     }
-    for (let k = 1; k <= n; k++) stampSegment(pts[k - 1], pts[k], h, k === 1 ? first : k === n ? last : -1);
+    for (let k = 1; k <= n; k++) stampSegment(pts[k - 1], pts[k], h, k === 1 ? first : k === n ? last : -1, sib);
+  };
+  // Is w, along `axis`, right beside a sibling of a bundle of half-width h ending at boxes sa, sb?
+  const besideSibling = (axis, w, h, sa, sb) => {
+    const f = rimF[axis][w];
+    if (!(f >= h && f < h + RIM)) return false;
+    const a = rimA[axis][w], b = rimB[axis][w];
+    return (a >= 0 && (a === sa || a === sb)) || (b >= 0 && (b === sa || b === sb));
   };
   // What running along `axis` into v costs a bundle of half-width h that ends at boxes ownA, ownB.
   const along = (axis, v, h, ownA, ownB) => {
@@ -301,7 +322,7 @@ export function octi(req, { directions = 8 } = {}) {
   let generation = 0;
   const step = directions === 4 ? 2 : 1;
 
-  function search(sources, targets, h, crossable, win, startTurn, ownA = -1, ownB = -1) {
+  function search(sources, targets, h, crossable, win, startTurn, ownA = -1, ownB = -1, sib = null) {
     generation++;
     const heap = new Heap();
     const tv = new Map();
@@ -312,10 +333,13 @@ export function octi(req, { directions = 8 } = {}) {
       const [i, j] = [t.v % W, (t.v / W) | 0];
       ti0 = Math.min(ti0, i); ti1 = Math.max(ti1, i); tj0 = Math.min(tj0, j); tj1 = Math.max(tj1, j);
     }
+    // (with trunks most steps cost LONE: estimating so finds a route as quickly, a little less
+    // surely the cheapest one)
+    const hw = sib ? LONE : 1;
     const heur = (v) => {
       const i = v % W, j = (v / W) | 0;
       const di = Math.max(ti0 - i, 0, i - ti1), dj = Math.max(tj0 - j, 0, j - tj1);
-      return step === 2 ? di + dj : Math.max(di, dj) + (Math.SQRT2 - 1) * Math.min(di, dj);
+      return hw * (step === 2 ? di + dj : Math.max(di, dj) + (Math.SQRT2 - 1) * Math.min(di, dj));
     };
     const startOf = new Map();
     const open = (s, cost, from) => {
@@ -375,11 +399,11 @@ export function octi(req, { directions = 8 } = {}) {
         const ni = i + DIRS[nd][0], nj = j + DIRS[nd][1];
         if (ni < win.i0 || ni > win.i1 || nj < win.j0 || nj > win.j1) continue;
         const w = nj * W + ni;
-        let c = (nd & 1 ? Math.SQRT2 : 1) + BEND[t];
-        if (t && busyHere) c += BUSY_BEND;
-        if (dist[w] < h + PAD) c += BLOCKED;
         const axis = nd & 3;
         const run = along(axis, w, h, ownA, ownB);
+        let c = (nd & 1 ? Math.SQRT2 : 1) * (sib && !(run === 0 && besideSibling(axis, w, h, sib[0], sib[1])) ? LONE : 1) + BEND[t] * (sib ? LONE : 1);
+        if (t && busyHere) c += BUSY_BEND;
+        if (dist[w] < h + PAD) c += BLOCKED;
         if (run) c += run;
         else if (inBand(w, h, axis, -1, -1) && !inBand(v, h, axis, -1, -1)) c += CROSS;
         if (inner[v] !== inner[w]) c += foreign(inner[v], inner[w]);
@@ -431,13 +455,14 @@ export function octi(req, { directions = 8 } = {}) {
   chains.sort((p, q) => span(p) - span(q) || (req.conns[q[0]].width ?? 0) - (req.conns[p[0]].width ?? 0));
 
   const out = new Array(req.conns.length);
+  let order = 0;
   const find = (r, arrived) => {
     let found = null;
     for (const grow of [1, 3, Infinity]) {
       const { box } = r;
       const m = grow === Infinity ? Infinity : grow * Math.max(10, Math.ceil(0.5 * Math.max(box[1] - box[0], box[3] - box[2])));
       const win = { i0: Math.max(0, box[0] - m), i1: Math.min(W - 1, box[1] + m), j0: Math.max(0, box[2] - m), j1: Math.min(H - 1, box[3] + m) };
-      const f = search(r.A, r.B, r.h, r.crossable, win, arrived, r.ownA, r.ownB);
+      const f = search(r.A, r.B, r.h, r.crossable, win, arrived, r.ownA, r.ownB, r.sib);
       if (f && (!found || f.cost < found.cost)) found = f;
       // a dear route rarely gets cheaper in the whole grid, and searching all of it takes long
       if (found && (found.cost < PENALTY || grow === 3)) break;
@@ -462,7 +487,9 @@ export function octi(req, { directions = 8 } = {}) {
       const is = vs.map((v) => v % W), js = vs.map((v) => (v / W) | 0);
       const box = [Math.min(...is), Math.max(...is), Math.min(...js), Math.max(...js)];
       const own = (e) => (e.shape !== undefined && !shapes.get(e.shape).diamond ? shapeNo.get(e.shape) : -1);
-      const r = { k, h, A, B, crossable, box, ownA: own(c.from), ownB: own(c.to) };
+      const sibOf = (e) => (e.shape !== undefined ? shapeNo.get(e.shape) : -1);
+      const sib = trunks ? [sibOf(c.from), sibOf(c.to)] : null;
+      const r = { k, h, A, B, crossable, box, ownA: own(c.from), ownB: own(c.to), sib };
       const found = find(r, arrived);
       if (!found) {
         out[k] = { path: [A[0].P, B[0].P] };
@@ -470,14 +497,102 @@ export function octi(req, { directions = 8 } = {}) {
         continue;
       }
       const path = polyline(found);
-      stamp(path, h, found.from.box ? r.ownA : -1, found.to.box ? r.ownB : -1);
-      out[k] = { path, from: found.from, to: found.to, w: c.width ?? 0 };
+      stamp(path, h, found.from.box ? r.ownA : -1, found.to.box ? r.ownB : -1, r.sib);
+      out[k] = { path, from: found.from, to: found.to, w: c.width ?? 0, sib: r.sib, order: order++ };
       arrived = found.to.d < 0 ? found.states[found.states.length - 1] % 8 : undefined;
     }
   }
 
+  if (trunks) squeeze(out.filter((r) => r?.from));
   spread(out.filter((r) => r?.from));
   return out.map((r) => ({ path: r.path }));
+
+  // With trunks: where two siblings run side by side, the later one is moved in beside the
+  // earlier, TIGHT apart, so that together they read as one trunk. Only runs between two bends
+  // move (spread() packs the runs at the boxes); the bends slide along the runs before and after.
+  // A move is made only if it passes no other bundle and keeps clear of the boxes.
+  function squeeze(routes) {
+    const kin = (p, q) => p.r.sib.some((a) => a >= 0 && q.r.sib.includes(a));
+    const piecesOf = (r) => r.path.slice(1).map((b, k) => {
+      const a = r.path[k];
+      const L = Math.hypot(b.x - a.x, b.y - a.y);
+      const u = { x: (b.x - a.x) / L, y: (b.y - a.y) / L };
+      // a normal that is the same for both directions along an axis
+      let n = { x: -u.y, y: u.x };
+      if (n.x < -1e-9 || (Math.abs(n.x) < 1e-9 && n.y < 0)) n = { x: -n.x, y: -n.y };
+      const t = { x: n.y, y: -n.x }; // along, the same way for every piece on this axis
+      const ta = a.x * t.x + a.y * t.y, tb = b.x * t.x + b.y * t.y;
+      return { r, k, a, b, L, u, n, axis: `${n.x.toFixed(3)},${n.y.toFixed(3)}`, o: a.x * n.x + a.y * n.y, t0: Math.min(ta, tb), t1: Math.max(ta, tb) };
+    }).filter((p) => p.L > 0);
+    const shared = (p, q) => Math.min(p.t1, q.t1) - Math.max(p.t0, q.t0);
+    const clearOfBoxes = (r, pts) => {
+      const ends = new Set(r.sib);
+      for (const s of req.shapes) {
+        if (s.container || ends.has(shapeNo.get(s.id))) continue;
+        for (let k = 1; k < pts.length; k++) {
+          const a = pts[k - 1], b = pts[k];
+          if (Math.max(a.x, b.x) < s.x - s.w / 2 - r.w || Math.min(a.x, b.x) > s.x + s.w / 2 + r.w) continue;
+          if (Math.max(a.y, b.y) < s.y - s.h / 2 - r.w || Math.min(a.y, b.y) > s.y + s.h / 2 + r.w) continue;
+          for (let m = 0; m <= 8; m++) {
+            const x = a.x + (b.x - a.x) * m / 8, y = a.y + (b.y - a.y) * m / 8;
+            if (polyDist(x, y, s.outline) < r.w / 2 + 2) return false;
+          }
+        }
+      }
+      return true;
+    };
+    const own = new Map(routes.map((r) => [r, piecesOf(r)]));
+    const byAxis = Map.groupBy([...own.values()].flat(), (p) => p.axis);
+    const replace = (r) => {
+      for (const p of own.get(r)) { const list = byAxis.get(p.axis); list.splice(list.indexOf(p), 1); }
+      own.set(r, piecesOf(r));
+      for (const p of own.get(r)) { if (!byAxis.has(p.axis)) byAxis.set(p.axis, []); byAxis.get(p.axis).push(p); }
+    };
+    const later = routes.slice().sort((x, y) => x.order - y.order);
+    for (let pass = 0; pass < 4; pass++) {
+      let moved = false;
+      for (const r of later) for (let again = true, budget = 2 * r.path.length; again && budget-- > 0;) {
+        again = false;
+      for (const p of own.get(r)) {
+        const { k } = p;
+        if (k === 0 || k === r.path.length - 2) continue; // a run at a box
+        const same = byAxis.get(p.axis).filter((q) => q.r !== r && shared(p, q) > 1);
+        // the nearest sibling beside it, routed earlier, with nothing between
+        let best = null;
+        for (const q of same) {
+          if (q.r.order > r.order || !kin(p, q) || shared(p, q) < 2 * G) continue;
+          const want = (p.r.w + q.r.w) / 2 + TIGHT, d = Math.abs(p.o - q.o);
+          if (d <= want + 0.5 || d > want + GAP + 2 * G) continue;
+          const to = q.o + Math.sign(p.o - q.o) * want;
+          const lo = Math.min(p.o, to), hi = Math.max(p.o, to);
+          if (same.some((c) => c !== q && c.o > lo - (p.r.w + c.r.w) / 2 - TIGHT + 0.5 && c.o < hi + (p.r.w + c.r.w) / 2 + TIGHT - 0.5)) continue;
+          if (!best || Math.abs(to - p.o) < Math.abs(best - p.o)) best = to;
+        }
+        if (best === null) continue;
+        const delta = best - p.o;
+        const pts = r.path;
+        const slide = (at, along) => { // move point `at` along the run `along` (a unit) to the new line
+          const dot = along.x * p.n.x + along.y * p.n.y;
+          return Math.abs(dot) < 1e-6 ? null : { x: at.x + along.x * delta / dot, y: at.y + along.y * delta / dot };
+        };
+        const unit = (a, b) => { const L = Math.hypot(b.x - a.x, b.y - a.y); return { x: (b.x - a.x) / L, y: (b.y - a.y) / L }; };
+        const qa = slide(pts[k], unit(pts[k - 1], pts[k])), qb = slide(pts[k + 1], unit(pts[k + 2], pts[k + 1]));
+        if (!qa || !qb) continue;
+        // every run keeps its direction and some length
+        // (a run at a box keeps room for spread() to move it)
+        const keeps = (a0, b0, a1, b1, min = 4) => (b1.x - a1.x) * (b0.x - a0.x) + (b1.y - a1.y) * (b0.y - a0.y) > 0 && Math.hypot(b1.x - a1.x, b1.y - a1.y) > min;
+        const atBox = (m) => (m === 0 || m === pts.length - 2 ? 2 * G : 4);
+        if (!keeps(pts[k - 1], pts[k], pts[k - 1], qa, atBox(k - 1)) || !keeps(pts[k], pts[k + 1], qa, qb) || !keeps(pts[k + 1], pts[k + 2], qb, pts[k + 2], atBox(k + 1))) continue;
+        if (!clearOfBoxes(r, [pts[k - 1], qa, qb, pts[k + 2]])) continue;
+        r.path = [...pts.slice(0, k), qa, qb, ...pts.slice(k + 2)];
+        replace(r);
+        moved = again = true;
+        break; // its pieces have changed: look at them again
+      }
+      }
+      if (!moved) break;
+    }
+  }
 }
 
 // Bundles that leave one side of a box from the same grid line lie on top of one another until
@@ -553,6 +668,9 @@ function moveFirstRun(pts, horizontal, at, edge, stub) {
   const along = (p, v) => (horizontal ? { x: p.x, y: v } : { x: v, y: p.y });
   const w = { x: c.x - b.x, y: c.y - b.y };
   const t = horizontal ? (w.y ? (at - b.y) / w.y : NaN) : (w.x ? (at - b.x) / w.x : NaN);
+  // onto the line of the run after the bend: the two runs become one
+  if (Math.abs(t - 1) < 1e-6 && pts.length > 3 && (horizontal ? Math.abs(pts[3].y - c.y) < 0.01 : Math.abs(pts[3].x - c.x) < 0.01)
+    && (horizontal ? (pts[3].x - c.x) * (b.x - a.x) > 0 : (pts[3].y - c.y) * (b.y - a.y) > 0)) return [along(a, at), ...pts.slice(3)];
   if (t < 1 - 1e-6) {
     const q = { x: b.x + t * w.x, y: b.y + t * w.y };
     const forward = horizontal ? (q.x - a.x) * (b.x - a.x) > 0 : (q.y - a.y) * (b.y - a.y) > 0;

@@ -25,12 +25,13 @@ export { editDot, labelSource, statementsOf, parseFlow, crowding, render, canThr
 //   legend       false: `legendpos` is ignored, so nothing keeps clear of it; for an SVG without
 //                a legend (render with { legend: false }), or one whose legend is drawn elsewhere.
 //                A legend rendered anyway goes outside the map, by its `legend` anchor.
-//   splines      'ortho' (right angles), 'octilinear' (45 degrees too) or 'octilinear_corners'
-//                (45 degrees too, and a line may leave or enter a plain box at a corner):
-//                overrides the file's `splines`.
+//   splines      'ortho' (right angles), 'octilinear' (45 degrees too), 'octilinear_corners'
+//                (45 degrees too, and a line may leave or enter a plain box at a corner) or
+//                'octilinear_trunks' (45 degrees too, and bundles from one box run together as
+//                long as they can): overrides the file's `splines`.
 // Routing (MSAGL's, or octi.mjs's with an octilinear splines) comes after placement, so it never moves a box.
 export const NOTE_MODES = ['show', 'hide'];
-export const SPLINES = ['ortho', 'octilinear', 'octilinear_corners'];
+export const SPLINES = ['ortho', 'octilinear', 'octilinear_corners', 'octilinear_trunks'];
 export function layout(model, { hiddenLines, through, fixed, notes = 'show', legend = true, splines } = {}) {
   // Stages write into the model (positions, paths, strands), so a second run would build on the
   // first one's results.

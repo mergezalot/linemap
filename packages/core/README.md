@@ -16,7 +16,7 @@ const svg = render(layout(parseFlow(dotText)), { theme: 'dark' });
 - `layout(model, { hiddenLines, through, fixed, notes, legend, splines })` places, routes and bundles it.
   Call it once per parsed model. `notes: 'hide'` lays the map out as if the notes were not there
   (they move to `model.hiddenNotes`); the default is `'show'`.
-  `splines: 'octilinear'` (or `'octilinear_corners'`, `'ortho'`; all in `SPLINES`) overrides the
+  `splines: 'octilinear'` (or `'octilinear_corners'`, `'octilinear_trunks'`, `'ortho'`; all in `SPLINES`) overrides the
   file's `splines`.
 - `render(model, { theme, css, legend, noteIcons })` returns the SVG. Themes: `minimal` (default),
   `light`, `dark`, `neon`, `neond`, each also as `-fancy` (shadows, glows, moving arrows; costlier).
@@ -38,7 +38,7 @@ The DOT format, themes and the studio are described in the
 [project README](https://github.com/mergezalot/linemap#readme).
 
 Placement, and routing at right angles, use Microsoft's [MSAGL](https://github.com/microsoft/msagl-js) (MIT),
-bundled in `vendor/`. Octilinear routing (`splines=octilinear` or `octilinear_corners`, or `layout(model, { splines: 'octilinear' })`)
+bundled in `vendor/`. Octilinear routing (`splines=octilinear` and its `_corners` and `_trunks` variants, or `layout(model, { splines: 'octilinear' })`)
 is linemap's own.
 
 ## License

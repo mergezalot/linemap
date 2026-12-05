@@ -478,11 +478,14 @@ console.log('line routing: the split button overrides the file, boxes stay');
   // the arrow lists all three, the current one checked, the file's marked
   await page.click('#splines-split .split-arrow');
   const items = await page.evaluate(() => [...document.querySelectorAll('#splines-menu [data-value]')].map((b) => `${b.dataset.value}${b.getAttribute('aria-checked') === 'true' ? '*' : ''}${b.querySelector('.faint') ? '(file)' : ''}`).join(' '));
-  check(items === 'ortho(file) octilinear* octilinear_corners', `the menu lists every routing (${items})`);
+  check(items === 'ortho(file) octilinear* octilinear_corners octilinear_trunks', `the menu lists every routing (${items})`);
   await page.click('#splines-split .split-arrow');
   await pick('octilinear_corners');
   check(await routing() === 'octilinear_corners' && await diagonal() && (await hash()).includes('splines=octilinear_corners'), 'picked from the menu: 45 degrees and corners, in the hash');
   check(await boxes() === before, 'still no box moves');
+  await rerun(page, () => page.keyboard.press('o'));
+  await page.waitForTimeout(400);
+  check(await routing() === 'octilinear_trunks' && await diagonal() && (await hash()).includes('splines=octilinear_trunks'), 'O goes on to trunks, in the hash');
   await rerun(page, () => page.keyboard.press('o'));
   await page.waitForTimeout(400);
   check(!(await diagonal()) && await routing() === 'ortho' && !(await hash()).includes('splines='), 'O goes on round to right angles: as in the file, nothing in the hash');

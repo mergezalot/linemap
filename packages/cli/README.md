@@ -12,11 +12,11 @@ drawn as transit-map bundles.
 npx @linemap/cli export flow.dot                      # -> flow.svg
 npx @linemap/cli export flow.dot -o map.svg [--positions] [--legend show|hide]
             [--theme minimal|light|dark|neon|neond[-fancy]] [--css extra.css] [--notes show|hide]
-            [--splines ortho|octilinear|octilinear_corners]
+            [--splines ortho|octilinear|octilinear_corners|octilinear_trunks]
 npx @linemap/cli export flow.dot -o flow.html         # the studio with the flow baked in
 npx @linemap/cli export a.dot b.dot -o flows.html     # several, picked on the start screen
 npx @linemap/cli export                               # the empty studio: linemap.html
-npx @linemap/cli studio [dir] [--port 8000] [--open] [--splines ortho|octilinear|octilinear_corners]  # serve the DOT files under dir, with Watch
+npx @linemap/cli studio [dir] [--port 8000] [--open] [--splines ortho|octilinear|octilinear_corners|octilinear_trunks]  # serve the DOT files under dir, with Watch
 ```
 
 Or install it once with `npm install -g @linemap/cli` and run `linemap` with the same arguments.
@@ -30,7 +30,8 @@ Or install it once with `npm install -g @linemap/cli` and run `linemap` with the
 - `--css` adds a CSS file after the theme's, to restyle any `lm-*` class.
 - `--notes hide` draws the map as if the notes were not there, so boxes and lines may take their room.
 - `--splines octilinear` routes the lines at 45 degrees too, `--splines octilinear_corners` so and
-  out of box corners too, `--splines ortho` at right angles only, whatever the file's `splines`
+  out of box corners too, `--splines octilinear_trunks` so and with the bundles from one box kept
+  together, `--splines ortho` at right angles only, whatever the file's `splines`
   says. With `studio`, the links it prints and opens carry it; the studio's routing button (key
   `O`) switches it too.
 - `linemap --help` lists every option.

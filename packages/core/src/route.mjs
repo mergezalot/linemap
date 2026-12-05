@@ -21,9 +21,11 @@
 // The answer: [{ path: [{x, y}], pins: [start?, end?] }], `pins` being the points MSAGL
 // meant a route's ends to be at, where nudging may have moved them off.
 //
-// With `splines=octilinear` (or `octilinear_corners`) the same request goes to octi.mjs instead,
-// which routes at 45 degrees too; with `octilinear_corners` plain boxes are marked `corners: true`. It also gets each connection's `width` and the containers at their drawn size, marked
-// `container: true`, and answers with paths that already end where they should: they are only
+// With `splines=octilinear` (or `octilinear_corners`, `octilinear_trunks`) the same request goes to
+// octi.mjs instead, which routes at 45 degrees too; with `octilinear_corners` plain boxes are marked
+// `corners: true`, with `octilinear_trunks` octi.mjs keeps bundles from one box together. It also
+// gets each connection's `width` and the containers at their drawn size, marked `container: true`,
+// and answers with paths that already end where they should: they are only
 // clipped to the shapes here.
 import { msagl } from './msagl.mjs';
 import { octi } from './octi.mjs';
@@ -297,7 +299,7 @@ export function route(model) {
     return { note: n, index: conns.length - 1 };
   });
 
-  if (octilinear) return finishOctilinear(model, octi({ shapes, conns, padding, spacing }), jobs, notes, shapeOf);
+  if (octilinear) return finishOctilinear(model, octi({ shapes, conns, padding, spacing }, { trunks: model.splines === 'octilinear_trunks' }), jobs, notes, shapeOf);
   const routes = msagl({ shapes, conns, padding, spacing });
 
   for (const { e, first, count } of jobs) {
