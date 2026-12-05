@@ -15,8 +15,11 @@
 //   Bundles  each routed bundle stamps a band around itself, per axis (horizontal, vertical and
 //            the two diagonals). A later bundle may not run along the same axis inside a band
 //            (it would lie on top of it), may cross one at a small cost, and may not bend in one.
+//            Bundles that end at the same box may share their runs into it: afterwards spread()
+//            packs the bundles at each side of a box side by side.
 // The rules are costs, not walls, so a route is always found; a route that breaks one is searched
-// for again in a larger window before it is taken.
+// for again in a larger window before it is taken. Each search looks only near its ends at first.
+// `directions: 4` routes at right angles only.
 //
 // A box end leaves its box straight out of one of its sides, away from the corners; a port or a
 // diamond corner straight out of its side. The grid is aligned to none of them: the route is
