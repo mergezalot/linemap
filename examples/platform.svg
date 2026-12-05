@@ -63,7 +63,7 @@
 </g>
 <path d="M1298.5,930 L1075.5,930 L1075.5,790" class="lm-note-link"/>
 <path d="M1880,1591 L1880,1375.5" class="lm-note-link"/>
-<g class="edge" data-from="browser" data-to="cdn" data-lines="SI CO BR SR UP">
+<g class="edge" data-seg="s0" data-from="browser" data-to="cdn" data-lines="SI CO BR SR UP">
 <path d="M225,251.3 L395,251.3" class="lm-casing" stroke-width="50"/>
 <g class="lm-glows">
 <path d="M225,233.3 L395,233.3" class="lm-glow" stroke="#00e5ff" stroke-width="16" stroke-opacity="0.35" data-line="SI"/>
@@ -98,7 +98,7 @@
 <polygon points="389,269.3 378.7,266.6 378.7,272" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="mobile" data-to="cdn" data-lines="SI CO BR SR">
+<g class="edge" data-seg="s1" data-from="mobile" data-to="cdn" data-lines="SI CO BR SR">
 <path d="M225,418.8 L395,418.8" class="lm-casing" stroke-width="41"/>
 <g class="lm-glows">
 <path d="M225,405.3 L395,405.3" class="lm-glow" stroke="#00e5ff" stroke-width="16" stroke-opacity="0.35" data-line="SI"/>
@@ -127,7 +127,7 @@
 <polygon points="389,432.3 378.7,429.6 378.7,435" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="partner" data-to="keys" data-lines="CO SR EX">
+<g class="edge" data-seg="s2" data-from="partner" data-to="keys" data-lines="CO SR EX">
 <path d="M225,591.3 L395,591.3" class="lm-casing" stroke-width="32"/>
 <g class="lm-glows">
 <path d="M225,582.3 L395,582.3" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
@@ -150,7 +150,7 @@
 <polygon points="389,600.3 378.7,597.6 378.7,603" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="cli" data-to="keys" data-lines="UP EX">
+<g class="edge" data-seg="s3" data-from="cli" data-to="keys" data-lines="UP EX">
 <path d="M225,760 L395,760" class="lm-casing" stroke-width="23"/>
 <g class="lm-glows">
 <path d="M225,755.5 L395,755.5" class="lm-glow" stroke="#b026ff" stroke-width="16" stroke-opacity="0.35" data-line="UP"/>
@@ -167,7 +167,7 @@
 <polygon points="389,764.5 378.7,761.8 378.7,767.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="admin_ui" data-to="vpn" data-lines="SI AD RP">
+<g class="edge" data-seg="s4" data-from="admin_ui" data-to="vpn" data-lines="SI AD RP">
 <path d="M225,931.3 L395,931.3" class="lm-casing" stroke-width="32"/>
 <g class="lm-glows">
 <path d="M225,922.3 L395,922.3" class="lm-glow" stroke="#00e5ff" stroke-width="16" stroke-opacity="0.35" data-line="SI"/>
@@ -190,7 +190,7 @@
 <polygon points="389,940.3 378.7,937.6 378.7,943" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="cron" data-to="vpn" data-lines="EX RP">
+<g class="edge" data-seg="s5" data-from="cron" data-to="vpn" data-lines="EX RP">
 <path d="M225,1098.8 L395,1098.8" class="lm-casing" stroke-width="23"/>
 <g class="lm-glows">
 <path d="M225,1094.3 L395,1094.3" class="lm-glow" stroke="#ff6a00" stroke-width="16" stroke-opacity="0.35" data-line="EX"/>
@@ -207,7 +207,7 @@
 <polygon points="389,1103.3 378.7,1100.6 378.7,1106" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="cdn" data-to="lb" data-lines="SI CO BR SR UP">
+<g class="edge" data-seg="s6" data-from="cdn" data-to="lb" data-lines="SI CO BR SR UP">
 <path d="M645,335 L968,335 A32,32 0 0 1 1000,367 L1000,560" class="lm-casing" stroke-width="50"/>
 <g class="lm-glows">
 <path d="M645,317 L968,317 A50,50 0 0 1 1018,367 L1018,560" class="lm-glow" stroke="#00e5ff" stroke-width="16" stroke-opacity="0.35" data-line="SI"/>
@@ -247,7 +247,7 @@
 <polygon points="982,554 984.7,543.7 979.3,543.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="keys" data-to="lb" data-lines="CO SR UP EX">
+<g class="edge" data-seg="s7" data-from="keys" data-to="lb" data-lines="CO SR UP EX">
 <path d="M645,675 L849,675" class="lm-casing" stroke-width="41"/>
 <g class="lm-glows">
 <path d="M645,661.5 L849,661.5" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
@@ -276,7 +276,7 @@
 <polygon points="843,688.5 832.7,685.8 832.7,691.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="vpn" data-to="lb" data-lines="SI EX AD RP">
+<g class="edge" data-seg="s8" data-from="vpn" data-to="lb" data-lines="SI EX AD RP">
 <path d="M645,1015 L968,1015 A32,32 0 0 0 1000,983 L1000,790" class="lm-casing" stroke-width="41"/>
 <g class="lm-glows">
 <path d="M645,1001.5 L968,1001.5 A18.5,18.5 0 0 0 986.5,983 L986.5,790" class="lm-glow" stroke="#00e5ff" stroke-width="16" stroke-opacity="0.35" data-line="SI"/>
@@ -309,7 +309,7 @@
 <polygon points="1013.5,796 1010.8,806.3 1016.2,806.3" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="lb" data-to="gateway" data-lines="CO BR SR UP SI EX AD RP">
+<g class="edge" data-seg="s9" data-from="lb" data-to="gateway" data-lines="CO BR SR UP SI EX AD RP">
 <path d="M1151,675 L1295,675" class="lm-casing" stroke-width="77"/>
 <g class="lm-glows">
 <path d="M1151,643.5 L1295,643.5" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
@@ -362,7 +362,7 @@
 <polygon points="1289,706.5 1278.7,703.8 1278.7,709.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="gateway" data-to="auth" data-lines="CO BR SR UP SI EX AD RP">
+<g class="edge" data-seg="s10" data-from="gateway" data-to="auth" data-lines="CO BR SR UP SI EX AD RP">
 <path d="M1545,675 L1755,675" class="lm-casing" stroke-width="77"/>
 <g class="lm-glows">
 <path d="M1545,643.5 L1755,643.5" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
@@ -415,7 +415,7 @@
 <polygon points="1749,706.5 1738.7,703.8 1738.7,709.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="auth" data-to="orders_svc" data-lines="CO">
+<g class="edge" data-seg="s11" data-from="auth" data-to="orders_svc" data-lines="CO">
 <path d="M2005,420 L2205,420" class="lm-casing" stroke-width="14"/>
 <g class="lm-glows">
 <path d="M2005,420 L2205,420" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
@@ -426,7 +426,7 @@
 <polygon points="2199,420 2188.6,417.3 2188.6,422.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="auth" data-to="search_svc" data-lines="BR SR">
+<g class="edge" data-seg="s12" data-from="auth" data-to="search_svc" data-lines="BR SR">
 <path d="M2005,650 L2205,650" class="lm-casing" stroke-width="23"/>
 <g class="lm-glows">
 <path d="M2005,645.5 L2205,645.5" class="lm-glow" stroke="#ffe600" stroke-width="16" stroke-opacity="0.35" data-line="BR"/>
@@ -443,7 +443,7 @@
 <polygon points="2199,654.5 2188.6,651.8 2188.6,657.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="auth" data-to="files_svc" data-lines="UP EX">
+<g class="edge" data-seg="s13" data-from="auth" data-to="files_svc" data-lines="UP EX">
 <path d="M2005,880 L2205,880" class="lm-casing" stroke-width="23"/>
 <g class="lm-glows">
 <path d="M2005,875.5 L2205,875.5" class="lm-glow" stroke="#b026ff" stroke-width="16" stroke-opacity="0.35" data-line="UP"/>
@@ -460,7 +460,7 @@
 <polygon points="2199,884.5 2188.6,881.8 2188.6,887.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="auth" data-to="admin_svc" data-lines="AD RP">
+<g class="edge" data-seg="s14" data-from="auth" data-to="admin_svc" data-lines="AD RP">
 <path d="M2005,1330 L2205,1330" class="lm-casing" stroke-width="23"/>
 <g class="lm-glows">
 <path d="M2005,1325.5 L2205,1325.5" class="lm-glow" stroke="#00ffa3" stroke-width="16" stroke-opacity="0.35" data-line="AD"/>
@@ -477,7 +477,7 @@
 <polygon points="2199,1334.5 2188.6,1331.8 2188.6,1337.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="orders_svc" data-to="inventory" data-lines="CO">
+<g class="edge" data-seg="s15" data-from="orders_svc" data-to="inventory" data-lines="CO">
 <path d="M2455,420 L2655,420" class="lm-casing" stroke-width="14"/>
 <g class="lm-glows">
 <path d="M2455,420 L2655,420" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
@@ -488,7 +488,7 @@
 <polygon points="2649,420 2638.6,417.3 2638.6,422.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="inventory" data-to="payments" data-lines="CO">
+<g class="edge" data-seg="s16" data-from="inventory" data-to="payments" data-lines="CO">
 <path d="M2905,420 L3105,420" class="lm-casing" stroke-width="14"/>
 <g class="lm-glows">
 <path d="M2905,420 L3105,420" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
@@ -499,7 +499,7 @@
 <polygon points="3099,420 3088.6,417.3 3088.6,422.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="payments" data-to="psp" data-lines="CO" data-label="Charge">
+<g class="edge" data-seg="s17" data-from="payments" data-to="psp" data-lines="CO" data-label="Charge">
 <path d="M3355,393.6 L4535,393.6" class="lm-casing" stroke-width="14"/>
 <g class="lm-glows">
 <path d="M3355,393.6 L4535,393.6" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
@@ -514,7 +514,7 @@
 <polygon points="3569,393.6 3558.7,390.9 3558.7,396.3" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="search_svc" data-to="ranking" data-lines="BR SR">
+<g class="edge" data-seg="s18" data-from="search_svc" data-to="ranking" data-lines="BR SR">
 <path d="M2455,650 L2655,650" class="lm-casing" stroke-width="23"/>
 <g class="lm-glows">
 <path d="M2455,645.5 L2655,645.5" class="lm-glow" stroke="#ffe600" stroke-width="16" stroke-opacity="0.35" data-line="BR"/>
@@ -531,7 +531,7 @@
 <polygon points="2649,654.5 2638.6,651.8 2638.6,657.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="ranking" data-to="index" data-lines="CO BR SR">
+<g class="edge" data-seg="s19" data-from="ranking" data-to="index" data-lines="CO BR SR">
 <path d="M2905,650 L4075,650" class="lm-casing" stroke-width="32"/>
 <g class="lm-glows">
 <path d="M2905,641 L4075,641" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
@@ -566,7 +566,7 @@
 <polygon points="3109,659 3098.6,656.3 3098.6,661.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="files_svc" data-to="scanner" data-lines="UP AD">
+<g class="edge" data-seg="s20" data-from="files_svc" data-to="scanner" data-lines="UP AD">
 <path d="M2455,880 L2655,880" class="lm-casing" stroke-width="23"/>
 <g class="lm-glows">
 <path d="M2455,875.5 L2655,875.5" class="lm-glow" stroke="#b026ff" stroke-width="16" stroke-opacity="0.35" data-line="UP"/>
@@ -583,7 +583,7 @@
 <polygon points="2649,884.5 2638.6,881.8 2638.6,887.2" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
-<g class="edge" data-from="scanner" data-to="thumbs" data-lines="UP AD">
+<g class="edge" data-seg="s21" data-from="scanner" data-to="thumbs" data-lines="UP AD">
 <path d="M2905,880 L3105,880" class="lm-casing" stroke-width="23"/>
 <g class="lm-glows">
 <path d="M2905,875.5 L3105,875.5" class="lm-glow" stroke="#b026ff" stroke-width="16" stroke-opacity="0.35" data-line="UP"/>
@@ -600,7 +600,7 @@
 <polygon points="3099,884.5 3088.6,881.8 3088.6,887.2" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
-<g class="edge" data-from="thumbs" data-to="blob" data-lines="UP AD">
+<g class="edge" data-seg="s22" data-from="thumbs" data-to="blob" data-lines="UP AD">
 <path d="M3355,880 L4075,880" class="lm-casing" stroke-width="23"/>
 <g class="lm-glows">
 <path d="M3355,875.5 L4075,875.5" class="lm-glow" stroke="#b026ff" stroke-width="16" stroke-opacity="0.35" data-line="UP"/>
@@ -621,7 +621,7 @@
 <polygon points="3589,884.5 3578.7,881.8 3578.7,887.2" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
-<g class="edge" data-from="files_svc" data-to="exporter" data-lines="EX">
+<g class="edge" data-seg="s23" data-from="files_svc" data-to="exporter" data-lines="EX">
 <path d="M2455,905 L2523,905 A32,32 0 0 1 2555,937 L2555,1028 A32,32 0 0 0 2587,1060 L2655,1060" class="lm-casing" stroke-width="14"/>
 <g class="lm-glows">
 <path d="M2455,905 L2523,905 A32,32 0 0 1 2555,937 L2555,1028 A32,32 0 0 0 2587,1060 L2655,1060" class="lm-glow" stroke="#ff6a00" stroke-width="16" stroke-opacity="0.35" data-line="EX"/>
@@ -632,7 +632,7 @@
 <polygon points="2649,1060 2638.6,1057.3 2638.6,1062.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="exporter" data-to="archiver" data-lines="EX">
+<g class="edge" data-seg="s24" data-from="exporter" data-to="archiver" data-lines="EX">
 <path d="M2905,1060 L3105,1060" class="lm-casing" stroke-width="14"/>
 <g class="lm-glows">
 <path d="M2905,1060 L3105,1060" class="lm-glow" stroke="#ff6a00" stroke-width="16" stroke-opacity="0.35" data-line="EX"/>
@@ -643,7 +643,7 @@
 <polygon points="3099,1060 3088.6,1057.3 3088.6,1062.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="archiver" data-to="blob" data-lines="EX" data-label="Archive">
+<g class="edge" data-seg="s25" data-from="archiver" data-to="blob" data-lines="EX" data-label="Archive">
 <path d="M3355,1060 L4168,1060 A32,32 0 0 0 4200,1028 L4200,930.5" class="lm-casing" stroke-width="14"/>
 <g class="lm-glows">
 <path d="M3355,1060 L4168,1060 A32,32 0 0 0 4200,1028 L4200,930.5" class="lm-glow" stroke="#ff6a00" stroke-width="16" stroke-opacity="0.35" data-line="EX"/>
@@ -657,7 +657,7 @@
 <polygon points="4200,936.5 4197.3,946.9 4202.7,946.9" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="admin_svc" data-to="reporting" data-lines="RP">
+<g class="edge" data-seg="s26" data-from="admin_svc" data-to="reporting" data-lines="RP">
 <path d="M2455,1330 L2655,1330" class="lm-casing" stroke-width="14"/>
 <g class="lm-glows">
 <path d="M2455,1330 L2655,1330" class="lm-glow" stroke="#ff2d75" stroke-width="16" stroke-opacity="0.35" data-line="RP"/>
@@ -668,7 +668,7 @@
 <polygon points="2649,1330 2638.6,1327.3 2638.6,1332.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="reporting" data-to="warehouse" data-lines="RP">
+<g class="edge" data-seg="s27" data-from="reporting" data-to="warehouse" data-lines="RP">
 <path d="M2905,1348 L4075,1348" class="lm-casing" stroke-width="14"/>
 <g class="lm-glows">
 <path d="M2905,1348 L4075,1348" class="lm-glow" stroke="#ff2d75" stroke-width="16" stroke-opacity="0.35" data-line="RP"/>
@@ -683,7 +683,7 @@
 <polygon points="3109,1348 3098.6,1345.3 3098.6,1350.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="warehouse" data-to="finance" data-lines="RP" data-label="Monthly">
+<g class="edge" data-seg="s28" data-from="warehouse" data-to="finance" data-lines="RP" data-label="Monthly">
 <path d="M4325,1330 L4590,1330" class="lm-casing" stroke-width="14"/>
 <g class="lm-glows">
 <path d="M4325,1330 L4590,1330" class="lm-glow" stroke="#ff2d75" stroke-width="16" stroke-opacity="0.35" data-line="RP"/>
@@ -694,7 +694,7 @@
 <polygon points="4584,1330 4573.7,1327.3 4573.7,1332.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="inventory" data-to="ranking" data-lines="CO" data-label="Stock levels">
+<g class="edge" data-seg="s29" data-from="inventory" data-to="ranking" data-lines="CO" data-label="Stock levels">
 <path d="M2780,470.5 L2780,599.5" class="lm-casing" stroke-width="14"/>
 <g class="lm-glows">
 <path d="M2780,470.5 L2780,599.5" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
@@ -705,7 +705,7 @@
 <polygon points="2780,593.5 2782.7,583.2 2777.3,583.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="search_svc" data-to="orders_svc" data-lines="BR" data-label="Add to cart">
+<g class="edge" data-seg="s30" data-from="search_svc" data-to="orders_svc" data-lines="BR" data-label="Add to cart">
 <path d="M2330,599.5 L2330,470.5" class="lm-casing" stroke-width="14"/>
 <g class="lm-glows">
 <path d="M2330,599.5 L2330,470.5" class="lm-glow" stroke="#ffe600" stroke-width="16" stroke-opacity="0.35" data-line="BR"/>
@@ -716,7 +716,7 @@
 <polygon points="2330,476.5 2327.3,486.9 2332.7,486.9" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
-<g class="edge" data-from="admin_svc" data-to="files_svc" data-lines="AD" data-label="Takedowns">
+<g class="edge" data-seg="s31" data-from="admin_svc" data-to="files_svc" data-lines="AD" data-label="Takedowns">
 <path d="M2330,1279.5 L2330,952" class="lm-casing" stroke-width="14"/>
 <g class="lm-glows">
 <path d="M2330,1279.5 L2330,952" class="lm-glow" stroke="#00ffa3" stroke-width="16" stroke-opacity="0.35" data-line="AD"/>
@@ -728,7 +728,7 @@
 <polygon points="2330,1198 2327.3,1208.4 2332.7,1208.4" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
-<g class="edge" data-from="payments" data-to="bus" data-lines="CO" data-label="Receipt">
+<g class="edge" data-seg="s32" data-from="payments" data-to="bus" data-lines="CO" data-label="Receipt">
 <path d="M3355,450 L3388,450 A32,32 0 0 1 3420,482 L3420,1528 A32,32 0 0 1 3388,1560 L3302,1560 A32,32 0 0 0 3270,1592 L3270,1608" class="lm-casing" stroke-width="14"/>
 <g class="lm-glows">
 <path d="M3355,450 L3388,450 A32,32 0 0 1 3420,482 L3420,1528 A32,32 0 0 1 3388,1560 L3302,1560 A32,32 0 0 0 3270,1592 L3270,1608" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
@@ -742,7 +742,7 @@
 <polygon points="3420,1318.6 3422.7,1308.2 3417.3,1308.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="archiver" data-to="bus" data-lines="EX" data-label="Export ready">
+<g class="edge" data-seg="s33" data-from="archiver" data-to="bus" data-lines="EX" data-label="Export ready">
 <path d="M3230,1110.5 L3230,1608" class="lm-casing" stroke-width="14"/>
 <g class="lm-glows">
 <path d="M3230,1110.5 L3230,1608" class="lm-glow" stroke="#ff6a00" stroke-width="16" stroke-opacity="0.35" data-line="EX"/>
@@ -754,7 +754,7 @@
 <polygon points="3230,1362 3232.7,1351.7 3227.3,1351.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="scanner" data-to="bus" data-lines="UP" data-label="Infected">
+<g class="edge" data-seg="s34" data-from="scanner" data-to="bus" data-lines="UP" data-label="Infected">
 <path d="M2905,905 L2978,905 A32,32 0 0 1 3010,937 L3010,1628 A32,32 0 0 0 3042,1660 L3105,1660" class="lm-casing" stroke-width="14"/>
 <g class="lm-glows">
 <path d="M2905,905 L2978,905 A32,32 0 0 1 3010,937 L3010,1628 A32,32 0 0 0 3042,1660 L3105,1660" class="lm-glow" stroke="#b026ff" stroke-width="16" stroke-opacity="0.35" data-line="UP"/>
@@ -767,7 +767,7 @@
 <polygon points="3099,1660 3088.6,1657.3 3088.6,1662.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="reporting" data-to="bus" data-lines="RP" data-label="Report ready">
+<g class="edge" data-seg="s35" data-from="reporting" data-to="bus" data-lines="RP" data-label="Report ready">
 <path d="M2780,1380.5 L2780,1668 A32,32 0 0 0 2812,1700 L3105,1700" class="lm-casing" stroke-width="14"/>
 <g class="lm-glows">
 <path d="M2780,1380.5 L2780,1668 A32,32 0 0 0 2812,1700 L3105,1700" class="lm-glow" stroke="#ff2d75" stroke-width="16" stroke-opacity="0.35" data-line="RP"/>
@@ -780,7 +780,7 @@
 <polygon points="2859,1700 2848.6,1697.3 2848.6,1702.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="bus" data-to="notify" data-lines="CO EX UP RP">
+<g class="edge" data-seg="s36" data-from="bus" data-to="notify" data-lines="CO EX UP RP">
 <path d="M3355,1680 L3555,1680" class="lm-casing" stroke-width="41"/>
 <g class="lm-glows">
 <path d="M3355,1666.5 L3555,1666.5" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
@@ -809,7 +809,7 @@
 <polygon points="3549,1693.5 3538.7,1690.8 3538.7,1696.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="notify" data-to="email" data-lines="CO EX RP">
+<g class="edge" data-seg="s37" data-from="notify" data-to="email" data-lines="CO EX RP">
 <path d="M3805,1680 L4075,1680" class="lm-casing" stroke-width="32"/>
 <g class="lm-glows">
 <path d="M3805,1671 L4075,1671" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
@@ -835,7 +835,7 @@
 <polygon points="3829,1689 3818.7,1686.3 3818.7,1691.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="notify" data-to="sms" data-lines="CO UP">
+<g class="edge" data-seg="s38" data-from="notify" data-to="sms" data-lines="CO UP">
 <path d="M3680,1730.5 L3680,1808 A32,32 0 0 0 3712,1840 L4075,1840" class="lm-casing" stroke-width="23"/>
 <g class="lm-glows">
 <path d="M3684.5,1730.5 L3684.5,1808 A27.5,27.5 0 0 0 3712,1835.5 L4075,1835.5" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
@@ -854,7 +854,7 @@
 <polygon points="3829,1844.5 3818.7,1841.8 3818.7,1847.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="email" data-to="inbox" data-lines="CO EX">
+<g class="edge" data-seg="s39" data-from="email" data-to="inbox" data-lines="CO EX">
 <path d="M4325,1680 L4535,1680" class="lm-casing" stroke-width="23"/>
 <g class="lm-glows">
 <path d="M4325,1675.5 L4535,1675.5" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
@@ -871,7 +871,7 @@
 <polygon points="4529,1684.5 4518.7,1681.8 4518.7,1687.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="email" data-to="finance" data-lines="RP" data-label="Report link">
+<g class="edge" data-seg="s40" data-from="email" data-to="finance" data-lines="RP" data-label="Report link">
 <path d="M4325,1662 L4416,1662 A32,32 0 0 0 4448,1630 L4448,1372.9 A32,32 0 0 1 4480,1340.9 L4590,1340.9" class="lm-casing" stroke-width="14"/>
 <g class="lm-glows">
 <path d="M4325,1662 L4416,1662 A32,32 0 0 0 4448,1630 L4448,1372.9 A32,32 0 0 1 4480,1340.9 L4590,1340.9" class="lm-glow" stroke="#ff2d75" stroke-width="16" stroke-opacity="0.35" data-line="RP"/>
@@ -882,7 +882,7 @@
 <polygon points="4584,1340.9 4573.7,1338.2 4573.7,1343.6" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="sms" data-to="phone" data-lines="CO UP">
+<g class="edge" data-seg="s41" data-from="sms" data-to="phone" data-lines="CO UP">
 <path d="M4325,1840 L4535,1840" class="lm-casing" stroke-width="23"/>
 <g class="lm-glows">
 <path d="M4325,1835.5 L4535,1835.5" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
@@ -899,7 +899,7 @@
 <polygon points="4529,1844.5 4518.7,1841.8 4518.7,1847.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="payments" data-to="db" data-lines="WH CO">
+<g class="edge" data-seg="s42" data-from="payments" data-to="db" data-lines="WH CO">
 <path d="M3230,492 L3230,524 A32,32 0 0 1 3198,556 L2992,556 A32,32 0 0 0 2960,588 L2960,1788 A32,32 0 0 1 2928,1820 L2829.5,1820 A29.5,29.5 0 0 0 2800,1849.5 L2800,1849.5" class="lm-casing" stroke-width="23"/>
 <g class="lm-glows">
 <path d="M3234.5,492 L3234.5,524 A36.5,36.5 0 0 1 3198,560.5 L2992,560.5 A27.5,27.5 0 0 0 2964.5,588 L2964.5,1788 A36.5,36.5 0 0 1 2928,1824.5 L2829.5,1824.5 A25,25 0 0 0 2804.5,1849.5 L2804.5,1849.5" class="lm-glow" stroke="#c6ff00" stroke-width="16" stroke-opacity="0.35" data-line="WH"/>
@@ -922,7 +922,7 @@
 <polygon points="2955.5,1545.1 2958.2,1534.7 2952.8,1534.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="files_svc" data-to="db" data-lines="UP" data-label="Metadata">
+<g class="edge" data-seg="s43" data-from="files_svc" data-to="db" data-lines="UP" data-label="Metadata">
 <path d="M2455,850 L2478,850 A32,32 0 0 1 2510,882 L2510,1849.5" class="lm-casing" stroke-width="14"/>
 <g class="lm-glows">
 <path d="M2455,850 L2478,850 A32,32 0 0 1 2510,882 L2510,1849.5" class="lm-glow" stroke="#b026ff" stroke-width="16" stroke-opacity="0.35" data-line="UP"/>
@@ -936,7 +936,7 @@
 <polygon points="2510,1123.5 2512.7,1113.2 2507.3,1113.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="admin_svc" data-to="db" data-lines="AD">
+<g class="edge" data-seg="s44" data-from="admin_svc" data-to="db" data-lines="AD">
 <path d="M2330,1380.5 L2330,1849.5" class="lm-casing" stroke-width="14"/>
 <g class="lm-glows">
 <path d="M2330,1380.5 L2330,1849.5" class="lm-glow" stroke="#00ffa3" stroke-width="16" stroke-opacity="0.35" data-line="AD"/>
@@ -948,7 +948,7 @@
 <polygon points="2330,1603.5 2332.7,1593.2 2327.3,1593.2" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
-<g class="edge" data-from="psp" data-to="gateway" data-lines="WH" data-label="Payment events">
+<g class="edge" data-seg="s45" data-from="psp" data-to="gateway" data-lines="WH" data-label="Payment events">
 <path d="M4660,369.5 L4660,152 A32,32 0 0 0 4628,120 L1402,120 A32,32 0 0 0 1370,152 L1370,588.5" class="lm-casing" stroke-width="14"/>
 <g class="lm-glows">
 <path d="M4660,369.5 L4660,152 A32,32 0 0 0 4628,120 L1402,120 A32,32 0 0 0 1370,152 L1370,588.5" class="lm-glow" stroke="#c6ff00" stroke-width="16" stroke-opacity="0.35" data-line="WH"/>
@@ -973,7 +973,7 @@
 <polygon points="1370,342.5 1372.7,332.2 1367.3,332.2" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
-<g class="edge" data-from="gateway" data-to="payments" data-lines="WH" data-label="Signed, no session">
+<g class="edge" data-seg="s46" data-from="gateway" data-to="payments" data-lines="WH" data-label="Signed, no session">
 <path d="M1470,588.5 L1470,262 A32,32 0 0 1 1502,230 L3198,230 A32,32 0 0 1 3230,262 L3230,348" class="lm-casing" stroke-width="14"/>
 <g class="lm-glows">
 <path d="M1470,588.5 L1470,262 A32,32 0 0 1 1502,230 L3198,230 A32,32 0 0 1 3230,262 L3230,348" class="lm-glow" stroke="#c6ff00" stroke-width="16" stroke-opacity="0.35" data-line="WH"/>

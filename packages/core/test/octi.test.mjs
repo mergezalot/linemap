@@ -51,9 +51,10 @@ for (const [dot, routing] of exampleFlows().flatMap((d) => Object.keys(ROUTINGS)
   });
 
   test(`${name}: no two bundles lie on top of one another`, () => {
-    // parallel pieces of two edges, side by side along a stretch longer than a bundle is wide,
-    // must be at least half of both widths apart
-    const pieces = model.edges.flatMap((e) => segments(e.path).map(([a, b]) => ({ e, a, b, w: e.lines.length * STYLE.linePitch })));
+    // parallel pieces of two segs of the network (routes that share a corridor are one seg there),
+    // as drawn (moved sideways to line up with a wider one), side by side along a stretch longer
+    // than a bundle is wide, must be at least half of both widths apart
+    const pieces = model.net.segs.filter((e) => !e.inner).flatMap((e) => segments(e.centre).map(([a, b]) => ({ e, a, b, w: e.lines.length * STYLE.linePitch })));
     for (let i = 0; i < pieces.length; i++) {
       for (let k = i + 1; k < pieces.length; k++) {
         const p = pieces[i], q = pieces[k];
@@ -66,7 +67,7 @@ for (const [dot, routing] of exampleFlows().flatMap((d) => Object.keys(ROUTINGS)
         const shared = Math.min(L, Math.max(t0, t1)) - Math.max(0, Math.min(t0, t1));
         const apart = Math.abs((q.a.x - p.a.x) * u.y - (q.a.y - p.a.y) * u.x);
         if (shared > Math.max(p.w, q.w)) {
-          assert.ok(apart >= (p.w + q.w) / 2 - 0.5, `edges ${p.e.id} and ${q.e.id} are ${apart.toFixed(1)} px apart over ${shared.toFixed(0)} px`);
+          assert.ok(apart >= (p.w + q.w) / 2 - 0.5, `segs ${p.e.id} (${p.e.edges.map((u) => u.e.id)}) and ${q.e.id} (${q.e.edges.map((u) => u.e.id)}) are ${apart.toFixed(1)} px apart over ${shared.toFixed(0)} px`);
         }
       }
     }

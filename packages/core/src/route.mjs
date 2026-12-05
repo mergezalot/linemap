@@ -299,7 +299,7 @@ export function route(model) {
     return { note: n, index: conns.length - 1 };
   });
 
-  if (octilinear) return finishOctilinear(model, octi({ shapes, conns, padding, spacing }, { pull: model.routing.pull / 100 }), jobs, notes, shapeOf);
+  if (octilinear) return finishOctilinear(model, octi({ shapes, conns, padding, spacing }, { share: model.routing.pull / 100 }), jobs, notes, shapeOf);
   const routes = msagl({ shapes, conns, padding, spacing });
 
   for (const { e, first, count } of jobs) {

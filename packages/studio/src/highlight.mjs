@@ -60,6 +60,8 @@ export function createHighlight({ host, tooltip, isPanning, onPinChange, canOutl
       byLine, nodeEls, nodes, io, lineNodes, groups, members, noteEls,
       notes: new Map([...model.notes, ...model.hiddenNotes].map((n) => [n.id, n])),
       lines: new Map(model.lines.map((l) => [l.id, l])),
+      // the stretches of corridor drawn as one bundle (g.edge, by data-seg), with the edges on them
+      segs: new Map((model.net?.segs ?? []).map((s) => [s.id, s])),
       label: (id) => nodes.get(id)?.label ?? model.items.get(id)?.label ?? groups.get(id)?.label ?? id,
     };
     // pinned lines that are still drawn stay pinned
@@ -136,13 +138,21 @@ export function createHighlight({ host, tooltip, isPanning, onPinChange, canOutl
   const linkHint = (url) => (url ? `${MOD}-click to open the link` : '');
   const row = (k, ids) => (ids.size ? `<div class="tt-row"><span class="k">${k}</span>${lineList(ids)}</div>` : '');
 
+  // the edges a drawn bundle (g.edge) carries, those with line `line` where given, as "a → b"
+  function trips(g, line) {
+    const seg = ix.segs.get(g.getAttribute('data-seg'));
+    const edges = seg ? seg.edges.map((u) => u.e) : [{ from: g.getAttribute('data-from'), to: g.getAttribute('data-to'), lines: [] }];
+    const some = line ? edges.filter((e) => !e.lines.length || e.lines.some((l) => l.id === line)) : edges;
+    return [...new Set(some.map((e) => `${ix.label(e.from)} → ${ix.label(e.to)}`.replace(/\n/g, ' ')))];
+  }
+  const tripList = (all, max = 4) => (all.length <= max ? all : [...all.slice(0, max - 1), `and ${all.length - max + 1} more`]);
+
   function lineTip(id, target) {
     const l = ix.lines.get(id);
     if (!l) return null;
     const edge = target.closest('g.edge');
     const node = target.closest('g.node');
-    const where = edge ? `${ix.label(edge.getAttribute('data-from'))} → ${ix.label(edge.getAttribute('data-to'))}`
-      : node ? `through ${ix.label(node.id)}` : '';
+    const where = edge ? tripList(trips(edge, id), 3).join(', ') : node ? `through ${ix.label(node.id)}` : '';
     const hint = pinned.has(id) ? 'Click to unpin' : 'Click to pin · Shift-click to add';
     return `<div class="tt-head">${dot(l)}<span class="tt-title">${esc(l.label)}</span>${l.label !== l.id ? `<span class="tt-id">${esc(l.id)}</span>` : ''}</div>` +
       (where ? `<div class="tt-sub">${esc(where.replace(/\n/g, ' '))}</div>` : '') + `<div class="tt-hint">${hint}</div>`;
@@ -192,7 +202,8 @@ export function createHighlight({ host, tooltip, isPanning, onPinChange, canOutl
   function bundleTip(g) {
     const ids = (g.getAttribute('data-lines') ?? '').split(' ').filter(Boolean);
     const label = g.getAttribute('data-label');
-    return `<div class="tt-title">${esc(ix.label(g.getAttribute('data-from')))} → ${esc(ix.label(g.getAttribute('data-to')))}</div>` +
+    const all = trips(g);
+    return tripList(all).map((t) => `<div class="tt-title">${esc(t)}</div>`).join('') +
       (label ? `<div class="tt-sub">“${esc(label.replace(/\n/g, ' '))}”</div>` : '') + row('Lines', new Set(ids));
   }
 
@@ -215,11 +226,11 @@ export function createHighlight({ host, tooltip, isPanning, onPinChange, canOutl
     if (lineEl) {
       const id = lineEl.getAttribute('data-line');
       const ctx = target.closest('g.edge, g.node');
-      return { key: `line ${id} ${ctx?.id || ctx?.getAttribute('data-from') + '>' + ctx?.getAttribute('data-to')}`, lines: [id], html: () => lineTip(id, lineEl) };
+      return { key: `line ${id} ${ctx?.id || ctx?.getAttribute('data-seg')}`, lines: [id], html: () => lineTip(id, lineEl) };
     }
     const edge = target.closest('g.edge');
     if (edge) {
-      return { key: `edge ${edge.getAttribute('data-from')}>${edge.getAttribute('data-to')}`,
+      return { key: `edge ${edge.getAttribute('data-seg')}`,
         lines: (edge.getAttribute('data-lines') ?? '').split(' ').filter(Boolean), html: () => bundleTip(edge) };
     }
     // a node's link badge: the link, and the node's lines lit as on the node

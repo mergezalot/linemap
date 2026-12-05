@@ -1,10 +1,18 @@
-// Turns each routed edge (one centre path) into one drawn path per line, side by side, counted
-// from the left of the direction of travel, in the order order.mjs chooses so that lines cross
-// as little as they can where they pass through a box.
+// Draws the lines along the network of corridors (net.mjs) the routed edges make: each seg is one
+// bundle, its lines side by side, counted from the left of the way from its `from` to its `to`,
+// in the order order.mjs chooses so that lines cross as little as they can where they meet. Where
+// corridors join or part (a junction) each line goes on from its lane on one seg to its lane on
+// the next by a smooth curve; junctions close together are drawn as one. Every edge then gets
+// `strands`, its lines drawn from end to end (through the segs and junctions of its route), for
+// what joins lines inside a box (inside.mjs) and for the studio.
 import { STYLE, groupRects, rectOf, textWidth, edgeLabelSize } from './model.mjs';
 import { placeLabels } from './msagl.mjs';
-import { f, sub, len, unit } from './geom.mjs';
+import { f, sub, len, unit, add } from './geom.mjs';
 import { orderLines } from './order.mjs';
+import { network } from './net.mjs';
+
+const JGAP = 10;     // a seg stops this far beyond the half-width of the widest seg at its junction
+const MIN_RUN = 8;   // shortest straight bit of a seg between two junctions; closer, they are one
 
 const CORNER = 32;   // corner radius of the bundle centre line (wide bundles get more, see cornerRadius)
 // Direction triangles are drawn inside the line, so their size follows the line width.
@@ -97,38 +105,261 @@ function roundedPath(pts, radii, d) {
 }
 
 export function bundle(model) {
+  network(model);
   const order = orderLines(model);
-  for (const e of model.edges) {
-    const pts = e.path;
-    const startIn = diamondInset(model.items.get(e.from), pts[0], pts[1], n0(e)) || cornerInset(model.items.get(e.from), pts[0], pts[1], n0(e));
-    const endIn = diamondInset(model.items.get(e.to), pts[pts.length - 1], pts[pts.length - 2], n0(e)) || cornerInset(model.items.get(e.to), pts[pts.length - 1], pts[pts.length - 2], n0(e));
-    const lines = order.get(e);
-    const n = lines.length;
-    e.width = n * STYLE.linePitch;
-    // Triangle spots are chosen once on the centre line, so every lane gets them side by side.
-    const spots = markerSpots(pts, n, startIn, endIn);
+  const { segs, nodes } = model.net;
+  for (const sg of segs) { sg.lanes = order.get(sg); sg.width = sg.lanes.length * STYLE.linePitch; }
+  for (const e of model.edges) e.width = e.lines.length * STYLE.linePitch;
+  align(model);
+
+  // Junctions: those joined by a seg too short to draw between them are one (a cluster); each
+  // seg stops short of a cluster by the half-width of its widest seg and a gap.
+  const up = new Map([...nodes.keys()].map((id) => [id, id]));
+  const root = (id) => { while (up.get(id) !== id) id = up.get(id); return id; };
+  const reach = new Map(); // junction -> how far segs stop short of it
+  for (const sg of segs) for (const id of [sg.from, sg.to]) if (nodes.has(id)) reach.set(id, Math.max(reach.get(id) ?? 0, sg.width / 2 + JGAP));
+  for (const sg of segs) {
+    if (nodes.has(sg.from) && nodes.has(sg.to) && pathLength(sg.path) < reach.get(sg.from) + reach.get(sg.to) + MIN_RUN) {
+      const [a, b] = [root(sg.from), root(sg.to)];
+      if (a !== b) up.set(b, a);
+    }
+  }
+  const clusterOf = (id) => (nodes.has(id) ? root(id) : null);
+  const stop = new Map(); // cluster -> how far segs stop short of it
+  for (const id of nodes.keys()) stop.set(root(id), Math.max(stop.get(root(id)) ?? 0, reach.get(id)));
+  const inner = (sg) => clusterOf(sg.from) !== null && clusterOf(sg.from) === clusterOf(sg.to);
+
+  for (const sg of segs) {
+    sg.inner = inner(sg);
+    if (sg.inner) { sg.strands = []; continue; }
+    const pts = sg.centre, n = sg.lanes.length;
+    // ends at a box: into a diamond's corner, or under a box left at a corner; at a junction: short of it
+    const box = (id) => model.items.get(id);
+    let a = clusterOf(sg.from) !== null ? stop.get(clusterOf(sg.from)) : 0;
+    let b = clusterOf(sg.to) !== null ? stop.get(clusterOf(sg.to)) : 0;
+    const L = pathLength(pts);
+    if (a + b > L - 2) { const k = Math.max(0, L - 2) / (a + b); a *= k; b *= k; }
+    let drawn = cutEnds(pts, a, b);
+    const startIn = a ? 0 : diamondInset(box(sg.from), drawn[0], drawn[1], n) || cornerInset(box(sg.from), drawn[0], drawn[1], n);
+    const k = drawn.length - 1;
+    const endIn = b ? 0 : diamondInset(box(sg.to), drawn[k], drawn[k - 1], n) || cornerInset(box(sg.to), drawn[k], drawn[k - 1], n);
     // At a diamond corner the lanes run on under the diamond, which is drawn on top and
     // cuts them along its slanted edges.
-    const drawn = extendEnds(pts, startIn ? startIn + 2 : 0, endIn ? endIn + 2 : 0);
+    drawn = extendEnds(drawn, startIn ? startIn + 2 : 0, endIn ? endIn + 2 : 0);
     const radii = cornerRadii(drawn, n);
-    e.strands = lines.map((line, i) => {
+    sg.drawn = drawn;
+    sg.casing = roundedPath(drawn, radii, 0);
+    // Triangle spots are chosen once on the centre line, so every lane gets them side by side;
+    // one just before a box the line ends at, more along the way. A line may travel either way.
+    const spots = { true: markerSpots(drawn, n, startIn, endIn, !b), false: markerSpots(drawn.slice().reverse(), n, endIn, startIn, !a) };
+    sg.strands = sg.lanes.map((line, i) => {
       const d = (i - (n - 1) / 2) * STYLE.linePitch;
       const o = offset(drawn, -d); // first line on the left of travel
-      const marks = spots.map(({ p, u }) => {
-        const nl = left(u);
-        return triangle({ x: p.x - nl.x * d, y: p.y - nl.y * d }, u);
+      const forward = sg.edges.find((u) => u.e.lines.includes(line)).forward;
+      const marks = spots[forward].map(({ p, u }) => {
+        const nl = left(u), dd = forward ? d : -d;
+        return triangle({ x: p.x - nl.x * dd, y: p.y - nl.y * dd }, u);
       });
-      // where this lane meets the shapes at either end, and its direction of travel there
-      const k = o.length - 1;
+      const m = o.length - 1;
+      // where this lane starts and ends, along the seg (from `from` to `to`)
       const start = { p: o[0], u: unit(sub(o[1], o[0])) };
-      const end = { p: o[k], u: unit(sub(o[k], o[k - 1])) };
-      return { line, d: roundedPath(o, radii, -d), marks, start, end };
+      const end = { p: o[m], u: unit(sub(o[m], o[m - 1])) };
+      const there = roundedPath(o, radii, -d), back = roundedPath(o.slice().reverse(), o.map((_, q) => radii[m - q]), d);
+      // drawn the way the line travels (for the theme's moving arrows)
+      return { line, d: forward ? there : back, there, back, forward, marks, start, end, length: pathLength(o) };
     });
-    e.casing = roundedPath(drawn, radii, 0);
+  }
+
+  // Each cluster: every line that goes through it, from its lane on one seg to its lane on the next.
+  const clusters = new Map(); // cluster id -> { id, x, y, joins: [{ line, from, to, d, curve }] }
+  const joinOf = new Map(); // `${line} ${seg} ${seg}` -> curve (from the first seg to the second)
+  // a lane's end at the seg's `to` end (else its `from` end): where it is, and the way out of
+  // the seg there
+  const laneEnd = (sg, line, atTo) => {
+    const st = sg.strands.find((x) => x.line === line);
+    return atTo ? { p: st.end.p, u: st.end.u } : { p: st.start.p, u: { x: -st.start.u.x, y: -st.start.u.y } };
+  };
+  for (const e of model.edges) {
+    const r = e.route;
+    for (let k = 0; k < r.length; k++) {
+      if (r[k].seg.inner) continue;
+      // the next drawn seg along the route, past the segs inside a cluster
+      let m = k + 1;
+      while (m < r.length && r[m].seg.inner) m++;
+      if (m >= r.length) break;
+      const a = r[k], b = r[m];
+      const c = clusterOf(a.forward ? a.seg.to : a.seg.from);
+      if (c === null) continue;
+      if (!clusters.has(c)) {
+        const members = [...nodes.keys()].filter((id) => root(id) === c).map((id) => nodes.get(id));
+        clusters.set(c, { id: c, x: members.reduce((s, q) => s + q.x, 0) / members.length, y: members.reduce((s, q) => s + q.y, 0) / members.length, joins: [] });
+      }
+      const cl = clusters.get(c);
+      for (const line of e.lines) {
+        const id = `${line.id} ${a.seg.id} ${b.seg.id}`;
+        if (joinOf.has(id) || joinOf.has(`${line.id} ${b.seg.id} ${a.seg.id}`)) continue;
+        const p = laneEnd(a.seg, line, a.forward), q = laneEnd(b.seg, line, !b.forward);
+        const curve = joint(p.p, p.u, q.p, { x: -q.u.x, y: -q.u.y });
+        joinOf.set(id, curve);
+        cl.joins.push({ line, d: pathOf(curve), curve });
+      }
+    }
+  }
+  model.net.clusters = [...clusters.values()];
+
+  // Each edge's lines, end to end: along each drawn seg of its route, and through each cluster.
+  for (const e of model.edges) {
+    const first = e.route.find((r) => !r.seg.inner);
+    const lanes = first ? first.seg.lanes.filter((l) => e.lines.includes(l)) : e.lines;
+    const drawnRoute = e.route.filter((r) => !r.seg.inner);
+    e.strands = lanes.map((line) => {
+      const parts = [];
+      let start = null, end = null;
+      drawnRoute.forEach((r, k) => {
+        const st = r.seg.strands.find((x) => x.line === line);
+        if (!st) return;
+        if (k > 0) {
+          const prev = drawnRoute[k - 1].seg;
+          const c = joinOf.get(`${line.id} ${prev.id} ${r.seg.id}`) ?? joinOf.get(`${line.id} ${r.seg.id} ${prev.id}`)?.slice().reverse();
+          if (c) parts.push(pathOf(c));
+        }
+        parts.push(r.forward ? st.there : st.back);
+        const s0 = r.forward ? st.start : { p: st.end.p, u: { x: -st.end.u.x, y: -st.end.u.y } };
+        const s1 = r.forward ? st.end : { p: st.start.p, u: { x: -st.start.u.x, y: -st.start.u.y } };
+        start ??= s0;
+        end = s1;
+      });
+      return { line, d: parts.join(' '), marks: [], start, end };
+    });
   }
   labels(model);
   return model;
 }
+
+// Lines that run straight on through a junction keep their place: a seg that runs on in line with
+// a wider one is moved sideways (as a whole: `centre` is its path, moved), so that the lanes of
+// the lines both carry line up and only the corridor's other side narrows or widens. Widest
+// first; a seg is moved once, and only where it keeps clear of the other segs and its boxes.
+function align(model) {
+  const { segs, nodes } = model.net;
+  const P = STYLE.linePitch;
+  for (const sg of segs) { sg.shift = 0; sg.centre = sg.path; }
+  // the way a seg leaves node id, and the left of that way
+  const dirAt = (sg, id) => {
+    const pts = id === sg.from ? sg.path : sg.path.slice().reverse();
+    return unit(sub(pts[1], pts[0]));
+  };
+  // lane offsets, left of the seg's way from `from` to `to`
+  const laneAt = (sg, l) => ((sg.lanes.length - 1) / 2 - sg.lanes.indexOf(l)) * P;
+  const pairs = [];
+  for (const [id] of nodes) {
+    const here = segs.filter((sg) => (sg.from === id || sg.to === id) && sg.from !== sg.to && sg.path.length > 1);
+    for (let i = 0; i < here.length; i++) {
+      for (let k = i + 1; k < here.length; k++) {
+        const a = here[i], b = here[k];
+        const ua = dirAt(a, id), ub = dirAt(b, id);
+        if (ua.x * ub.x + ua.y * ub.y > -0.999) continue; // not in line
+        const common = a.lanes.filter((l) => b.lanes.includes(l));
+        if (!common.length) continue;
+        pairs.push({ id, a, b, common });
+      }
+    }
+  }
+  pairs.sort((p, q) => q.common.length - p.common.length || Math.max(q.a.width, q.b.width) - Math.max(p.a.width, p.b.width));
+  const set = new Set();
+  const others = (sg) => segs.filter((o) => o !== sg);
+  for (const { id, a, b, common } of pairs) {
+    // A line's offset left of the way it travels, from a through the junction into b, is
+    // sa (lane in a + a's shift) on a and sb (lane in b + b's shift) on b; they should agree.
+    const sa = id === a.to ? 1 : -1, sb = id === b.from ? 1 : -1;
+    const shiftFor = (move, fixed, sm, sf) => common.reduce((t, l) => t + sm * sf * (laneAt(fixed, l) + fixed.shift) - laneAt(move, l), 0) / common.length;
+    // move the one not moved yet (both free: the narrower)
+    const moveB = !set.has(b) && (set.has(a) || b.width <= a.width);
+    const [move, fixed] = moveB ? [b, a] : !set.has(a) ? [a, b] : [null, null];
+    if (!move) continue;
+    const shift = moveB ? shiftFor(b, a, sb, sa) : shiftFor(a, b, sa, sb);
+    set.add(fixed);
+    if (Math.abs(shift) < 0.5) { set.add(move); continue; }
+    const moved = offset(move.path, shift);
+    if (fits(moved, move, others(move), model)) { move.shift = shift; move.centre = moved; }
+    set.add(move);
+  }
+}
+
+// Does seg sg, drawn along `pts`, keep clear of the other segs (side by side along a stretch longer
+// than its width) and meet its end boxes on their sides?
+function fits(pts, sg, others, model) {
+  const w = sg.width;
+  for (const id of [sg.from, sg.to]) {
+    const n = model.items.get(id);
+    if (!n) continue;
+    const p = id === sg.from ? pts[0] : pts[pts.length - 1];
+    const m = w / 2 + 4;
+    if (p.x < n.x - n.w / 2 - 1 || p.x > n.x + n.w / 2 + 1 || p.y < n.y - n.h / 2 - 1 || p.y > n.y + n.h / 2 + 1) return false;
+    if (Math.abs(p.x - n.x) > n.w / 2 - m && Math.abs(p.y - n.y) > n.h / 2 - m) return false; // into a corner
+  }
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], L = len(sub(b, a));
+    if (L < 1) continue;
+    const u = unit(sub(b, a));
+    for (const o of others) {
+      const q = o.centre ?? o.path;
+      for (let k = 1; k < q.length; k++) {
+        const c = q[k - 1], d = q[k];
+        const v = sub(d, c);
+        if (Math.abs(u.x * v.y - u.y * v.x) > 1e-6 * len(v)) continue; // not parallel
+        const t0 = (c.x - a.x) * u.x + (c.y - a.y) * u.y, t1 = (d.x - a.x) * u.x + (d.y - a.y) * u.y;
+        const shared = Math.min(L, Math.max(t0, t1)) - Math.max(0, Math.min(t0, t1));
+        if (shared <= Math.max(w, o.width)) continue;
+        const apart = Math.abs((c.x - a.x) * u.y - (c.y - a.y) * u.x);
+        if (apart < (w + o.width) / 2 - 0.5) return false;
+      }
+    }
+  }
+  return true;
+}
+
+// The length of a polyline.
+function pathLength(pts) {
+  let l = 0;
+  for (let i = 1; i < pts.length; i++) l += len(sub(pts[i], pts[i - 1]));
+  return l;
+}
+
+// A polyline with `a` px cut off its start and `b` px off its end.
+function cutEnds(pts, a, b) {
+  const cut = (p, d) => {
+    if (d <= 0) return p;
+    for (let i = 1; i < p.length; i++) {
+      const l = len(sub(p[i], p[i - 1]));
+      if (l > d) return [add(p[i - 1], unit(sub(p[i], p[i - 1])), d), ...p.slice(i)];
+      d -= l;
+    }
+    return p.slice(-2);
+  };
+  return cut(cut(pts, a).reverse(), b).reverse();
+}
+
+// A cubic from a lane's end p0 (travelling along u0) to the next lane's start p3 (along u3): a
+// rounded corner where they turn, an S where the lane shifts sideways.
+const K = 0.55;
+function joint(p0, u0, p3, u3) {
+  const cross = u0.x * u3.y - u0.y * u3.x, dot = u0.x * u3.x + u0.y * u3.y;
+  const d = sub(p3, p0), D = len(d);
+  let k0, k3;
+  if (Math.abs(cross) > 0.2) {
+    // turn: about the corner where the two lanes would meet
+    const a = (d.x * u3.y - d.y * u3.x) / cross, b = (d.x * u0.y - d.y * u0.x) / cross;
+    [k0, k3] = a > 0 && b > 0 ? [a * K, b * K] : [D / 2, D / 2];
+  } else if (dot > 0) {
+    const along = Math.max(D * 0.3, d.x * u0.x + d.y * u0.y);
+    [k0, k3] = [along / 2, along / 2];
+  } else [k0, k3] = [D * 0.6, D * 0.6];
+  // (each end a little into its lane, so that no seam shows where they meet)
+  return [add(p0, u0, -SEAM), add(p0, u0, k0), add(p3, u3, -k3), add(p3, u3, SEAM)];
+}
+const SEAM = 0.8;
+const pathOf = (c) => `M${f(c[0].x)},${f(c[0].y)} C${f(c[1].x)},${f(c[1].y)} ${f(c[2].x)},${f(c[2].y)} ${f(c[3].x)},${f(c[3].y)}`;
 
 // Edge labels go beside their bundle where they cover nothing, by MSAGL's edge label placement:
 // it walks along the bundle from its middle and takes the first spot clear of other labels,
@@ -183,7 +414,6 @@ function labels(model) {
       : { x: p.x + Math.sign(c.x - p.x || 1) * Math.min(Math.abs(c.x - p.x), keep + w / 2), y: c.y };
   });
 }
-const n0 = (e) => e.lines.length;
 
 // How far the outermost lane is cut back by the slanted edge where a bundle meets a
 // diamond corner. Zero for every other shape.
@@ -229,7 +459,7 @@ function triangle(p, u) {
 // Spots on the centre line for direction triangles: one just before the end, and more every
 // markerSpacing px on straight stretches, away from corners (the outer lane of an n-lane bundle
 // curves furthest, so the clearance grows with n).
-function markerSpots(pts, n, startIn = 0, endIn = 0) {
+function markerSpots(pts, n, startIn = 0, endIn = 0, endMark = true) {
   const clear = cornerRadius(n) + ((n + 1) / 2) * STYLE.linePitch;
   const tri = (p, u) => ({ p, u });
   const out = [];
@@ -239,9 +469,9 @@ function markerSpots(pts, n, startIn = 0, endIn = 0) {
     const L = len(sub(b, a));
     const u = unit(sub(b, a));
     const startClear = i === 0 ? startIn + 4 : clear;
-    const endClear = i === last ? 0 : clear;
+    const endClear = i === last ? (endMark ? 0 : 12) : clear;
     const at = (t) => ({ x: a.x + u.x * t, y: a.y + u.y * t });
-    if (i === last) {
+    if (i === last && endMark) {
       // always one at the end, where an arrowhead would be
       const t = L - endIn - MARK_LEN / 2 - 6;
       if (t > startClear) out.push(tri(at(t), u));

@@ -80,14 +80,14 @@
 <path d="M2740,1390.5 L2740,1469.5" class="lm-note-link"/>
 <path d="M1250,-74 L1250,-10.5" class="lm-note-link"/>
 <path d="M1973.5,1420 L2055,1420" class="lm-note-link"/>
-<g class="edge" data-from="pen_pal" data-to="postbox" data-lines="A">
+<g class="edge" data-seg="s0" data-from="pen_pal" data-to="postbox" data-lines="A">
 <path d="M130,160 L335,160" class="lm-casing" stroke-width="14"/>
 <path d="M130,160 L335,160" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
 <g class="lm-marks" data-line="A">
 <polygon points="329,160 318.7,157.3 318.7,162.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="lawyer" data-to="counter" data-lines="B E">
+<g class="edge" data-seg="s1" data-from="lawyer" data-to="counter" data-lines="B E">
 <path d="M130,363.1 L335,363.1" class="lm-casing" stroke-width="23"/>
 <path d="M130,358.6 L335,358.6" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
 <path d="M130,367.6 L335,367.6" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
@@ -98,28 +98,28 @@
 <polygon points="329,367.6 318.7,364.9 318.7,370.3" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="shop" data-to="counter" data-lines="C">
+<g class="edge" data-seg="s2" data-from="shop" data-to="counter" data-lines="C">
 <path d="M185,583.1 L210,583.1 A32,32 0 0 0 242,551.1 L242,428.9 A32,32 0 0 1 274,396.9 L335,396.9" class="lm-casing" stroke-width="14"/>
 <path d="M185,583.1 L210,583.1 A32,32 0 0 0 242,551.1 L242,428.9 A32,32 0 0 1 274,396.9 L335,396.9" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
 <g class="lm-marks" data-line="C">
 <polygon points="329,396.9 318.6,394.2 318.6,399.6" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="shop" data-to="pickup" data-lines="E">
+<g class="edge" data-seg="s3" data-from="shop" data-to="pickup" data-lines="E">
 <path d="M185,600 L335,600" class="lm-casing" stroke-width="14"/>
 <path d="M185,600 L335,600" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
 <g class="lm-marks" data-line="E">
 <polygon points="329,600 318.7,597.3 318.7,602.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="postbox" data-to="truck" data-lines="A">
+<g class="edge" data-seg="s4" data-from="postbox" data-to="truck" data-lines="A">
 <path d="M585,160 L738,160 A32,32 0 0 1 770,192 L770,329.5" class="lm-casing" stroke-width="14"/>
 <path d="M585,160 L738,160 A32,32 0 0 1 770,192 L770,329.5" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
 <g class="lm-marks" data-line="A">
 <polygon points="770,323.5 772.7,313.2 767.3,313.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="counter" data-to="truck" data-lines="B C E">
+<g class="edge" data-seg="s5" data-from="counter" data-to="truck" data-lines="B C E">
 <path d="M585,380 L645,380" class="lm-casing" stroke-width="32"/>
 <path d="M585,371 L645,371" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
 <path d="M585,380 L645,380" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
@@ -134,14 +134,14 @@
 <polygon points="639,389 628.7,386.3 628.7,391.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="pickup" data-to="truck" data-lines="E">
+<g class="edge" data-seg="s6" data-from="pickup" data-to="truck" data-lines="E">
 <path d="M585,600 L738,600 A32,32 0 0 0 770,568 L770,430.5" class="lm-casing" stroke-width="14"/>
 <path d="M585,600 L738,600 A32,32 0 0 0 770,568 L770,430.5" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
 <g class="lm-marks" data-line="E">
 <polygon points="770,436.5 767.3,446.9 772.7,446.9" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="truck" data-to="intake" data-lines="A B C E">
+<g class="edge" data-seg="s7" data-from="truck" data-to="intake" data-lines="A B C E">
 <path d="M895,380 L1125,380" class="lm-casing" stroke-width="41"/>
 <path d="M895,366.5 L1125,366.5" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
 <path d="M895,375.5 L1125,375.5" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
@@ -160,14 +160,14 @@
 <polygon points="1119,393.5 1108.7,390.8 1108.7,396.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="bank" data-to="intake" data-lines="G">
+<g class="edge" data-seg="s8" data-from="bank" data-to="intake" data-lines="G">
 <path d="M1250,90.5 L1250,329.5" class="lm-casing" stroke-width="14"/>
 <path d="M1250,90.5 L1250,329.5" class="lm-strand" stroke="#2e7d32" stroke-width="9" data-line="G"><title>Bulk mail</title></path>
 <g class="lm-marks" data-line="G">
 <polygon points="1250,323.5 1252.7,313.2 1247.3,313.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="intake" data-to="split" data-lines="A B G C E">
+<g class="edge" data-seg="s9" data-from="intake" data-to="split" data-lines="A B G C E">
 <path d="M1250,430.5 L1250,560.3" class="lm-casing" stroke-width="50"/>
 <path d="M1268,430.5 L1268,560.3" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
 <path d="M1259,430.5 L1259,560.3" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
@@ -175,22 +175,22 @@
 <path d="M1241,430.5 L1241,560.3" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
 <path d="M1232,430.5 L1232,560.3" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
 <g class="lm-marks" data-line="A">
-<polygon points="1268,534.7 1270.7,524.4 1265.3,524.4" fill="#ffffff"/>
+<polygon points="1268,545.5 1270.7,535.2 1265.3,535.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="B">
-<polygon points="1259,534.7 1261.7,524.4 1256.3,524.4" fill="#ffffff"/>
+<polygon points="1259,545.5 1261.7,535.2 1256.3,535.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="G">
-<polygon points="1250,534.7 1252.7,524.4 1247.3,524.4" fill="#ffffff"/>
+<polygon points="1250,545.5 1252.7,535.2 1247.3,535.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="C">
-<polygon points="1241,534.7 1243.7,524.4 1238.3,524.4" fill="#ffffff"/>
+<polygon points="1241,545.5 1243.7,535.2 1238.3,535.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="E">
-<polygon points="1232,534.7 1234.7,524.4 1229.3,524.4" fill="#ffffff"/>
+<polygon points="1232,545.5 1234.7,535.2 1229.3,535.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="split" data-to="ocr" data-lines="A B G" data-label="Letter">
+<g class="edge" data-seg="s10" data-from="split" data-to="ocr" data-lines="A B G" data-label="Letter">
 <path d="M1342.9,600 L1515,600" class="lm-casing" stroke-width="32"/>
 <path d="M1342.9,591 L1515,591" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
 <path d="M1342.9,600 L1515,600" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
@@ -205,22 +205,22 @@
 <polygon points="1509,609 1498.7,606.3 1498.7,611.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="ocr" data-to="readable" data-lines="A B G">
+<g class="edge" data-seg="s11" data-from="ocr" data-to="readable" data-lines="A B G">
 <path d="M1765,600 L1857.1,600" class="lm-casing" stroke-width="32"/>
 <path d="M1765,591 L1857.1,591" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
 <path d="M1765,600 L1857.1,600" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
 <path d="M1765,609 L1857.1,609" class="lm-strand" stroke="#2e7d32" stroke-width="9" data-line="G"><title>Bulk mail</title></path>
 <g class="lm-marks" data-line="A">
-<polygon points="1779.9,591 1769.5,588.3 1769.5,593.7" fill="#ffffff"/>
+<polygon points="1816.5,591 1806.2,588.3 1806.2,593.7" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="B">
-<polygon points="1779.9,600 1769.5,597.3 1769.5,602.7" fill="#ffffff"/>
+<polygon points="1816.5,600 1806.2,597.3 1806.2,602.7" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="G">
-<polygon points="1779.9,609 1769.5,606.3 1769.5,611.7" fill="#ffffff"/>
+<polygon points="1816.5,609 1806.2,606.3 1806.2,611.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="readable" data-to="letter_sorter" data-lines="A B G" data-label="Yes">
+<g class="edge" data-seg="s12" data-from="readable" data-to="letter_sorter" data-lines="A B G" data-label="Yes">
 <path d="M2042.9,600 L2135,600" class="lm-casing" stroke-width="32"/>
 <path d="M2042.9,591 L2135,591" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
 <path d="M2042.9,600 L2135,600" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
@@ -235,7 +235,7 @@
 <polygon points="2129,609 2118.6,606.3 2118.6,611.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="readable" data-to="human" data-lines="A B" data-label="No">
+<g class="edge" data-seg="s13" data-from="readable" data-to="human" data-lines="A B" data-label="No">
 <path d="M1950,555 L1950,430.5" class="lm-casing" stroke-width="23"/>
 <path d="M1945.5,555 L1945.5,430.5" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
 <path d="M1954.5,555 L1954.5,430.5" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
@@ -246,7 +246,7 @@
 <polygon points="1954.5,436.5 1951.8,446.9 1957.2,446.9" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="human" data-to="letter_sorter" data-lines="A B">
+<g class="edge" data-seg="s14" data-from="human" data-to="letter_sorter" data-lines="A B">
 <path d="M2075,380 L2228,380 A32,32 0 0 1 2260,412 L2260,549.5" class="lm-casing" stroke-width="23"/>
 <path d="M2075,375.5 L2228,375.5 A36.5,36.5 0 0 1 2264.5,412 L2264.5,549.5" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
 <path d="M2075,384.5 L2228,384.5 A27.5,27.5 0 0 1 2255.5,412 L2255.5,549.5" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
@@ -257,42 +257,42 @@
 <polygon points="2255.5,543.5 2258.2,533.2 2252.8,533.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="abroad" data-to="airport" data-lines="D">
+<g class="edge" data-seg="s15" data-from="abroad" data-to="airport" data-lines="D">
 <path d="M185,910 L335,910" class="lm-casing" stroke-width="14"/>
 <path d="M185,910 L335,910" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
 <g class="lm-marks" data-line="D">
 <polygon points="329,910 318.7,907.3 318.7,912.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="airport" data-to="duties" data-lines="D">
+<g class="edge" data-seg="s16" data-from="airport" data-to="duties" data-lines="D">
 <path d="M585,910 L654,910" class="lm-casing" stroke-width="14"/>
 <path d="M585,910 L654,910" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
 <g class="lm-marks" data-line="D">
-<polygon points="623,910 612.6,907.3 612.6,912.7" fill="#ffffff"/>
+<polygon points="636.5,910 626.2,907.3 626.2,912.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="duties" data-to="held" data-lines="D" data-label="No">
+<g class="edge" data-seg="s17" data-from="duties" data-to="held" data-lines="D" data-label="No">
 <path d="M770,956.7 L770,1079.5" class="lm-casing" stroke-width="14"/>
 <path d="M770,956.7 L770,1079.5" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
 <g class="lm-marks" data-line="D">
 <polygon points="770,1073.5 772.7,1063.2 767.3,1063.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="held" data-to="airport" data-lines="D" data-label="Paid up">
+<g class="edge" data-seg="s18" data-from="held" data-to="airport" data-lines="D" data-label="Paid up">
 <path d="M645,1130 L492,1130 A32,32 0 0 1 460,1098 L460,960.5" class="lm-casing" stroke-width="14"/>
 <path d="M645,1130 L492,1130 A32,32 0 0 1 460,1098 L460,960.5" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
 <g class="lm-marks" data-line="D">
 <polygon points="460,966.5 457.3,976.9 462.7,976.9" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="duties" data-to="scan" data-lines="D" data-label="Yes">
+<g class="edge" data-seg="s19" data-from="duties" data-to="scan" data-lines="D" data-label="Yes">
 <path d="M886,910 L1125,910" class="lm-casing" stroke-width="14"/>
 <path d="M886,910 L1125,910" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
 <g class="lm-marks" data-line="D">
 <polygon points="1119,910 1108.7,907.3 1108.7,912.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="split" data-to="scan" data-lines="C E" data-label="Parcel">
+<g class="edge" data-seg="s20" data-from="split" data-to="scan" data-lines="C E" data-label="Parcel">
 <path d="M1250,645 L1250,859.5" class="lm-casing" stroke-width="23"/>
 <path d="M1254.5,645 L1254.5,859.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
 <path d="M1245.5,645 L1245.5,859.5" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
@@ -303,26 +303,26 @@
 <polygon points="1245.5,853.5 1248.2,843.2 1242.8,843.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="scan" data-to="fits" data-lines="C H D E">
+<g class="edge" data-seg="s21" data-from="scan" data-to="fits" data-lines="C H D E">
 <path d="M1375,910 L1558.7,910" class="lm-casing" stroke-width="41"/>
 <path d="M1375,896.5 L1558.7,896.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
 <path d="M1375,905.5 L1558.7,905.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
 <path d="M1375,914.5 L1558.7,914.5" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
 <path d="M1375,923.5 L1558.7,923.5" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
 <g class="lm-marks" data-line="C">
-<polygon points="1458.3,896.5 1448,893.8 1448,899.2" fill="#ffffff"/>
+<polygon points="1506.5,896.5 1496.2,893.8 1496.2,899.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="H">
-<polygon points="1458.3,905.5 1448,902.8 1448,908.2" fill="#ffffff"/>
+<polygon points="1506.5,905.5 1496.2,902.8 1496.2,908.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="D">
-<polygon points="1458.3,914.5 1448,911.8 1448,917.2" fill="#ffffff"/>
+<polygon points="1506.5,914.5 1496.2,911.8 1496.2,917.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="E">
-<polygon points="1458.3,923.5 1448,920.8 1448,926.2" fill="#ffffff"/>
+<polygon points="1506.5,923.5 1496.2,920.8 1496.2,926.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="fits" data-to="parcel_sorter" data-lines="C H D E" data-label="Yes">
+<g class="edge" data-seg="s22" data-from="fits" data-to="parcel_sorter" data-lines="C H D E" data-label="Yes">
 <path d="M1721.3,910 L2135,910" class="lm-casing" stroke-width="41"/>
 <path d="M1721.3,896.5 L2135,896.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
 <path d="M1721.3,905.5 L2135,905.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
@@ -345,7 +345,7 @@
 <polygon points="1889,923.5 1878.7,920.8 1878.7,926.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="fits" data-to="forklift" data-lines="C H D E" data-label="No">
+<g class="edge" data-seg="s23" data-from="fits" data-to="forklift" data-lines="C H D E" data-label="No">
 <path d="M1640,951.5 L1640,1079.5" class="lm-casing" stroke-width="41"/>
 <path d="M1653.5,951.5 L1653.5,1079.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
 <path d="M1644.5,951.5 L1644.5,1079.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
@@ -364,7 +364,7 @@
 <polygon points="1626.5,1073.5 1629.2,1063.2 1623.8,1063.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="forklift" data-to="parcel_sorter" data-lines="C H D E">
+<g class="edge" data-seg="s24" data-from="forklift" data-to="parcel_sorter" data-lines="C H D E">
 <path d="M1765,1130 L2202,1130 A32,32 0 0 0 2234,1098 L2234,960.5" class="lm-casing" stroke-width="41"/>
 <path d="M1765,1116.5 L2202,1116.5 A18.5,18.5 0 0 0 2220.5,1098 L2220.5,960.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
 <path d="M1765,1125.5 L2202,1125.5 A27.5,27.5 0 0 0 2229.5,1098 L2229.5,960.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
@@ -387,7 +387,7 @@
 <polygon points="2247.5,966.5 2244.8,976.9 2250.2,976.9" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="letter_sorter" data-to="planner" data-lines="A B G">
+<g class="edge" data-seg="s25" data-from="letter_sorter" data-to="planner" data-lines="A B G">
 <path d="M2385,600 L2615,600" class="lm-casing" stroke-width="32"/>
 <path d="M2385,591 L2615,591" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
 <path d="M2385,600 L2615,600" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
@@ -402,7 +402,7 @@
 <polygon points="2609,609 2598.6,606.3 2598.6,611.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="parcel_sorter" data-to="planner" data-lines="C H D">
+<g class="edge" data-seg="s26" data-from="parcel_sorter" data-to="planner" data-lines="C H D">
 <path d="M2385,907.8 L2708,907.8 A32,32 0 0 0 2740,875.8 L2740,650.5" class="lm-casing" stroke-width="32"/>
 <path d="M2385,898.8 L2708,898.8 A23,23 0 0 0 2731,875.8 L2731,650.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
 <path d="M2385,907.8 L2708,907.8 A32,32 0 0 0 2740,875.8 L2740,650.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
@@ -420,7 +420,7 @@
 <polygon points="2749,656.5 2746.3,666.8 2751.7,666.8" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="parcel_sorter" data-to="express" data-lines="E">
+<g class="edge" data-seg="s27" data-from="parcel_sorter" data-to="express" data-lines="E">
 <path d="M2286,960.5 L2286,1098 A32,32 0 0 0 2318,1130 L2615,1130" class="lm-casing" stroke-width="14"/>
 <path d="M2286,960.5 L2286,1098 A32,32 0 0 0 2318,1130 L2615,1130" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
 <g class="lm-marks" data-line="E">
@@ -428,7 +428,7 @@
 <polygon points="2369,1130 2358.6,1127.3 2358.6,1132.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="planner" data-to="postie" data-lines="A B G">
+<g class="edge" data-seg="s28" data-from="planner" data-to="postie" data-lines="A B G">
 <path d="M2740,549.5 L2740,412 A32,32 0 0 1 2772,380 L2925,380" class="lm-casing" stroke-width="32"/>
 <path d="M2731,549.5 L2731,412 A41,41 0 0 1 2772,371 L2925,371" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
 <path d="M2740,549.5 L2740,412 A32,32 0 0 1 2772,380 L2925,380" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
@@ -443,7 +443,7 @@
 <polygon points="2919,389 2908.6,386.3 2908.6,391.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="planner" data-to="van" data-lines="B C H D">
+<g class="edge" data-seg="s29" data-from="planner" data-to="van" data-lines="B C H D">
 <path d="M2865,600 L2925,600" class="lm-casing" stroke-width="41"/>
 <path d="M2865,586.5 L2925,586.5" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
 <path d="M2865,595.5 L2925,595.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
@@ -462,7 +462,7 @@
 <polygon points="2919,613.5 2908.6,610.8 2908.6,616.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="postie" data-to="letterbox" data-lines="A G">
+<g class="edge" data-seg="s30" data-from="postie" data-to="letterbox" data-lines="A G">
 <path d="M3175,380 L3365,380" class="lm-casing" stroke-width="23"/>
 <path d="M3175,375.5 L3365,375.5" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
 <path d="M3175,384.5 L3365,384.5" class="lm-strand" stroke="#2e7d32" stroke-width="9" data-line="G"><title>Bulk mail</title></path>
@@ -473,7 +473,7 @@
 <polygon points="3359,384.5 3348.7,381.8 3348.7,387.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="letterbox" data-to="recipient" data-lines="A G">
+<g class="edge" data-seg="s31" data-from="letterbox" data-to="recipient" data-lines="A G">
 <path d="M3615,380 L3858,380 A32,32 0 0 1 3890,412 L3890,549.5" class="lm-casing" stroke-width="23"/>
 <path d="M3615,375.5 L3858,375.5 A36.5,36.5 0 0 1 3894.5,412 L3894.5,549.5" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="A"><title>Letter</title></path>
 <path d="M3615,384.5 L3858,384.5 A27.5,27.5 0 0 1 3885.5,412 L3885.5,549.5" class="lm-strand" stroke="#2e7d32" stroke-width="9" data-line="G"><title>Bulk mail</title></path>
@@ -484,34 +484,34 @@
 <polygon points="3885.5,543.5 3888.2,533.2 3882.8,533.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="postie" data-to="home" data-lines="B">
+<g class="edge" data-seg="s32" data-from="postie" data-to="home" data-lines="B">
 <path d="M3050,430.5 L3050,457.1 A32,32 0 0 0 3082,489.1 L3458,489.1 A32,32 0 0 1 3490,521.1 L3490,553.3" class="lm-casing" stroke-width="14"/>
 <path d="M3050,430.5 L3050,457.1 A32,32 0 0 0 3082,489.1 L3458,489.1 A32,32 0 0 1 3490,521.1 L3490,553.3" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
 <g class="lm-marks" data-line="B">
 <polygon points="3275.2,489.1 3264.8,486.4 3264.8,491.8" fill="#ffffff"/>
-<polygon points="3490,541.7 3492.7,531.4 3487.3,531.4" fill="#ffffff"/>
+<polygon points="3490,545.5 3492.7,535.2 3487.3,535.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="van" data-to="home" data-lines="B C H D">
+<g class="edge" data-seg="s33" data-from="van" data-to="home" data-lines="B C H D">
 <path d="M3175,600 L3408.7,600" class="lm-casing" stroke-width="41"/>
 <path d="M3175,586.5 L3408.7,586.5" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
 <path d="M3175,595.5 L3408.7,595.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
 <path d="M3175,604.5 L3408.7,604.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
 <path d="M3175,613.5 L3408.7,613.5" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
 <g class="lm-marks" data-line="B">
-<polygon points="3308.3,586.5 3298,583.8 3298,589.2" fill="#ffffff"/>
+<polygon points="3356.5,586.5 3346.2,583.8 3346.2,589.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="C">
-<polygon points="3308.3,595.5 3298,592.8 3298,598.2" fill="#ffffff"/>
+<polygon points="3356.5,595.5 3346.2,592.8 3346.2,598.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="H">
-<polygon points="3308.3,604.5 3298,601.8 3298,607.2" fill="#ffffff"/>
+<polygon points="3356.5,604.5 3346.2,601.8 3346.2,607.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="D">
-<polygon points="3308.3,613.5 3298,610.8 3298,616.2" fill="#ffffff"/>
+<polygon points="3356.5,613.5 3346.2,610.8 3346.2,616.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="express" data-to="recipient" data-lines="E">
+<g class="edge" data-seg="s34" data-from="express" data-to="recipient" data-lines="E">
 <path d="M2865,1113.1 L3253.8,1113.1 A32,32 0 0 0 3285.8,1081.1 L3285.8,814.2 A32,32 0 0 1 3317.8,782.2 L3832,782.2 A32,32 0 0 0 3864,750.2 L3864,650.5" class="lm-casing" stroke-width="14"/>
 <path d="M2865,1113.1 L3253.8,1113.1 A32,32 0 0 0 3285.8,1081.1 L3285.8,814.2 A32,32 0 0 1 3317.8,782.2 L3832,782.2 A32,32 0 0 0 3864,750.2 L3864,650.5" class="lm-strand" stroke="#c62828" stroke-width="9" data-line="E"><title>Express</title></path>
 <g class="lm-marks" data-line="E">
@@ -522,7 +522,7 @@
 <polygon points="3864,656.5 3861.3,666.8 3866.7,666.8" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="home" data-to="recipient" data-lines="B C H D" data-label="Yes">
+<g class="edge" data-seg="s35" data-from="home" data-to="recipient" data-lines="B C H D" data-label="Yes">
 <path d="M3571.3,600 L3765,600" class="lm-casing" stroke-width="41"/>
 <path d="M3571.3,586.5 L3765,586.5" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
 <path d="M3571.3,595.5 L3765,595.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
@@ -541,26 +541,26 @@
 <polygon points="3759,613.5 3748.7,610.8 3748.7,616.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="home" data-to="next_door" data-lines="B C H D" data-label="No">
+<g class="edge" data-seg="s36" data-from="home" data-to="next_door" data-lines="B C H D" data-label="No">
 <path d="M3490,641.5 L3490,868.5" class="lm-casing" stroke-width="41"/>
 <path d="M3503.5,641.5 L3503.5,868.5" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
 <path d="M3494.5,641.5 L3494.5,868.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
 <path d="M3485.5,641.5 L3485.5,868.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
 <path d="M3476.5,641.5 L3476.5,868.5" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
 <g class="lm-marks" data-line="B">
-<polygon points="3503.5,846.5 3506.2,836.1 3500.8,836.1" fill="#ffffff"/>
+<polygon points="3503.5,855.5 3506.2,845.2 3500.8,845.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="C">
-<polygon points="3494.5,846.5 3497.2,836.1 3491.8,836.1" fill="#ffffff"/>
+<polygon points="3494.5,855.5 3497.2,845.2 3491.8,845.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="H">
-<polygon points="3485.5,846.5 3488.2,836.1 3482.8,836.1" fill="#ffffff"/>
+<polygon points="3485.5,855.5 3488.2,845.2 3482.8,845.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="D">
-<polygon points="3476.5,846.5 3479.2,836.1 3473.8,836.1" fill="#ffffff"/>
+<polygon points="3476.5,855.5 3479.2,845.2 3473.8,845.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="next_door" data-to="neighbour" data-lines="B C H D" data-label="Yes">
+<g class="edge" data-seg="s37" data-from="next_door" data-to="neighbour" data-lines="B C H D" data-label="Yes">
 <path d="M3571.3,910 L3765,910" class="lm-casing" stroke-width="41"/>
 <path d="M3571.3,896.5 L3765,896.5" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
 <path d="M3571.3,905.5 L3765,905.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
@@ -579,7 +579,7 @@
 <polygon points="3759,923.5 3748.7,920.8 3748.7,926.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="neighbour" data-to="recipient" data-lines="B C H D">
+<g class="edge" data-seg="s38" data-from="neighbour" data-to="recipient" data-lines="B C H D">
 <path d="M3890,859.5 L3890,650.5" class="lm-casing" stroke-width="41"/>
 <path d="M3876.5,859.5 L3876.5,650.5" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
 <path d="M3885.5,859.5 L3885.5,650.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
@@ -598,7 +598,7 @@
 <polygon points="3903.5,656.5 3900.8,666.8 3906.2,666.8" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="next_door" data-to="locker" data-lines="B C H D" data-label="No">
+<g class="edge" data-seg="s39" data-from="next_door" data-to="locker" data-lines="B C H D" data-label="No">
 <path d="M3490,951.5 L3490,1079.5" class="lm-casing" stroke-width="41"/>
 <path d="M3503.5,951.5 L3503.5,1079.5" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
 <path d="M3494.5,951.5 L3494.5,1079.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
@@ -617,26 +617,26 @@
 <polygon points="3476.5,1073.5 3479.2,1063.2 3473.8,1063.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="locker" data-to="collected" data-lines="B C H D">
+<g class="edge" data-seg="s40" data-from="locker" data-to="collected" data-lines="B C H D">
 <path d="M3490,1180.5 L3490,1308.5" class="lm-casing" stroke-width="41"/>
 <path d="M3503.5,1180.5 L3503.5,1308.5" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
 <path d="M3494.5,1180.5 L3494.5,1308.5" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
 <path d="M3485.5,1180.5 L3485.5,1308.5" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
 <path d="M3476.5,1180.5 L3476.5,1308.5" class="lm-strand" stroke="#6a1b9a" stroke-width="9" data-line="D"><title>International parcel</title></path>
 <g class="lm-marks" data-line="B">
-<polygon points="3503.5,1286.5 3506.2,1276.1 3500.8,1276.1" fill="#ffffff"/>
+<polygon points="3503.5,1295.5 3506.2,1285.2 3500.8,1285.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="C">
-<polygon points="3494.5,1286.5 3497.2,1276.1 3491.8,1276.1" fill="#ffffff"/>
+<polygon points="3494.5,1295.5 3497.2,1285.2 3491.8,1285.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="H">
-<polygon points="3485.5,1286.5 3488.2,1276.1 3482.8,1276.1" fill="#ffffff"/>
+<polygon points="3485.5,1295.5 3488.2,1285.2 3482.8,1285.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="D">
-<polygon points="3476.5,1286.5 3479.2,1276.1 3473.8,1276.1" fill="#ffffff"/>
+<polygon points="3476.5,1295.5 3479.2,1285.2 3473.8,1285.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="collected" data-to="recipient" data-lines="B C H D" data-label="Yes">
+<g class="edge" data-seg="s41" data-from="collected" data-to="recipient" data-lines="B C H D" data-label="Yes">
 <path d="M3571.3,1350 L3660.3,1350 A32,32 0 0 0 3692.3,1318 L3692.3,648.9 A32,32 0 0 1 3724.3,616.9 L3765,616.9" class="lm-casing" stroke-width="41"/>
 <path d="M3571.3,1336.5 L3660.3,1336.5 A18.5,18.5 0 0 0 3678.8,1318 L3678.8,648.9 A45.5,45.5 0 0 1 3724.3,603.4 L3765,603.4" class="lm-strand" stroke="#00838f" stroke-width="9" data-line="B"><title>Registered letter</title></path>
 <path d="M3571.3,1345.5 L3660.3,1345.5 A27.5,27.5 0 0 0 3687.8,1318 L3687.8,648.9 A36.5,36.5 0 0 1 3724.3,612.4 L3765,612.4" class="lm-strand" stroke="#ef6c00" stroke-width="9" data-line="C"><title>Parcel</title></path>
@@ -663,7 +663,7 @@
 <polygon points="3759,630.4 3748.7,627.7 3748.7,633.1" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="student" data-to="locker" data-lines="H">
+<g class="edge" data-seg="s42" data-from="student" data-to="locker" data-lines="H">
 <path d="M4200,1130 L3615,1130" class="lm-casing" stroke-width="14"/>
 <path d="M4200,1130 L3615,1130" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
 <g class="lm-marks" data-line="H">
@@ -672,7 +672,7 @@
 <polygon points="4101,1130 4111.4,1132.7 4111.4,1127.3" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="locker" data-to="scan" data-lines="H" data-label="Nightly run">
+<g class="edge" data-seg="s43" data-from="locker" data-to="scan" data-lines="H" data-label="Nightly run">
 <path d="M3365,1146.9 L3299.3,1146.9 A32,32 0 0 0 3267.3,1178.9 L3267.3,1633.3 A32,32 0 0 1 3235.3,1665.3 L2412.5,1665.3 A32,32 0 0 1 2380.5,1633.3 L2380.5,1298.3 A32,32 0 0 0 2348.5,1266.3 L1474.8,1266.3 A32,32 0 0 1 1442.8,1234.3 L1442.8,955.3 A32,32 0 0 0 1410.8,923.3 L1375,923.3" class="lm-casing" stroke-width="14"/>
 <path d="M3365,1146.9 L3299.3,1146.9 A32,32 0 0 0 3267.3,1178.9 L3267.3,1633.3 A32,32 0 0 1 3235.3,1665.3 L2412.5,1665.3 A32,32 0 0 1 2380.5,1633.3 L2380.5,1298.3 A32,32 0 0 0 2348.5,1266.3 L1474.8,1266.3 A32,32 0 0 1 1442.8,1234.3 L1442.8,955.3 A32,32 0 0 0 1410.8,923.3 L1375,923.3" class="lm-strand" stroke="#ad1457" stroke-width="9" data-line="H"><title>Locker drop-off</title></path>
 <g class="lm-marks" data-line="H">
@@ -688,14 +688,14 @@
 <polygon points="1381,923.3 1391.4,926 1391.4,920.6" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="collected" data-to="returns" data-lines="F" data-label="No">
+<g class="edge" data-seg="s44" data-from="collected" data-to="returns" data-lines="F" data-label="No">
 <path d="M3374,1350 L3144.8,1350 A32,32 0 0 0 3112.8,1382 L3112.8,1488 A32,32 0 0 1 3080.8,1520 L2865,1520" class="lm-casing" stroke-width="14"/>
 <path d="M3374,1350 L3144.8,1350 A32,32 0 0 0 3112.8,1382 L3112.8,1488 A32,32 0 0 1 3080.8,1520 L2865,1520" class="lm-strand" stroke="#5d4037" stroke-width="9" data-line="F"><title>Return to sender</title></path>
 <g class="lm-marks" data-line="F">
 <polygon points="2871,1520 2881.4,1522.7 2881.4,1517.3" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="forklift" data-to="returns" data-lines="F" data-label="Crushed">
+<g class="edge" data-seg="s45" data-from="forklift" data-to="returns" data-lines="F" data-label="Crushed">
 <path d="M1640,1180.5 L1640,1488 A32,32 0 0 0 1672,1520 L2615,1520" class="lm-casing" stroke-width="14"/>
 <path d="M1640,1180.5 L1640,1488 A32,32 0 0 0 1672,1520 L2615,1520" class="lm-strand" stroke="#5d4037" stroke-width="9" data-line="F"><title>Return to sender</title></path>
 <g class="lm-marks" data-line="F">
@@ -706,7 +706,7 @@
 <polygon points="1889,1520 1878.7,1517.3 1878.7,1522.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="returns" data-to="shop" data-lines="F">
+<g class="edge" data-seg="s46" data-from="returns" data-to="shop" data-lines="F">
 <path d="M2740,1570.5 L2740,1668 A32,32 0 0 1 2708,1700 L-128,1700 A32,32 0 0 1 -160,1668 L-160,632 A32,32 0 0 1 -128,600 L-65,600" class="lm-casing" stroke-width="14"/>
 <path d="M2740,1570.5 L2740,1668 A32,32 0 0 1 2708,1700 L-128,1700 A32,32 0 0 1 -160,1668 L-160,632 A32,32 0 0 1 -128,600 L-65,600" class="lm-strand" stroke="#5d4037" stroke-width="9" data-line="F"><title>Return to sender</title></path>
 <g class="lm-marks" data-line="F">
@@ -728,21 +728,21 @@
 <polygon points="-71,600 -81.3,597.3 -81.3,602.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="cluster_sorting" data-to="dead_letters" data-lines="L" data-label="Lost">
+<g class="edge" data-seg="s47" data-from="cluster_sorting" data-to="dead_letters" data-lines="L" data-label="Lost">
 <path d="M2180,1270.5 L2180,1369.5" class="lm-casing" stroke-width="14"/>
 <path d="M2180,1270.5 L2180,1369.5" class="lm-strand" stroke="#78909c" stroke-width="9" data-line="L"><title>Lost item</title></path>
 <g class="lm-marks" data-line="L">
 <polygon points="2180,1363.5 2182.7,1353.2 2177.3,1353.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="dead_letters" data-to="cluster_depot" data-lines="L" data-label="Address found">
+<g class="edge" data-seg="s48" data-from="dead_letters" data-to="cluster_depot" data-lines="L" data-label="Address found">
 <path d="M2305,1420 L2555,1420" class="lm-casing" stroke-width="14"/>
 <path d="M2305,1420 L2555,1420" class="lm-strand" stroke="#78909c" stroke-width="9" data-line="L"><title>Lost item</title></path>
 <g class="lm-marks" data-line="L">
 <polygon points="2549,1420 2538.6,1417.3 2538.6,1422.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="cluster_office" data-to="cluster_it" data-lines="T" data-label="Counter scans">
+<g class="edge" data-seg="s49" data-from="cluster_office" data-to="cluster_it" data-lines="T" data-label="Counter scans">
 <path d="M880,49.5 L880,-118 A32,32 0 0 1 912,-150 L1778,-150 A32,32 0 0 0 1810,-182 L1810,-309.5" class="lm-casing" stroke-width="14"/>
 <path d="M880,49.5 L880,-118 A32,32 0 0 1 912,-150 L1778,-150 A32,32 0 0 0 1810,-182 L1810,-309.5" class="lm-strand" stroke="#fdd835" stroke-width="9" data-line="T"><title>Tracking data</title></path>
 <g class="lm-marks" data-line="T">
@@ -752,14 +752,14 @@
 <polygon points="1810,-303.5 1807.3,-293.1 1812.7,-293.1" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
-<g class="edge" data-from="cluster_sorting" data-to="cluster_it" data-lines="T" data-label="Sorter scans">
+<g class="edge" data-seg="s50" data-from="cluster_sorting" data-to="cluster_it" data-lines="T" data-label="Sorter scans">
 <path d="M2105,239.5 L2105,236.8 A32,32 0 0 1 2137,204.8 L2140.5,204.8 A32,32 0 0 0 2172.5,172.8 L2172.5,-49.7 A32,32 0 0 0 2140.5,-81.7 L2137,-81.7 A32,32 0 0 1 2105,-113.7 L2105,-309.5" class="lm-casing" stroke-width="14"/>
 <path d="M2105,239.5 L2105,236.8 A32,32 0 0 1 2137,204.8 L2140.5,204.8 A32,32 0 0 0 2172.5,172.8 L2172.5,-49.7 A32,32 0 0 0 2140.5,-81.7 L2137,-81.7 A32,32 0 0 1 2105,-113.7 L2105,-309.5" class="lm-strand" stroke="#fdd835" stroke-width="9" data-line="T"><title>Tracking data</title></path>
 <g class="lm-marks" data-line="T">
 <polygon points="2105,-303.5 2102.3,-293.1 2107.7,-293.1" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
-<g class="edge" data-from="cluster_depot" data-to="cluster_it" data-lines="T" data-label="Van scans">
+<g class="edge" data-seg="s51" data-from="cluster_depot" data-to="cluster_it" data-lines="T" data-label="Van scans">
 <path d="M2869,269.5 L2869,-388 A32,32 0 0 0 2837,-420 L2445,-420" class="lm-casing" stroke-width="14"/>
 <path d="M2869,269.5 L2869,-388 A32,32 0 0 0 2837,-420 L2445,-420" class="lm-strand" stroke="#fdd835" stroke-width="9" data-line="T"><title>Tracking data</title></path>
 <g class="lm-marks" data-line="T">
@@ -769,14 +769,14 @@
 <polygon points="2691,-420 2701.4,-417.3 2701.4,-422.7" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
-<g class="edge" data-from="tracking_db" data-to="app" data-lines="T">
+<g class="edge" data-seg="s52" data-from="tracking_db" data-to="app" data-lines="T">
 <path d="M2075,-420 L2135,-420" class="lm-casing" stroke-width="14"/>
 <path d="M2075,-420 L2135,-420" class="lm-strand" stroke="#fdd835" stroke-width="9" data-line="T"><title>Tracking data</title></path>
 <g class="lm-marks" data-line="T">
 <polygon points="2129,-420 2118.6,-422.7 2118.6,-417.3" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
-<g class="edge" data-from="cluster_warehouse" data-to="cluster_office" data-lines="S" data-label="Stamps">
+<g class="edge" data-seg="s53" data-from="cluster_warehouse" data-to="cluster_office" data-lines="S" data-label="Stamps">
 <path d="M668.4,-309.5 L668.4,49.5" class="lm-casing" stroke-width="14"/>
 <path d="M668.4,-309.5 L668.4,49.5" class="lm-strand" stroke="#212121" stroke-width="9" data-line="S"><title>Supplies</title></path>
 <g class="lm-marks" data-line="S">
@@ -784,7 +784,7 @@
 <polygon points="668.4,-196.5 671.1,-206.8 665.7,-206.8" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="cluster_warehouse" data-to="cluster_sorting" data-lines="S" data-label="Mailbags">
+<g class="edge" data-seg="s54" data-from="cluster_warehouse" data-to="cluster_sorting" data-lines="S" data-label="Mailbags">
 <path d="M955,-420 L978,-420 A32,32 0 0 1 1010,-388 L1010,730 A25,25 0 0 0 1035,755 L1035,755" class="lm-casing" stroke-width="14"/>
 <path d="M955,-420 L978,-420 A32,32 0 0 1 1010,-388 L1010,730 A25,25 0 0 0 1035,755 L1035,755" class="lm-strand" stroke="#212121" stroke-width="9" data-line="S"><title>Supplies</title></path>
 <g class="lm-marks" data-line="S">
@@ -794,7 +794,7 @@
 <polygon points="1010,500.6 1012.7,490.2 1007.3,490.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="cluster_town" data-to="complaints" data-lines="Q" data-label="Where is it?">
+<g class="edge" data-seg="s55" data-from="cluster_town" data-to="complaints" data-lines="Q" data-label="Where is it?">
 <path d="M3540,269.5 L3540,-369.5" class="lm-casing" stroke-width="14"/>
 <path d="M3540,269.5 L3540,-369.5" class="lm-strand" stroke="#f06292" stroke-width="9" data-line="Q"><title>Complaints</title></path>
 <g class="lm-marks" data-line="Q">
@@ -803,14 +803,14 @@
 <polygon points="3540,116.5 3537.3,126.8 3542.7,126.8" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="complaints" data-to="apology" data-lines="Q">
+<g class="edge" data-seg="s56" data-from="complaints" data-to="apology" data-lines="Q">
 <path d="M3665,-420 L3725,-420" class="lm-casing" stroke-width="14"/>
 <path d="M3665,-420 L3725,-420" class="lm-strand" stroke="#f06292" stroke-width="9" data-line="Q"><title>Complaints</title></path>
 <g class="lm-marks" data-line="Q">
 <polygon points="3719,-420 3708.7,-422.7 3708.7,-417.3" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="apology" data-to="cluster_town" data-lines="Q" data-label="Sorry note">
+<g class="edge" data-seg="s57" data-from="apology" data-to="cluster_town" data-lines="Q" data-label="Sorry note">
 <path d="M3850,-369.5 L3850,269.5" class="lm-casing" stroke-width="14"/>
 <path d="M3850,-369.5 L3850,269.5" class="lm-strand" stroke="#f06292" stroke-width="9" data-line="Q"><title>Complaints</title></path>
 <g class="lm-marks" data-line="Q">
@@ -819,7 +819,7 @@
 <polygon points="3850,-216.5 3852.7,-226.8 3847.3,-226.8" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="cluster_complaints" data-to="cluster_depot" data-lines="Q" data-label="A stern word">
+<g class="edge" data-seg="s58" data-from="cluster_complaints" data-to="cluster_depot" data-lines="Q" data-label="A stern word">
 <path d="M3355,-420 L2953,-420 A32,32 0 0 0 2921,-388 L2921,269.5" class="lm-casing" stroke-width="14"/>
 <path d="M3355,-420 L2953,-420 A32,32 0 0 0 2921,-388 L2921,269.5" class="lm-strand" stroke="#f06292" stroke-width="9" data-line="Q"><title>Complaints</title></path>
 <g class="lm-marks" data-line="Q">
@@ -829,7 +829,7 @@
 <polygon points="2921,-216.5 2923.7,-226.8 2918.3,-226.8" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="cluster_north" data-to="cluster_rail" data-lines="N">
+<g class="edge" data-seg="s59" data-from="cluster_north" data-to="cluster_rail" data-lines="N">
 <path d="M645,2044 L1065,2044" class="lm-casing" stroke-width="14"/>
 <path d="M645,2044 L1065,2044" class="lm-strand" stroke="#29b6f6" stroke-width="9" data-line="N"><title>Mail train</title></path>
 <g class="lm-marks" data-line="N">
@@ -837,7 +837,7 @@
 <polygon points="819,2044 808.7,2041.3 808.7,2046.7" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
-<g class="edge" data-from="cluster_south" data-to="cluster_rail" data-lines="N">
+<g class="edge" data-seg="s60" data-from="cluster_south" data-to="cluster_rail" data-lines="N">
 <path d="M645,2384 L1065,2384" class="lm-casing" stroke-width="14"/>
 <path d="M645,2384 L1065,2384" class="lm-strand" stroke="#29b6f6" stroke-width="9" data-line="N"><title>Mail train</title></path>
 <g class="lm-marks" data-line="N">
@@ -845,7 +845,7 @@
 <polygon points="819,2384 808.7,2381.3 808.7,2386.7" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
-<g class="edge" data-from="cluster_rail" data-to="cluster_sorting" data-lines="N">
+<g class="edge" data-seg="s61" data-from="cluster_rail" data-to="cluster_sorting" data-lines="N">
 <path d="M1318.6,1919.5 L1318.6,1270.5" class="lm-casing" stroke-width="14"/>
 <path d="M1318.6,1919.5 L1318.6,1270.5" class="lm-strand" stroke="#29b6f6" stroke-width="9" data-line="N"><title>Mail train</title></path>
 <g class="lm-marks" data-line="N">
@@ -854,7 +854,7 @@
 <polygon points="1318.6,1756.5 1315.9,1766.9 1321.3,1766.9" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
-<g class="edge" data-from="cluster_sorting" data-to="cluster_rail" data-lines="N">
+<g class="edge" data-seg="s62" data-from="cluster_sorting" data-to="cluster_rail" data-lines="N">
 <path d="M1343.6,1270.5 L1343.6,1919.5" class="lm-casing" stroke-width="14"/>
 <path d="M1343.6,1270.5 L1343.6,1919.5" class="lm-strand" stroke="#29b6f6" stroke-width="9" data-line="N"><title>Mail train</title></path>
 <g class="lm-marks" data-line="N">
@@ -863,7 +863,7 @@
 <polygon points="1343.6,1433.5 1346.3,1423.2 1340.9,1423.2" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
-<g class="edge" data-from="cluster_rail" data-to="cluster_north" data-lines="N">
+<g class="edge" data-seg="s63" data-from="cluster_rail" data-to="cluster_north" data-lines="N">
 <path d="M1065,2069 L645,2069" class="lm-casing" stroke-width="14"/>
 <path d="M1065,2069 L645,2069" class="lm-strand" stroke="#29b6f6" stroke-width="9" data-line="N"><title>Mail train</title></path>
 <g class="lm-marks" data-line="N">
@@ -871,7 +871,7 @@
 <polygon points="891,2069 901.4,2071.7 901.4,2066.3" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
-<g class="edge" data-from="cluster_rail" data-to="cluster_south" data-lines="N">
+<g class="edge" data-seg="s64" data-from="cluster_rail" data-to="cluster_south" data-lines="N">
 <path d="M1065,2409 L645,2409" class="lm-casing" stroke-width="14"/>
 <path d="M1065,2409 L645,2409" class="lm-strand" stroke="#29b6f6" stroke-width="9" data-line="N"><title>Mail train</title></path>
 <g class="lm-marks" data-line="N">
@@ -879,7 +879,7 @@
 <polygon points="891,2409 901.4,2411.7 901.4,2406.3" fill="rgba(0,0,0,0.6)"/>
 </g>
 </g>
-<g class="edge" data-from="platform" data-to="train" data-lines="N">
+<g class="edge" data-seg="s65" data-from="platform" data-to="train" data-lines="N">
 <path d="M1250,2080.5 L1250,2319.5" class="lm-casing" stroke-width="14"/>
 <path d="M1250,2080.5 L1250,2319.5" class="lm-strand" stroke="#29b6f6" stroke-width="9" data-line="N"><title>Mail train</title></path>
 <g class="lm-marks" data-line="N">

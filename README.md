@@ -70,11 +70,13 @@ digraph example {
   split and cross there. A line that only arrives or only leaves ends in a bar.
 - `splines=octilinear` on the graph routes the lines like a transit map: horizontal, vertical
   and at 45 degrees. Without it (or with Graphviz's `ortho`, `spline`, …) they run at right
-  angles. At 45 degrees `routing` picks a preset: `balanced` (the default: of equally short ways,
-  bundles take the one beside each other), `transit` (bundles from one box keep together and
-  part late, and lines may leave boxes at their corners) or `direct` (each bundle its own
-  shortest way). `pull` (0 to 50, in %: how strongly bundles from one box keep together) and
-  `corners` (true or false) change one setting of it. The studio's routing button (key `O` goes
+  angles. At 45 degrees lines that go the same way share a corridor, whichever boxes they join,
+  and are drawn there as one bundle that branches where they part. `routing` picks a preset:
+  `balanced` (the default: lines join a corridor where it is not much of a detour), `transit`
+  (they keep together longer and part late, and may leave boxes at their corners) or `direct`
+  (each bundle its own shortest way, sharing only where that is as short). `pull` (0 to 50, in
+  %: how much cheaper a corridor others run in is) and `corners` (true or false) change one
+  setting of it. The studio's routing button (key `O` goes
   on to the next preset; its arrow lists them, with a Keep together slider and a Corner exits
   toggle) and `--splines`, `--routing`, `--pull`, `--corners` change it without editing the
   file; boxes stay where they are.

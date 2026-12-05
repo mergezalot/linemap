@@ -358,14 +358,14 @@ const toggleNotes = () => {
 };
 el.notes.addEventListener('click', toggleNotes);
 // How lines are routed: at right angles, or at 45 degrees too (splines=octilinear) by one of the
-// presets of ROUTINGS, whose two settings the panel below them changes: how strongly bundles from
-// one box keep together (pull) and whether lines may leave boxes at their corners. As the file
+// presets of ROUTINGS, whose two settings the panel below them changes: how strongly lines keep
+// to corridors others run in (pull) and whether lines may leave boxes at their corners. As the file
 // says until chosen here; what the file says drops the override. A split button: a click goes on
 // to the next preset, the arrow opens the presets and the settings.
 const ROUTING = {
   ortho: { icon: 'ortho', label: 'Right angles', desc: 'Lines run across and down only' },
-  balanced: { icon: 'octi', label: 'Balanced', desc: '45° too; bundles run side by side where it costs nothing' },
-  transit: { icon: 'octi-trunks', label: 'Transit', desc: '45° too, corner exits; bundles keep together, part late' },
+  balanced: { icon: 'octi', label: 'Balanced', desc: '45° too; lines that go the same way run as one bundle' },
+  transit: { icon: 'octi-trunks', label: 'Transit', desc: '45° too, corner exits; bundles keep together longer, part late' },
   direct: { icon: 'octi-direct', label: 'Direct', desc: '45° too; each bundle takes its own shortest way' },
 };
 const CUSTOM = { icon: 'octi', label: 'Custom' };
