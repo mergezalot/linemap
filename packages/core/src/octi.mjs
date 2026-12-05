@@ -42,7 +42,7 @@ const DIRS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -
 const SIDE_DIR = { right: 0, bottom: 2, left: 4, top: 6 };
 const CORNER_DIR = [6, 0, 2, 4]; // CORNERS: top, right, bottom, left
 // Costs, in grid steps.
-const BEND = [0, 3, 7, 30, Infinity]; // by 0, 45, 90, 135 and 180 degrees
+const BEND = [0, 8, 16, 40, Infinity]; // by 0, 45, 90, 135 and 180 degrees
 const CROSS = 6;
 const FOREIGN = 120;
 const BLOCKED = 4000;
@@ -233,7 +233,8 @@ export function octi(req, { directions = 8, share = 0 } = {}) {
   }
 
   // Where a route may leave an end: grid vertices `v` it leaves in direction `d` (-1: any), and
-  // the exact point P its route starts at (`fit`: a diamond corner, off the grid line).
+  // the exact point P its route starts at (`fit`: off the grid line, a diamond corner or a free
+  // point such as a `via`).
   const beyond = (d, at, h) => { // first grid line past `at` in direction d, keeping clear by h + PAD
     const c = DIRS[d];
     if (c[0] > 0) return clampI(Math.ceil((at + h + PAD) / G) - i0);
@@ -243,7 +244,7 @@ export function octi(req, { directions = 8, share = 0 } = {}) {
   };
   const access = (end, h) => {
     if (end.point) {
-      return [{ v: nearJ(end.point.y) * W + nearI(end.point.x), d: -1, P: end.point }];
+      return [{ v: nearJ(end.point.y) * W + nearI(end.point.x), d: -1, P: end.point, fit: true }];
     }
     const s = shapes.get(end.shape);
     const [left, right, top, bottom] = [s.x - s.w / 2, s.x + s.w / 2, s.y - s.h / 2, s.y + s.h / 2];
@@ -425,10 +426,10 @@ export function octi(req, { directions = 8, share = 0 } = {}) {
   function polyline(found, fitFrom = from0(found), fitTo = to0(found)) {
     const { states, from, to } = found;
     let pts = states.map((s) => { const v = (s / 8) | 0; return { x: X(v % W), y: Y((v / W) | 0) }; });
-    // A diamond corner (`fit`) is off the grid: the first run is moved onto it, its bend sliding
-    // along the next run (diamonds do not share their corners). Off the grid elsewhere (a free
-    // point), the first step to the grid gets a 45-degree jog, so that the rest of the route stays
-    // on the grid, where others can share it.
+    // An end off the grid (`fit`: a diamond corner, a free point such as a `via`): the first run
+    // is moved sideways onto it, its bend sliding along the next run, so the route keeps its
+    // direction there. Where another route shares that run, it stays on the grid line and the
+    // first step to the end gets a 45-degree jog instead.
     const u0 = DIRS[from.d] ?? [0, 0], u1 = DIRS[to.d] ?? [0, 0], z = pts[pts.length - 1];
     pts.unshift(fitFrom ? { x: pts[0].x - u0[0] * G, y: pts[0].y - u0[1] * G } : from.P);
     pts.push(fitTo ? { x: z.x - u1[0] * G, y: z.y - u1[1] * G } : to.P);
