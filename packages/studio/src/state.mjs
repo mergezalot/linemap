@@ -1,17 +1,18 @@
 // The view settings that change the drawing (hidden lines, lines through nodes, the theme, notes
-// off) and the URL hash that carries them, plus the file and the view rectangle, so a link shows
-// the same map:
-//   #src=flows/a.dot&hide=A,B&through=all&theme=dark&notes=off&view=x,y,w,h
+// off, how lines are routed) and the URL hash that carries them, plus the file and the view
+// rectangle, so a link shows the same map:
+//   #src=flows/a.dot&hide=A,B&through=all&theme=dark&notes=off&splines=octilinear&view=x,y,w,h
 // theme null = the DOT file's own theme, else minimal. notes: true shows them; false lays the map
 // out without them and puts a badge for each in its node. `src` is in the hash, not the query, so
 // it works in pages with baked-in flows too: hosts such as Notion put their own ?src= into the
-// query. The hash is written with history.replaceState (no history spam).
+// query. splines null = the DOT file's own `splines`; 'ortho' or 'octilinear' overrides it. The
+// hash is written with history.replaceState (no history spam).
 
-import { THEME_NAMES } from '@linemap/core';
+import { THEME_NAMES, SPLINES } from '@linemap/core';
 
 const MODES = ['file', 'all', 'none'];
 
-const emptySettings = () => ({ hidden: new Set(), mode: 'file', theme: null, notes: true });
+const emptySettings = () => ({ hidden: new Set(), mode: 'file', theme: null, notes: true, splines: null });
 
 // One settings object, replaced (never mutated) on every change, and one change event.
 export function createState(initial = emptySettings()) {
@@ -47,6 +48,7 @@ export function readHash(hash = location.hash) {
     else if (k === 'hide') settings.hidden = new Set(v.split(',').filter(Boolean).map(dec));
     else if (k === 'through' && MODES.includes(v)) settings.mode = v;
     else if (k === 'theme' && THEME_NAMES.includes(v)) settings.theme = v;
+    else if (k === 'splines' && SPLINES.includes(v)) settings.splines = v;
     else if (k === 'notes' && (v === 'on' || v === 'off')) { settings.notes = v === 'on'; given.add('notes'); }
     else if (k === 'view') {
       const n = v.split(',').map(Number);
@@ -63,6 +65,7 @@ export function hashOf(settings, view, src = null) {
   if (settings.mode !== 'file') parts.push(`through=${settings.mode}`);
   if (settings.theme) parts.push(`theme=${settings.theme}`);
   if (!settings.notes) parts.push('notes=off');
+  if (settings.splines) parts.push(`splines=${settings.splines}`);
   if (view) parts.push(`view=${[view.x, view.y, view.w, view.h].map((v) => Math.round(v)).join(',')}`);
   return parts.length ? `#${parts.join('&')}` : '';
 }

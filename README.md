@@ -67,6 +67,8 @@ digraph example {
   split and cross there. A line that only arrives or only leaves ends in a bar.
 - `splines=octilinear` on the graph routes the lines like a transit map: horizontal, vertical
   and at 45 degrees. Without it (or with Graphviz's `ortho`, `spline`, …) they run at right angles.
+  The studio's **45°** button (key `O`) and `--splines` switch it without editing the file; boxes
+  stay where they are.
 - Attributes. Graph: `label`, `theme`, `legend`/`legendpos` (where the legend goes), `splines`. Node:
   `label`, `shape`, `pos`, `width`, `height`, `through`, `class`, `URL`/`href`, `color`,
   `fillcolor`, `fontcolor`, `fontsize`. Cluster: `label` (`""`: no title), `class`, `color`, `fillcolor`,
@@ -93,7 +95,7 @@ npx @linemap/cli export flow.dot -o map.svg [--positions] [--legend show|hide]
 npx @linemap/cli export flow.dot -o flow.html         # the studio with the flow baked in
 npx @linemap/cli export a.dot b.dot -o flows.html     # several, picked on the start screen
 npx @linemap/cli export                               # the empty studio: linemap.html
-npx @linemap/cli studio [dir] [--port 8000] [--open]  # serve the DOT files under dir; the map follows saves
+npx @linemap/cli studio [dir] [--port 8000] [--open] [--splines ortho|octilinear]  # serve the DOT files under dir; the map follows saves
 ```
 
 `export` writes what the output's extension says: `.svg` is the static map, `.html` is the

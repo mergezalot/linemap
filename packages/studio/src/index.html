@@ -38,6 +38,8 @@
     <symbol id="i-chevron" viewBox="0 0 16 16"><path d="m4.5 6.2 3.5 3.5 3.5-3.5"/></symbol>
     <symbol id="i-menu" viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></symbol>
     <symbol id="i-sparkles" viewBox="0 0 16 16"><path d="M6.5 4.6c.4 3 1.4 4 4.4 4.4-3 .4-4 1.4-4.4 4.4-.4-3-1.4-4-4.4-4.4 3-.4 4-1.4 4.4-4.4zM12.4 1.6c.2 1.2.6 1.6 1.8 1.8-1.2.2-1.6.6-1.8 1.8-.2-1.2-.6-1.6-1.8-1.8 1.2-.2 1.6-.6 1.8-1.8z"/></symbol>
+    <!-- lines at 45 degrees too: a line with a diagonal between two straight runs -->
+    <symbol id="i-octi" viewBox="0 0 16 16"><path d="M1.2 12.6h4l5.6-5.6v-5.6" style="stroke: var(--accent)"/></symbol>
     <symbol id="i-note" viewBox="0 0 16 16"><path d="M3.2 2.6h6.6l3 3v7.8H3.2zM9.8 2.6v3h3M5.6 8.2h4.8M5.6 10.8h3.2"/></symbol>
     <symbol id="i-note-add" viewBox="0 0 16 16"><path d="M8.6 13.4H2.6V2.6h6.2l2.8 2.8v2.4M8.8 2.6v2.8h2.8M4.8 7.2h4M4.8 9.6h2.4M12.2 9.6v4.8M9.8 12h4.8"/></symbol>
     <symbol id="i-close" viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></symbol>
@@ -97,6 +99,9 @@
         <button id="fancy" class="btn fancy-btn split-main" aria-pressed="false" hidden><svg class="icon sparkles"><use href="#i-sparkles"/></svg></button>
         <div id="theme" class="popover menu theme-menu" role="menu" aria-label="Theme" hidden></div>
       </div>
+    </div>
+    <div class="tb-group splines-group">
+      <button id="splines" class="btn" aria-pressed="false"><svg class="icon"><use href="#i-octi"/></svg><span class="lbl">45°</span></button>
     </div>
     <div class="tb-group notes-group">
       <button id="notes" class="btn" aria-pressed="true" hidden><svg class="icon"><use href="#i-note"/></svg><span class="lbl">Notes</span></button>
@@ -288,6 +293,7 @@
           <dt>Search</dt><dd><kbd>/</kbd> · <kbd>Ctrl</kbd> <kbd>F</kbd></dd>
           <dt>Next theme</dt><dd><kbd>T</kbd></dd>
           <dt>Notes on / off</dt><dd><kbd>N</kbd></dd>
+          <dt>Lines at 45° / right angles</dt><dd><kbd>O</kbd></dd>
           <dt>Reload</dt><dd><kbd>R</kbd></dd>
           <dt>Open a file</dt><dd><kbd>Ctrl</kbd> <kbd>O</kbd> · drop · paste</dd>
         </dl>

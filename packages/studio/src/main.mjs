@@ -26,7 +26,7 @@ const $ = (id) => document.getElementById(id);
 const el = {
   toolbar: document.querySelector('.toolbar'),
   fileName: $('file-name'), recent: $('recent'), sourcePanel: $('source-panel'),
-  through: $('through'), notes: $('notes'), theme: $('theme'), themeBtn: $('theme-btn'), fancy: $('fancy'),
+  through: $('through'), notes: $('notes'), splines: $('splines'), theme: $('theme'), themeBtn: $('theme-btn'), fancy: $('fancy'),
   search: $('search'), results: $('results'), download: $('download'), downloadMenu: $('download-menu'), helpBtn: $('help-btn'),
   menuBtn: $('menu-btn'), more: $('tb-more'),
   banner: $('banner'), stage: $('stage'), map: $('map'), empty: $('empty'), busy: $('busy'), legend: $('legend'),
@@ -357,6 +357,15 @@ const toggleNotes = () => {
   state.set({ notes });
 };
 el.notes.addEventListener('click', toggleNotes);
+// lines at right angles, or at 45 degrees too (octilinear): as the file's `splines` says until
+// switched here; switching back to what the file says drops the override
+const fileSplines = () => shown?.base.splines ?? 'ortho';
+const effectiveSplines = () => state.get().splines ?? fileSplines();
+const toggleSplines = () => {
+  const next = effectiveSplines() === 'octilinear' ? 'ortho' : 'octilinear';
+  state.set({ splines: next === fileSplines() ? null : next });
+};
+el.splines.addEventListener('click', toggleSplines);
 const hasNotes = () => !!(shown?.model.notes.length || shown?.model.hiddenNotes.length);
 // theme menu: a swatch of each theme (background, a node outline, a line) and its name
 const swatch = (n) => {
@@ -416,6 +425,9 @@ function updateToolbar() {
   el.fancy.hidden = !THEMES[base + FANCY];
   el.fancy.setAttribute('aria-pressed', String(isFancy(theme)));
   el.fancy.title = isFancy(theme) ? 'Fancy: on (shadows, glows, moving arrows; uses more CPU). Click for plain' : 'Fancy: off. Click for shadows, glows and moving arrows (uses more CPU)';
+  const octilinear = effectiveSplines() === 'octilinear';
+  el.splines.setAttribute('aria-pressed', String(octilinear));
+  el.splines.title = `Lines: ${octilinear ? 'at 45 degrees too (octilinear)' : 'at right angles'}${state.get().splines ? '' : ', as in the file'}. Click: ${octilinear ? 'right angles only' : 'at 45 degrees too'} (O)`;
   const { notes } = state.get();
   el.notes.hidden = !hasNotes();
   el.notes.setAttribute('aria-pressed', String(notes));
@@ -563,7 +575,9 @@ const source = createSource({
       highlight.clearPins();
       freshNext = true;
       const { hidden, mode, theme } = link?.settings ?? { hidden: new Set(), mode: 'file' };
-      state.set(theme ? { hidden, mode, theme } : { hidden, mode }); // runs it
+      // routing: the link's (none: the file's); a file opened by hand keeps the one chosen here
+      const splines = link ? link.settings.splines : state.get().splines;
+      state.set(theme ? { hidden, mode, theme, splines } : { hidden, mode, splines }); // runs it
       return;
     }
     loadedOnce = true;
@@ -829,6 +843,7 @@ window.addEventListener('keydown', (e) => {
     r: () => source.reload(),
     e: () => setEditing(!editor.on()),
     n: () => { if (hasNotes()) toggleNotes(); },
+    o: toggleSplines,
     // the next theme, fancy or not as now
     t: () => {
       const cur = effectiveTheme(), next = BASES[(BASES.indexOf(baseOf(cur)) + 1) % BASES.length];
