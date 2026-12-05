@@ -1,5 +1,5 @@
 // How an order moves through a small web shop's systems. A compact tour of every feature:
-//   lines and lane order          subgraph lines
+//   lines                         subgraph lines
 //   all shapes                    box, diamond, person, cylinder, queue, note
 //   containers, nested            cluster_backend > cluster_orders, cluster_payments
 //   edges to containers           cluster_backend -> bus, support -> cluster_payments
@@ -13,7 +13,7 @@
 digraph webshop {
   rankdir = LR                                   // Graphviz-only: used by previews, ignored here
 
-  subgraph lines {                               // declaration order = lane order
+  subgraph lines {                               // declaration order = legend order
     O [label="Order",          color="#2563eb"]
     P [label="Payment",        color="#16a34a"]
     S [label="Shipment",       color="#f97316"]

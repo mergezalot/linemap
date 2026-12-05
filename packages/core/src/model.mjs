@@ -1,6 +1,7 @@
 // Turns a flow (DOT text) into the in-memory model used by every later stage. No I/O here:
 // the caller reads the file, so the same code runs in the browser.
 import { readDot } from './dot.mjs';
+import { routingOf, checkRouting, checkPull, checkCorners } from './routing.mjs';
 import { RICH_LABEL, isStyled } from './rich.mjs';
 import { autoColor, THEMES } from './theme.mjs';
 
@@ -38,7 +39,7 @@ const CONTAINER = { 'font-size': 18, bold: true };
 // Style attributes, with Graphviz's names and units (fontsize in points = px).
 const STYLE_ATTRS = ['color', 'fillcolor', 'fontcolor', 'fontsize'];
 const DOT_ATTRS = {
-  graph: ['label', 'theme', 'legend', 'legendpos'],
+  graph: ['label', 'theme', 'legend', 'legendpos', 'splines', 'routing', 'pull', 'corners'],
   cluster: ['label', 'class', ...STYLE_ATTRS],
   line: ['label', 'color'],
   node: ['label', 'class', 'shape', 'pos', 'width', 'height', 'through', 'URL', 'href', ...STYLE_ATTRS],
@@ -46,7 +47,7 @@ const DOT_ATTRS = {
 };
 // Attributes that only Graphviz uses. They are accepted, so the file still previews well in
 // Graphviz tools, and otherwise ignored.
-const GRAPHVIZ_ONLY = new Set(['style', 'arrowhead', 'arrowtail', 'arrowsize', 'dir', 'rankdir', 'splines',
+const GRAPHVIZ_ONLY = new Set(['style', 'arrowhead', 'arrowtail', 'arrowsize', 'dir', 'rankdir',
   'penwidth', 'fontname', 'margin', 'ranksep', 'nodesep', 'compound', 'constraint', 'weight', 'labeljust',
   'labelloc', 'tooltip', 'bgcolor', 'newrank', 'concentrate', 'fixedsize']);
 
@@ -138,6 +139,14 @@ export function parseFlow(text) {
   const anchor = dot.attrs.legend ?? 'bottom-left';
   if (!LEGEND_ANCHORS.includes(anchor)) throw new Error(`graph: unknown legend "${anchor}" (known: ${LEGEND_ANCHORS.join(', ')})`);
   const legendAt = dot.attrs.legendpos !== undefined ? point(dot.attrs.legendpos, 'graph: legendpos') : null;
+  // How edges are routed: `octilinear` (at 45 degrees too, octi.mjs), or else at right angles
+  // (MSAGL); Graphviz's own values (ortho, spline, polyline, ...) mean right angles. At 45 degrees
+  // `routing` names a preset of routing.mjs, and `pull` and `corners` change single settings of it.
+  const splines = dot.attrs.splines === 'octilinear' ? 'octilinear' : 'ortho';
+  const routing = routingOf(dot.attrs.routing === undefined ? undefined : checkRouting(dot.attrs.routing, 'graph'), {
+    pull: dot.attrs.pull === undefined ? undefined : checkPull(dot.attrs.pull, 'graph'),
+    corners: dot.attrs.corners === undefined ? undefined : checkCorners(dot.attrs.corners, 'graph'),
+  });
 
   const lines = dot.lines.map((l, index) => {
     check('line', l.id, l.attrs);
@@ -267,11 +276,12 @@ export function parseFlow(text) {
   for (const e of edgeById.values()) {
     if (!e.lines.length) throw new Error(`DOT line ${firstLine.get(e.id)}: edge ${e.id} has no lines; set lines="..." on it or with edge [lines="..."]`);
   }
-  // Lane order inside a bundle follows the order of the line declarations.
+  // The lines of an edge in the order of their declarations (bundle.mjs draws them in the order
+  // order.mjs chooses).
   for (const e of edgeById.values()) e.lines.sort((a, b) => a.index - b.index);
   const edges = [...edgeById.values()];
 
-  return { theme, lines, groups, groupById, nodes, notes, items, edges, legend };
+  return { theme, splines, routing, lines, groups, groupById, nodes, notes, items, edges, legend };
 }
 
 // The containers an item is in, innermost first.

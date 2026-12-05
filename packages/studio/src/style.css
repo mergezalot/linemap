@@ -123,6 +123,7 @@ code { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; back
 .menu .item .when, .results .kind { margin-left: auto; color: var(--faint); font-size: 12px; white-space: nowrap; }
 .menu .item .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu .item[aria-current="true"] .nm { font-weight: 600; }
+.menu .item .nm .faint { color: var(--faint); font-weight: normal; }
 .menu .head { padding: 6px 8px 4px; color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
 .menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
 .menu .empty-note { padding: 8px; color: var(--muted); }
@@ -186,6 +187,14 @@ code { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; back
 .stack > span.on { visibility: visible; }
 .menu .item .txt { display: flex; flex-direction: column; min-width: 0; }
 .menu .item .desc { color: var(--muted); font-size: 12px; }
+/* the routing settings below the presets: a slider and a toggle */
+.menu .tune { display: flex; flex-direction: column; gap: 6px; padding: 4px 8px 6px; }
+.menu .tune.off { opacity: .45; }
+.menu .tune-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.menu .tune-row output { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+.menu .tune-row input[type="range"] { flex-basis: 100%; margin: 0; accent-color: var(--accent); }
+.menu .tune-check input { margin: 0; accent-color: var(--accent); }
+.menu .tune-check .desc { color: var(--muted); font-size: 12px; }
 .theme-pick { position: relative; }
 .theme-btn .cur { display: inline-flex; align-items: center; gap: 7px; }
 .theme-menu { min-width: 180px; }
@@ -473,7 +482,7 @@ body.source-open { --src-right: var(--src-w); }
 .source-panel.resizing { user-select: none; }
 
 /* before the first map: only the ways to load one */
-body.nomap .through-group, body.nomap .theme-group, body.nomap .notes-group, body.nomap .edit-group, body.nomap .search, body.nomap #download-split, body.nomap .tb-sep, body.nomap .zoom { display: none; }
+body.nomap .through-group, body.nomap .theme-group, body.nomap .notes-group, body.nomap .splines-group, body.nomap .edit-group, body.nomap .search, body.nomap #download-split, body.nomap .tb-sep, body.nomap .zoom { display: none; }
 
 /* ---------- narrow screens ---------- */
 /* Labels go before the toolbar would wrap: main.mjs sets .compact when the file name would be
@@ -512,12 +521,12 @@ body.nomap .through-group, body.nomap .theme-group, body.nomap .notes-group, bod
   .tb-more .fancy-btn { border: 1px solid var(--line); }
   .tb-more .theme-btn .icon.small { margin-left: auto; }
   .tb-more .split { display: flex; flex-wrap: wrap; }
-  .tb-more #through-split .split-main, .tb-more #download { flex: 1; }
+  .tb-more #through-split .split-main, .tb-more #splines-split .split-main, .tb-more #download { flex: 1; }
   .tb-more #download .icon.small { margin-left: auto; }
   .tb-more > .tb-sep:first-child { display: none; } /* (it parts the file name from the rest on wide screens) */
-  .tb-more .through-menu, .tb-more .theme-menu, .tb-more .download-menu { flex-basis: 100%; }
+  .tb-more .through-menu, .tb-more .splines-menu, .tb-more .theme-menu, .tb-more .download-menu { flex-basis: 100%; }
   .tb-more .download-menu { position: static; margin-top: 4px; min-width: 0; max-width: none; box-shadow: none; }
-  .tb-more .through-menu { position: static; margin-top: 4px; min-width: 0; max-width: none; box-shadow: none; }
+  .tb-more .through-menu, .tb-more .splines-menu { position: static; margin-top: 4px; min-width: 0; max-width: none; box-shadow: none; }
   .tb-more .theme-menu { position: static; margin-top: 4px; min-width: 0; max-width: none; box-shadow: none; }
   .tb-more .seg button { flex: 1; height: 30px; justify-content: center; }
   .tb-more .out-group { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }

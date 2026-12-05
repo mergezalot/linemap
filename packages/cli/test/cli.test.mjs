@@ -70,8 +70,31 @@ test('--notes hide leaves the notes out, --notes show draws them', () => {
   assert.match(fs.readFileSync(out, 'utf8'), /<g class="note"/);
 });
 
+test('--splines octilinear (with any routing) routes at 45 degrees too, --splines ortho at right angles only', () => {
+  const flow = path.join(tmp, 'diagonal.dot');
+  fs.writeFileSync(flow, 'digraph g { subgraph lines { A } a [pos="0,0"]  b [pos="600,600"]  a -> b [lines=A] }');
+  // the points of the bundle's casing (M, L and the ends of arcs), in order: a straight piece (to an L) at 45 degrees?
+  const diagonal = () => {
+    const d = /<path d="([^"]*)" class="lm-casing"/.exec(fs.readFileSync(out, 'utf8'))[1];
+    const pts = [...d.matchAll(/([ML]|A\S+ \S+ \S+ \S+ )(-?[\d.]+),(-?[\d.]+)/g)].map((m) => [Number(m[2]), Number(m[3]), m[1]]);
+    return pts.some(([x, y, cmd], i) => i && cmd === 'L' && Math.abs(x - pts[i - 1][0]) > 50 && Math.abs(Math.abs(x - pts[i - 1][0]) - Math.abs(y - pts[i - 1][1])) < 1);
+  };
+  assert.equal(run('export', flow, '-o', out, '--splines', 'octilinear').code, 0);
+  assert.ok(diagonal());
+  assert.equal(run('export', flow, '-o', out, '--splines', 'octilinear', '--routing', 'transit').code, 0);
+  assert.ok(diagonal());
+  assert.equal(run('export', flow, '-o', out, '--splines', 'octilinear', '--routing', 'direct', '--pull', '25%', '--corners', 'on').code, 0);
+  assert.ok(diagonal());
+  assert.equal(run('export', flow, '-o', out, '--splines', 'ortho').code, 0);
+  assert.ok(!diagonal());
+});
+
 test('an unknown flag is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--bogus'), /Unknown option '--bogus'/));
 test('an unknown notes mode is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--notes', 'icon'), /unknown notes mode "icon" \(known: show, hide\)/));
+test('an unknown splines kind is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--splines', 'curved'), /unknown splines "curved" \(known: ortho, octilinear\)/));
+test('an unknown routing is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--routing', 'fast'), /unknown routing "fast" \(known: balanced, transit, direct\)/));
+test('a pull out of range is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--pull', '80'), /--pull must be a number from 0 to 50, got "80"/));
+test('corners other than on or off is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--corners', 'yes'), /--corners must be on or off, got "yes"/));
 test('an unknown theme is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--theme', 'sepia'), /unknown theme "sepia"/));
 test('no command is wrong usage', () => usageError(run(), /no command/));
 test('the old form without a command is wrong usage', () => usageError(run(pipeline, out), /unknown command ".*pipeline\.dot" \(known: export, studio\)/));
@@ -164,6 +187,23 @@ test('studio serves the page and the DOT files, and lists them', async () => {
   }
 });
 
+test('studio --splines octilinear and routing settings put them in every link', async () => {
+  const dir = path.join(tmp, 'served-octi');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.copyFileSync(pipeline, path.join(dir, 'a.dot'));
+  fs.copyFileSync(pipeline, path.join(dir, 'b.dot'));
+  const { child, out: text } = await studio(dir, '--port', '0', '--splines', 'octilinear', '--routing', 'transit', '--pull', '20', '--corners', 'off');
+  try {
+    const route = 'splines=octilinear&routing=transit&pull=20&corners=off';
+    assert.match(text, new RegExp(`studio\\.html#${route}\n`));
+    assert.match(text, new RegExp(`studio\\.html#src=a\\.dot&${route}\n`));
+    assert.match(text, new RegExp(`studio\\.html#src=b\\.dot&${route}\n`));
+  } finally {
+    child.kill();
+  }
+});
+test('studio with an unknown splines kind is wrong usage', () => usageError(run('studio', '--splines', 'curved'), /unknown splines "curved"/));
+
 test('studio on a missing folder is one line', () => {
   const r = run('studio', path.join(tmp, 'nope'));
   assert.equal(r.code, 1);
@@ -176,7 +216,7 @@ test('--help prints the usage with every option', () => {
     const r = run(flag);
     assert.equal(r.code, 0);
     assert.equal(r.err, '');
-    for (const o of ['export', 'studio', '--out', '--theme', '--css', '--legend', '--positions', '--notes', '--port', '--open', '--help', '--version']) assert.match(r.out, new RegExp(o));
+    for (const o of ['export', 'studio', '--out', '--theme', '--css', '--legend', '--positions', '--notes', '--splines', '--routing', '--pull', '--corners', '--port', '--open', '--help', '--version']) assert.match(r.out, new RegExp(o));
   }
 });
 

@@ -52,8 +52,27 @@ once, then `pnpm test:studio`.
 - **Stages.** Load, place, route, bundle, inside, render. Each adds to one model and none moves
   what an earlier one placed, so hiding lines or switching themes reruns cheaply.
 - **One connector per bundle.** The router sees one connection per node pair; `bundle.mjs`
-  splits it into lanes. Lane order is the order of `subgraph lines`, the same for every edge.
-- **Routing is MSAGL's.** `route.mjs` decides where each edge ends and hands one request to
+  splits it into lanes, in the order `order.mjs` chooses: two lines on a bundle are followed along
+  the edges they share, both ways, to the boxes where they part, and take the sides they leave
+  on there (where the two ends disagree they cross once, at one end of the stretch). A local
+  search then moves lanes wherever that lowers the crossings counted in the boxes, from that
+  order and from the order of `subgraph lines`, and keeps the better. `test/order.test.mjs`.
+- **Octilinear routing is our own** (`splines=octilinear`). `route.mjs` hands the same request
+  to `octi.mjs`: A* on a square grid over (vertex, direction), so a bend costs by its angle;
+  boxes kept clear by a distance field, container borders and other bundles as costs, so a
+  route is always found. Shortest connections go first, and each one leaves a band that later
+  ones may cross but not run along. Ends are moved off the grid onto their exact points
+  afterwards, and bundles at one side of a box are packed side by side (`spread`). The
+  presets of `routing.mjs` (`routing`, `pull`, `corners` in the file or the options) set two
+  things. With `corners` a plain box may also be left at 45 degrees from a corner (`corners:
+  true` on its shape); `bundle.mjs` insets such an end (`cornerInset`). With a `pull` siblings
+  (bundles that share an end box) attract: a step right beside one costs 1, any other 1 + pull
+  (balanced 10%, transit 50%), so a later sibling follows an earlier one and branches off late;
+  `squeeze` then moves the later one in tight beside it, its bends sliding along the runs before
+  and after.
+  `test/octi.test.mjs` checks every example, with every preset, for 45-degree runs, boxes kept clear and no
+  overlaps.
+- **Routing at right angles is MSAGL's.** `route.mjs` decides where each edge ends and hands one request to
   `msagl.mjs`, which runs Microsoft's rectilinear router and its nudger.
 - **Placement is MSAGL's layered layout**, top to bottom, containers included. With nothing
   pinned it is used as it is. With pins, it is scaled and shifted to fit them, and each unpinned

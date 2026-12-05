@@ -1,9 +1,10 @@
-// Turns each routed edge (one centre path) into one drawn path per line, side by side.
-// Lines keep the same order on every edge (the order of `subgraph lines`), counted from the
-// left of the direction of travel, so a line keeps its lane along a chain.
+// Turns each routed edge (one centre path) into one drawn path per line, side by side, counted
+// from the left of the direction of travel, in the order order.mjs chooses so that lines cross
+// as little as they can where they pass through a box.
 import { STYLE, groupRects, rectOf, textWidth, edgeLabelSize } from './model.mjs';
 import { placeLabels } from './msagl.mjs';
 import { f, sub, len, unit } from './geom.mjs';
+import { orderLines } from './order.mjs';
 
 const CORNER = 32;   // corner radius of the bundle centre line (wide bundles get more, see cornerRadius)
 // Direction triangles are drawn inside the line, so their size follows the line width.
@@ -12,7 +13,7 @@ const MARK_HALF = STYLE.lineWidth * 0.3;
 
 const left = (u) => ({ x: u.y, y: -u.x }); // left of travel on screen (y points down)
 
-// Offset an orthogonal polyline by d (positive = left of travel).
+// Offset a polyline by d (positive = left of travel), with mitred corners.
 function offset(pts, d) {
   const out = [];
   for (let i = 0; i < pts.length; i++) {
@@ -20,9 +21,9 @@ function offset(pts, d) {
     const nOut = i < pts.length - 1 ? left(unit(sub(pts[i + 1], pts[i]))) : null;
     let n;
     if (nIn && nOut) {
-      // corner: move along both normals (exact for right angles, close enough otherwise)
+      // corner: the mitre, where the two offset segments meet
       const dot = nIn.x * nOut.x + nIn.y * nOut.y;
-      n = dot > 0.99 ? nIn : { x: nIn.x + nOut.x, y: nIn.y + nOut.y };
+      n = dot > 0.99 ? nIn : { x: (nIn.x + nOut.x) / (1 + dot), y: (nIn.y + nOut.y) / (1 + dot) };
     } else n = nIn ?? nOut;
     out.push({ x: pts[i].x + n.x * d, y: pts[i].y + n.y * d });
   }
@@ -32,17 +33,26 @@ function offset(pts, d) {
 // Corner radii of the bundle centre line, one per inner point of `pts`. A bundle of n lanes bends
 // round one centre: lane k's corner is an arc of radius R +- its offset, so neighbouring lanes stay
 // exactly one pitch apart through the bend. R is CORNER, or more for a wide bundle, so that even
-// the inner lane bends round rather than folding over itself. A short segment caps R: half of it
-// for each corner at its ends (all of it at the route's first and last segment), and the lanes'
-// arcs then fit too, a lane's segment being longer by as much as its arcs are larger.
+// the inner lane bends round rather than folding over itself; a bend of less than 90 degrees gets
+// a larger R, so that its arc is as long as a right angle's. A short segment caps the arcs: half
+// of it for each corner at its ends (all of it at the route's first and last segment), and the
+// lanes' arcs then fit too, a lane's segment being longer by as much as its arcs are larger.
 const cornerRadius = (lanes) => Math.max(CORNER, (lanes * STYLE.linePitch) / 2);
+// tan of half the turn at b: how far from the corner an arc of radius 1 starts
+function tanHalfTurn(a, b, c) {
+  const u1 = unit(sub(b, a)), u2 = unit(sub(c, b));
+  const turn = Math.acos(Math.max(-1, Math.min(1, u1.x * u2.x + u1.y * u2.y)));
+  return Math.abs(turn - Math.PI / 2) < 1e-6 ? 1 : Math.tan(turn / 2);
+}
 function cornerRadii(pts, lanes) {
   const want = cornerRadius(lanes);
   const last = pts.length - 1;
   const radii = [];
   for (let i = 1; i < last; i++) {
     const lin = len(sub(pts[i], pts[i - 1])), lout = len(sub(pts[i + 1], pts[i]));
-    radii[i] = Math.min(want, i - 1 === 0 ? lin : lin / 2, i + 1 === last ? lout : lout / 2);
+    const k = tanHalfTurn(pts[i - 1], pts[i], pts[i + 1]);
+    if (k < 1e-6) { radii[i] = 0; continue; }
+    radii[i] = Math.min(want / Math.min(k, 1), (i - 1 === 0 ? lin : lin / 2) / k, (i + 1 === last ? lout : lout / 2) / k);
   }
   return radii;
 }
@@ -87,11 +97,12 @@ function roundedPath(pts, radii, d) {
 }
 
 export function bundle(model) {
+  const order = orderLines(model);
   for (const e of model.edges) {
     const pts = e.path;
-    const startIn = diamondInset(model.items.get(e.from), pts[0], pts[1], n0(e));
-    const endIn = diamondInset(model.items.get(e.to), pts[pts.length - 1], pts[pts.length - 2], n0(e));
-    const lines = [...e.lines].sort((a, b) => a.index - b.index);
+    const startIn = diamondInset(model.items.get(e.from), pts[0], pts[1], n0(e)) || cornerInset(model.items.get(e.from), pts[0], pts[1], n0(e));
+    const endIn = diamondInset(model.items.get(e.to), pts[pts.length - 1], pts[pts.length - 2], n0(e)) || cornerInset(model.items.get(e.to), pts[pts.length - 1], pts[pts.length - 2], n0(e));
+    const lines = order.get(e);
     const n = lines.length;
     e.width = n * STYLE.linePitch;
     // Triangle spots are chosen once on the centre line, so every lane gets them side by side.
@@ -181,6 +192,15 @@ function diamondInset(shape, end, next, lanes) {
   const half = (lanes * STYLE.linePitch) / 2;
   const horizontal = Math.abs(next.x - end.x) > Math.abs(next.y - end.y);
   return horizontal ? half * (shape.w / shape.h) : half * (shape.h / shape.w);
+}
+
+// How far a bundle that leaves a box diagonally (from a corner, octilinear routing) runs on into
+// it, so that every lane starts under the box, which is drawn on top. Zero for any other end.
+function cornerInset(shape, end, next, lanes) {
+  if (!shape || shape.shape === 'diamond' || !next) return 0;
+  const dx = Math.abs(next.x - end.x), dy = Math.abs(next.y - end.y);
+  if (dx < 0.5 || dy < 0.5 || Math.abs(dx - dy) > 0.5) return 0;
+  return (lanes * STYLE.linePitch) / 2 + 3;
 }
 
 // Lengthen the first and last segment of a polyline (into the shapes at either end).

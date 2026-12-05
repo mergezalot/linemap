@@ -33,7 +33,7 @@ edit saved back to the DOT file under `linemap studio`. Try it at
 
 ```dot
 digraph example {
-  subgraph lines {                       // declaration order = lane order
+  subgraph lines {                       // declaration order = legend order
     A [label="Letter", color="#1565c0"]
     B [label="Parcel"]                   // no color: the theme picks one
   }
@@ -62,10 +62,23 @@ digraph example {
 - Graphviz scoping applies: `node [...]` and `edge [...]` set defaults for what follows in the
   same subgraph. A node belongs to the deepest cluster it is mentioned in.
 - An edge may be written several times; its lines are merged.
+- The lines in each bundle are ordered so that they cross as little as they can where they pass
+  through boxes: lines that part take the sides they leave on. Lines that never part keep the
+  order of `subgraph lines`.
 - Shapes: `box` (default), `diamond`, `person`, `cylinder`, `queue`, `note`.
 - `through=true` on a box, queue or cylinder joins the lines inside it, so they can merge,
   split and cross there. A line that only arrives or only leaves ends in a bar.
-- Attributes. Graph: `label`, `theme`, `legend`/`legendpos` (where the legend goes). Node:
+- `splines=octilinear` on the graph routes the lines like a transit map: horizontal, vertical
+  and at 45 degrees. Without it (or with Graphviz's `ortho`, `spline`, …) they run at right
+  angles. At 45 degrees `routing` picks a preset: `balanced` (the default: of equally short ways,
+  bundles take the one beside each other), `transit` (bundles from one box keep together and
+  part late, and lines may leave boxes at their corners) or `direct` (each bundle its own
+  shortest way). `pull` (0 to 50, in %: how strongly bundles from one box keep together) and
+  `corners` (true or false) change one setting of it. The studio's routing button (key `O` goes
+  on to the next preset; its arrow lists them, with a Keep together slider and a Corner exits
+  toggle) and `--splines`, `--routing`, `--pull`, `--corners` change it without editing the
+  file; boxes stay where they are.
+- Attributes. Graph: `label`, `theme`, `legend`/`legendpos` (where the legend goes), `splines`, `routing`, `pull`, `corners`. Node:
   `label`, `shape`, `pos`, `width`, `height`, `through`, `class`, `URL`/`href`, `color`,
   `fillcolor`, `fontcolor`, `fontsize`. Cluster: `label` (`""`: no title), `class`, `color`, `fillcolor`,
   `fontcolor`, `fontsize`. Line: `label`, `color`. Edge: `label`, `lines`, `via`.
@@ -87,17 +100,18 @@ Needs Node 22 or later.
 npx @linemap/cli export flow.dot                      # -> flow.svg
 npx @linemap/cli export flow.dot -o map.svg [--positions] [--legend show|hide]
             [--theme minimal|light|dark|neon|neond[-fancy]] [--css extra.css] [--notes show|hide]
+            [--splines ortho|octilinear] [--routing balanced|transit|direct] [--pull 0-50] [--corners on|off]
 npx @linemap/cli export flow.dot -o flow.html         # the studio with the flow baked in
 npx @linemap/cli export a.dot b.dot -o flows.html     # several, picked on the start screen
 npx @linemap/cli export                               # the empty studio: linemap.html
-npx @linemap/cli studio [dir] [--port 8000] [--open]  # serve the DOT files under dir; the map follows saves
+npx @linemap/cli studio [dir] [--port 8000] [--open] [--splines …] [--routing …] [--pull …] [--corners …]  # serve the DOT files under dir; the map follows saves
 ```
 
 `export` writes what the output's extension says: `.svg` is the static map, `.html` is the
 studio as one self-contained file, which works offline, from `file://`, and as an
 embed in pages that cannot fetch files (e.g. Notion). `--positions` prints the computed positions as `name [pos="x,y"]`, ready to paste into the file.
 `--notes hide` draws the map as if the notes were not there, so boxes and lines may take their
-room. `--theme`, `--css`, `--legend`, `--positions` and `--notes` are for SVG. `linemap --help` lists the options. Exit codes: 0 done, 1 the file could not be drawn, 2 wrong
+room. `--splines`, `--routing`, `--pull` and `--corners` override the file's. `--theme`, `--css`, `--legend`, `--positions`, `--notes` and the routing options are for SVG. `linemap --help` lists the options. Exit codes: 0 done, 1 the file could not be drawn, 2 wrong
 usage. Errors are one line; `LINEMAP_DEBUG=1` prints the stack instead.
 
 To get a PNG, convert the SVG, e.g. `resvg out.svg out.png` or `rsvg-convert`. The text uses

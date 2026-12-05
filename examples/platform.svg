@@ -63,24 +63,24 @@
 </g>
 <path d="M1298.5,930 L1075.5,930 L1075.5,790" class="lm-note-link"/>
 <path d="M1880,1591 L1880,1375.5" class="lm-note-link"/>
-<g class="edge" data-from="browser" data-to="cdn" data-lines="SI CO SR BR UP">
+<g class="edge" data-from="browser" data-to="cdn" data-lines="SI CO BR SR UP">
 <path d="M225,251.3 L395,251.3" class="lm-casing" stroke-width="50"/>
 <g class="lm-glows">
 <path d="M225,233.3 L395,233.3" class="lm-glow" stroke="#00e5ff" stroke-width="16" stroke-opacity="0.35" data-line="SI"/>
 <path d="M225,242.3 L395,242.3" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
-<path d="M225,251.3 L395,251.3" class="lm-glow" stroke="#5c7cff" stroke-width="16" stroke-opacity="0.35" data-line="SR"/>
-<path d="M225,260.3 L395,260.3" class="lm-glow" stroke="#ffe600" stroke-width="16" stroke-opacity="0.35" data-line="BR"/>
+<path d="M225,251.3 L395,251.3" class="lm-glow" stroke="#ffe600" stroke-width="16" stroke-opacity="0.35" data-line="BR"/>
+<path d="M225,260.3 L395,260.3" class="lm-glow" stroke="#5c7cff" stroke-width="16" stroke-opacity="0.35" data-line="SR"/>
 <path d="M225,269.3 L395,269.3" class="lm-glow" stroke="#b026ff" stroke-width="16" stroke-opacity="0.35" data-line="UP"/>
 <path d="M225,233.3 L395,233.3" class="lm-glow" stroke="#00e5ff" stroke-width="27" stroke-opacity="0.15" data-line="SI"/>
 <path d="M225,242.3 L395,242.3" class="lm-glow" stroke="#ff00d4" stroke-width="27" stroke-opacity="0.15" data-line="CO"/>
-<path d="M225,251.3 L395,251.3" class="lm-glow" stroke="#5c7cff" stroke-width="27" stroke-opacity="0.15" data-line="SR"/>
-<path d="M225,260.3 L395,260.3" class="lm-glow" stroke="#ffe600" stroke-width="27" stroke-opacity="0.15" data-line="BR"/>
+<path d="M225,251.3 L395,251.3" class="lm-glow" stroke="#ffe600" stroke-width="27" stroke-opacity="0.15" data-line="BR"/>
+<path d="M225,260.3 L395,260.3" class="lm-glow" stroke="#5c7cff" stroke-width="27" stroke-opacity="0.15" data-line="SR"/>
 <path d="M225,269.3 L395,269.3" class="lm-glow" stroke="#b026ff" stroke-width="27" stroke-opacity="0.15" data-line="UP"/>
 </g>
 <path d="M225,233.3 L395,233.3" class="lm-strand" stroke="#00e5ff" stroke-width="9" data-line="SI"><title>Sign-in</title></path>
 <path d="M225,242.3 L395,242.3" class="lm-strand" stroke="#ff00d4" stroke-width="9" data-line="CO"><title>Checkout</title></path>
-<path d="M225,251.3 L395,251.3" class="lm-strand" stroke="#5c7cff" stroke-width="9" data-line="SR"><title>Search</title></path>
-<path d="M225,260.3 L395,260.3" class="lm-strand" stroke="#ffe600" stroke-width="9" data-line="BR"><title>Browse</title></path>
+<path d="M225,251.3 L395,251.3" class="lm-strand" stroke="#ffe600" stroke-width="9" data-line="BR"><title>Browse</title></path>
+<path d="M225,260.3 L395,260.3" class="lm-strand" stroke="#5c7cff" stroke-width="9" data-line="SR"><title>Search</title></path>
 <path d="M225,269.3 L395,269.3" class="lm-strand" stroke="#b026ff" stroke-width="9" data-line="UP"><title>Upload</title></path>
 <g class="lm-marks" data-line="SI">
 <polygon points="389,233.3 378.7,230.6 378.7,236" fill="rgba(0,0,0,0.6)"/>
@@ -88,43 +88,43 @@
 <g class="lm-marks" data-line="CO">
 <polygon points="389,242.3 378.7,239.6 378.7,245" fill="#ffffff"/>
 </g>
-<g class="lm-marks" data-line="SR">
-<polygon points="389,251.3 378.7,248.6 378.7,254" fill="#ffffff"/>
-</g>
 <g class="lm-marks" data-line="BR">
-<polygon points="389,260.3 378.7,257.6 378.7,263" fill="rgba(0,0,0,0.6)"/>
+<polygon points="389,251.3 378.7,248.6 378.7,254" fill="rgba(0,0,0,0.6)"/>
+</g>
+<g class="lm-marks" data-line="SR">
+<polygon points="389,260.3 378.7,257.6 378.7,263" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="UP">
 <polygon points="389,269.3 378.7,266.6 378.7,272" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="mobile" data-to="cdn" data-lines="SI CO SR BR">
+<g class="edge" data-from="mobile" data-to="cdn" data-lines="SI CO BR SR">
 <path d="M225,418.8 L395,418.8" class="lm-casing" stroke-width="41"/>
 <g class="lm-glows">
 <path d="M225,405.3 L395,405.3" class="lm-glow" stroke="#00e5ff" stroke-width="16" stroke-opacity="0.35" data-line="SI"/>
 <path d="M225,414.3 L395,414.3" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
-<path d="M225,423.3 L395,423.3" class="lm-glow" stroke="#5c7cff" stroke-width="16" stroke-opacity="0.35" data-line="SR"/>
-<path d="M225,432.3 L395,432.3" class="lm-glow" stroke="#ffe600" stroke-width="16" stroke-opacity="0.35" data-line="BR"/>
+<path d="M225,423.3 L395,423.3" class="lm-glow" stroke="#ffe600" stroke-width="16" stroke-opacity="0.35" data-line="BR"/>
+<path d="M225,432.3 L395,432.3" class="lm-glow" stroke="#5c7cff" stroke-width="16" stroke-opacity="0.35" data-line="SR"/>
 <path d="M225,405.3 L395,405.3" class="lm-glow" stroke="#00e5ff" stroke-width="27" stroke-opacity="0.15" data-line="SI"/>
 <path d="M225,414.3 L395,414.3" class="lm-glow" stroke="#ff00d4" stroke-width="27" stroke-opacity="0.15" data-line="CO"/>
-<path d="M225,423.3 L395,423.3" class="lm-glow" stroke="#5c7cff" stroke-width="27" stroke-opacity="0.15" data-line="SR"/>
-<path d="M225,432.3 L395,432.3" class="lm-glow" stroke="#ffe600" stroke-width="27" stroke-opacity="0.15" data-line="BR"/>
+<path d="M225,423.3 L395,423.3" class="lm-glow" stroke="#ffe600" stroke-width="27" stroke-opacity="0.15" data-line="BR"/>
+<path d="M225,432.3 L395,432.3" class="lm-glow" stroke="#5c7cff" stroke-width="27" stroke-opacity="0.15" data-line="SR"/>
 </g>
 <path d="M225,405.3 L395,405.3" class="lm-strand" stroke="#00e5ff" stroke-width="9" data-line="SI"><title>Sign-in</title></path>
 <path d="M225,414.3 L395,414.3" class="lm-strand" stroke="#ff00d4" stroke-width="9" data-line="CO"><title>Checkout</title></path>
-<path d="M225,423.3 L395,423.3" class="lm-strand" stroke="#5c7cff" stroke-width="9" data-line="SR"><title>Search</title></path>
-<path d="M225,432.3 L395,432.3" class="lm-strand" stroke="#ffe600" stroke-width="9" data-line="BR"><title>Browse</title></path>
+<path d="M225,423.3 L395,423.3" class="lm-strand" stroke="#ffe600" stroke-width="9" data-line="BR"><title>Browse</title></path>
+<path d="M225,432.3 L395,432.3" class="lm-strand" stroke="#5c7cff" stroke-width="9" data-line="SR"><title>Search</title></path>
 <g class="lm-marks" data-line="SI">
 <polygon points="389,405.3 378.7,402.6 378.7,408" fill="rgba(0,0,0,0.6)"/>
 </g>
 <g class="lm-marks" data-line="CO">
 <polygon points="389,414.3 378.7,411.6 378.7,417" fill="#ffffff"/>
 </g>
-<g class="lm-marks" data-line="SR">
-<polygon points="389,423.3 378.7,420.6 378.7,426" fill="#ffffff"/>
-</g>
 <g class="lm-marks" data-line="BR">
-<polygon points="389,432.3 378.7,429.6 378.7,435" fill="rgba(0,0,0,0.6)"/>
+<polygon points="389,423.3 378.7,420.6 378.7,426" fill="rgba(0,0,0,0.6)"/>
+</g>
+<g class="lm-marks" data-line="SR">
+<polygon points="389,432.3 378.7,429.6 378.7,435" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="partner" data-to="keys" data-lines="CO SR EX">
@@ -207,24 +207,24 @@
 <polygon points="389,1103.3 378.7,1100.6 378.7,1106" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="cdn" data-to="lb" data-lines="SI CO SR BR UP">
+<g class="edge" data-from="cdn" data-to="lb" data-lines="SI CO BR SR UP">
 <path d="M645,335 L968,335 A32,32 0 0 1 1000,367 L1000,560" class="lm-casing" stroke-width="50"/>
 <g class="lm-glows">
 <path d="M645,317 L968,317 A50,50 0 0 1 1018,367 L1018,560" class="lm-glow" stroke="#00e5ff" stroke-width="16" stroke-opacity="0.35" data-line="SI"/>
 <path d="M645,326 L968,326 A41,41 0 0 1 1009,367 L1009,560" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
-<path d="M645,335 L968,335 A32,32 0 0 1 1000,367 L1000,560" class="lm-glow" stroke="#5c7cff" stroke-width="16" stroke-opacity="0.35" data-line="SR"/>
-<path d="M645,344 L968,344 A23,23 0 0 1 991,367 L991,560" class="lm-glow" stroke="#ffe600" stroke-width="16" stroke-opacity="0.35" data-line="BR"/>
+<path d="M645,335 L968,335 A32,32 0 0 1 1000,367 L1000,560" class="lm-glow" stroke="#ffe600" stroke-width="16" stroke-opacity="0.35" data-line="BR"/>
+<path d="M645,344 L968,344 A23,23 0 0 1 991,367 L991,560" class="lm-glow" stroke="#5c7cff" stroke-width="16" stroke-opacity="0.35" data-line="SR"/>
 <path d="M645,353 L968,353 A14,14 0 0 1 982,367 L982,560" class="lm-glow" stroke="#b026ff" stroke-width="16" stroke-opacity="0.35" data-line="UP"/>
 <path d="M645,317 L968,317 A50,50 0 0 1 1018,367 L1018,560" class="lm-glow" stroke="#00e5ff" stroke-width="27" stroke-opacity="0.15" data-line="SI"/>
 <path d="M645,326 L968,326 A41,41 0 0 1 1009,367 L1009,560" class="lm-glow" stroke="#ff00d4" stroke-width="27" stroke-opacity="0.15" data-line="CO"/>
-<path d="M645,335 L968,335 A32,32 0 0 1 1000,367 L1000,560" class="lm-glow" stroke="#5c7cff" stroke-width="27" stroke-opacity="0.15" data-line="SR"/>
-<path d="M645,344 L968,344 A23,23 0 0 1 991,367 L991,560" class="lm-glow" stroke="#ffe600" stroke-width="27" stroke-opacity="0.15" data-line="BR"/>
+<path d="M645,335 L968,335 A32,32 0 0 1 1000,367 L1000,560" class="lm-glow" stroke="#ffe600" stroke-width="27" stroke-opacity="0.15" data-line="BR"/>
+<path d="M645,344 L968,344 A23,23 0 0 1 991,367 L991,560" class="lm-glow" stroke="#5c7cff" stroke-width="27" stroke-opacity="0.15" data-line="SR"/>
 <path d="M645,353 L968,353 A14,14 0 0 1 982,367 L982,560" class="lm-glow" stroke="#b026ff" stroke-width="27" stroke-opacity="0.15" data-line="UP"/>
 </g>
 <path d="M645,317 L968,317 A50,50 0 0 1 1018,367 L1018,560" class="lm-strand" stroke="#00e5ff" stroke-width="9" data-line="SI"><title>Sign-in</title></path>
 <path d="M645,326 L968,326 A41,41 0 0 1 1009,367 L1009,560" class="lm-strand" stroke="#ff00d4" stroke-width="9" data-line="CO"><title>Checkout</title></path>
-<path d="M645,335 L968,335 A32,32 0 0 1 1000,367 L1000,560" class="lm-strand" stroke="#5c7cff" stroke-width="9" data-line="SR"><title>Search</title></path>
-<path d="M645,344 L968,344 A23,23 0 0 1 991,367 L991,560" class="lm-strand" stroke="#ffe600" stroke-width="9" data-line="BR"><title>Browse</title></path>
+<path d="M645,335 L968,335 A32,32 0 0 1 1000,367 L1000,560" class="lm-strand" stroke="#ffe600" stroke-width="9" data-line="BR"><title>Browse</title></path>
+<path d="M645,344 L968,344 A23,23 0 0 1 991,367 L991,560" class="lm-strand" stroke="#5c7cff" stroke-width="9" data-line="SR"><title>Search</title></path>
 <path d="M645,353 L968,353 A14,14 0 0 1 982,367 L982,560" class="lm-strand" stroke="#b026ff" stroke-width="9" data-line="UP"><title>Upload</title></path>
 <g class="lm-marks" data-line="SI">
 <polygon points="800.2,317 789.8,314.3 789.8,319.7" fill="rgba(0,0,0,0.6)"/>
@@ -234,13 +234,13 @@
 <polygon points="800.2,326 789.8,323.3 789.8,328.7" fill="#ffffff"/>
 <polygon points="1009,554 1011.7,543.7 1006.3,543.7" fill="#ffffff"/>
 </g>
-<g class="lm-marks" data-line="SR">
-<polygon points="800.2,335 789.8,332.3 789.8,337.7" fill="#ffffff"/>
-<polygon points="1000,554 1002.7,543.7 997.3,543.7" fill="#ffffff"/>
-</g>
 <g class="lm-marks" data-line="BR">
-<polygon points="800.2,344 789.8,341.3 789.8,346.7" fill="rgba(0,0,0,0.6)"/>
-<polygon points="991,554 993.7,543.7 988.3,543.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="800.2,335 789.8,332.3 789.8,337.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="1000,554 1002.7,543.7 997.3,543.7" fill="rgba(0,0,0,0.6)"/>
+</g>
+<g class="lm-marks" data-line="SR">
+<polygon points="800.2,344 789.8,341.3 789.8,346.7" fill="#ffffff"/>
+<polygon points="991,554 993.7,543.7 988.3,543.7" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="UP">
 <polygon points="800.2,353 789.8,350.3 789.8,355.7" fill="#ffffff"/>
@@ -309,48 +309,48 @@
 <polygon points="1013.5,796 1010.8,806.3 1016.2,806.3" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="lb" data-to="gateway" data-lines="SI CO SR BR UP EX AD RP">
+<g class="edge" data-from="lb" data-to="gateway" data-lines="CO BR SR UP SI EX AD RP">
 <path d="M1151,675 L1295,675" class="lm-casing" stroke-width="77"/>
 <g class="lm-glows">
-<path d="M1151,643.5 L1295,643.5" class="lm-glow" stroke="#00e5ff" stroke-width="16" stroke-opacity="0.35" data-line="SI"/>
-<path d="M1151,652.5 L1295,652.5" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
+<path d="M1151,643.5 L1295,643.5" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
+<path d="M1151,652.5 L1295,652.5" class="lm-glow" stroke="#ffe600" stroke-width="16" stroke-opacity="0.35" data-line="BR"/>
 <path d="M1151,661.5 L1295,661.5" class="lm-glow" stroke="#5c7cff" stroke-width="16" stroke-opacity="0.35" data-line="SR"/>
-<path d="M1151,670.5 L1295,670.5" class="lm-glow" stroke="#ffe600" stroke-width="16" stroke-opacity="0.35" data-line="BR"/>
-<path d="M1151,679.5 L1295,679.5" class="lm-glow" stroke="#b026ff" stroke-width="16" stroke-opacity="0.35" data-line="UP"/>
+<path d="M1151,670.5 L1295,670.5" class="lm-glow" stroke="#b026ff" stroke-width="16" stroke-opacity="0.35" data-line="UP"/>
+<path d="M1151,679.5 L1295,679.5" class="lm-glow" stroke="#00e5ff" stroke-width="16" stroke-opacity="0.35" data-line="SI"/>
 <path d="M1151,688.5 L1295,688.5" class="lm-glow" stroke="#ff6a00" stroke-width="16" stroke-opacity="0.35" data-line="EX"/>
 <path d="M1151,697.5 L1295,697.5" class="lm-glow" stroke="#00ffa3" stroke-width="16" stroke-opacity="0.35" data-line="AD"/>
 <path d="M1151,706.5 L1295,706.5" class="lm-glow" stroke="#ff2d75" stroke-width="16" stroke-opacity="0.35" data-line="RP"/>
-<path d="M1151,643.5 L1295,643.5" class="lm-glow" stroke="#00e5ff" stroke-width="27" stroke-opacity="0.15" data-line="SI"/>
-<path d="M1151,652.5 L1295,652.5" class="lm-glow" stroke="#ff00d4" stroke-width="27" stroke-opacity="0.15" data-line="CO"/>
+<path d="M1151,643.5 L1295,643.5" class="lm-glow" stroke="#ff00d4" stroke-width="27" stroke-opacity="0.15" data-line="CO"/>
+<path d="M1151,652.5 L1295,652.5" class="lm-glow" stroke="#ffe600" stroke-width="27" stroke-opacity="0.15" data-line="BR"/>
 <path d="M1151,661.5 L1295,661.5" class="lm-glow" stroke="#5c7cff" stroke-width="27" stroke-opacity="0.15" data-line="SR"/>
-<path d="M1151,670.5 L1295,670.5" class="lm-glow" stroke="#ffe600" stroke-width="27" stroke-opacity="0.15" data-line="BR"/>
-<path d="M1151,679.5 L1295,679.5" class="lm-glow" stroke="#b026ff" stroke-width="27" stroke-opacity="0.15" data-line="UP"/>
+<path d="M1151,670.5 L1295,670.5" class="lm-glow" stroke="#b026ff" stroke-width="27" stroke-opacity="0.15" data-line="UP"/>
+<path d="M1151,679.5 L1295,679.5" class="lm-glow" stroke="#00e5ff" stroke-width="27" stroke-opacity="0.15" data-line="SI"/>
 <path d="M1151,688.5 L1295,688.5" class="lm-glow" stroke="#ff6a00" stroke-width="27" stroke-opacity="0.15" data-line="EX"/>
 <path d="M1151,697.5 L1295,697.5" class="lm-glow" stroke="#00ffa3" stroke-width="27" stroke-opacity="0.15" data-line="AD"/>
 <path d="M1151,706.5 L1295,706.5" class="lm-glow" stroke="#ff2d75" stroke-width="27" stroke-opacity="0.15" data-line="RP"/>
 </g>
-<path d="M1151,643.5 L1295,643.5" class="lm-strand" stroke="#00e5ff" stroke-width="9" data-line="SI"><title>Sign-in</title></path>
-<path d="M1151,652.5 L1295,652.5" class="lm-strand" stroke="#ff00d4" stroke-width="9" data-line="CO"><title>Checkout</title></path>
+<path d="M1151,643.5 L1295,643.5" class="lm-strand" stroke="#ff00d4" stroke-width="9" data-line="CO"><title>Checkout</title></path>
+<path d="M1151,652.5 L1295,652.5" class="lm-strand" stroke="#ffe600" stroke-width="9" data-line="BR"><title>Browse</title></path>
 <path d="M1151,661.5 L1295,661.5" class="lm-strand" stroke="#5c7cff" stroke-width="9" data-line="SR"><title>Search</title></path>
-<path d="M1151,670.5 L1295,670.5" class="lm-strand" stroke="#ffe600" stroke-width="9" data-line="BR"><title>Browse</title></path>
-<path d="M1151,679.5 L1295,679.5" class="lm-strand" stroke="#b026ff" stroke-width="9" data-line="UP"><title>Upload</title></path>
+<path d="M1151,670.5 L1295,670.5" class="lm-strand" stroke="#b026ff" stroke-width="9" data-line="UP"><title>Upload</title></path>
+<path d="M1151,679.5 L1295,679.5" class="lm-strand" stroke="#00e5ff" stroke-width="9" data-line="SI"><title>Sign-in</title></path>
 <path d="M1151,688.5 L1295,688.5" class="lm-strand" stroke="#ff6a00" stroke-width="9" data-line="EX"><title>Export</title></path>
 <path d="M1151,697.5 L1295,697.5" class="lm-strand" stroke="#00ffa3" stroke-width="9" data-line="AD"><title>Admin</title></path>
 <path d="M1151,706.5 L1295,706.5" class="lm-strand" stroke="#ff2d75" stroke-width="9" data-line="RP"><title>Reports</title></path>
-<g class="lm-marks" data-line="SI">
-<polygon points="1289,643.5 1278.7,640.8 1278.7,646.2" fill="rgba(0,0,0,0.6)"/>
-</g>
 <g class="lm-marks" data-line="CO">
-<polygon points="1289,652.5 1278.7,649.8 1278.7,655.2" fill="#ffffff"/>
+<polygon points="1289,643.5 1278.7,640.8 1278.7,646.2" fill="#ffffff"/>
+</g>
+<g class="lm-marks" data-line="BR">
+<polygon points="1289,652.5 1278.7,649.8 1278.7,655.2" fill="rgba(0,0,0,0.6)"/>
 </g>
 <g class="lm-marks" data-line="SR">
 <polygon points="1289,661.5 1278.7,658.8 1278.7,664.2" fill="#ffffff"/>
 </g>
-<g class="lm-marks" data-line="BR">
-<polygon points="1289,670.5 1278.7,667.8 1278.7,673.2" fill="rgba(0,0,0,0.6)"/>
-</g>
 <g class="lm-marks" data-line="UP">
-<polygon points="1289,679.5 1278.7,676.8 1278.7,682.2" fill="#ffffff"/>
+<polygon points="1289,670.5 1278.7,667.8 1278.7,673.2" fill="#ffffff"/>
+</g>
+<g class="lm-marks" data-line="SI">
+<polygon points="1289,679.5 1278.7,676.8 1278.7,682.2" fill="rgba(0,0,0,0.6)"/>
 </g>
 <g class="lm-marks" data-line="EX">
 <polygon points="1289,688.5 1278.7,685.8 1278.7,691.2" fill="#ffffff"/>
@@ -362,48 +362,48 @@
 <polygon points="1289,706.5 1278.7,703.8 1278.7,709.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="gateway" data-to="auth" data-lines="SI CO SR BR UP EX AD RP">
+<g class="edge" data-from="gateway" data-to="auth" data-lines="CO BR SR UP SI EX AD RP">
 <path d="M1545,675 L1755,675" class="lm-casing" stroke-width="77"/>
 <g class="lm-glows">
-<path d="M1545,643.5 L1755,643.5" class="lm-glow" stroke="#00e5ff" stroke-width="16" stroke-opacity="0.35" data-line="SI"/>
-<path d="M1545,652.5 L1755,652.5" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
+<path d="M1545,643.5 L1755,643.5" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
+<path d="M1545,652.5 L1755,652.5" class="lm-glow" stroke="#ffe600" stroke-width="16" stroke-opacity="0.35" data-line="BR"/>
 <path d="M1545,661.5 L1755,661.5" class="lm-glow" stroke="#5c7cff" stroke-width="16" stroke-opacity="0.35" data-line="SR"/>
-<path d="M1545,670.5 L1755,670.5" class="lm-glow" stroke="#ffe600" stroke-width="16" stroke-opacity="0.35" data-line="BR"/>
-<path d="M1545,679.5 L1755,679.5" class="lm-glow" stroke="#b026ff" stroke-width="16" stroke-opacity="0.35" data-line="UP"/>
+<path d="M1545,670.5 L1755,670.5" class="lm-glow" stroke="#b026ff" stroke-width="16" stroke-opacity="0.35" data-line="UP"/>
+<path d="M1545,679.5 L1755,679.5" class="lm-glow" stroke="#00e5ff" stroke-width="16" stroke-opacity="0.35" data-line="SI"/>
 <path d="M1545,688.5 L1755,688.5" class="lm-glow" stroke="#ff6a00" stroke-width="16" stroke-opacity="0.35" data-line="EX"/>
 <path d="M1545,697.5 L1755,697.5" class="lm-glow" stroke="#00ffa3" stroke-width="16" stroke-opacity="0.35" data-line="AD"/>
 <path d="M1545,706.5 L1755,706.5" class="lm-glow" stroke="#ff2d75" stroke-width="16" stroke-opacity="0.35" data-line="RP"/>
-<path d="M1545,643.5 L1755,643.5" class="lm-glow" stroke="#00e5ff" stroke-width="27" stroke-opacity="0.15" data-line="SI"/>
-<path d="M1545,652.5 L1755,652.5" class="lm-glow" stroke="#ff00d4" stroke-width="27" stroke-opacity="0.15" data-line="CO"/>
+<path d="M1545,643.5 L1755,643.5" class="lm-glow" stroke="#ff00d4" stroke-width="27" stroke-opacity="0.15" data-line="CO"/>
+<path d="M1545,652.5 L1755,652.5" class="lm-glow" stroke="#ffe600" stroke-width="27" stroke-opacity="0.15" data-line="BR"/>
 <path d="M1545,661.5 L1755,661.5" class="lm-glow" stroke="#5c7cff" stroke-width="27" stroke-opacity="0.15" data-line="SR"/>
-<path d="M1545,670.5 L1755,670.5" class="lm-glow" stroke="#ffe600" stroke-width="27" stroke-opacity="0.15" data-line="BR"/>
-<path d="M1545,679.5 L1755,679.5" class="lm-glow" stroke="#b026ff" stroke-width="27" stroke-opacity="0.15" data-line="UP"/>
+<path d="M1545,670.5 L1755,670.5" class="lm-glow" stroke="#b026ff" stroke-width="27" stroke-opacity="0.15" data-line="UP"/>
+<path d="M1545,679.5 L1755,679.5" class="lm-glow" stroke="#00e5ff" stroke-width="27" stroke-opacity="0.15" data-line="SI"/>
 <path d="M1545,688.5 L1755,688.5" class="lm-glow" stroke="#ff6a00" stroke-width="27" stroke-opacity="0.15" data-line="EX"/>
 <path d="M1545,697.5 L1755,697.5" class="lm-glow" stroke="#00ffa3" stroke-width="27" stroke-opacity="0.15" data-line="AD"/>
 <path d="M1545,706.5 L1755,706.5" class="lm-glow" stroke="#ff2d75" stroke-width="27" stroke-opacity="0.15" data-line="RP"/>
 </g>
-<path d="M1545,643.5 L1755,643.5" class="lm-strand" stroke="#00e5ff" stroke-width="9" data-line="SI"><title>Sign-in</title></path>
-<path d="M1545,652.5 L1755,652.5" class="lm-strand" stroke="#ff00d4" stroke-width="9" data-line="CO"><title>Checkout</title></path>
+<path d="M1545,643.5 L1755,643.5" class="lm-strand" stroke="#ff00d4" stroke-width="9" data-line="CO"><title>Checkout</title></path>
+<path d="M1545,652.5 L1755,652.5" class="lm-strand" stroke="#ffe600" stroke-width="9" data-line="BR"><title>Browse</title></path>
 <path d="M1545,661.5 L1755,661.5" class="lm-strand" stroke="#5c7cff" stroke-width="9" data-line="SR"><title>Search</title></path>
-<path d="M1545,670.5 L1755,670.5" class="lm-strand" stroke="#ffe600" stroke-width="9" data-line="BR"><title>Browse</title></path>
-<path d="M1545,679.5 L1755,679.5" class="lm-strand" stroke="#b026ff" stroke-width="9" data-line="UP"><title>Upload</title></path>
+<path d="M1545,670.5 L1755,670.5" class="lm-strand" stroke="#b026ff" stroke-width="9" data-line="UP"><title>Upload</title></path>
+<path d="M1545,679.5 L1755,679.5" class="lm-strand" stroke="#00e5ff" stroke-width="9" data-line="SI"><title>Sign-in</title></path>
 <path d="M1545,688.5 L1755,688.5" class="lm-strand" stroke="#ff6a00" stroke-width="9" data-line="EX"><title>Export</title></path>
 <path d="M1545,697.5 L1755,697.5" class="lm-strand" stroke="#00ffa3" stroke-width="9" data-line="AD"><title>Admin</title></path>
 <path d="M1545,706.5 L1755,706.5" class="lm-strand" stroke="#ff2d75" stroke-width="9" data-line="RP"><title>Reports</title></path>
-<g class="lm-marks" data-line="SI">
-<polygon points="1749,643.5 1738.7,640.8 1738.7,646.2" fill="rgba(0,0,0,0.6)"/>
-</g>
 <g class="lm-marks" data-line="CO">
-<polygon points="1749,652.5 1738.7,649.8 1738.7,655.2" fill="#ffffff"/>
+<polygon points="1749,643.5 1738.7,640.8 1738.7,646.2" fill="#ffffff"/>
+</g>
+<g class="lm-marks" data-line="BR">
+<polygon points="1749,652.5 1738.7,649.8 1738.7,655.2" fill="rgba(0,0,0,0.6)"/>
 </g>
 <g class="lm-marks" data-line="SR">
 <polygon points="1749,661.5 1738.7,658.8 1738.7,664.2" fill="#ffffff"/>
 </g>
-<g class="lm-marks" data-line="BR">
-<polygon points="1749,670.5 1738.7,667.8 1738.7,673.2" fill="rgba(0,0,0,0.6)"/>
-</g>
 <g class="lm-marks" data-line="UP">
-<polygon points="1749,679.5 1738.7,676.8 1738.7,682.2" fill="#ffffff"/>
+<polygon points="1749,670.5 1738.7,667.8 1738.7,673.2" fill="#ffffff"/>
+</g>
+<g class="lm-marks" data-line="SI">
+<polygon points="1749,679.5 1738.7,676.8 1738.7,682.2" fill="rgba(0,0,0,0.6)"/>
 </g>
 <g class="lm-marks" data-line="EX">
 <polygon points="1749,688.5 1738.7,685.8 1738.7,691.2" fill="#ffffff"/>
@@ -426,21 +426,21 @@
 <polygon points="2199,420 2188.6,417.3 2188.6,422.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="auth" data-to="search_svc" data-lines="SR BR">
+<g class="edge" data-from="auth" data-to="search_svc" data-lines="BR SR">
 <path d="M2005,650 L2205,650" class="lm-casing" stroke-width="23"/>
 <g class="lm-glows">
-<path d="M2005,645.5 L2205,645.5" class="lm-glow" stroke="#5c7cff" stroke-width="16" stroke-opacity="0.35" data-line="SR"/>
-<path d="M2005,654.5 L2205,654.5" class="lm-glow" stroke="#ffe600" stroke-width="16" stroke-opacity="0.35" data-line="BR"/>
-<path d="M2005,645.5 L2205,645.5" class="lm-glow" stroke="#5c7cff" stroke-width="27" stroke-opacity="0.15" data-line="SR"/>
-<path d="M2005,654.5 L2205,654.5" class="lm-glow" stroke="#ffe600" stroke-width="27" stroke-opacity="0.15" data-line="BR"/>
+<path d="M2005,645.5 L2205,645.5" class="lm-glow" stroke="#ffe600" stroke-width="16" stroke-opacity="0.35" data-line="BR"/>
+<path d="M2005,654.5 L2205,654.5" class="lm-glow" stroke="#5c7cff" stroke-width="16" stroke-opacity="0.35" data-line="SR"/>
+<path d="M2005,645.5 L2205,645.5" class="lm-glow" stroke="#ffe600" stroke-width="27" stroke-opacity="0.15" data-line="BR"/>
+<path d="M2005,654.5 L2205,654.5" class="lm-glow" stroke="#5c7cff" stroke-width="27" stroke-opacity="0.15" data-line="SR"/>
 </g>
-<path d="M2005,645.5 L2205,645.5" class="lm-strand" stroke="#5c7cff" stroke-width="9" data-line="SR"><title>Search</title></path>
-<path d="M2005,654.5 L2205,654.5" class="lm-strand" stroke="#ffe600" stroke-width="9" data-line="BR"><title>Browse</title></path>
-<g class="lm-marks" data-line="SR">
-<polygon points="2199,645.5 2188.6,642.8 2188.6,648.2" fill="#ffffff"/>
-</g>
+<path d="M2005,645.5 L2205,645.5" class="lm-strand" stroke="#ffe600" stroke-width="9" data-line="BR"><title>Browse</title></path>
+<path d="M2005,654.5 L2205,654.5" class="lm-strand" stroke="#5c7cff" stroke-width="9" data-line="SR"><title>Search</title></path>
 <g class="lm-marks" data-line="BR">
-<polygon points="2199,654.5 2188.6,651.8 2188.6,657.2" fill="rgba(0,0,0,0.6)"/>
+<polygon points="2199,645.5 2188.6,642.8 2188.6,648.2" fill="rgba(0,0,0,0.6)"/>
+</g>
+<g class="lm-marks" data-line="SR">
+<polygon points="2199,654.5 2188.6,651.8 2188.6,657.2" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="auth" data-to="files_svc" data-lines="UP EX">
@@ -514,36 +514,36 @@
 <polygon points="3569,393.6 3558.7,390.9 3558.7,396.3" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="search_svc" data-to="ranking" data-lines="SR BR">
+<g class="edge" data-from="search_svc" data-to="ranking" data-lines="BR SR">
 <path d="M2455,650 L2655,650" class="lm-casing" stroke-width="23"/>
 <g class="lm-glows">
-<path d="M2455,645.5 L2655,645.5" class="lm-glow" stroke="#5c7cff" stroke-width="16" stroke-opacity="0.35" data-line="SR"/>
-<path d="M2455,654.5 L2655,654.5" class="lm-glow" stroke="#ffe600" stroke-width="16" stroke-opacity="0.35" data-line="BR"/>
-<path d="M2455,645.5 L2655,645.5" class="lm-glow" stroke="#5c7cff" stroke-width="27" stroke-opacity="0.15" data-line="SR"/>
-<path d="M2455,654.5 L2655,654.5" class="lm-glow" stroke="#ffe600" stroke-width="27" stroke-opacity="0.15" data-line="BR"/>
+<path d="M2455,645.5 L2655,645.5" class="lm-glow" stroke="#ffe600" stroke-width="16" stroke-opacity="0.35" data-line="BR"/>
+<path d="M2455,654.5 L2655,654.5" class="lm-glow" stroke="#5c7cff" stroke-width="16" stroke-opacity="0.35" data-line="SR"/>
+<path d="M2455,645.5 L2655,645.5" class="lm-glow" stroke="#ffe600" stroke-width="27" stroke-opacity="0.15" data-line="BR"/>
+<path d="M2455,654.5 L2655,654.5" class="lm-glow" stroke="#5c7cff" stroke-width="27" stroke-opacity="0.15" data-line="SR"/>
 </g>
-<path d="M2455,645.5 L2655,645.5" class="lm-strand" stroke="#5c7cff" stroke-width="9" data-line="SR"><title>Search</title></path>
-<path d="M2455,654.5 L2655,654.5" class="lm-strand" stroke="#ffe600" stroke-width="9" data-line="BR"><title>Browse</title></path>
-<g class="lm-marks" data-line="SR">
-<polygon points="2649,645.5 2638.6,642.8 2638.6,648.2" fill="#ffffff"/>
-</g>
+<path d="M2455,645.5 L2655,645.5" class="lm-strand" stroke="#ffe600" stroke-width="9" data-line="BR"><title>Browse</title></path>
+<path d="M2455,654.5 L2655,654.5" class="lm-strand" stroke="#5c7cff" stroke-width="9" data-line="SR"><title>Search</title></path>
 <g class="lm-marks" data-line="BR">
-<polygon points="2649,654.5 2638.6,651.8 2638.6,657.2" fill="rgba(0,0,0,0.6)"/>
+<polygon points="2649,645.5 2638.6,642.8 2638.6,648.2" fill="rgba(0,0,0,0.6)"/>
+</g>
+<g class="lm-marks" data-line="SR">
+<polygon points="2649,654.5 2638.6,651.8 2638.6,657.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="ranking" data-to="index" data-lines="CO SR BR">
+<g class="edge" data-from="ranking" data-to="index" data-lines="CO BR SR">
 <path d="M2905,650 L4075,650" class="lm-casing" stroke-width="32"/>
 <g class="lm-glows">
 <path d="M2905,641 L4075,641" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
-<path d="M2905,650 L4075,650" class="lm-glow" stroke="#5c7cff" stroke-width="16" stroke-opacity="0.35" data-line="SR"/>
-<path d="M2905,659 L4075,659" class="lm-glow" stroke="#ffe600" stroke-width="16" stroke-opacity="0.35" data-line="BR"/>
+<path d="M2905,650 L4075,650" class="lm-glow" stroke="#ffe600" stroke-width="16" stroke-opacity="0.35" data-line="BR"/>
+<path d="M2905,659 L4075,659" class="lm-glow" stroke="#5c7cff" stroke-width="16" stroke-opacity="0.35" data-line="SR"/>
 <path d="M2905,641 L4075,641" class="lm-glow" stroke="#ff00d4" stroke-width="27" stroke-opacity="0.15" data-line="CO"/>
-<path d="M2905,650 L4075,650" class="lm-glow" stroke="#5c7cff" stroke-width="27" stroke-opacity="0.15" data-line="SR"/>
-<path d="M2905,659 L4075,659" class="lm-glow" stroke="#ffe600" stroke-width="27" stroke-opacity="0.15" data-line="BR"/>
+<path d="M2905,650 L4075,650" class="lm-glow" stroke="#ffe600" stroke-width="27" stroke-opacity="0.15" data-line="BR"/>
+<path d="M2905,659 L4075,659" class="lm-glow" stroke="#5c7cff" stroke-width="27" stroke-opacity="0.15" data-line="SR"/>
 </g>
 <path d="M2905,641 L4075,641" class="lm-strand" stroke="#ff00d4" stroke-width="9" data-line="CO"><title>Checkout</title></path>
-<path d="M2905,650 L4075,650" class="lm-strand" stroke="#5c7cff" stroke-width="9" data-line="SR"><title>Search</title></path>
-<path d="M2905,659 L4075,659" class="lm-strand" stroke="#ffe600" stroke-width="9" data-line="BR"><title>Browse</title></path>
+<path d="M2905,650 L4075,650" class="lm-strand" stroke="#ffe600" stroke-width="9" data-line="BR"><title>Browse</title></path>
+<path d="M2905,659 L4075,659" class="lm-strand" stroke="#5c7cff" stroke-width="9" data-line="SR"><title>Search</title></path>
 <g class="lm-marks" data-line="CO">
 <polygon points="4069,641 4058.7,638.3 4058.7,643.7" fill="#ffffff"/>
 <polygon points="3829,641 3818.7,638.3 3818.7,643.7" fill="#ffffff"/>
@@ -551,19 +551,19 @@
 <polygon points="3349,641 3338.7,638.3 3338.7,643.7" fill="#ffffff"/>
 <polygon points="3109,641 3098.6,638.3 3098.6,643.7" fill="#ffffff"/>
 </g>
-<g class="lm-marks" data-line="SR">
-<polygon points="4069,650 4058.7,647.3 4058.7,652.7" fill="#ffffff"/>
-<polygon points="3829,650 3818.7,647.3 3818.7,652.7" fill="#ffffff"/>
-<polygon points="3589,650 3578.7,647.3 3578.7,652.7" fill="#ffffff"/>
-<polygon points="3349,650 3338.7,647.3 3338.7,652.7" fill="#ffffff"/>
-<polygon points="3109,650 3098.6,647.3 3098.6,652.7" fill="#ffffff"/>
-</g>
 <g class="lm-marks" data-line="BR">
-<polygon points="4069,659 4058.7,656.3 4058.7,661.7" fill="rgba(0,0,0,0.6)"/>
-<polygon points="3829,659 3818.7,656.3 3818.7,661.7" fill="rgba(0,0,0,0.6)"/>
-<polygon points="3589,659 3578.7,656.3 3578.7,661.7" fill="rgba(0,0,0,0.6)"/>
-<polygon points="3349,659 3338.7,656.3 3338.7,661.7" fill="rgba(0,0,0,0.6)"/>
-<polygon points="3109,659 3098.6,656.3 3098.6,661.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="4069,650 4058.7,647.3 4058.7,652.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="3829,650 3818.7,647.3 3818.7,652.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="3589,650 3578.7,647.3 3578.7,652.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="3349,650 3338.7,647.3 3338.7,652.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="3109,650 3098.6,647.3 3098.6,652.7" fill="rgba(0,0,0,0.6)"/>
+</g>
+<g class="lm-marks" data-line="SR">
+<polygon points="4069,659 4058.7,656.3 4058.7,661.7" fill="#ffffff"/>
+<polygon points="3829,659 3818.7,656.3 3818.7,661.7" fill="#ffffff"/>
+<polygon points="3589,659 3578.7,656.3 3578.7,661.7" fill="#ffffff"/>
+<polygon points="3349,659 3338.7,656.3 3338.7,661.7" fill="#ffffff"/>
+<polygon points="3109,659 3098.6,656.3 3098.6,661.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="files_svc" data-to="scanner" data-lines="UP AD">
@@ -780,29 +780,29 @@
 <polygon points="2859,1700 2848.6,1697.3 2848.6,1702.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="bus" data-to="notify" data-lines="CO UP EX RP">
+<g class="edge" data-from="bus" data-to="notify" data-lines="CO EX UP RP">
 <path d="M3355,1680 L3555,1680" class="lm-casing" stroke-width="41"/>
 <g class="lm-glows">
 <path d="M3355,1666.5 L3555,1666.5" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
-<path d="M3355,1675.5 L3555,1675.5" class="lm-glow" stroke="#b026ff" stroke-width="16" stroke-opacity="0.35" data-line="UP"/>
-<path d="M3355,1684.5 L3555,1684.5" class="lm-glow" stroke="#ff6a00" stroke-width="16" stroke-opacity="0.35" data-line="EX"/>
+<path d="M3355,1675.5 L3555,1675.5" class="lm-glow" stroke="#ff6a00" stroke-width="16" stroke-opacity="0.35" data-line="EX"/>
+<path d="M3355,1684.5 L3555,1684.5" class="lm-glow" stroke="#b026ff" stroke-width="16" stroke-opacity="0.35" data-line="UP"/>
 <path d="M3355,1693.5 L3555,1693.5" class="lm-glow" stroke="#ff2d75" stroke-width="16" stroke-opacity="0.35" data-line="RP"/>
 <path d="M3355,1666.5 L3555,1666.5" class="lm-glow" stroke="#ff00d4" stroke-width="27" stroke-opacity="0.15" data-line="CO"/>
-<path d="M3355,1675.5 L3555,1675.5" class="lm-glow" stroke="#b026ff" stroke-width="27" stroke-opacity="0.15" data-line="UP"/>
-<path d="M3355,1684.5 L3555,1684.5" class="lm-glow" stroke="#ff6a00" stroke-width="27" stroke-opacity="0.15" data-line="EX"/>
+<path d="M3355,1675.5 L3555,1675.5" class="lm-glow" stroke="#ff6a00" stroke-width="27" stroke-opacity="0.15" data-line="EX"/>
+<path d="M3355,1684.5 L3555,1684.5" class="lm-glow" stroke="#b026ff" stroke-width="27" stroke-opacity="0.15" data-line="UP"/>
 <path d="M3355,1693.5 L3555,1693.5" class="lm-glow" stroke="#ff2d75" stroke-width="27" stroke-opacity="0.15" data-line="RP"/>
 </g>
 <path d="M3355,1666.5 L3555,1666.5" class="lm-strand" stroke="#ff00d4" stroke-width="9" data-line="CO"><title>Checkout</title></path>
-<path d="M3355,1675.5 L3555,1675.5" class="lm-strand" stroke="#b026ff" stroke-width="9" data-line="UP"><title>Upload</title></path>
-<path d="M3355,1684.5 L3555,1684.5" class="lm-strand" stroke="#ff6a00" stroke-width="9" data-line="EX"><title>Export</title></path>
+<path d="M3355,1675.5 L3555,1675.5" class="lm-strand" stroke="#ff6a00" stroke-width="9" data-line="EX"><title>Export</title></path>
+<path d="M3355,1684.5 L3555,1684.5" class="lm-strand" stroke="#b026ff" stroke-width="9" data-line="UP"><title>Upload</title></path>
 <path d="M3355,1693.5 L3555,1693.5" class="lm-strand" stroke="#ff2d75" stroke-width="9" data-line="RP"><title>Reports</title></path>
 <g class="lm-marks" data-line="CO">
 <polygon points="3549,1666.5 3538.7,1663.8 3538.7,1669.2" fill="#ffffff"/>
 </g>
-<g class="lm-marks" data-line="UP">
+<g class="lm-marks" data-line="EX">
 <polygon points="3549,1675.5 3538.7,1672.8 3538.7,1678.2" fill="#ffffff"/>
 </g>
-<g class="lm-marks" data-line="EX">
+<g class="lm-marks" data-line="UP">
 <polygon points="3549,1684.5 3538.7,1681.8 3538.7,1687.2" fill="#ffffff"/>
 </g>
 <g class="lm-marks" data-line="RP">
@@ -899,27 +899,27 @@
 <polygon points="4529,1844.5 4518.7,1841.8 4518.7,1847.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-from="payments" data-to="db" data-lines="CO WH">
+<g class="edge" data-from="payments" data-to="db" data-lines="WH CO">
 <path d="M3230,492 L3230,524 A32,32 0 0 1 3198,556 L2992,556 A32,32 0 0 0 2960,588 L2960,1788 A32,32 0 0 1 2928,1820 L2829.5,1820 A29.5,29.5 0 0 0 2800,1849.5 L2800,1849.5" class="lm-casing" stroke-width="23"/>
 <g class="lm-glows">
-<path d="M3234.5,492 L3234.5,524 A36.5,36.5 0 0 1 3198,560.5 L2992,560.5 A27.5,27.5 0 0 0 2964.5,588 L2964.5,1788 A36.5,36.5 0 0 1 2928,1824.5 L2829.5,1824.5 A25,25 0 0 0 2804.5,1849.5 L2804.5,1849.5" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
-<path d="M3225.5,492 L3225.5,524 A27.5,27.5 0 0 1 3198,551.5 L2992,551.5 A36.5,36.5 0 0 0 2955.5,588 L2955.5,1788 A27.5,27.5 0 0 1 2928,1815.5 L2829.5,1815.5 A34,34 0 0 0 2795.5,1849.5 L2795.5,1849.5" class="lm-glow" stroke="#c6ff00" stroke-width="16" stroke-opacity="0.35" data-line="WH"/>
-<path d="M3234.5,492 L3234.5,524 A36.5,36.5 0 0 1 3198,560.5 L2992,560.5 A27.5,27.5 0 0 0 2964.5,588 L2964.5,1788 A36.5,36.5 0 0 1 2928,1824.5 L2829.5,1824.5 A25,25 0 0 0 2804.5,1849.5 L2804.5,1849.5" class="lm-glow" stroke="#ff00d4" stroke-width="27" stroke-opacity="0.15" data-line="CO"/>
-<path d="M3225.5,492 L3225.5,524 A27.5,27.5 0 0 1 3198,551.5 L2992,551.5 A36.5,36.5 0 0 0 2955.5,588 L2955.5,1788 A27.5,27.5 0 0 1 2928,1815.5 L2829.5,1815.5 A34,34 0 0 0 2795.5,1849.5 L2795.5,1849.5" class="lm-glow" stroke="#c6ff00" stroke-width="27" stroke-opacity="0.15" data-line="WH"/>
+<path d="M3234.5,492 L3234.5,524 A36.5,36.5 0 0 1 3198,560.5 L2992,560.5 A27.5,27.5 0 0 0 2964.5,588 L2964.5,1788 A36.5,36.5 0 0 1 2928,1824.5 L2829.5,1824.5 A25,25 0 0 0 2804.5,1849.5 L2804.5,1849.5" class="lm-glow" stroke="#c6ff00" stroke-width="16" stroke-opacity="0.35" data-line="WH"/>
+<path d="M3225.5,492 L3225.5,524 A27.5,27.5 0 0 1 3198,551.5 L2992,551.5 A36.5,36.5 0 0 0 2955.5,588 L2955.5,1788 A27.5,27.5 0 0 1 2928,1815.5 L2829.5,1815.5 A34,34 0 0 0 2795.5,1849.5 L2795.5,1849.5" class="lm-glow" stroke="#ff00d4" stroke-width="16" stroke-opacity="0.35" data-line="CO"/>
+<path d="M3234.5,492 L3234.5,524 A36.5,36.5 0 0 1 3198,560.5 L2992,560.5 A27.5,27.5 0 0 0 2964.5,588 L2964.5,1788 A36.5,36.5 0 0 1 2928,1824.5 L2829.5,1824.5 A25,25 0 0 0 2804.5,1849.5 L2804.5,1849.5" class="lm-glow" stroke="#c6ff00" stroke-width="27" stroke-opacity="0.15" data-line="WH"/>
+<path d="M3225.5,492 L3225.5,524 A27.5,27.5 0 0 1 3198,551.5 L2992,551.5 A36.5,36.5 0 0 0 2955.5,588 L2955.5,1788 A27.5,27.5 0 0 1 2928,1815.5 L2829.5,1815.5 A34,34 0 0 0 2795.5,1849.5 L2795.5,1849.5" class="lm-glow" stroke="#ff00d4" stroke-width="27" stroke-opacity="0.15" data-line="CO"/>
 </g>
-<path d="M3234.5,492 L3234.5,524 A36.5,36.5 0 0 1 3198,560.5 L2992,560.5 A27.5,27.5 0 0 0 2964.5,588 L2964.5,1788 A36.5,36.5 0 0 1 2928,1824.5 L2829.5,1824.5 A25,25 0 0 0 2804.5,1849.5 L2804.5,1849.5" class="lm-strand" stroke="#ff00d4" stroke-width="9" data-line="CO"><title>Checkout</title></path>
-<path d="M3225.5,492 L3225.5,524 A27.5,27.5 0 0 1 3198,551.5 L2992,551.5 A36.5,36.5 0 0 0 2955.5,588 L2955.5,1788 A27.5,27.5 0 0 1 2928,1815.5 L2829.5,1815.5 A34,34 0 0 0 2795.5,1849.5 L2795.5,1849.5" class="lm-strand" stroke="#c6ff00" stroke-width="9" data-line="WH"><title>Webhook</title></path>
-<g class="lm-marks" data-line="CO">
-<polygon points="2964.5,841.3 2967.2,830.9 2961.8,830.9" fill="#ffffff"/>
-<polygon points="2964.5,1075.9 2967.2,1065.5 2961.8,1065.5" fill="#ffffff"/>
-<polygon points="2964.5,1310.5 2967.2,1300.1 2961.8,1300.1" fill="#ffffff"/>
-<polygon points="2964.5,1545.1 2967.2,1534.7 2961.8,1534.7" fill="#ffffff"/>
-</g>
+<path d="M3234.5,492 L3234.5,524 A36.5,36.5 0 0 1 3198,560.5 L2992,560.5 A27.5,27.5 0 0 0 2964.5,588 L2964.5,1788 A36.5,36.5 0 0 1 2928,1824.5 L2829.5,1824.5 A25,25 0 0 0 2804.5,1849.5 L2804.5,1849.5" class="lm-strand" stroke="#c6ff00" stroke-width="9" data-line="WH"><title>Webhook</title></path>
+<path d="M3225.5,492 L3225.5,524 A27.5,27.5 0 0 1 3198,551.5 L2992,551.5 A36.5,36.5 0 0 0 2955.5,588 L2955.5,1788 A27.5,27.5 0 0 1 2928,1815.5 L2829.5,1815.5 A34,34 0 0 0 2795.5,1849.5 L2795.5,1849.5" class="lm-strand" stroke="#ff00d4" stroke-width="9" data-line="CO"><title>Checkout</title></path>
 <g class="lm-marks" data-line="WH">
-<polygon points="2955.5,841.3 2958.2,830.9 2952.8,830.9" fill="rgba(0,0,0,0.6)"/>
-<polygon points="2955.5,1075.9 2958.2,1065.5 2952.8,1065.5" fill="rgba(0,0,0,0.6)"/>
-<polygon points="2955.5,1310.5 2958.2,1300.1 2952.8,1300.1" fill="rgba(0,0,0,0.6)"/>
-<polygon points="2955.5,1545.1 2958.2,1534.7 2952.8,1534.7" fill="rgba(0,0,0,0.6)"/>
+<polygon points="2964.5,841.3 2967.2,830.9 2961.8,830.9" fill="rgba(0,0,0,0.6)"/>
+<polygon points="2964.5,1075.9 2967.2,1065.5 2961.8,1065.5" fill="rgba(0,0,0,0.6)"/>
+<polygon points="2964.5,1310.5 2967.2,1300.1 2961.8,1300.1" fill="rgba(0,0,0,0.6)"/>
+<polygon points="2964.5,1545.1 2967.2,1534.7 2961.8,1534.7" fill="rgba(0,0,0,0.6)"/>
+</g>
+<g class="lm-marks" data-line="CO">
+<polygon points="2955.5,841.3 2958.2,830.9 2952.8,830.9" fill="#ffffff"/>
+<polygon points="2955.5,1075.9 2958.2,1065.5 2952.8,1065.5" fill="#ffffff"/>
+<polygon points="2955.5,1310.5 2958.2,1300.1 2952.8,1300.1" fill="#ffffff"/>
+<polygon points="2955.5,1545.1 2958.2,1534.7 2952.8,1534.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-from="files_svc" data-to="db" data-lines="UP" data-label="Metadata">
@@ -1007,11 +1007,11 @@
 <g class="node" id="cli" data-label="CLI" data-shape="box"><rect x="-25" y="709.5" width="250" height="101" rx="12" class="lm-shape"/><rect x="-25" y="709.5" width="250" height="101" rx="12" class="lm-sheen" fill="url(#lm-sheen-neond-40)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="100" y="760">CLI</tspan></text></g>
 <g class="node" id="admin_ui" data-label="Admin console" data-shape="box"><rect x="-25" y="879.5" width="250" height="101" rx="12" class="lm-shape"/><rect x="-25" y="879.5" width="250" height="101" rx="12" class="lm-sheen" fill="url(#lm-sheen-neond-40)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="100" y="930">Admin console</tspan></text></g>
 <g class="node" id="cron" data-label="Scheduler (cron)" data-shape="queue"><path d="M-9,1049.5 H209 A16,50.5 0 0 1 209,1150.5 H-9 A16,50.5 0 0 1 -9,1049.5 Z" class="lm-shape"/><path d="M-9,1049.5 H209 A16,50.5 0 0 1 209,1150.5 H-9 A16,50.5 0 0 1 -9,1049.5 Z" class="lm-sheen" fill="url(#lm-sheen-neond-40)"/><path d="M209,1049.5 A16,50.5 0 0 0 209,1150.5" class="lm-shape-line"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="92" y="1100">Scheduler (cron)</tspan></text></g>
-<g class="node through" id="cdn" data-label="CDN" data-shape="box" data-through="true"><rect x="395" y="202" width="250" height="266" rx="12" class="lm-shape"/><rect x="395" y="202" width="250" height="266" rx="12" class="lm-sheen" fill="url(#lm-sheen-neond-15)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="520" y="335"></tspan></text><path d="M408,233.6 C473.6,236.8 502.3,264.8 539,287.5" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M408,242.6 C473.6,245.8 502.3,273.8 539,296.5" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M408,251.6 C473.6,254.8 502.3,282.8 539,305.5" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M408,260.6 C473.6,263.8 502.3,291.8 539,314.5" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M408,269.6 C516,275 524,347.3 632,352.7" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M395,233.3 C520,233.3 520,317 645,317" class="lm-strand" stroke="#00e5ff" stroke-width="9" data-line="SI"><title>Sign-in</title></path><path d="M395,242.3 C520,242.3 520,326 645,326" class="lm-strand" stroke="#ff00d4" stroke-width="9" data-line="CO"><title>Checkout</title></path><path d="M395,251.3 C520,251.3 520,335 645,335" class="lm-strand" stroke="#5c7cff" stroke-width="9" data-line="SR"><title>Search</title></path><path d="M395,260.3 C520,260.3 520,344 645,344" class="lm-strand" stroke="#ffe600" stroke-width="9" data-line="BR"><title>Browse</title></path><path d="M395,269.3 C520,269.3 520,353 645,353" class="lm-strand" stroke="#b026ff" stroke-width="9" data-line="UP"><title>Upload</title></path><path d="M407.8,404.9 C473.6,401.5 502.3,372 539,348.1" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M407.8,413.9 C473.6,410.5 502.3,381 539,357.1" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M407.8,422.9 C473.6,419.5 502.3,390 539,366.1" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M407.8,431.9 C473.6,428.5 502.3,399 539,375.1" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M395,405.3 C520,405.3 520,317 645,317" class="lm-strand" stroke="#00e5ff" stroke-width="9" data-line="SI"><title>Sign-in</title></path><path d="M395,414.3 C520,414.3 520,326 645,326" class="lm-strand" stroke="#ff00d4" stroke-width="9" data-line="CO"><title>Checkout</title></path><path d="M395,423.3 C520,423.3 520,335 645,335" class="lm-strand" stroke="#5c7cff" stroke-width="9" data-line="SR"><title>Search</title></path><path d="M395,432.3 C520,432.3 520,344 645,344" class="lm-strand" stroke="#ffe600" stroke-width="9" data-line="BR"><title>Browse</title></path><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label lm-halo lm-halo-in" stroke-width="5" stroke-linejoin="round" paint-order="stroke" style="font-weight:600"><tspan x="520" y="221.5">CDN</tspan></text></g>
+<g class="node through" id="cdn" data-label="CDN" data-shape="box" data-through="true"><rect x="395" y="202" width="250" height="266" rx="12" class="lm-shape"/><rect x="395" y="202" width="250" height="266" rx="12" class="lm-sheen" fill="url(#lm-sheen-neond-15)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="520" y="335"></tspan></text><path d="M408,233.6 C473.6,236.8 502.3,264.8 539,287.5" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M408,242.6 C473.6,245.8 502.3,273.8 539,296.5" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M408,251.6 C473.6,254.8 502.3,282.8 539,305.5" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M408,260.6 C473.6,263.8 502.3,291.8 539,314.5" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M408,269.6 C516,275 524,347.3 632,352.7" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M395,233.3 C520,233.3 520,317 645,317" class="lm-strand" stroke="#00e5ff" stroke-width="9" data-line="SI"><title>Sign-in</title></path><path d="M395,242.3 C520,242.3 520,326 645,326" class="lm-strand" stroke="#ff00d4" stroke-width="9" data-line="CO"><title>Checkout</title></path><path d="M395,251.3 C520,251.3 520,335 645,335" class="lm-strand" stroke="#ffe600" stroke-width="9" data-line="BR"><title>Browse</title></path><path d="M395,260.3 C520,260.3 520,344 645,344" class="lm-strand" stroke="#5c7cff" stroke-width="9" data-line="SR"><title>Search</title></path><path d="M395,269.3 C520,269.3 520,353 645,353" class="lm-strand" stroke="#b026ff" stroke-width="9" data-line="UP"><title>Upload</title></path><path d="M407.8,404.9 C473.6,401.5 502.3,372 539,348.1" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M407.8,413.9 C473.6,410.5 502.3,381 539,357.1" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M407.8,422.9 C473.6,419.5 502.3,390 539,366.1" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M407.8,431.9 C473.6,428.5 502.3,399 539,375.1" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M395,405.3 C520,405.3 520,317 645,317" class="lm-strand" stroke="#00e5ff" stroke-width="9" data-line="SI"><title>Sign-in</title></path><path d="M395,414.3 C520,414.3 520,326 645,326" class="lm-strand" stroke="#ff00d4" stroke-width="9" data-line="CO"><title>Checkout</title></path><path d="M395,423.3 C520,423.3 520,335 645,335" class="lm-strand" stroke="#ffe600" stroke-width="9" data-line="BR"><title>Browse</title></path><path d="M395,432.3 C520,432.3 520,344 645,344" class="lm-strand" stroke="#5c7cff" stroke-width="9" data-line="SR"><title>Search</title></path><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label lm-halo lm-halo-in" stroke-width="5" stroke-linejoin="round" paint-order="stroke" style="font-weight:600"><tspan x="520" y="221.5">CDN</tspan></text></g>
 <g class="node through" id="keys" data-label="API keys" data-shape="box" data-through="true"><rect x="395" y="542" width="250" height="266" rx="12" class="lm-shape"/><rect x="395" y="542" width="250" height="266" rx="12" class="lm-sheen" fill="url(#lm-sheen-neond-15)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="520" y="675"></tspan></text><path d="M408.2,582.6 C515.9,587.7 524.1,656 631.8,661.2" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M408.2,591.6 C515.9,596.7 524.1,665 631.8,670.2" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M407.8,600.6 C473.6,604 502.3,633.5 539,657.4" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M395,582.3 C520,582.3 520,661.5 645,661.5" class="lm-strand" stroke="#ff00d4" stroke-width="9" data-line="CO"><title>Checkout</title></path><path d="M395,591.3 C520,591.3 520,670.5 645,670.5" class="lm-strand" stroke="#5c7cff" stroke-width="9" data-line="SR"><title>Search</title></path><path d="M395,600.3 C520,600.3 520,688.5 645,688.5" class="lm-strand" stroke="#ff6a00" stroke-width="9" data-line="EX"><title>Export</title></path><path d="M408.3,755.2 C515.9,750.2 524.1,684.8 631.7,679.8" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M408.3,764.2 C473.7,761.2 502.4,735.8 539,715.3" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M395,755.5 C520,755.5 520,679.5 645,679.5" class="lm-strand" stroke="#b026ff" stroke-width="9" data-line="UP"><title>Upload</title></path><path d="M395,764.5 C520,764.5 520,688.5 645,688.5" class="lm-strand" stroke="#ff6a00" stroke-width="9" data-line="EX"><title>Export</title></path><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label lm-halo lm-halo-in" stroke-width="5" stroke-linejoin="round" paint-order="stroke" style="font-weight:600"><tspan x="520" y="561.5">API keys</tspan></text></g>
 <g class="node through" id="vpn" data-label="Office VPN" data-shape="box" data-through="true"><rect x="395" y="882" width="250" height="266" rx="12" class="lm-shape"/><rect x="395" y="882" width="250" height="266" rx="12" class="lm-sheen" fill="url(#lm-sheen-neond-15)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="520" y="1015"></tspan></text><path d="M408.2,922.6 C515.9,927.7 524.1,996 631.8,1001.2" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M407.8,931.6 C516,937.2 524,1013.6 632.2,1019.2" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M407.8,940.6 C473.6,944 502.3,973.5 539,997.4" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M395,922.3 C520,922.3 520,1001.5 645,1001.5" class="lm-strand" stroke="#00e5ff" stroke-width="9" data-line="SI"><title>Sign-in</title></path><path d="M395,931.3 C520,931.3 520,1019.5 645,1019.5" class="lm-strand" stroke="#00ffa3" stroke-width="9" data-line="AD"><title>Admin</title></path><path d="M395,940.3 C520,940.3 520,1028.5 645,1028.5" class="lm-strand" stroke="#ff2d75" stroke-width="9" data-line="RP"><title>Reports</title></path><path d="M408,1093.9 C516,1088.5 524,1016.2 632,1010.8" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M408.4,1103 C473.7,1100 502.4,1075 539,1054.8" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M395,1094.3 C520,1094.3 520,1010.5 645,1010.5" class="lm-strand" stroke="#ff6a00" stroke-width="9" data-line="EX"><title>Export</title></path><path d="M395,1103.3 C520,1103.3 520,1028.5 645,1028.5" class="lm-strand" stroke="#ff2d75" stroke-width="9" data-line="RP"><title>Reports</title></path><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label lm-halo lm-halo-in" stroke-width="5" stroke-linejoin="round" paint-order="stroke" style="font-weight:600"><tspan x="520" y="901.5">Office VPN</tspan></text></g>
 <g class="node" id="lb" data-label="Load balancer" data-shape="box"><rect x="849" y="560" width="302" height="230" rx="12" class="lm-shape"/><rect x="849" y="560" width="302" height="230" rx="12" class="lm-sheen" fill="url(#lm-sheen-neond-15)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1000" y="675">Load balancer</tspan></text></g>
-<g class="node through" id="gateway" data-label="API gateway" data-shape="box" data-through="true"><rect x="1295" y="588.5" width="250" height="173" rx="12" class="lm-shape"/><rect x="1295" y="588.5" width="250" height="173" rx="12" class="lm-sheen" fill="url(#lm-sheen-neond-25)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1420" y="675"></tspan></text><path d="M1312.2,643.5 C1414.8,643.5 1425.2,643.5 1527.8,643.5" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M1312.2,652.5 C1414.8,652.5 1425.2,652.5 1527.8,652.5" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M1312.2,661.5 C1414.8,661.5 1425.2,661.5 1527.8,661.5" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M1312.2,670.5 C1414.8,670.5 1425.2,670.5 1527.8,670.5" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M1312.2,679.5 C1414.8,679.5 1425.2,679.5 1527.8,679.5" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M1312.2,688.5 C1414.8,688.5 1425.2,688.5 1527.8,688.5" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M1312.2,697.5 C1414.8,697.5 1425.2,697.5 1527.8,697.5" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M1312.2,706.5 C1414.8,706.5 1425.2,706.5 1527.8,706.5" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M1295,643.5 C1420,643.5 1420,643.5 1545,643.5" class="lm-strand" stroke="#00e5ff" stroke-width="9" data-line="SI"><title>Sign-in</title></path><path d="M1295,652.5 C1420,652.5 1420,652.5 1545,652.5" class="lm-strand" stroke="#ff00d4" stroke-width="9" data-line="CO"><title>Checkout</title></path><path d="M1295,661.5 C1420,661.5 1420,661.5 1545,661.5" class="lm-strand" stroke="#5c7cff" stroke-width="9" data-line="SR"><title>Search</title></path><path d="M1295,670.5 C1420,670.5 1420,670.5 1545,670.5" class="lm-strand" stroke="#ffe600" stroke-width="9" data-line="BR"><title>Browse</title></path><path d="M1295,679.5 C1420,679.5 1420,679.5 1545,679.5" class="lm-strand" stroke="#b026ff" stroke-width="9" data-line="UP"><title>Upload</title></path><path d="M1295,688.5 C1420,688.5 1420,688.5 1545,688.5" class="lm-strand" stroke="#ff6a00" stroke-width="9" data-line="EX"><title>Export</title></path><path d="M1295,697.5 C1420,697.5 1420,697.5 1545,697.5" class="lm-strand" stroke="#00ffa3" stroke-width="9" data-line="AD"><title>Admin</title></path><path d="M1295,706.5 C1420,706.5 1420,706.5 1545,706.5" class="lm-strand" stroke="#ff2d75" stroke-width="9" data-line="RP"><title>Reports</title></path><path d="M1370.8,598.1 C1379.6,650.3 1460.4,650.3 1469.2,598.1" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M1370,588.5 C1370,653.5 1470,653.5 1470,588.5" class="lm-strand" stroke="#c6ff00" stroke-width="9" data-line="WH"><title>Webhook</title></path><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label lm-halo lm-halo-in" stroke-width="5" stroke-linejoin="round" paint-order="stroke" style="font-weight:600"><tspan x="1420" y="742">API gateway</tspan></text></g>
+<g class="node through" id="gateway" data-label="API gateway" data-shape="box" data-through="true"><rect x="1295" y="588.5" width="250" height="173" rx="12" class="lm-shape"/><rect x="1295" y="588.5" width="250" height="173" rx="12" class="lm-sheen" fill="url(#lm-sheen-neond-25)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1420" y="675"></tspan></text><path d="M1312.2,643.5 C1414.8,643.5 1425.2,643.5 1527.8,643.5" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M1312.2,652.5 C1414.8,652.5 1425.2,652.5 1527.8,652.5" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M1312.2,661.5 C1414.8,661.5 1425.2,661.5 1527.8,661.5" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M1312.2,670.5 C1414.8,670.5 1425.2,670.5 1527.8,670.5" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M1312.2,679.5 C1414.8,679.5 1425.2,679.5 1527.8,679.5" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M1312.2,688.5 C1414.8,688.5 1425.2,688.5 1527.8,688.5" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M1312.2,697.5 C1414.8,697.5 1425.2,697.5 1527.8,697.5" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M1312.2,706.5 C1414.8,706.5 1425.2,706.5 1527.8,706.5" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M1295,643.5 C1420,643.5 1420,643.5 1545,643.5" class="lm-strand" stroke="#ff00d4" stroke-width="9" data-line="CO"><title>Checkout</title></path><path d="M1295,652.5 C1420,652.5 1420,652.5 1545,652.5" class="lm-strand" stroke="#ffe600" stroke-width="9" data-line="BR"><title>Browse</title></path><path d="M1295,661.5 C1420,661.5 1420,661.5 1545,661.5" class="lm-strand" stroke="#5c7cff" stroke-width="9" data-line="SR"><title>Search</title></path><path d="M1295,670.5 C1420,670.5 1420,670.5 1545,670.5" class="lm-strand" stroke="#b026ff" stroke-width="9" data-line="UP"><title>Upload</title></path><path d="M1295,679.5 C1420,679.5 1420,679.5 1545,679.5" class="lm-strand" stroke="#00e5ff" stroke-width="9" data-line="SI"><title>Sign-in</title></path><path d="M1295,688.5 C1420,688.5 1420,688.5 1545,688.5" class="lm-strand" stroke="#ff6a00" stroke-width="9" data-line="EX"><title>Export</title></path><path d="M1295,697.5 C1420,697.5 1420,697.5 1545,697.5" class="lm-strand" stroke="#00ffa3" stroke-width="9" data-line="AD"><title>Admin</title></path><path d="M1295,706.5 C1420,706.5 1420,706.5 1545,706.5" class="lm-strand" stroke="#ff2d75" stroke-width="9" data-line="RP"><title>Reports</title></path><path d="M1370.8,598.1 C1379.6,650.3 1460.4,650.3 1469.2,598.1" class="lm-casing lm-casing-in" stroke-width="13"/><path d="M1370,588.5 C1370,653.5 1470,653.5 1470,588.5" class="lm-strand" stroke="#c6ff00" stroke-width="9" data-line="WH"><title>Webhook</title></path><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label lm-halo lm-halo-in" stroke-width="5" stroke-linejoin="round" paint-order="stroke" style="font-weight:600"><tspan x="1420" y="742">API gateway</tspan></text></g>
 <g class="node" id="auth" data-label="Auth" data-shape="box"><rect x="1755" y="374.5" width="250" height="1001" rx="12" class="lm-shape"/><rect x="1755" y="374.5" width="250" height="1001" rx="12" class="lm-sheen" fill="url(#lm-sheen-neond-5)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="1880" y="875">Auth</tspan></text></g>
 <g class="node" id="orders_svc" data-label="Order service" data-shape="box"><rect x="2205" y="369.5" width="250" height="101" rx="12" class="lm-shape"/><rect x="2205" y="369.5" width="250" height="101" rx="12" class="lm-sheen" fill="url(#lm-sheen-neond-40)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="2330" y="420">Order service</tspan></text></g>
 <g class="node" id="inventory" data-label="Inventory" data-shape="box"><rect x="2655" y="369.5" width="250" height="101" rx="12" class="lm-shape"/><rect x="2655" y="369.5" width="250" height="101" rx="12" class="lm-sheen" fill="url(#lm-sheen-neond-40)"/><text font-size="15" text-anchor="middle" dominant-baseline="central" class="lm-label"><tspan x="2780" y="420">Inventory</tspan></text></g>
