@@ -1,6 +1,9 @@
 // One-shot actions: download a file, small dialogs.
+import { host, post } from './host.mjs';
 
+// In a host (host.mjs) the host saves it: a webview cannot download.
 export function download(name, text, type = 'image/svg+xml') {
+  if (host) { post('download', { name, text, mime: type }); return; }
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = Object.assign(document.createElement('a'), { href: url, download: name });
   document.body.append(a);

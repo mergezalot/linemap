@@ -1,0 +1,191 @@
+{
+  "name": "linemap",
+  "displayName": "linemap",
+  "version": "0.5.0",
+  "private": true,
+  "publisher": "mergezalot",
+  "description": "Flowcharts as metro maps: a live preview of DOT files that you can edit on the map, errors as you type, export to SVG.",
+  "categories": [
+    "Visualization",
+    "Programming Languages"
+  ],
+  "keywords": [
+    "flowchart",
+    "diagram",
+    "transit-map",
+    "metro-map",
+    "dot",
+    "graphviz",
+    "svg"
+  ],
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#0d1117",
+    "theme": "dark"
+  },
+  "license": "MPL-2.0",
+  "homepage": "https://github.com/mergezalot/linemap#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mergezalot/linemap.git",
+    "directory": "packages/vscode"
+  },
+  "bugs": "https://github.com/mergezalot/linemap/issues",
+  "type": "module",
+  "main": "./dist/extension.cjs",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "activationEvents": [
+    "onLanguage:dot",
+    "onWebviewPanel:linemap.preview"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "dot",
+        "aliases": [
+          "DOT",
+          "Graphviz"
+        ],
+        "extensions": [
+          ".dot",
+          ".gv"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "dot",
+        "scopeName": "source.dot",
+        "path": "./syntaxes/dot.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "linemap.showPreview",
+        "title": "Open Map Preview",
+        "category": "linemap",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "linemap.showPreviewToSide",
+        "title": "Open Map Preview to the Side",
+        "category": "linemap",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "linemap.exportSvg",
+        "title": "Export Map as SVG",
+        "category": "linemap"
+      },
+      {
+        "command": "linemap.exportHtml",
+        "title": "Export Map as a Studio Page (HTML)",
+        "category": "linemap"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "linemap.showPreviewToSide",
+          "when": "editorLangId == dot",
+          "group": "navigation"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "linemap.showPreview",
+          "when": "resourceLangId == dot",
+          "group": "navigation"
+        },
+        {
+          "command": "linemap.exportSvg",
+          "when": "resourceLangId == dot",
+          "group": "7_modification"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "linemap.showPreview",
+          "when": "editorLangId == dot"
+        },
+        {
+          "command": "linemap.showPreviewToSide",
+          "when": "editorLangId == dot"
+        },
+        {
+          "command": "linemap.exportSvg",
+          "when": "editorLangId == dot"
+        },
+        {
+          "command": "linemap.exportHtml",
+          "when": "editorLangId == dot"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "linemap.showPreviewToSide",
+        "key": "ctrl+k v",
+        "mac": "cmd+k v",
+        "when": "editorLangId == dot"
+      },
+      {
+        "command": "linemap.showPreview",
+        "key": "ctrl+shift+v",
+        "mac": "cmd+shift+v",
+        "when": "editorLangId == dot"
+      }
+    ],
+    "configuration": {
+      "title": "linemap",
+      "properties": {
+        "linemap.preview.theme": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "minimal",
+            "light",
+            "dark",
+            "neon",
+            "neond",
+            "minimal-fancy",
+            "light-fancy",
+            "dark-fancy",
+            "neon-fancy",
+            "neond-fancy"
+          ],
+          "enumDescriptions": [
+            "Dark in a dark or high-contrast colour theme, minimal otherwise"
+          ],
+          "markdownDescription": "The theme of a map whose DOT file sets none (`theme=` in the graph wins, and so does a theme picked in the preview)."
+        },
+        "linemap.preview.saveOnEdit": {
+          "type": "boolean",
+          "default": false,
+          "description": "Save the DOT file after each edit made on the map. Off: edits are in the editor, unsaved, as if typed."
+        },
+        "linemap.diagnostics.enable": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Show linemap's errors in the Problems panel as you type. Only for DOT files that declare `subgraph lines`, so plain Graphviz files are left alone."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node --test test/*.test.mjs",
+    "test:webview": "node build.mjs && node test/webview.mjs",
+    "package": "node build.mjs && pnpm dlx @vscode/vsce@3 package --no-dependencies"
+  },
+  "devDependencies": {
+    "@linemap/core": "workspace:*",
+    "@linemap/studio": "workspace:*",
+    "esbuild": "0.28.2",
+    "playwright": "1.65.0"
+  }
+}

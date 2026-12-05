@@ -4,6 +4,10 @@
 // keeps the note open beside the badge, a click on the badge or the open note folds it again. Indexes are built once per render; pointer events are delegated to the map host and only
 // touch the DOM when what is under the pointer changes.
 import { esc } from './tooltip.mjs';
+import { host, post } from './host.mjs';
+
+// a node's link: a new tab, or in a host (host.mjs) the host opens it (a webview cannot)
+const openLink = (href) => (host ? post('open', { href }) : window.open(href, '_blank', 'noopener'));
 
 const MOD = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
 
@@ -270,7 +274,7 @@ export function createHighlight({ host, tooltip, isPanning, onPinChange, canOutl
     const a = e.target.closest('a[href]');
     if (a) {
       e.preventDefault();
-      if (e.ctrlKey || e.metaKey || e.target.closest('g.lm-link-icon')) { window.open(a.getAttribute('href'), '_blank', 'noopener'); return; }
+      if (e.ctrlKey || e.metaKey || e.target.closest('g.lm-link-icon')) { openLink(a.getAttribute('href')); return; }
     }
     const note = e.target.closest('g.note.lm-note-folded');
     if (note && ix.noteEls.has(note.id)) {
