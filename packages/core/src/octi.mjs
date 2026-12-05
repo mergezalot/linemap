@@ -6,7 +6,7 @@
 // so route.mjs only clips them to the shapes; `pins` is not needed and not given.
 //
 // Routes are found one at a time on a square grid whose vertices link to their eight neighbours,
-// widest bundle first, by A* over (vertex, direction of travel), so that a bend is paid for by its
+// shortest first, by A* over (vertex, direction of travel), so that a bend is paid for by its
 // angle: 45 degrees a little, 90 more, 135 a lot, and turning back not at all.
 //   Shapes   a distance field says how far each vertex is from the nearest box, note or diamond;
 //            a route keeps half its width and PAD clear of them.
@@ -230,9 +230,11 @@ export function octi(req, { directions = 8 } = {}) {
       const vertical = d === 2 || d === 6;
       const line = beyond(d, d === 0 ? right : d === 4 ? left : d === 2 ? bottom : top, h);
       if (vertical) {
-        for (const i of along(left, right, s.x, (k) => clampI(k - i0), (i) => i)) out.push({ v: line * W + i, d, P: { x: X(i), y: s.y }, fit: false });
+        const slide = { lo: left + keep, hi: right - keep };
+        for (const i of along(left, right, s.x, (k) => clampI(k - i0), (i) => i)) out.push({ v: line * W + i, d, P: { x: X(i), y: s.y }, fit: false, slide });
       } else {
-        for (const j of along(top, bottom, s.y, (k) => clampJ(k - j0), (j) => j)) out.push({ v: j * W + line, d, P: { x: s.x, y: Y(j) }, fit: false });
+        const slide = { lo: top + keep, hi: bottom - keep };
+        for (const j of along(top, bottom, s.y, (k) => clampJ(k - j0), (j) => j)) out.push({ v: j * W + line, d, P: { x: s.x, y: Y(j) }, fit: false, slide });
       }
     }
     return out;
@@ -353,11 +355,14 @@ export function octi(req, { directions = 8 } = {}) {
     pts = compress(pts);
     if (from.fit) pts = fitStart(pts, from.P);
     if (to.fit) pts = fitStart(pts.reverse(), to.P).reverse();
+    // a box end whose run was moved by the other end's fit slides along its side to follow it
+    if (to.fit) pts = slideStart(pts, from);
+    if (from.fit) pts = slideStart(pts.reverse(), to).reverse();
     return compress(octilinear(pts));
   }
 
   // Routing order: chains of connections (an edge through `via` points) stay together and in
-  // order; widest bundles first, then the shortest.
+  // order; the shortest first (they have the fewest ways round), then the widest.
   const chains = [];
   req.conns.forEach((c, k) => {
     const last = chains[chains.length - 1];
@@ -370,17 +375,30 @@ export function octi(req, { directions = 8 } = {}) {
     const a = centre(req.conns[chain[0]].from), b = centre(req.conns[chain[chain.length - 1]].to);
     return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
   };
-  chains.sort((p, q) => (req.conns[q[0]].width ?? 0) - (req.conns[p[0]].width ?? 0) || span(p) - span(q));
+  chains.sort((p, q) => span(p) - span(q) || (req.conns[q[0]].width ?? 0) - (req.conns[p[0]].width ?? 0));
 
   const out = new Array(req.conns.length);
+  const find = (r, arrived) => {
+    let found = null;
+    for (const grow of [1, 3, Infinity]) {
+      const { box } = r;
+      const m = grow === Infinity ? Infinity : grow * Math.max(10, Math.ceil(0.5 * Math.max(box[1] - box[0], box[3] - box[2])));
+      const win = { i0: Math.max(0, box[0] - m), i1: Math.min(W - 1, box[1] + m), j0: Math.max(0, box[2] - m), j1: Math.min(H - 1, box[3] + m) };
+      const f = search(r.A, r.B, r.h, r.crossable, win, arrived);
+      if (f && (!found || f.cost < found.cost)) found = f;
+      if (found && found.cost < PENALTY) break;
+      if (win.i0 === 0 && win.j0 === 0 && win.i1 === W - 1 && win.j1 === H - 1) break;
+    }
+    return found;
+  };
   for (const chain of chains) {
     let arrived; // direction the previous piece of the chain arrived in
     for (const k of chain) {
       const c = req.conns[k];
       const h = (c.width ?? 0) / 2;
-      const P = (e) => e.point;
-      if (P(c.from) && P(c.to) && Math.round(c.from.point.x) === Math.round(c.to.point.x) && Math.round(c.from.point.y) === Math.round(c.to.point.y)) {
+      if (c.from.point && c.to.point && Math.round(c.from.point.x) === Math.round(c.to.point.x) && Math.round(c.from.point.y) === Math.round(c.to.point.y)) {
         out[k] = { path: [{ ...c.from.point }, { ...c.to.point }] };
+        arrived = undefined;
         continue;
       }
       const A = access(c.from, h), B = access(c.to, h);
@@ -389,15 +407,8 @@ export function octi(req, { directions = 8 } = {}) {
       const vs = [...A, ...B].map((a) => a.v);
       const is = vs.map((v) => v % W), js = vs.map((v) => (v / W) | 0);
       const box = [Math.min(...is), Math.max(...is), Math.min(...js), Math.max(...js)];
-      let found = null;
-      for (const grow of [1, 3, Infinity]) {
-        const m = grow === Infinity ? Infinity : grow * Math.max(10, Math.ceil(0.5 * Math.max(box[1] - box[0], box[3] - box[2])));
-        const win = { i0: Math.max(0, box[0] - m), i1: Math.min(W - 1, box[1] + m), j0: Math.max(0, box[2] - m), j1: Math.min(H - 1, box[3] + m) };
-        const r = search(A, B, h, crossable, win, arrived);
-        if (r && (!found || r.cost < found.cost)) found = r;
-        if (found && found.cost < PENALTY) break;
-        if (win.i0 === 0 && win.j0 === 0 && win.i1 === W - 1 && win.j1 === H - 1) break;
-      }
+      const r = { k, h, A, B, crossable, box };
+      const found = find(r, arrived);
       if (!found) {
         out[k] = { path: [A[0].P, B[0].P] };
         arrived = undefined;
@@ -409,6 +420,7 @@ export function octi(req, { directions = 8 } = {}) {
       arrived = found.to.d < 0 ? found.states[found.states.length - 1] % 8 : undefined;
     }
   }
+
   return out;
 }
 
@@ -446,6 +458,18 @@ function fitStart(pts, P) {
     if (s > 1e-6 && t < 1 - 1e-6) return [P, q, ...pts.slice(2)];
   }
   return [P, ...pts.slice(1)];
+}
+
+// A box end (`slide`: the stretch of its side it may leave from) whose first run is no longer in
+// line with it moves along its side to meet the run, if it can.
+function slideStart(pts, end) {
+  if (!end.slide || pts.length < 2) return pts;
+  const [a, b] = pts;
+  const horizontal = end.d === 0 || end.d === 4;
+  const along = horizontal ? b.y : b.x;
+  if ((horizontal ? a.y : a.x) === along || along < end.slide.lo - 0.5 || along > end.slide.hi + 0.5) return pts;
+  if (horizontal ? Math.abs(b.x - a.x) < 1 : Math.abs(b.y - a.y) < 1) return pts;
+  return [horizontal ? { x: a.x, y: along } : { x: along, y: a.y }, ...pts.slice(1)];
 }
 
 // Any piece that is not octilinear (where an end could not be fitted) gets a 45-degree jog.

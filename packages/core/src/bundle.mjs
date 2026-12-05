@@ -12,7 +12,7 @@ const MARK_HALF = STYLE.lineWidth * 0.3;
 
 const left = (u) => ({ x: u.y, y: -u.x }); // left of travel on screen (y points down)
 
-// Offset an orthogonal polyline by d (positive = left of travel).
+// Offset a polyline by d (positive = left of travel), with mitred corners.
 function offset(pts, d) {
   const out = [];
   for (let i = 0; i < pts.length; i++) {
@@ -20,9 +20,9 @@ function offset(pts, d) {
     const nOut = i < pts.length - 1 ? left(unit(sub(pts[i + 1], pts[i]))) : null;
     let n;
     if (nIn && nOut) {
-      // corner: move along both normals (exact for right angles, close enough otherwise)
+      // corner: the mitre, where the two offset segments meet
       const dot = nIn.x * nOut.x + nIn.y * nOut.y;
-      n = dot > 0.99 ? nIn : { x: nIn.x + nOut.x, y: nIn.y + nOut.y };
+      n = dot > 0.99 ? nIn : { x: (nIn.x + nOut.x) / (1 + dot), y: (nIn.y + nOut.y) / (1 + dot) };
     } else n = nIn ?? nOut;
     out.push({ x: pts[i].x + n.x * d, y: pts[i].y + n.y * d });
   }
@@ -32,17 +32,26 @@ function offset(pts, d) {
 // Corner radii of the bundle centre line, one per inner point of `pts`. A bundle of n lanes bends
 // round one centre: lane k's corner is an arc of radius R +- its offset, so neighbouring lanes stay
 // exactly one pitch apart through the bend. R is CORNER, or more for a wide bundle, so that even
-// the inner lane bends round rather than folding over itself. A short segment caps R: half of it
-// for each corner at its ends (all of it at the route's first and last segment), and the lanes'
-// arcs then fit too, a lane's segment being longer by as much as its arcs are larger.
+// the inner lane bends round rather than folding over itself; a bend of less than 90 degrees gets
+// a larger R, so that its arc is as long as a right angle's. A short segment caps the arcs: half
+// of it for each corner at its ends (all of it at the route's first and last segment), and the
+// lanes' arcs then fit too, a lane's segment being longer by as much as its arcs are larger.
 const cornerRadius = (lanes) => Math.max(CORNER, (lanes * STYLE.linePitch) / 2);
+// tan of half the turn at b: how far from the corner an arc of radius 1 starts
+function tanHalfTurn(a, b, c) {
+  const u1 = unit(sub(b, a)), u2 = unit(sub(c, b));
+  const turn = Math.acos(Math.max(-1, Math.min(1, u1.x * u2.x + u1.y * u2.y)));
+  return Math.abs(turn - Math.PI / 2) < 1e-6 ? 1 : Math.tan(turn / 2);
+}
 function cornerRadii(pts, lanes) {
   const want = cornerRadius(lanes);
   const last = pts.length - 1;
   const radii = [];
   for (let i = 1; i < last; i++) {
     const lin = len(sub(pts[i], pts[i - 1])), lout = len(sub(pts[i + 1], pts[i]));
-    radii[i] = Math.min(want, i - 1 === 0 ? lin : lin / 2, i + 1 === last ? lout : lout / 2);
+    const k = tanHalfTurn(pts[i - 1], pts[i], pts[i + 1]);
+    if (k < 1e-6) { radii[i] = 0; continue; }
+    radii[i] = Math.min(want / Math.min(k, 1), (i - 1 === 0 ? lin : lin / 2) / k, (i + 1 === last ? lout : lout / 2) / k);
   }
   return radii;
 }
