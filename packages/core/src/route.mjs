@@ -20,10 +20,17 @@
 //   padding  clearance around shapes; spacing: distance between parallel routes.
 // The answer: [{ path: [{x, y}], pins: [start?, end?] }], `pins` being the points MSAGL
 // meant a route's ends to be at, where nudging may have moved them off.
+//
+// With `splines=octilinear` the same request goes to octi.mjs instead, which routes at 45 degrees
+// too. It also gets each connection's `width` and the containers at their drawn size, marked
+// `container: true`, and answers with paths that already end where they should: they are only
+// clipped to the shapes here.
 import { msagl } from './msagl.mjs';
+import { octi } from './octi.mjs';
 import { STYLE, groupRects, rectOf, textWidth } from './model.mjs';
 
 const CORNER_KEEP = 40; // container ends keep this far from its corners
+const NOTE_LINK = 2;    // width of the line from a note to its node
 
 export function outline(n) {
   const { x, y, w, h } = n;
@@ -140,6 +147,7 @@ function orthogonal(pts) {
 }
 
 export function route(model) {
+  const octilinear = model.splines === 'octilinear';
   const widest = Math.max(1, ...model.edges.map((e) => e.lines.length)) * STYLE.linePitch;
   // Clearance around shapes. Two clearances must fit in the smallest gap between shapes
   // (60 px in the grid used so far), or the router treats the gap as blocked and detours.
@@ -254,7 +262,7 @@ export function route(model) {
   // bounding box. Its corners, where it connects, lie on that box.
   const close = (a, b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 2 * padding && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + 2 * padding;
   for (const s of shapes) {
-    if (s.diamond && shapes.some((o) => o !== s && close(s, o))) s.outline = outline({ ...s, shape: 'box' });
+    if (!octilinear && s.diamond && shapes.some((o) => o !== s && close(s, o))) s.outline = outline({ ...s, shape: 'box' });
   }
   for (const c of containers.values()) {
     const children = [...model.items.values()].filter((n) => n.group === c.id).map((n) => n.id)
@@ -262,7 +270,7 @@ export function route(model) {
     // MSAGL keeps `padding` clear around every shape, containers too; hand it the container shrunk
     // by that much, so routes may run right along the drawn border (members are further in). Ends
     // are cut at the drawn border afterwards.
-    const inner = { ...c, w: c.w - 2 * padding, h: c.h - 2 * padding };
+    const inner = octilinear ? { ...c, container: true } : { ...c, w: c.w - 2 * padding, h: c.h - 2 * padding };
     shapes.push({ ...inner, outline: outline(inner), ports: sidePorts(c), children });
   }
 
@@ -275,15 +283,17 @@ export function route(model) {
   const jobs = model.edges.map((e) => {
     const stops = [edgeEnd(e, 'from'), ...e.via.map(([x, y]) => ({ point: { x, y } })), edgeEnd(e, 'to')];
     const first = conns.length;
-    for (let i = 0; i < stops.length - 1; i++) conns.push({ from: stops[i], to: stops[i + 1] });
+    const width = e.lines.length * STYLE.linePitch;
+    for (let i = 0; i < stops.length - 1; i++) conns.push({ from: stops[i], to: stops[i + 1], width });
     return { e, first, count: stops.length - 1 };
   });
   const notes = model.notes.filter((n) => n.attach).map((n) => {
     const at = model.items.get(n.attach);
-    conns.push({ from: { shape: n.id, toward: { x: at.x, y: at.y } }, to: { shape: n.attach, toward: { x: n.x, y: n.y } } });
+    conns.push({ from: { shape: n.id, toward: { x: at.x, y: at.y } }, to: { shape: n.attach, toward: { x: n.x, y: n.y } }, width: NOTE_LINK });
     return { note: n, index: conns.length - 1 };
   });
 
+  if (octilinear) return finishOctilinear(model, octi({ shapes, conns, padding, spacing }), jobs, notes, shapeOf);
   const routes = msagl({ shapes, conns, padding, spacing });
 
   for (const { e, first, count } of jobs) {
@@ -324,4 +334,45 @@ export function route(model) {
     return { from: note.id, to: note.attach, path: cut };
   });
   return model;
+}
+
+// Octilinear routes (octi.mjs) end where they should already: join each edge's pieces (a `via`
+// point ends one and starts the next), and clip the ends to the shapes.
+const inLine = (a, b) => Math.abs(a.x - b.x) < 0.5 || Math.abs(a.y - b.y) < 0.5 ||
+  Math.abs(Math.abs(a.x - b.x) - Math.abs(a.y - b.y)) < 0.5;
+function finishOctilinear(model, routes, jobs, notes, shapeOf) {
+  for (const { e, first, count } of jobs) {
+    const pts = routes.slice(first, first + count).flatMap(({ path }, i) => {
+      // two `via` points in line: the author asked for a straight piece
+      const piece = i > 0 && i < count - 1 && inLine(path[0], path[path.length - 1]) ? [path[0], path[path.length - 1]] : path;
+      return i ? piece.slice(1) : piece;
+    });
+    e.path = simplify(clip(simplify(pts), shapeOf(e.from), shapeOf(e.to)));
+    if (e.path.length === 1) e.path.push({ ...e.path[0] });
+  }
+  model.noteLinks = notes.map(({ note, index }) => {
+    const cut = simplify(clip(routes[index].path, note, model.items.get(note.attach)));
+    if (cut.length === 1) cut.push({ ...cut[0] });
+    return { from: note.id, to: note.attach, path: cut };
+  });
+  return model;
+}
+
+// Drop repeated points and the middle one of three in line, at any angle.
+function simplify(pts) {
+  const out = [];
+  for (const p of pts) {
+    const q = out[out.length - 1];
+    if (q && Math.abs(q.x - p.x) < 0.01 && Math.abs(q.y - p.y) < 0.01) continue;
+    const r = out[out.length - 2];
+    if (q && r) {
+      const [ax, ay, bx, by] = [q.x - r.x, q.y - r.y, p.x - q.x, p.y - q.y];
+      if (Math.abs(ax * by - ay * bx) < 1e-6 * Math.hypot(ax, ay) * Math.hypot(bx, by) && ax * bx + ay * by > 0) {
+        out[out.length - 1] = p;
+        continue;
+      }
+    }
+    out.push(p);
+  }
+  return out;
 }
