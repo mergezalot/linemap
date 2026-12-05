@@ -138,9 +138,9 @@ export function parseFlow(text) {
   const anchor = dot.attrs.legend ?? 'bottom-left';
   if (!LEGEND_ANCHORS.includes(anchor)) throw new Error(`graph: unknown legend "${anchor}" (known: ${LEGEND_ANCHORS.join(', ')})`);
   const legendAt = dot.attrs.legendpos !== undefined ? point(dot.attrs.legendpos, 'graph: legendpos') : null;
-  // How edges are routed: `octilinear` (at 45 degrees too, octi.mjs), or else at right angles
-  // (MSAGL). Graphviz's own values (ortho, spline, polyline, ...) mean right angles.
-  const splines = dot.attrs.splines === 'octilinear' ? 'octilinear' : 'ortho';
+  // How edges are routed: `octilinear` (at 45 degrees too, octi.mjs), `octilinear_corners` (so,
+  // and a line may leave or enter a plain box at a corner), or else at right angles (MSAGL). Graphviz's own values (ortho, spline, polyline, ...) mean right angles.
+  const splines = ['octilinear', 'octilinear_corners'].includes(dot.attrs.splines) ? dot.attrs.splines : 'ortho';
 
   const lines = dot.lines.map((l, index) => {
     check('line', l.id, l.attrs);

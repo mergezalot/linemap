@@ -123,6 +123,7 @@ code { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; back
 .menu .item .when, .results .kind { margin-left: auto; color: var(--faint); font-size: 12px; white-space: nowrap; }
 .menu .item .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu .item[aria-current="true"] .nm { font-weight: 600; }
+.menu .item .nm .faint { color: var(--faint); font-weight: normal; }
 .menu .head { padding: 6px 8px 4px; color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
 .menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
 .menu .empty-note { padding: 8px; color: var(--muted); }
@@ -512,12 +513,12 @@ body.nomap .through-group, body.nomap .theme-group, body.nomap .notes-group, bod
   .tb-more .fancy-btn { border: 1px solid var(--line); }
   .tb-more .theme-btn .icon.small { margin-left: auto; }
   .tb-more .split { display: flex; flex-wrap: wrap; }
-  .tb-more #through-split .split-main, .tb-more #download { flex: 1; }
+  .tb-more #through-split .split-main, .tb-more #splines-split .split-main, .tb-more #download { flex: 1; }
   .tb-more #download .icon.small { margin-left: auto; }
   .tb-more > .tb-sep:first-child { display: none; } /* (it parts the file name from the rest on wide screens) */
-  .tb-more .through-menu, .tb-more .theme-menu, .tb-more .download-menu { flex-basis: 100%; }
+  .tb-more .through-menu, .tb-more .splines-menu, .tb-more .theme-menu, .tb-more .download-menu { flex-basis: 100%; }
   .tb-more .download-menu { position: static; margin-top: 4px; min-width: 0; max-width: none; box-shadow: none; }
-  .tb-more .through-menu { position: static; margin-top: 4px; min-width: 0; max-width: none; box-shadow: none; }
+  .tb-more .through-menu, .tb-more .splines-menu { position: static; margin-top: 4px; min-width: 0; max-width: none; box-shadow: none; }
   .tb-more .theme-menu { position: static; margin-top: 4px; min-width: 0; max-width: none; box-shadow: none; }
   .tb-more .seg button { flex: 1; height: 30px; justify-content: center; }
   .tb-more .out-group { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }

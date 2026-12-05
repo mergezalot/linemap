@@ -12,11 +12,11 @@ drawn as transit-map bundles.
 npx @linemap/cli export flow.dot                      # -> flow.svg
 npx @linemap/cli export flow.dot -o map.svg [--positions] [--legend show|hide]
             [--theme minimal|light|dark|neon|neond[-fancy]] [--css extra.css] [--notes show|hide]
-            [--splines ortho|octilinear]
+            [--splines ortho|octilinear|octilinear_corners]
 npx @linemap/cli export flow.dot -o flow.html         # the studio with the flow baked in
 npx @linemap/cli export a.dot b.dot -o flows.html     # several, picked on the start screen
 npx @linemap/cli export                               # the empty studio: linemap.html
-npx @linemap/cli studio [dir] [--port 8000] [--open] [--splines ortho|octilinear]  # serve the DOT files under dir, with Watch
+npx @linemap/cli studio [dir] [--port 8000] [--open] [--splines ortho|octilinear|octilinear_corners]  # serve the DOT files under dir, with Watch
 ```
 
 Or install it once with `npm install -g @linemap/cli` and run `linemap` with the same arguments.
@@ -29,9 +29,10 @@ Or install it once with `npm install -g @linemap/cli` and run `linemap` with the
 - `--positions` prints the computed positions as `name [pos="x,y"]`, ready to paste into the file.
 - `--css` adds a CSS file after the theme's, to restyle any `lm-*` class.
 - `--notes hide` draws the map as if the notes were not there, so boxes and lines may take their room.
-- `--splines octilinear` routes the lines at 45 degrees too, `--splines ortho` at right angles only,
-  whatever the file's `splines` says. With `studio`, the links it prints and opens carry it; the
-  studio's **45°** button (key `O`) switches it too.
+- `--splines octilinear` routes the lines at 45 degrees too, `--splines octilinear_corners` so and
+  out of box corners too, `--splines ortho` at right angles only, whatever the file's `splines`
+  says. With `studio`, the links it prints and opens carry it; the studio's routing button (key
+  `O`) switches it too.
 - `linemap --help` lists every option.
 - Exit codes: 0 done, 1 the file could not be drawn, 2 wrong usage. `LINEMAP_DEBUG=1` prints
   stacks instead of one-line errors.

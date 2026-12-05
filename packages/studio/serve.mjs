@@ -88,7 +88,7 @@ export function serve({ root, page, port = 8000, onError = console.error }) {
 }
 
 // What a serving command prints: where it serves, the studio's URL, and one #src= link per DOT file.
-// `splines` ('ortho' or 'octilinear'), if given, goes into every link, so the studio routes so.
+// `splines` (one of SPLINES), if given, goes into every link, so the studio routes so.
 export function announce(server, root, { splines } = {}) {
   const page = `http://localhost:${server.address().port}/studio.html`;
   const base = splines ? `${page}#splines=${splines}` : page;

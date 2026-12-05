@@ -5,7 +5,7 @@
 // theme null = the DOT file's own theme, else minimal. notes: true shows them; false lays the map
 // out without them and puts a badge for each in its node. `src` is in the hash, not the query, so
 // it works in pages with baked-in flows too: hosts such as Notion put their own ?src= into the
-// query. splines null = the DOT file's own `splines`; 'ortho' or 'octilinear' overrides it. The
+// query. splines null = the DOT file's own `splines`; any of SPLINES overrides it. The
 // hash is written with history.replaceState (no history spam).
 
 import { THEME_NAMES, SPLINES } from '@linemap/core';

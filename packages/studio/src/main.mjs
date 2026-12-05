@@ -6,7 +6,7 @@
 // map (edit mode), or clicked last (view mode: a node, note, bundle or line, container title,
 // legend row), has its statements marked in the text; the caret put on a statement selects that
 // thing on the map (edit mode) or pins its lines and outlines it (view mode).
-import { statementsOf, markColor, THEMES, THEME_NAMES, DEFAULT_THEME, PALETTE } from '@linemap/core';
+import { statementsOf, markColor, THEMES, THEME_NAMES, DEFAULT_THEME, PALETTE, SPLINES } from '@linemap/core';
 import { createState, readHash, hashWriter } from './state.mjs';
 import { createPipeline } from './pipeline.mjs';
 import { createSource, isHttp, store } from './source.mjs';
@@ -347,7 +347,7 @@ const throughSplit = createSplit(document.getElementById('through-split'), {
   onMain: () => state.set({ mode: MODES[(MODES.indexOf(state.get().mode) + 1) % MODES.length] }),
   renderMenu: () => MODES.map((m) => `<button class="item" role="menuitemradio" aria-checked="${m === state.get().mode}" data-value="${m}"><svg class="icon"><use href="#i-through-${m}"/></svg><span class="txt"><span class="nm">${THROUGH[m].label}</span><span class="desc">${THROUGH[m].desc}</span></span><svg class="icon check"><use href="#i-check"/></svg></button>`).join(''),
   onPick: (m) => { if (m !== state.get().mode) state.set({ mode: m }); },
-  onOpen: () => { el.recent.hidden = true; themeSplit.close(); downloadSplit.close(); },
+  onOpen: () => { el.recent.hidden = true; themeSplit.close(); downloadSplit.close(); splinesSplit.close(); },
 });
 // notes on, or off: the map without them, a badge for each (hover one to read it, click to keep
 // it open); remembered for the next visit
@@ -357,15 +357,26 @@ const toggleNotes = () => {
   state.set({ notes });
 };
 el.notes.addEventListener('click', toggleNotes);
-// lines at right angles, or at 45 degrees too (octilinear): as the file's `splines` says until
-// switched here; switching back to what the file says drops the override
+// How lines are routed: at right angles, at 45 degrees too (octilinear), or so and out of box
+// corners too. As the file's `splines` says until chosen here; choosing what the file says drops the
+// override. A split button: a click goes on to the next, the arrow lists them all.
+const ROUTING = {
+  ortho: { icon: 'ortho', label: 'Right angles', desc: 'Lines run across and down only' },
+  octilinear: { icon: 'octi', label: '45°', desc: 'Lines run at 45 degrees too, out of the sides of a box' },
+  octilinear_corners: { icon: 'octi-corners', label: '45° + corners', desc: 'At 45 degrees too, and out of the corners of a box' },
+};
+el.splines.querySelector('.stack').innerHTML = SPLINES.map((k) => `<span data-s="${k}">${ROUTING[k].label}</span>`).join('');
 const fileSplines = () => shown?.base.splines ?? 'ortho';
 const effectiveSplines = () => state.get().splines ?? fileSplines();
-const toggleSplines = () => {
-  const next = effectiveSplines() === 'octilinear' ? 'ortho' : 'octilinear';
-  state.set({ splines: next === fileSplines() ? null : next });
-};
-el.splines.addEventListener('click', toggleSplines);
+const nextSplines = () => SPLINES[(SPLINES.indexOf(effectiveSplines()) + 1) % SPLINES.length];
+const setSplines = (k) => { if (k !== effectiveSplines()) state.set({ splines: k === fileSplines() ? null : k }); };
+const cycleSplines = () => setSplines(nextSplines());
+const splinesSplit = createSplit(document.getElementById('splines-split'), {
+  onMain: cycleSplines,
+  renderMenu: () => SPLINES.map((k) => `<button class="item" role="menuitemradio" aria-checked="${k === effectiveSplines()}" data-value="${k}"><svg class="icon"><use href="#i-${ROUTING[k].icon}"/></svg><span class="txt"><span class="nm">${ROUTING[k].label}${k === fileSplines() ? ' <span class="faint">(file)</span>' : ''}</span><span class="desc">${ROUTING[k].desc}</span></span><svg class="icon check"><use href="#i-check"/></svg></button>`).join(''),
+  onPick: setSplines,
+  onOpen: () => { el.recent.hidden = true; throughSplit.close(); themeSplit.close(); downloadSplit.close(); },
+});
 const hasNotes = () => !!(shown?.model.notes.length || shown?.model.hiddenNotes.length);
 // theme menu: a swatch of each theme (background, a node outline, a line) and its name
 const swatch = (n) => {
@@ -393,7 +404,7 @@ const themeSplit = createSplit(document.getElementById('theme-split'), {
   attr: 'theme',
   onMain: () => { const cur = effectiveTheme(), base = baseOf(cur); setTheme(isFancy(cur) ? base : base + FANCY); },
   onPick: setTheme,
-  onOpen: () => { el.recent.hidden = true; throughSplit.close(); downloadSplit.close(); },
+  onOpen: () => { el.recent.hidden = true; throughSplit.close(); downloadSplit.close(); splinesSplit.close(); },
 });
 const showThemes = (open) => { if (!open) themeSplit.close(); };
 // The page around the map follows the theme: dark chrome for dark maps.
@@ -425,9 +436,11 @@ function updateToolbar() {
   el.fancy.hidden = !THEMES[base + FANCY];
   el.fancy.setAttribute('aria-pressed', String(isFancy(theme)));
   el.fancy.title = isFancy(theme) ? 'Fancy: on (shadows, glows, moving arrows; uses more CPU). Click for plain' : 'Fancy: off. Click for shadows, glows and moving arrows (uses more CPU)';
-  const octilinear = effectiveSplines() === 'octilinear';
-  el.splines.setAttribute('aria-pressed', String(octilinear));
-  el.splines.title = `Lines: ${octilinear ? 'at 45 degrees too (octilinear)' : 'at right angles'}${state.get().splines ? '' : ', as in the file'}. Click: ${octilinear ? 'right angles only' : 'at 45 degrees too'} (O)`;
+  const routing = effectiveSplines();
+  el.splines.dataset.splines = routing;
+  el.splines.querySelector('use').setAttribute('href', `#i-${ROUTING[routing].icon}`);
+  for (const l of el.splines.querySelectorAll('.stack > span')) l.classList.toggle('on', l.dataset.s === routing);
+  el.splines.title = `Line routing: ${ROUTING[routing].label.toLowerCase()}${state.get().splines ? '' : ', as in the file'}. Click: ${ROUTING[nextSplines()].label.toLowerCase()} (O)`;
   const { notes } = state.get();
   el.notes.hidden = !hasNotes();
   el.notes.setAttribute('aria-pressed', String(notes));
@@ -651,6 +664,7 @@ el.fileName.addEventListener('click', (e) => {
   if (!el.recent.hidden) { el.recent.hidden = true; return; }
   showThemes(false);
   throughSplit.close();
+  splinesSplit.close();
   downloadSplit.close();
   renderRecent();
   el.recent.hidden = false;
@@ -796,7 +810,7 @@ const downloadAs = {
 const downloadSplit = createSplit(document.getElementById('download-split'), {
   attr: 'dl',
   renderMenu: () => Object.entries(DOWNLOADS).map(([k, d]) => `<button class="item" role="menuitem" data-dl="${k}"${k === 'page' && !pageHtml ? ' disabled' : ''}><svg class="icon"><use href="#i-${d.icon}"/></svg><span class="txt"><span class="nm">${d.label}</span><span class="desc">${esc(d.desc(source.current()))}</span></span><kbd>${d.ext}</kbd></button>`).join(''),
-  onOpen: () => { el.recent.hidden = true; throughSplit.close(); themeSplit.close(); },
+  onOpen: () => { el.recent.hidden = true; throughSplit.close(); themeSplit.close(); splinesSplit.close(); },
   onPick: (k) => {
     const cur = source.current();
     if (!shown || !cur || (k === 'page' && !pageHtml)) return;
@@ -843,13 +857,13 @@ window.addEventListener('keydown', (e) => {
     r: () => source.reload(),
     e: () => setEditing(!editor.on()),
     n: () => { if (hasNotes()) toggleNotes(); },
-    o: toggleSplines,
+    o: cycleSplines,
     // the next theme, fancy or not as now
     t: () => {
       const cur = effectiveTheme(), next = BASES[(BASES.indexOf(baseOf(cur)) + 1) % BASES.length];
       setTheme(isFancy(cur) && THEMES[next + FANCY] ? next + FANCY : next);
     },
-    Escape: () => { el.recent.hidden = true; showThemes(false); throughSplit.close(); downloadSplit.close(); setMenu(false); highlight.clearPins(); highlight.foldNotes(); hideBanner(); },
+    Escape: () => { el.recent.hidden = true; showThemes(false); throughSplit.close(); splinesSplit.close(); downloadSplit.close(); setMenu(false); highlight.clearPins(); highlight.foldNotes(); hideBanner(); },
   };
   const fn = keys[e.key];
   if (!fn || (!shown && !['/', '?', 'Escape', 's'].includes(e.key))) return;

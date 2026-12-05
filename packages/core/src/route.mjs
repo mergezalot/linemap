@@ -21,8 +21,8 @@
 // The answer: [{ path: [{x, y}], pins: [start?, end?] }], `pins` being the points MSAGL
 // meant a route's ends to be at, where nudging may have moved them off.
 //
-// With `splines=octilinear` the same request goes to octi.mjs instead, which routes at 45 degrees
-// too. It also gets each connection's `width` and the containers at their drawn size, marked
+// With `splines=octilinear` (or `octilinear_corners`) the same request goes to octi.mjs instead,
+// which routes at 45 degrees too; with `octilinear_corners` plain boxes are marked `corners: true`. It also gets each connection's `width` and the containers at their drawn size, marked
 // `container: true`, and answers with paths that already end where they should: they are only
 // clipped to the shapes here.
 import { msagl } from './msagl.mjs';
@@ -147,7 +147,8 @@ function orthogonal(pts) {
 }
 
 export function route(model) {
-  const octilinear = model.splines === 'octilinear';
+  const octilinear = model.splines.startsWith('octilinear');
+  const corners = model.splines === 'octilinear_corners'; // lines may leave a plain box at a corner
   const widest = Math.max(1, ...model.edges.map((e) => e.lines.length)) * STYLE.linePitch;
   // Clearance around shapes. Two clearances must fit in the smallest gap between shapes
   // (60 px in the grid used so far), or the router treats the gap as blocked and detours.
@@ -256,7 +257,7 @@ export function route(model) {
       s.ports = sidePorts(n);
       // a plain box may also be left at 45 degrees from a corner (octi.mjs); a through node's
       // lines are joined inside it, so they meet its sides square
-      if (n.shape === 'box' && !n.through) s.corners = true;
+      if (corners && n.shape === 'box' && !n.through) s.corners = true;
     }
     shapes.push(s);
   }

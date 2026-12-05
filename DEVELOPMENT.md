@@ -58,7 +58,9 @@ once, then `pnpm test:studio`.
   boxes kept clear by a distance field, container borders and other bundles as costs, so a
   route is always found. Shortest connections go first, and each one leaves a band that later
   ones may cross but not run along. Ends are moved off the grid onto their exact points
-  afterwards, and bundles at one side of a box are packed side by side (`spread`).
+  afterwards, and bundles at one side of a box are packed side by side (`spread`). With
+  `splines=octilinear_corners` a plain box may also be left at 45 degrees from a corner
+  (`corners: true` on its shape); `bundle.mjs` insets such an end (`cornerInset`).
   `test/octi.test.mjs` checks every example for 45-degree runs, boxes kept clear and no
   overlaps.
 - **Routing at right angles is MSAGL's.** `route.mjs` decides where each edge ends and hands one request to

@@ -21,7 +21,8 @@
 // for again in a larger window before it is taken. Each search looks only near its ends at first.
 // `directions: 4` routes at right angles only.
 //
-// A box end leaves its box straight out of one of its sides, away from the corners; a port or a
+// A box end leaves its box straight out of one of its sides, away from the corners, or, for a
+// shape marked `corners: true`, also at 45 degrees out of a corner; a port or a
 // diamond corner straight out of its side. The grid is aligned to none of them: the route is
 // found from the nearest grid line, and its first run is then moved onto the exact point
 // (at most half a grid step), its bend sliding along the next run, so it stays octilinear.
@@ -42,7 +43,6 @@ const BLOCKED = 4000;
 const OVERLAP = 1500;
 const SHARE = 1;                 // per step in the end run of a bundle that ends at the same box
 const BUSY_BEND = 1500;
-const CORNER_EXITS = globalThis.process?.env?.OCTI_CORNERS === '1'; // experiment switch
 const PENALTY = 1000;            // a route that costs more broke a rule
 
 const turn = (a, b) => { const t = Math.abs(a - b); return t > 4 ? 8 - t : t; };
@@ -266,7 +266,7 @@ export function octi(req, { directions = 8 } = {}) {
     // a box: straight out of any side, away from its corners; a plain box also diagonally out of
     // any corner (the lanes run on under the box, which is drawn on top of them)
     const out = [];
-    if (s.corners && CORNER_EXITS) {
+    if (s.corners) {
       for (const [sx, sy, d] of [[1, -1, 7], [1, 1, 1], [-1, 1, 3], [-1, -1, 5]]) {
         const P = { x: s.x + sx * s.w / 2, y: s.y + sy * s.h / 2 };
         const t = (h + PAD) * Math.SQRT2 + G / 2; // along each axis: clear of both sides
