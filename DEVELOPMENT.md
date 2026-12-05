@@ -31,7 +31,11 @@ posts them as the GitHub release notes.
 
 The studio is `@linemap/studio`: `pnpm build` writes `packages/studio/dist/linemap.html`, which
 `linemap export` fills with flows. A build with the examples baked in is published to
-https://mergezalot.github.io/linemap/ from `master` by `.github/workflows/pages.yml`.
+https://mergezalot.github.io/linemap/ from `master` by `.github/workflows/pages.yml`, which pushes it
+to the `gh-pages` branch (Settings → Pages → Source: Deploy from a branch, `gh-pages`). Each pull
+request from a branch of this repository gets its own build at
+`https://mergezalot.github.io/linemap/pr-preview/pr-<number>/`, linked in a comment on the pull
+request and removed when it closes (`.github/workflows/preview.yml`).
 
 ```sh
 pnpm studio                     # serves http://localhost:8000/studio.html#src=examples/postal.dot
