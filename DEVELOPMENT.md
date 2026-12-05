@@ -52,7 +52,11 @@ once, then `pnpm test:studio`.
 - **Stages.** Load, place, route, bundle, inside, render. Each adds to one model and none moves
   what an earlier one placed, so hiding lines or switching themes reruns cheaply.
 - **One connector per bundle.** The router sees one connection per node pair; `bundle.mjs`
-  splits it into lanes. Lane order is the order of `subgraph lines`, the same for every edge.
+  splits it into lanes, in the order `order.mjs` chooses: two lines on a bundle are followed along
+  the edges they share, both ways, to the boxes where they part, and take the sides they leave
+  on there (where the two ends disagree they cross once, at one end of the stretch). A local
+  search then moves lanes wherever that lowers the crossings counted in the boxes, from that
+  order and from the order of `subgraph lines`, and keeps the better. `test/order.test.mjs`.
 - **Octilinear routing is our own** (`splines=octilinear`). `route.mjs` hands the same request
   to `octi.mjs`: A* on a square grid over (vertex, direction), so a bend costs by its angle;
   boxes kept clear by a distance field, container borders and other bundles as costs, so a

@@ -5,7 +5,7 @@
 // Lötschberg and the Glacier Express cross, sits south-west of the middle.
 digraph europe {
   splines = octilinear
-  subgraph lines {                               // order = lane order in every bundle
+  subgraph lines {                               // order = legend order
     ES1  [label="Eurostar London to Amsterdam",         color="#a51d1d"]
     ES2  [label="Eurostar London to Paris",             color="#26d95a"]
     NOR  [label="Nord Express",                         color="#7d22bf"]

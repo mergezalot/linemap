@@ -33,7 +33,7 @@ edit saved back to the DOT file under `linemap studio`. Try it at
 
 ```dot
 digraph example {
-  subgraph lines {                       // declaration order = lane order
+  subgraph lines {                       // declaration order = legend order
     A [label="Letter", color="#1565c0"]
     B [label="Parcel"]                   // no color: the theme picks one
   }
@@ -62,6 +62,9 @@ digraph example {
 - Graphviz scoping applies: `node [...]` and `edge [...]` set defaults for what follows in the
   same subgraph. A node belongs to the deepest cluster it is mentioned in.
 - An edge may be written several times; its lines are merged.
+- The lines in each bundle are ordered so that they cross as little as they can where they pass
+  through boxes: lines that part take the sides they leave on. Lines that never part keep the
+  order of `subgraph lines`.
 - Shapes: `box` (default), `diamond`, `person`, `cylinder`, `queue`, `note`.
 - `through=true` on a box, queue or cylinder joins the lines inside it, so they can merge,
   split and cross there. A line that only arrives or only leaves ends in a bar.

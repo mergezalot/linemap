@@ -9,7 +9,7 @@
 // way, over the top and past auth.
 digraph platform {
   theme = neond
-  subgraph lines {                       // lane order = fan-out order, top to bottom; no colours: the palette
+  subgraph lines {                       // legend order; no colours: the palette
     SI [label="Sign-in"]
     CO [label="Checkout"]
     WH [label="Webhook"]

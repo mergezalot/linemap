@@ -271,7 +271,8 @@ export function parseFlow(text) {
   for (const e of edgeById.values()) {
     if (!e.lines.length) throw new Error(`DOT line ${firstLine.get(e.id)}: edge ${e.id} has no lines; set lines="..." on it or with edge [lines="..."]`);
   }
-  // Lane order inside a bundle follows the order of the line declarations.
+  // The lines of an edge in the order of their declarations (bundle.mjs draws them in the order
+  // order.mjs chooses).
   for (const e of edgeById.values()) e.lines.sort((a, b) => a.index - b.index);
   const edges = [...edgeById.values()];
 

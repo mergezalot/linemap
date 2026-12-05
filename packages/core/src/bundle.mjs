@@ -1,9 +1,10 @@
-// Turns each routed edge (one centre path) into one drawn path per line, side by side.
-// Lines keep the same order on every edge (the order of `subgraph lines`), counted from the
-// left of the direction of travel, so a line keeps its lane along a chain.
+// Turns each routed edge (one centre path) into one drawn path per line, side by side, counted
+// from the left of the direction of travel, in the order order.mjs chooses so that lines cross
+// as little as they can where they pass through a box.
 import { STYLE, groupRects, rectOf, textWidth, edgeLabelSize } from './model.mjs';
 import { placeLabels } from './msagl.mjs';
 import { f, sub, len, unit } from './geom.mjs';
+import { orderLines } from './order.mjs';
 
 const CORNER = 32;   // corner radius of the bundle centre line (wide bundles get more, see cornerRadius)
 // Direction triangles are drawn inside the line, so their size follows the line width.
@@ -96,11 +97,12 @@ function roundedPath(pts, radii, d) {
 }
 
 export function bundle(model) {
+  const order = orderLines(model);
   for (const e of model.edges) {
     const pts = e.path;
     const startIn = diamondInset(model.items.get(e.from), pts[0], pts[1], n0(e)) || cornerInset(model.items.get(e.from), pts[0], pts[1], n0(e));
     const endIn = diamondInset(model.items.get(e.to), pts[pts.length - 1], pts[pts.length - 2], n0(e)) || cornerInset(model.items.get(e.to), pts[pts.length - 1], pts[pts.length - 2], n0(e));
-    const lines = [...e.lines].sort((a, b) => a.index - b.index);
+    const lines = order.get(e);
     const n = lines.length;
     e.width = n * STYLE.linePitch;
     // Triangle spots are chosen once on the centre line, so every lane gets them side by side.
