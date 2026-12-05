@@ -95,6 +95,8 @@ const TOOL = 26;        // adorner button, screen px
 const TOOL_GAP = 8;     // adorner to the selection, screen px (keeps clear of the connect handle)
 const PIN = 8;          // pin mark radius, screen px
 const PIN_IN = 13;      // pin mark centre from the box's top and right sides, screen px (clear of the corner handles)
+// The model's points are {x, y}; the `via` op takes them as [x, y] pairs, as editDot documents.
+const pairs = (pts) => pts.map(({ x, y }) => [x, y]);
 
 export function createEditor({ host, getText, commit, check, preview, cancelPreview, toast, askLabel, askLines, askNote, askConfirm, openAlign, onChange }) {
   let on = false;
@@ -127,17 +129,17 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
   // the boxes selected, and a selection of these ids
   const selectedIds = () => (sel?.kind === 'node' ? [sel.id] : sel?.kind === 'nodes' ? sel.ids : []);
   const selectIds = (ids) => {
-    ids = [...new Set(ids)].filter((id) => itemOf(id) && itemOf(id).kind !== 'legend');
+    ids = [...new Set(ids)].filter((id) => itemOf(id));
     sel = !ids.length ? null : ids.length === 1 ? { kind: 'node', id: ids[0], mode: 'move' } : { kind: 'nodes', ids };
   };
   // the boxes ids are exactly those of container g
   const exactly = (g, ids) => { const m = membersOf(g); return m.length === ids.length && m.every((id) => ids.includes(id)); };
   // the boxes and notes in a container, at any depth
   function membersOf(group) {
-    const inside = (id) => { for (let g = id; g; g = model.groups.find((x) => x.id === g)?.parent) if (g === group) return true; return false; };
-    return [...model.items.values()].filter((n) => n.kind !== 'legend' && inside(n.group)).map((n) => n.id);
+    const inside = (id) => { for (let g = id; g; g = model.groupById.get(g)?.parent) if (g === group) return true; return false; };
+    return [...model.items.values()].filter((n) => inside(n.group)).map((n) => n.id);
   }
-  const isGroup = (id) => !!model?.groups.some((g) => g.id === id);
+  const isGroup = (id) => !!model?.groupById.has(id);
   // container id and the containers in it, at any depth
   const groupsIn = (id) => model.groups.map((g) => g.id).filter((g) => within(g, id));
   // what moving container id takes along: its boxes at any depth, and the notes attached to them
@@ -186,7 +188,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
   // where a new via point at p goes among the edge's via points: in order along its route
   function viaIndex(e, p) {
     const at = along(e.path, p);
-    return e.via.filter(([x, y]) => along(e.path, { x, y }) < at).length;
+    return e.via.filter((q) => along(e.path, q) < at).length;
   }
 
   // the node, note or container under a screen point (not the overlay, not badges)
@@ -286,7 +288,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
     } else if (sel.kind === 'edge') apply({ op: 'removeEdge', from: sel.from, to: sel.to });
     else if (sel.kind === 'via') {
       const e = edgeOf(sel.from, sel.to);
-      if (e) apply({ op: 'via', from: e.from, to: e.to, points: e.via.filter((_, i) => i !== sel.i) });
+      if (e) apply({ op: 'via', from: e.from, to: e.to, points: pairs(e.via.filter((_, i) => i !== sel.i)) });
     }
     sel = null;
     draw();
@@ -383,7 +385,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
     if (sel?.kind === 'group') return isGroup(sel.id) ? { kind: 'group', id: sel.id } : null;
     if (sel?.kind === 'node') {
       const n = itemOf(sel.id);
-      return n && n.kind !== 'legend' ? { kind: n.kind, id: n.id } : null;
+      return n ? { kind: n.kind, id: n.id } : null;
     }
     if (sel?.kind === 'nodes' && sel.group && model.groups.some((g) => g.id === sel.group) && exactly(sel.group, sel.ids)) return { kind: 'group', id: sel.group };
     return null;
@@ -435,7 +437,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
   // applies: { group: { parent }, merge: { keep, others }, split: { from }, ungroup: { id } }.
   function containerPlan() {
     if (sel?.kind !== 'nodes' || !model) return {};
-    const ids = sel.ids.filter((id) => itemOf(id) && itemOf(id).kind !== 'legend');
+    const ids = sel.ids.filter((id) => itemOf(id));
     if (ids.length < 2) return {};
     const moved = withNotes(ids);
     const all = (g) => { const m = membersOf(g); return m.length > 0 && m.every((id) => moved.has(id)); };
@@ -542,7 +544,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
 
   // Align / distribute (arrange.mjs): every box of the selection is pinned where it ends up (the
   // aligned line on the grid), in one edit; the selection stays
-  const arrangeable = () => (sel?.kind === 'nodes' ? sel.ids.map(itemOf).filter((n) => n && n.kind !== 'legend') : []);
+  const arrangeable = () => (sel?.kind === 'nodes' ? sel.ids.map(itemOf).filter(Boolean) : []);
   function alignSel(how) {
     const ns = arrangeable();
     if (ns.length < (DISTRIBUTES.includes(how) ? 3 : 2)) return false;
@@ -599,7 +601,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
       const pad = (sizing ? 0 : 6) * u;
       el('rect', { class: `lm-edit-sel${sizing ? ' sizing' : ''}`, x: n.x - n.w / 2 - pad, y: n.y - n.h / 2 - pad, width: n.w + 2 * pad, height: n.h + 2 * pad, rx: sizing ? 0 : 8 * u }, g);
       if (sizing) sizeHandles(g, n, r);
-      else if (n.kind !== 'legend') connectHandle(g, n.x + n.w / 2 + pad + 14 * u, n.y, r);
+      else connectHandle(g, n.x + n.w / 2 + pad + 14 * u, n.y, r);
     }
     if (sel?.kind === 'nodes') {
       // in size mode: each box outlined, the handles on the main one; while resized, each at the
@@ -637,7 +639,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
           el('circle', { cx: p.x, cy: p.y, r: r * 1.2, class: 'lm-edit-handle lm-edit-end', 'data-handle': 'end', 'data-end': end, 'data-from': e.from, 'data-to': e.to }, g);
         }
       }
-      e.via.forEach(([x, y], i) => {
+      e.via.forEach(({ x, y }, i) => {
         const s = (picked ? 1.2 : 0.9) * r;
         const hot = sel?.kind === 'via' && sel.i === i && picked;
         el('rect', { x: x - s, y: y - s, width: 2 * s, height: 2 * s, transform: `rotate(45 ${x} ${y})`, class: `lm-edit-handle lm-edit-via${hot ? ' on' : ''}`, 'data-handle': 'via', 'data-from': e.from, 'data-to': e.to, 'data-i': i }, g);
@@ -646,7 +648,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
     for (const { pts } of standins) el('path', { d: pts.map((q, i) => `${i ? 'L' : 'M'}${q.x},${q.y}`).join(''), class: 'lm-edit-standin' }, g);
     if (drag?.ghost) el('path', { d: `M${drag.ghost.a.x},${drag.ghost.a.y}L${drag.ghost.b.x},${drag.ghost.b.y}`, class: 'lm-edit-ghost' }, g);
     if (drag?.kind === 'via' && drag.moved) {
-      const [x, y] = drag.points[drag.i];
+      const { x, y } = drag.points[drag.i];
       const s = 1.2 * r;
       el('rect', { x: x - s, y: y - s, width: 2 * s, height: 2 * s, transform: `rotate(45 ${x} ${y})`, class: 'lm-edit-handle lm-edit-via on' }, g);
     }
@@ -672,7 +674,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
   function pinMarks(g, u) {
     const pr = PIN * u, inset = PIN_IN * u;
     for (const n of model.items.values()) {
-      if (!n.pinned || n.kind === 'legend') continue;
+      if (!n.pinned) continue;
       if ((sel?.mode === 'size' && selectedIds().includes(n.id)) || (drag?.kind === 'size' && drag.ids.includes(n.id))) continue;
       // too small on screen: the mark would cover it
       if (n.w < 2 * (PIN_IN + PIN) * u || n.h < 2 * (PIN_IN + PIN) * u) continue;
@@ -691,7 +693,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
   function tools() {
     if (sel?.kind === 'node') {
       const n = itemOf(sel.id);
-      if (!n || n.kind === 'legend') return null;
+      if (!n) return null;
       const pad = sel.mode === 'size' ? 0 : 6 * unit();
       const sizing = sel.mode === 'size';
       return {
@@ -733,7 +735,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
       const b = isGroup(sel.id) && groupBox(sel.id);
       if (!b) return null;
       const pad = 6 * unit(), name = groupLabel(sel.id);
-      const ns = groupLoad(sel.id).map(itemOf).filter((n) => n && n.kind !== 'legend');
+      const ns = groupLoad(sel.id).map(itemOf).filter(Boolean);
       const all = ns.length > 0 && ns.every((n) => n.pinned);
       return {
         at: { x0: b.x0 - pad, y0: b.y0 - pad, x1: b.x1 + pad, y1: b.y1 + pad },
@@ -828,7 +830,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
   // pin the selected boxes where they are, or unpin them when all are pinned; false when nothing
   // pinnable is selected (a container: what a drag on it moves)
   function togglePin() {
-    const ns = (sel?.kind === 'group' && isGroup(sel.id) ? groupLoad(sel.id) : selectedIds()).map(itemOf).filter((n) => n && n.kind !== 'legend');
+    const ns = (sel?.kind === 'group' && isGroup(sel.id) ? groupLoad(sel.id) : selectedIds()).map(itemOf).filter(Boolean);
     if (!ns.length) return false;
     apply(ns.every((n) => n.pinned) ? ns.map((n) => ({ op: 'unpin', id: n.id }))
       : ns.filter((n) => !n.pinned).map((n) => ({ op: 'pos', id: n.id, x: n.x, y: n.y })));
@@ -849,11 +851,11 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
         const af = at(e.from), bt = at(e.to);
         if (!af && !bt) continue;
         const a = af ?? e.path[0], b = bt ?? e.path.at(-1);
-        out.push({ e, pts: [a, ...e.via.map(([x, y]) => ({ x, y })), b] });
+        out.push({ e, pts: [a, ...e.via, b] });
       }
     } else if (drag.kind === 'via') {
       const e = edgeOf(drag.from, drag.to);
-      if (e) out.push({ e, pts: [e.path[0], ...drag.points.map(([x, y]) => ({ x, y })), e.path.at(-1)] });
+      if (e) out.push({ e, pts: [e.path[0], ...drag.points, e.path.at(-1)] });
     }
     return out;
   }
@@ -902,7 +904,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
     } else if (handle?.dataset.handle === 'via') {
       const ed = edgeOf(handle.dataset.from, handle.dataset.to);
       if (!ed) return;
-      drag = { kind: 'via', start, base, from: ed.from, to: ed.to, i: Number(handle.dataset.i), points: ed.via.map((q) => [...q]) };
+      drag = { kind: 'via', start, base, from: ed.from, to: ed.to, i: Number(handle.dataset.i), points: ed.via.map((q) => ({ ...q })) };
     } else if (handle?.dataset.handle === 'size' && (sel?.kind === 'node' || (sel?.kind === 'nodes' && sel.mode === 'size'))) {
       // (several boxes: the main one is dragged, the others take its size)
       const id = sel.kind === 'node' ? sel.id : sel.main, n = itemOf(id);
@@ -930,7 +932,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
       const edge = !g && t.closest('g.edge');
       const tab = !g && !edge && t.closest('g.group-tab');
       const grp = tab ? tab.dataset.group : !g && !edge ? t.closest('g.group')?.id : null;
-      if (g && itemOf(g.id) && itemOf(g.id).kind !== 'legend') {
+      if (g && itemOf(g.id)) {
         const n = itemOf(g.id);
         // a box of the selection takes the others along (with Shift, any box does)
         const chosen = selectedIds();
@@ -943,7 +945,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
         // the selected container (or one in it): a drag moves all it holds, snapped as its first
         // box; a click (end() leaves it to the click handler) selects as a click on it does.
         // (A container not selected pans: see below.)
-        const ids = groupLoad(sel.id).filter((id) => itemOf(id) && itemOf(id).kind !== 'legend');
+        const ids = groupLoad(sel.id).filter((id) => itemOf(id));
         if (!ids.length) return;
         const first = ids.find((id) => itemOf(id).kind === 'node') ?? ids[0], n = itemOf(first);
         const orig = new Map(ids.map((id) => [id, { x: itemOf(id).x, y: itemOf(id).y }]));
@@ -977,7 +979,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
         const ed = edgeOf(drag.from, drag.to);
         if (!ed) { drag = null; return; }
         const i = viaIndex(ed, drag.p);
-        drag = { ...drag, kind: 'via', i, points: [...ed.via.slice(0, i), [drag.p.x, drag.p.y], ...ed.via.slice(i)].map((q) => [...q]) };
+        drag = { ...drag, kind: 'via', i, points: [...ed.via.slice(0, i), drag.p, ...ed.via.slice(i)].map((q) => ({ x: q.x, y: q.y })) };
         sel = { kind: 'via', from: ed.from, to: ed.to, i };
       }
       host.style.setProperty('--drag-cursor', dragCursor(drag));
@@ -1009,12 +1011,12 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
       tryPreview(sizeOps(drag));
     } else if (drag.kind === 'via') {
       const at = snap(p, e);
-      const [x, y] = drag.points[drag.i];
+      const { x, y } = drag.points[drag.i];
       if (at.x === x && at.y === y) return;
-      drag.points[drag.i] = [at.x, at.y];
+      drag.points[drag.i] = { x: at.x, y: at.y };
       moved();
       draw();
-      tryPreview({ op: 'via', from: drag.from, to: drag.to, points: drag.points });
+      tryPreview({ op: 'via', from: drag.from, to: drag.to, points: pairs(drag.points) });
     } else if (drag.kind === 'box') {
       drag.b = p;
       draw();
@@ -1075,8 +1077,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
       } else if (d.kind === 'move' && sel?.kind === 'nodes') {
         sel = { kind: 'node', id: d.id, mode: 'move' };
       } else if (d.kind === 'move') {
-        const sizable = itemOf(d.id)?.kind !== 'legend';
-        sel = { kind: 'node', id: d.id, mode: again && sel.mode !== 'size' && sizable ? 'size' : 'move' };
+        sel = { kind: 'node', id: d.id, mode: again && sel.mode !== 'size' ? 'size' : 'move' };
       } else if (d.kind === 'bend') {
         const many = (edgeOf(d.from, d.to)?.lines.length ?? 0) > 1;
         // the bundle -> the line clicked -> (another line clicked: that one) -> the bundle
@@ -1091,7 +1092,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
     }
     if (d.kind === 'box') {
       const x0 = Math.min(d.a.x, d.b.x), x1 = Math.max(d.a.x, d.b.x), y0 = Math.min(d.a.y, d.b.y), y1 = Math.max(d.a.y, d.b.y);
-      const inside = [...model.items.values()].filter((n) => n.kind !== 'legend' && n.x >= x0 && n.x <= x1 && n.y >= y0 && n.y <= y1).map((n) => n.id);
+      const inside = [...model.items.values()].filter((n) => n.x >= x0 && n.x <= x1 && n.y >= y0 && n.y <= y1).map((n) => n.id);
       selectIds([...(d.shift ? selectedIds() : []), ...inside]);
       // the click that ends this drag selects nothing else, nor clears the selection
       swallow();
@@ -1102,7 +1103,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
     } else if (d.kind === 'size') {
       if (!d.size || !apply(sizeOps(d))) cancelPreview();
     } else if (d.kind === 'via') {
-      if (apply({ op: 'via', from: d.from, to: d.to, points: d.points })) sel = { kind: 'via', from: d.from, to: d.to, i: d.i };
+      if (apply({ op: 'via', from: d.from, to: d.to, points: pairs(d.points) })) sel = { kind: 'via', from: d.from, to: d.to, i: d.i };
       else cancelPreview();
     } else if (d.kind === 'end') {
       const id = targetAt(e.clientX, e.clientY);
@@ -1161,7 +1162,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
     // moving); a container's title: its label
     const box = e.target.closest('g.node, g.note:not(.lm-note-folded)');
     const tab = e.target.closest('g.group-tab'), title = tab ? tab.dataset.group : e.target.closest('g.group > text')?.parentNode.id;
-    if (box && !e.target.closest('.lm-edit') && itemOf(box.id) && itemOf(box.id).kind !== 'legend') {
+    if (box && !e.target.closest('.lm-edit') && itemOf(box.id)) {
       sel = { kind: 'node', id: box.id, mode: 'move' };
       draw();
       onChange?.();
@@ -1245,7 +1246,7 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
     select(t) {
       if (!on || !model) return;
       if (t?.kind === 'node') {
-        if (!itemOf(t.id) || itemOf(t.id).kind === 'legend') return;
+        if (!itemOf(t.id)) return;
         selectIds([t.id]);
       } else if (t?.kind === 'edge') {
         if (!edgeOf(t.from, t.to)) return;
@@ -1278,13 +1279,13 @@ export function createEditor({ host, getText, commit, check, preview, cancelPrev
     arrangeable: () => (arrangeable().length >= 2 ? arrangeable().length : 0),
     // unpin every node and note: the layout places them
     unpinAll() {
-      const ops = [...model.items.values()].filter((n) => n.pinned && n.kind !== 'legend').map((n) => ({ op: 'unpin', id: n.id }));
+      const ops = [...model.items.values()].filter((n) => n.pinned).map((n) => ({ op: 'unpin', id: n.id }));
       if (!ops.length) { toast('Nothing is pinned'); return; }
       if (apply(ops)) toast(`Unpinned ${ops.length} item${ops.length === 1 ? '' : 's'}`);
     },
     // pin every node and note where it is now
     pinAll() {
-      const ops = [...model.items.values()].filter((n) => !n.pinned && n.kind !== 'legend').map((n) => ({ op: 'pos', id: n.id, x: n.x, y: n.y }));
+      const ops = [...model.items.values()].filter((n) => !n.pinned).map((n) => ({ op: 'pos', id: n.id, x: n.x, y: n.y }));
       if (!ops.length) { toast('Every node and note is pinned already'); return; }
       if (apply(ops)) toast(`Pinned ${ops.length} item${ops.length === 1 ? '' : 's'}`);
     },

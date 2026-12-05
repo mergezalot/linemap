@@ -1,6 +1,6 @@
 // The public API of @linemap/core: DOT text in, SVG string out. Other packages import only this
 // file; the stage modules under src/ are internal.
-import { parseFlow, STYLE, canThrough, LEGEND_ID, LEGEND_ANCHORS } from './src/model.mjs';
+import { parseFlow, STYLE, canThrough, LEGEND_ANCHORS } from './src/model.mjs';
 import { place, crowding } from './src/place.mjs';
 import { route } from './src/route.mjs';
 import { bundle, markColor } from './src/bundle.mjs';
@@ -48,10 +48,7 @@ export function layout(model, { hiddenLines, through, fixed, notes = 'show', leg
       n.through = nodes?.get(n.id) ?? (mode === 'all' ? true : mode === 'none' ? false : n.through);
     }
   }
-  if (!legend) {
-    model.items.delete(LEGEND_ID);
-    model.legend.at = null;
-  }
+  if (!legend) model.legend.at = null;
   for (const [id, p] of fixed ?? []) {
     const n = model.items.get(id);
     if (n && !n.pinned) [n.x, n.y] = [p.x, p.y];
@@ -78,6 +75,6 @@ export const positions = (model) =>
 // has one already, or when there are no lines (and so no legend).
 export function legendPosition(model) {
   if (model.legend.at || !model.lines.length) return null;
-  const [x, y] = legendCentre(model.legend, frame(model));
+  const { x, y } = legendCentre(model.legend, frame(model));
   return { x: Math.round(x), y: Math.round(y) };
 }

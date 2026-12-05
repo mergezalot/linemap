@@ -1,7 +1,7 @@
 // Turns each routed edge (one centre path) into one drawn path per line, side by side.
 // Lines keep the same order on every edge (the order of `subgraph lines`), counted from the
 // left of the direction of travel, so a line keeps its lane along a chain.
-import { STYLE, groupRects, rectOf, textWidth, edgeLabelSize } from './model.mjs';
+import { STYLE, groupRects, rectOf, textWidth, edgeLabelSize, obstacles } from './model.mjs';
 import { placeLabels } from './msagl.mjs';
 import { f, sub, len, unit } from './geom.mjs';
 
@@ -89,10 +89,11 @@ function roundedPath(pts, radii, d) {
 export function bundle(model) {
   for (const e of model.edges) {
     const pts = e.path;
-    const startIn = diamondInset(model.items.get(e.from), pts[0], pts[1], n0(e));
-    const endIn = diamondInset(model.items.get(e.to), pts[pts.length - 1], pts[pts.length - 2], n0(e));
-    const lines = [...e.lines].sort((a, b) => a.index - b.index);
+    // (parseFlow keeps e.lines in lane order)
+    const { lines } = e;
     const n = lines.length;
+    const startIn = diamondInset(model.items.get(e.from), pts[0], pts[1], n);
+    const endIn = diamondInset(model.items.get(e.to), pts[pts.length - 1], pts[pts.length - 2], n);
     e.width = n * STYLE.linePitch;
     // Triangle spots are chosen once on the centre line, so every lane gets them side by side.
     const spots = markerSpots(pts, n, startIn, endIn);
@@ -131,10 +132,10 @@ function labels(model) {
   const labelled = model.edges.filter((e) => e.label);
   if (!labelled.length) return;
   const pad = Math.max(...model.edges.map((e) => e.width)) / 2 + LABEL_GAP;
-  const obstacles = [...model.items.values()].map((n) => rectOf(n));
+  const boxes = obstacles(model).map((n) => rectOf(n));
   for (const [id, r] of groupRects(model)) {
     const { label, style } = model.groupById.get(id);
-    if (label) obstacles.push({ x0: r.x0, y0: r.y0, x1: r.x0 + 30 + textWidth(label, style.fontSize), y1: r.y0 + 44 });
+    if (label) boxes.push({ x0: r.x0, y0: r.y0, x1: r.x0 + 30 + textWidth(label, style.fontSize), y1: r.y0 + 44 });
   }
   const pieces = [];
   for (const e of model.edges) {
@@ -148,7 +149,7 @@ function labels(model) {
     }
   }
   const spots = placeLabels({
-    obstacles,
+    obstacles: boxes,
     edges: [...model.edges.map((e) => ({ path: e.path, label: e.label && edgeLabelSize(e.label) })), ...pieces],
     pad,
   });
@@ -172,7 +173,6 @@ function labels(model) {
       : { x: p.x + Math.sign(c.x - p.x || 1) * Math.min(Math.abs(c.x - p.x), keep + w / 2), y: c.y };
   });
 }
-const n0 = (e) => e.lines.length;
 
 // How far the outermost lane is cut back by the slanted edge where a bundle meets a
 // diamond corner. Zero for every other shape.
