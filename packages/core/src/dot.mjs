@@ -62,15 +62,17 @@ export function readDot(source) {
   const clusterById = new Map();
 
   // A node belongs to every subgraph it is mentioned in; its container is the deepest cluster.
+// `own`: the attributes its own statements set (not `node [...]` defaults).
   const mention = (id, scope, attrs, stmt, explicit = false) => {
     if (scope.inLines) throw new Error(`DOT ${where(stmt)}: only line declarations belong in "subgraph lines"`);
     let n = nodeById.get(id);
     if (!n) {
-      n = { id, attrs: { ...scope.node }, clusters: new Set() };
+      n = { id, attrs: { ...scope.node }, own: new Set(), clusters: new Set() };
       nodeById.set(id, n);
       out.nodes.push(n);
     }
     Object.assign(n.attrs, attrs);
+    for (const k of Object.keys(attrs)) n.own.add(k);
     if (explicit) n.explicit = true;
     if (scope.cluster) n.clusters.add(scope.cluster);
   };

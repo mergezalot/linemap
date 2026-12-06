@@ -1033,7 +1033,7 @@ console.log('edit mode, saving to the file (linemap studio)');
 
   // the adorner: Delete · Pin/Unpin · Resize above the box; pin and unpin, then undo both
   const tools = () => page.evaluate(() => [...document.querySelectorAll('#map .lm-edit-tool')].map((t) => t.dataset.act + (t.classList.contains('on') ? '*' : '')).join(' '));
-  check(await tools() === 'delete unpin* resize note text', `a pinned box has the adorner Delete · Unpin · Resize · Add note · Edit text (${await tools()})`);
+  check(await tools() === 'delete unpin* resize unsize* note text', `a pinned box has the adorner Delete · Unpin · Resize · Size · Add note · Edit text (${await tools()})`);
   {
     // above the box, or below it when a panel (here the edit bar) is in the way; clear of the + and
     // of every panel: each button is what a click there hits
@@ -1050,19 +1050,35 @@ console.log('edit mode, saving to the file (linemap studio)');
     check(r.side !== 'over' && r.clear && r.hit, `the adorner sits by the box, clear of the connect handle and of the panels (${JSON.stringify(r)})`);
   }
   await click(await handle('#map .lm-edit-tool[data-act="resize"]'));
-  check(await page.evaluate(() => document.querySelectorAll('#map .lm-edit-size').length) === 8 && await tools() === 'delete unpin* resize* note text', `Resize in the adorner shows the handles (${await tools()})`);
+  check(await page.evaluate(() => document.querySelectorAll('#map .lm-edit-size').length) === 8 && await tools() === 'delete unpin* resize* unsize* note text', `Resize in the adorner shows the handles (${await tools()})`);
   await click(await handle('#map .lm-edit-tool[data-act="resize"]'));
   check(await page.evaluate(() => !document.querySelector('#map .lm-edit-size')), 'Resize again: back to moving');
   before = read();
   await click(await handle('#map .lm-edit-tool[data-act="unpin"]'));
   text = await changed(before, 'unpinning a');
-  check(/\n  a \[label="A", width=[\d.]+, height=[\d.]+\]/.test(text) && await tools() === 'delete pin resize note text', `Unpin takes a's pos away (${/a \[[^\]]*\]/.exec(text)?.[0]})`);
+  check(/\n  a \[label="A", width=[\d.]+, height=[\d.]+\]/.test(text) && await tools() === 'delete pin resize unsize* note text', `Unpin takes a's pos away (${/a \[[^\]]*\]/.exec(text)?.[0]})`);
   await click(await handle('#map .lm-edit-tool[data-act="pin"]'));
   text = await changed(text, 'pinning a');
-  check(/a \[label="A", width=[\d.]+, height=[\d.]+, pos="-?\d+,-?\d+"\]/.test(text) && await tools() === 'delete unpin* resize note text', `Pin writes a's pos (${/a \[[^\]]*\]/.exec(text)?.[0]})`);
+  check(/a \[label="A", width=[\d.]+, height=[\d.]+, pos="-?\d+,-?\d+"\]/.test(text) && await tools() === 'delete unpin* resize unsize* note text', `Pin writes a's pos (${/a \[[^\]]*\]/.exec(text)?.[0]})`);
   await page.keyboard.press('Control+z');
   await page.keyboard.press('Control+z');
   await until(() => read() === before, 'undoing pin and unpin');
+  // Size, like Pin: a's size goes (it fits its text), and comes back where it is now; one undo each
+  {
+    await click(await nodeAt('a'));
+    const w0 = await page.evaluate(() => document.querySelector('#map g.node#a rect').getAttribute('width'));
+    await click(await handle('#map .lm-edit-tool[data-act="unsize"]'));
+    text = await changed(before, 'taking a\'s size away');
+    const w1 = await page.evaluate(() => document.querySelector('#map g.node#a rect').getAttribute('width'));
+    check(/\n  a \[label="A", pos="-?\d+,-?\d+"\]/.test(text) && w1 !== w0 && await tools() === 'delete unpin* resize size note text', `Size takes a's width and height away, a fits its text (${/a \[[^\]]*\]/.exec(text)?.[0]}, ${w0} -> ${w1}, ${await tools()})`);
+    await click(await handle('#map .lm-edit-tool[data-act="size"]'));
+    text = await changed(text, 'keeping a\'s size');
+    check(/a \[label="A", pos="-?\d+,-?\d+", width=[\d.]+, height=[\d.]+\]/.test(text) && await tools() === 'delete unpin* resize unsize* note text', `Size again writes the size a has now (${/a \[[^\]]*\]/.exec(text)?.[0]})`);
+    await page.keyboard.press('Control+z');
+    await page.keyboard.press('Control+z');
+    await until(() => read() === before, 'undoing both');
+    await page.keyboard.press('Escape');
+  }
 
   // pin marks: one inside the top-right corner of every pinned box, clear of the adorner and the
   // connect handle; a click on one unpins its box (the selection stays), a drag from it moves the box
@@ -1090,12 +1106,20 @@ console.log('edit mode, saving to the file (linemap studio)');
     await page.click('#zoom-out');
     await page.waitForTimeout(400);
     before = read();
+    // (the map panned left a little: b's corner clear of the source sidebar's edge)
+    const mid = await nodeAt('d');
+    await page.mouse.move(mid.x, mid.y);
+    await page.mouse.wheel(150, 0);
+    await page.waitForTimeout(400);
+
     await click(await handle('#map .lm-edit-pin[data-id="b"]'));
     text = await changed(before, 'unpinning b by its mark');
-    check(/\n  b \[label="B"\]/.test(text) && await marks() === 'a c d' && await tools() === 'delete unpin* resize note text', `a click on b's pin mark unpins b, a stays selected (${/b \[[^\]]*\]/.exec(text)?.[0]})`);
+    check(/\n  b \[label="B"\]/.test(text) && await marks() === 'a c d' && await tools() === 'delete unpin* resize unsize* note text', `a click on b's pin mark unpins b, a stays selected (${/b \[[^\]]*\]/.exec(text)?.[0]}, ${await marks()}, ${await tools()})`);
     await page.keyboard.press('Control+z');
     await changed(text, 'undoing the unpin');
     check(read() === before, 'undo pins b again');
+    await page.mouse.wheel(-150, 0);
+    await page.waitForTimeout(400);
   }
 
   // Add note on a box in a container: a text dialog (Escape cancels, Ctrl+Enter adds); the note
@@ -1119,7 +1143,7 @@ console.log('edit mode, saving to the file (linemap studio)');
       const g = document.getElementById('note_d');
       return { rows: g ? g.querySelectorAll('text tspan').length || g.querySelectorAll('text').length : 0 };
     });
-    check(r.rows === 3 && await tools() === 'delete pin resize text', `the note is drawn with three lines and selected, unpinned (${JSON.stringify(r)}, ${await tools()})`);
+    check(r.rows === 3 && await tools() === 'delete pin resize size text', `the note is drawn with three lines and selected, unpinned (${JSON.stringify(r)}, ${await tools()})`);
     await page.keyboard.press('Control+z');
     await changed(text, 'undoing the note');
     check(read() === before && await page.evaluate(() => !document.getElementById('note_d')), 'one undo removes the note and its edge');
@@ -1148,7 +1172,7 @@ console.log('edit mode, saving to the file (linemap studio)');
     await page.fill('#note-dialog textarea', 'Dee\n"two"');
     await page.keyboard.press('Control+Enter');
     text = await changed(before, 'editing the text of d');
-    check(/d \[label="Dee\\n\\"two\\"", pos="0,500"\]/.test(text) && await tools() === 'delete unpin* resize note text', `Enter, then Ctrl+Enter writes d's label, d stays selected (${/d \[[^\]]*\]/.exec(text)?.[0]})`);
+    check(/d \[label="Dee\\n\\"two\\"", pos="0,500"\]/.test(text) && await tools() === 'delete unpin* resize size note text', `Enter, then Ctrl+Enter writes d's label, d stays selected (${/d \[[^\]]*\]/.exec(text)?.[0]})`);
     await page.keyboard.press('Control+z');
     await changed(text, 'undoing the text');
     check(read() === before, 'one undo puts the old label back');
@@ -1254,7 +1278,7 @@ console.log('edit mode, saving to the file (linemap studio)');
 
     // their adorner, above both: Delete · Unpin all · Resize; Unpin all and Pin all, one undo each
     const attr = (t, id, k) => new RegExp(`\\n\\s*${id} \\[[^\\]]*\\b${k}=("[^"]*"|[\\d.]+)`).exec(t)?.[1];
-    check(await tools() === 'delete unpin* resize align group', `two pinned boxes have the adorner Delete · Unpin all · Resize (${await tools()})`);
+    check(await tools() === 'delete unpin* resize size align group', `two pinned boxes have the adorner Delete · Unpin all · Resize · Size (${await tools()})`);
     {
       const r = await page.evaluate(() => {
         const ad = document.querySelector('#map .lm-edit-adorner').getBoundingClientRect();
@@ -1268,7 +1292,7 @@ console.log('edit mode, saving to the file (linemap studio)');
     const pinned = text;
     await click(await handle('#map .lm-edit-tool[data-act="unpin"]'));
     text = await changed(pinned, 'unpinning a and b');
-    check(!attr(text, 'a', 'pos') && !attr(text, 'b', 'pos') && await tools() === 'delete pin resize align group', `Unpin all takes the pos of a and b (${await tools()})`);
+    check(!attr(text, 'a', 'pos') && !attr(text, 'b', 'pos') && await tools() === 'delete pin resize size align group', `Unpin all takes the pos of a and b (${await tools()})`);
     await page.keyboard.press('Control+z');
     text = await changed(text, 'undoing unpin all');
     check(text === pinned, 'one undo pins both again');
@@ -1291,7 +1315,7 @@ console.log('edit mode, saving to the file (linemap studio)');
       marks: [...document.querySelectorAll('#map .lm-edit-pin')].map((m) => m.dataset.id).sort().join(' '),
     }));
     let m = await sizeMode();
-    check(m.handles === 8 && m.outlined === 2 && m.marks === 'c d' && /^2 boxes: Drag a handle/.test(await page.textContent('#edit-hint')) && await tools() === 'delete unpin* resize* align group',
+    check(m.handles === 8 && m.outlined === 2 && m.marks === 'c d' && /^2 boxes: Drag a handle/.test(await page.textContent('#edit-hint')) && await tools() === 'delete unpin* resize* size align group',
       `a click on a selected box: all in size mode, 8 handles, both outlined, no pin marks on them (${JSON.stringify(m)}, ${await tools()})`);
     before = read();
     const bPos = attr(before, 'b', 'pos');
@@ -1324,13 +1348,13 @@ console.log('edit mode, saving to the file (linemap studio)');
     check(await cursors(page, ['#map g.group#cluster_x > rect']) === 'move', 'a selected container shows the move cursor');
     // Shift+drag on the background: the boxes in the rectangle
     await page.keyboard.press('Escape');
-    const r0 = await scr(-200, 650), r1 = await scr(720, 250);
+    const r0 = await scr(-140, 640), r1 = await scr(720, 250);
     const vb = () => page.evaluate(() => document.querySelector('#map svg').getAttribute('viewBox'));
     const vbSel = await vb();
     await page.keyboard.down('Shift');
     await drag(r0, r1);
     await page.keyboard.up('Shift');
-    check(/^2 boxes:/.test(await page.textContent('#edit-hint')), 'Shift+drag on the background selects the boxes in the rectangle (c and d)');
+    check(/^2 boxes:/.test(await page.textContent('#edit-hint')), `Shift+drag on the background selects the boxes in the rectangle (c and d; ${(await page.textContent('#edit-hint')).slice(0, 40)})`);
     check(await vb() === vbSel, 'Shift+drag on the background does not pan');
     // a plain drag on the background pans, and keeps the selection
     await drag(r0, { x: r0.x + 40, y: r0.y - 30 });
@@ -1477,7 +1501,7 @@ console.log('edit mode, container actions: group, ungroup, merge, split');
 
   // two top-level boxes: only Group; then exactly a container's boxes: Ungroup
   await pick('a', 'b');
-  check(await tools() === 'delete unpin* resize align group' && await bar() === 'group', `two boxes at the top: the adorner offers Group (${await tools()}; bar: ${await bar()})`);
+  check(await tools() === 'delete unpin* resize size align group' && await bar() === 'group', `two boxes at the top: the adorner offers Group (${await tools()}; bar: ${await bar()})`);
   let before = read();
   await click(await handle('#map .lm-edit-tool[data-act="group"]'));
   await page.waitForSelector('#label-dialog[open]');
@@ -1487,7 +1511,7 @@ console.log('edit mode, container actions: group, ungroup, merge, split');
   let text = await changed(before, 'grouping a and b');
   const pair = body(text, 'cluster_pair');
   check(has(pair, 'a') && has(pair, 'b') && /label = "Pair"/.test(pair), `Group writes a new container around a and b (${pair?.replace(/\s+/g, ' ')})`);
-  check(/^2 boxes:/.test(await hint()) && await tools() === 'delete unpin* resize align ungroup text' && await bar() === 'ungroup', `its boxes stay selected; now exactly its boxes: Ungroup (${await tools()})`);
+  check(/^2 boxes:/.test(await hint()) && await tools() === 'delete unpin* resize size align ungroup text' && await bar() === 'ungroup', `its boxes stay selected; now exactly its boxes: Ungroup (${await tools()})`);
   const grouped = text;
   await click(await handle('#map .lm-edit-tool[data-act="ungroup"]'));
   text = await changed(grouped, 'ungrouping Pair');
@@ -1496,7 +1520,7 @@ console.log('edit mode, container actions: group, ungroup, merge, split');
 
   // boxes from X (clicked first) and Y: Merge into X; edges to Y move onto X
   await pick('c', 'e');
-  check(await tools() === 'delete unpin* resize align group merge' && await bar() === 'group merge', `boxes from two containers: Group and Merge (${await tools()})`);
+  check(await tools() === 'delete unpin* resize size align group merge' && await bar() === 'group merge', `boxes from two containers: Group and Merge (${await tools()})`);
   before = read();
   await click(await handle('#map .lm-edit-tool[data-act="merge"]'));
   text = await changed(before, 'merging Y into X');
@@ -1508,7 +1532,7 @@ console.log('edit mode, container actions: group, ungroup, merge, split');
 
   // two of X's three boxes: Group (inside X) and Split (beside X)
   await pick('c', 'd');
-  check(await tools() === 'delete unpin* resize align group split' && await bar() === 'group split', `two of a container's boxes: Group and Split (${await tools()})`);
+  check(await tools() === 'delete unpin* resize size align group split' && await bar() === 'group split', `two of a container's boxes: Group and Split (${await tools()})`);
   before = read();
   await click(await handle('#map .lm-edit-tool[data-act="split"]'));
   await page.waitForSelector('#label-dialog[open]');
@@ -1538,7 +1562,7 @@ console.log('edit mode, container actions: group, ungroup, merge, split');
   await click(corner);
   check(/^X: /.test(await hint()) && await tools() === 'delete deleteAll unpin* text' && await bar() === '' && await page.isVisible('#edit-delete-all'), `a click on X: the container, its own adorner (${await tools()})`);
   await click(corner);
-  check(/^3 boxes:/.test(await hint()) && await tools() === 'delete unpin* resize align ungroup text' && await bar() === 'ungroup', `a second click on X: its boxes, Ungroup offered (${await tools()})`);
+  check(/^3 boxes:/.test(await hint()) && await tools() === 'delete unpin* resize size align ungroup text' && await bar() === 'ungroup', `a second click on X: its boxes, Ungroup offered (${await tools()})`);
   // Edit text on a clicked container: rename it (its label prefilled), one undo
   before = read();
   await click(await handle('#map .lm-edit-tool[data-act="text"]'));

@@ -158,6 +158,22 @@ test('size: width and height in inches, where the node is declared', () => {
   assert.equal(edit({ op: 'size', id: 'a', w: 72, h: 72 }, t), 'digraph g { subgraph lines { A } a [height=1, width=1]; a -> b [lines=A] }');
 });
 
+test('unsize takes the width and height away, as unpin the pos; the node fits its label again', () => {
+  const sized = edit({ op: 'size', id: 'a', w: 180, h: 72 });
+  assert.equal(edit({ op: 'unsize', id: 'a' }, sized), FLOW);
+  assert.equal(parseFlow(sized).items.get('a').sized, true);
+  assert.equal(parseFlow(FLOW).items.get('a').sized, false);
+  // a statement that set only the size goes, if another one keeps the node where it is
+  const t = 'digraph g {\n  subgraph lines { A }\n  a [label="x"]\n  a [width=3, height=2]\n  b [height=2, pos="0,0"]\n  a -> b [lines=A]\n}\n';
+  assert.equal(edit([{ op: 'unsize', id: 'a' }, { op: 'unsize', id: 'b' }], t), 'digraph g {\n  subgraph lines { A }\n  a [label="x"]\n  b [pos="0,0"]\n  a -> b [lines=A]\n}\n');
+  // no size of its own: nothing changes (a `node [...]` default stays)
+  const d = 'digraph g { subgraph lines { A } node [height=2] a; a -> b [lines=A] }';
+  assert.equal(edit({ op: 'unsize', id: 'a' }, d), d);
+  assert.equal(parseFlow(d).items.get('a').sized, false);
+  assert.throws(() => editDot(FLOW, { op: 'unsize', id: 'zz' }), /no node zz/);
+  assert.throws(() => editDot(FLOW, { op: 'unset', id: 'a', key: 'label' }), /unset label/);
+});
+
 test('lines: set on the edge, or split out of a chain with its other attributes', () => {
   const ids = (t, id) => parseFlow(t).edges.find((e) => e.id === id).lines.map((l) => l.id);
   const one = edit({ op: 'lines', from: 'a', to: 'c', lines: ['A', 'B'] });
