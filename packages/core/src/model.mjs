@@ -66,11 +66,11 @@ const inches = (v, what) => {
   if (!m || !(Number(v) > 0)) throw new Error(`${what}: expected a number of inches above zero, got "${v}"`);
   return Math.round(Number(v) * 72);
 };
-// "x,y" (Graphviz's "x,y!" is accepted too), in px, y pointing down.
+// "x,y" (Graphviz's "x,y!" is accepted too), in px, y pointing down, as a point {x, y}.
 const point = (v, what) => {
   const m = /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*!?\s*$/.exec(v);
   if (!m) throw new Error(`${what}: expected "x,y", got "${v}"`);
-  return [Number(m[1]), Number(m[2])];
+  return { x: Number(m[1]), y: Number(m[2]) };
 };
 // Colours are hex only (#rgb or #rrggbb), returned as lower-case #rrggbb. Hex is valid Graphviz
 // too, and a fixed form means no DOT value ever reaches the SVG as anything but six hex digits.
@@ -111,15 +111,16 @@ export const edgeLabelSize = (label) => {
 // `bottom-left` is below the map, at its left end; `left-bottom` left of it, at its lower end.
 export const LEGEND_ANCHORS = ['bottom-left', 'bottom', 'bottom-right', 'top-left', 'top', 'top-right',
   'left-top', 'left', 'left-bottom', 'right-top', 'right', 'right-bottom'];
-// A legend at a point is an item like a pinned node (placement and routing keep clear of it),
-// under this id, which no DOT file can use.
+// A legend at a point is an obstacle like a pinned node (placement and routing keep clear of it,
+// see `obstacles`), under this id, which no DOT file can use.
 export const LEGEND_ID = '(legend)';
-// The legend's size, from its lines (hidden lines stay in it, greyed).
+// The legend's size, from its lines (hidden lines stay in it, greyed). render draws it with the
+// same row height and padding.
+export const LEGEND_ROW = 28, LEGEND_PAD = 18;
 export function legendSize(lines) {
-  const rowH = 28, pad = 18;
   return {
-    w: 96 + Math.max(...lines.map((l) => textWidth(l.label ?? l.id, 14))) + pad,
-    h: lines.length * rowH + 2 * pad + 22,
+    w: 96 + Math.max(...lines.map((l) => textWidth(l.label, 14))) + LEGEND_PAD,
+    h: lines.length * LEGEND_ROW + 2 * LEGEND_PAD + 22,
   };
 }
 
@@ -185,7 +186,7 @@ export function parseFlow(text) {
       group: n.cluster?.id ?? null,
       pinned: !!at,
       through,
-      x: at?.[0], y: at?.[1], // centre
+      x: at?.x, y: at?.y, // centre
     };
     if (shape === 'note') {
       // an HTML-like label with styles (rich.mjs): runs of styled text, else plain rows
@@ -207,13 +208,10 @@ export function parseFlow(text) {
     }
   }
   if (!nodes.length && !notes.length) throw new Error('the graph has no nodes');
+  // every node and note by id (the legend is not one: it is `legend`, and `obstacles` adds it)
   const items = new Map([...nodes, ...notes].map((n) => [n.id, n]));
-  // a legend at a point: a pinned item (no lines, nothing drawn for it but the legend)
+  if (legendAt && items.has(LEGEND_ID)) throw new Error(`node ${LEGEND_ID}: this id is taken by the legend`);
   const legend = { anchor, at: legendAt, ...legendSize(lines) };
-  if (legendAt && lines.length) {
-    if (items.has(LEGEND_ID)) throw new Error(`node ${LEGEND_ID}: this id is taken by the legend`);
-    items.set(LEGEND_ID, { id: LEGEND_ID, kind: 'legend', shape: 'box', label: 'legend', group: null, pinned: true, x: legendAt[0], y: legendAt[1], w: legend.w, h: legend.h });
-  }
   const groupById = new Map(groups.map((g) => [g.id, g]));
   const inGroup = (item, gid) => {
     for (let g = item.group; g; g = groupById.get(g).parent) if (g === gid) return true;
@@ -272,6 +270,16 @@ export function parseFlow(text) {
   const edges = [...edgeById.values()];
 
   return { theme, lines, groups, groupById, nodes, notes, items, edges, legend };
+}
+
+// What placement and routing keep clear of: every node and note, and a legend at a point, as a
+// pinned box with no lines and no container (nothing is drawn for it but the legend). The legend
+// has a point only when there are lines to list; layout's `legend: false` takes it away.
+export function obstacles(model) {
+  const { at, w, h } = model.legend;
+  const out = [...model.items.values()];
+  if (at && model.lines.length) out.push({ id: LEGEND_ID, kind: 'legend', shape: 'box', group: null, pinned: true, x: at.x, y: at.y, w, h });
+  return out;
 }
 
 // The containers an item is in, innermost first.

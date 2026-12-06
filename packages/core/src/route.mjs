@@ -21,7 +21,7 @@
 // The answer: [{ path: [{x, y}], pins: [start?, end?] }], `pins` being the points MSAGL
 // meant a route's ends to be at, where nudging may have moved them off.
 import { msagl } from './msagl.mjs';
-import { STYLE, groupRects, rectOf, textWidth } from './model.mjs';
+import { STYLE, groupRects, rectOf, textWidth, obstacles } from './model.mjs';
 
 const CORNER_KEEP = 40; // container ends keep this far from its corners
 
@@ -162,13 +162,9 @@ export function route(model) {
   const shapeOf = (id) => model.items.get(id) ?? containers.get(id);
 
   // What an edge end at a node heads for: its nearest `via` point, or the other end.
-  const near = (e, key) => {
-    const v = key === 'from' ? e.via[0] : e.via[e.via.length - 1];
-    return v && { x: v[0], y: v[1] };
-  };
+  const near = (e, key) => (key === 'from' ? e.via[0] : e.via.at(-1));
   const toward = (e, key) => {
-    const other = key === 'from' ? 'to' : 'from';
-    const n = near(e, key) ?? shapeOf(e[other]);
+    const n = near(e, key) ?? shapeOf(key === 'from' ? e.to : e.from);
     return n && { x: n.x, y: n.y };
   };
 
@@ -235,7 +231,7 @@ export function route(model) {
   };
 
   const shapes = [];
-  for (const n of model.items.values()) {
+  for (const n of obstacles(model)) {
     const s = { id: n.id, x: n.x, y: n.y, w: n.w, h: n.h, outline: outline(n), ports: [] };
     if (n.shape === 'diamond') {
       // Diamonds connect at their four corners. With at most four connections each one gets
@@ -273,7 +269,7 @@ export function route(model) {
   };
   const conns = [];
   const jobs = model.edges.map((e) => {
-    const stops = [edgeEnd(e, 'from'), ...e.via.map(([x, y]) => ({ point: { x, y } })), edgeEnd(e, 'to')];
+    const stops = [edgeEnd(e, 'from'), ...e.via.map((point) => ({ point })), edgeEnd(e, 'to')];
     const first = conns.length;
     for (let i = 0; i < stops.length - 1; i++) conns.push({ from: stops[i], to: stops[i + 1] });
     return { e, first, count: stops.length - 1 };
@@ -290,7 +286,7 @@ export function route(model) {
     const pieces = routes.slice(first, first + count);
     // pin every piece of the chain back onto the points it starts and ends at: `via` points, and
     // the points MSAGL meant its ends to be at
-    const fixed = [pieces[0].pins?.[0], ...e.via.map(([x, y]) => ({ x, y })), pieces[count - 1].pins?.[1]];
+    const fixed = [pieces[0].pins?.[0], ...e.via.map((p) => ({ ...p })), pieces[count - 1].pins?.[1]];
     const pts = pieces.flatMap(({ path }, i) => {
       let piece = path.slice();
       const [s0, s1] = [fixed[i], fixed[i + 1]];

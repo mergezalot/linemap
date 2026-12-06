@@ -1,5 +1,5 @@
 // Draws the placed, routed and bundled model as one standalone SVG.
-import { STYLE, groupRects, textWidth, edgeLabelSize, LEGEND_ID } from './model.mjs';
+import { STYLE, groupRects, rectOf, textWidth, edgeLabelSize, LEGEND_ROW, LEGEND_PAD } from './model.mjs';
 import { markColor } from './bundle.mjs';
 import { f } from './geom.mjs';
 import { badgeAt, nodeBadgeAt, BADGE } from './badges.mjs';
@@ -185,8 +185,8 @@ function noteBeside(n, c, box, right = c) {
   return { ...n, x: x0 + n.w / 2, y: y0 + n.h / 2 };
 }
 
-// The legend's centre: its `legendpos`, or outside the map's frame `box` on its anchor's side,
-// GAP px off it. The first word is the side, the second where along it (none: the middle).
+// The legend's centre {x, y}: its `legendpos`, or outside the map's frame `box` on its anchor's
+// side, GAP px off it. The first word is the side, the second where along it (none: the middle).
 const GAP = 60;
 export function legendCentre(legend, box) {
   if (legend.at) return legend.at;
@@ -194,14 +194,14 @@ export function legendCentre(legend, box) {
   const [side, end] = legend.anchor.split('-');
   const along = (lo, hi, size, start, finish) => (end === start ? lo + size / 2 : end === finish ? hi - size / 2 : (lo + hi) / 2);
   if (side === 'top' || side === 'bottom') {
-    return [along(box.x0, box.x1, w, 'left', 'right'), side === 'top' ? box.y0 - GAP - h / 2 : box.y1 + GAP + h / 2];
+    return { x: along(box.x0, box.x1, w, 'left', 'right'), y: side === 'top' ? box.y0 - GAP - h / 2 : box.y1 + GAP + h / 2 };
   }
-  return [side === 'left' ? box.x0 - GAP - w / 2 : box.x1 + GAP + w / 2, along(box.y0, box.y1, h, 'top', 'bottom')];
+  return { x: side === 'left' ? box.x0 - GAP - w / 2 : box.x1 + GAP + w / 2, y: along(box.y0, box.y1, h, 'top', 'bottom') };
 }
 
 // The frame of everything drawn but the legend: boxes, person labels, lines and containers.
 export function frame(model, groups = groupRects(model), personAt = personLabels(model)) {
-  const rects = [...model.items.values()].filter((n) => n.id !== LEGEND_ID).map((n) => ({ x0: n.x - n.w / 2, y0: n.y - n.h / 2, x1: n.x + n.w / 2, y1: n.y + n.h / 2 }));
+  const rects = [...model.items.values()].map((n) => rectOf(n));
   for (const p of personAt.values()) rects.push(p.box);
   for (const e of model.edges) for (const p of e.path) rects.push({ x0: p.x, y0: p.y, x1: p.x, y1: p.y });
   rects.push(...groups.values());
@@ -213,16 +213,16 @@ export function frame(model, groups = groupRects(model), personAt = personLabels
 const personLabels = (model) => new Map(model.nodes.filter((n) => n.shape === 'person').map((n) => [n.id, personLabel(n, model)]));
 
 function legend(model, box, ctx = FLAT) {
-  const rowH = 28, pad = 18;
+  const rowH = LEGEND_ROW, pad = LEGEND_PAD;
   const { w, h } = model.legend;
   const at = legendCentre(model.legend, box);
-  const x0 = at[0] - w / 2, y0 = at[1] - h / 2;
+  const x0 = at.x - w / 2, y0 = at.y - h / 2;
   const rows = model.lines.map((l, i) => {
     const y = y0 + pad + 32 + i * rowH;
     // a hidden line (layout's `hiddenLines`) stays in the legend, greyed
     return `<g class="legend-row" data-line="${attr(l.id)}"${l.hidden ? ' opacity="0.35"' : ''}><line x1="${f(x0 + pad + 4)}" y1="${f(y)}" x2="${f(x0 + pad + 56)}" y2="${f(y)}" stroke="${attr(l.color)}" stroke-width="${STYLE.lineWidth}" stroke-linecap="round"/>` +
       `<polygon points="${f(x0 + pad + 35)},${f(y)} ${f(x0 + pad + 25)},${f(y - STYLE.lineWidth * 0.3)} ${f(x0 + pad + 25)},${f(y + STYLE.lineWidth * 0.3)}" fill="${attr(markColor(l.color))}"/>` +
-      `<text x="${f(x0 + pad + 74)}" y="${f(y)}" font-size="14" class="lm-legend-text" dominant-baseline="central">${esc(l.label ?? l.id)}</text></g>`;
+      `<text x="${f(x0 + pad + 74)}" y="${f(y)}" font-size="14" class="lm-legend-text" dominant-baseline="central">${esc(l.label)}</text></g>`;
   });
   return {
     svg: `<g class="legend"><rect x="${f(x0)}" y="${f(y0)}" width="${f(w)}" height="${h}" rx="${Math.min(ctx.radius.group, 12)}" class="lm-legend-box"${ctx.fx.filter('small')}/>` +
@@ -349,7 +349,7 @@ export function render(model, { legend: withLegend = true, theme, css = '', note
       out.push('</g>');
     }
     for (const s of e.strands) {
-      out.push(`<path d="${s.d}" class="lm-strand" stroke="${attr(s.line.color)}" stroke-width="${STYLE.lineWidth}" data-line="${attr(s.line.id)}"><title>${esc(s.line.label ?? s.line.id)}</title></path>`);
+      out.push(`<path d="${s.d}" class="lm-strand" stroke="${attr(s.line.color)}" stroke-width="${STYLE.lineWidth}" data-line="${attr(s.line.id)}"><title>${esc(s.line.label)}</title></path>`);
     }
     // triangles after all lanes, so a neighbouring lane never paints over them
     for (const s of e.strands) {
