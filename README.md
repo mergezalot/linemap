@@ -5,7 +5,7 @@ runs from box to box, merging, splitting and crossing like lines on a transit ma
 flowchart in a DOT file, pin the boxes you care about, and linemap places the rest and draws the
 lines. It is all plain text, so it diffs well, reviews well and works well with AI.
 
-**[Try the examples in the studio](https://mergezalot.github.io/linemap/)**, in your browser, nothing to install.
+**[Try the examples in the studio](https://mergezalot.github.io/linemap/)**.
 
 linemap is young: 0.x releases may still change the DOT dialect.
 
