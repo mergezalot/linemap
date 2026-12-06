@@ -50,7 +50,9 @@
         ],
         "extensions": [
           ".dot",
-          ".gv"
+          ".gv",
+          ".lm.dot",
+          ".lm.gv"
         ],
         "configuration": "./language-configuration.json"
       }
@@ -171,7 +173,7 @@
         "linemap.diagnostics.enable": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Show linemap's errors in the Problems panel as you type. Only for DOT files that declare `subgraph lines`, so plain Graphviz files are left alone."
+          "markdownDescription": "Show linemap's errors in the Problems panel as you type. Only for DOT files that declare `subgraph lines` or are named `*.lm.dot`, so plain Graphviz files are left alone."
         }
       }
     }

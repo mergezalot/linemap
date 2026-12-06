@@ -37,6 +37,9 @@ test('errors: a linemap file gets its error at its line, a plain Graphviz file n
   assert.equal(fake.diagnostics.get(doc.uri.toString())[0].range.start.line, 3);
   const plain = fake.open(new FakeDocument('/w/plain.dot', 'digraph g { a -> b [colour=red] }'));
   assert.equal(fake.diagnostics.has(plain.uri.toString()), false);
+  // named *.lm.dot: a linemap file, lines or not
+  const named = fake.open(new FakeDocument('/w/plain.lm.dot', 'digraph g { a -> b [colour=red] }'));
+  assert.match(fake.diagnostics.get(named.uri.toString())[0].message, /unknown attribute "colour"/);
   const md = fake.open(new FakeDocument('/w/x.md', 'subgraph lines { ', 'markdown'));
   assert.equal(fake.diagnostics.has(md.uri.toString()), false);
 });

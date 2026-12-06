@@ -8,8 +8,8 @@
 // applied as one edit of the changed part, or refused when the document changed since (the page
 // then gets the text as it is now). Edits are not saved unless linemap.preview.saveOnEdit is on.
 //
-// Errors: the parser's (parseFlow), as the text changes, for DOT files that declare
-// `subgraph lines` (so plain Graphviz files get none). Layout errors are rarer and slower to find;
+// Errors: the parser's (parseFlow), as the text changes, for DOT files named *.lm.dot or that
+// declare `subgraph lines` (so plain Graphviz files get none). Layout errors are rarer and slower to find;
 // the preview shows those.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -245,7 +245,7 @@ function checkLater(doc) {
 function check(doc) {
   if (!isDot(doc) || doc.isClosed) return;
   const text = doc.getText();
-  if (!config().get('diagnostics.enable', true) || !isLinemap(text)) { diagnostics.delete(doc.uri); return; }
+  if (!config().get('diagnostics.enable', true) || !isLinemap(text, doc.uri.path)) { diagnostics.delete(doc.uri); return; }
   try {
     parseFlow(text);
     diagnostics.delete(doc.uri);

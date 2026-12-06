@@ -39,8 +39,9 @@ export function problemOf(err, text = '') {
   return { line, column: indent, endLine: line, endColumn: Math.max(indent + 1, lineText.replace(/\s+$/, '').length), message: message.slice(m[0].length) };
 }
 
-// A DOT file meant for linemap, not plain Graphviz: it declares its lines.
-export const isLinemap = (text) => /\bsubgraph\s+("?)lines\1\s*\{/.test(text);
+// A DOT file meant for linemap, not plain Graphviz: named *.lm.dot (or *.lm.gv), or it declares
+// its lines.
+export const isLinemap = (text, file = '') => /\.lm\.(dot|gv)$/i.test(file) || /\bsubgraph\s+("?)lines\1\s*\{/.test(text);
 
 // The studio page (@linemap/studio's dist/linemap.html) as a webview's page:
 // - a Content-Security-Policy: the page's own script only (by nonce), inline styles, images

@@ -50,6 +50,10 @@ test('isLinemap: only files that declare their lines', () => {
   assert.ok(isLinemap('digraph g {\n  subgraph "lines" {\n A }'));
   assert.ok(!isLinemap('digraph g { a -> b }'));
   assert.ok(!isLinemap('digraph g { subgraph linesx { a } }'));
+  // named so: whatever is in it
+  assert.ok(isLinemap('digraph g { a }', '/w/flow.lm.dot'));
+  assert.ok(isLinemap('', '/w/FLOW.LM.GV'));
+  assert.ok(!isLinemap('digraph g { a }', '/w/flow.dot'));
 });
 
 const studio = new URL('../../studio/dist/linemap.html', import.meta.url);

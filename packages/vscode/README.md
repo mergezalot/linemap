@@ -15,7 +15,8 @@ This extension puts the map beside the DOT file:
   touches in the editor, as if you had typed it. Undo it there or in the preview. If you typed in
   the editor meanwhile, the edit is not applied and the preview shows the text as it is now.
 - **Errors as you type** in the Problems panel, at their line. This is only for DOT files that
-  declare `subgraph lines`, so plain Graphviz files get no errors.
+  declare `subgraph lines` or are named `*.lm.dot`, so plain Graphviz files get no errors. The
+  name is optional: a plain `.dot` file works the same.
 - **Export.** *linemap: Export Map as SVG* writes `flow.svg` beside `flow.dot`. *Export Map as
   a Studio Page* writes `flow.html`: the studio with the flow in it, in one file that works
   offline. The preview's Download menu saves the SVG, DOT or page wherever you pick.
