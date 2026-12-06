@@ -1,0 +1,92 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "DOT",
+  "scopeName": "source.dot",
+  "patterns": [{ "include": "#statements" }],
+  "repository": {
+    "statements": {
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#graph" },
+        { "include": "#subgraph" },
+        { "include": "#keywords" },
+        { "include": "#attribute" },
+        { "include": "#strings" },
+        { "include": "#html" },
+        { "include": "#edgeop" },
+        { "include": "#numbers" },
+        { "include": "#punctuation" },
+        { "include": "#ids" }
+      ]
+    },
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.double-slash.dot", "match": "//.*$" },
+        { "name": "comment.line.number-sign.dot", "match": "^\\s*#.*$" },
+        { "name": "comment.block.dot", "begin": "/\\*", "end": "\\*/" }
+      ]
+    },
+    "graph": {
+      "match": "(?i)\\b(?:(strict)\\s+)?(digraph|graph)\\b(?:\\s+(\"(?:[^\"\\\\]|\\\\.)*\"|[\\w.]+))?",
+      "captures": {
+        "1": { "name": "storage.modifier.dot" },
+        "2": { "name": "storage.type.dot" },
+        "3": { "name": "entity.name.type.dot" }
+      }
+    },
+    "subgraph": {
+      "match": "(?i)\\b(subgraph)\\b(?:\\s+(\"?)((lines)|(cluster[\\w.]*)|[\\w.]+)\\2)?",
+      "captures": {
+        "1": { "name": "storage.type.dot" },
+        "4": { "name": "support.class.lines.dot" },
+        "5": { "name": "entity.name.section.cluster.dot" },
+        "3": { "name": "entity.name.section.dot" }
+      }
+    },
+    "keywords": {
+      "match": "(?i)\\b(node|edge)\\b(?=\\s*\\[)",
+      "name": "keyword.other.dot"
+    },
+    "attribute": {
+      "match": "\\b([A-Za-z_][\\w]*)\\s*(=)",
+      "captures": {
+        "1": { "name": "entity.other.attribute-name.dot" },
+        "2": { "name": "keyword.operator.assignment.dot" }
+      }
+    },
+    "strings": {
+      "name": "string.quoted.double.dot",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        { "name": "constant.character.escape.dot", "match": "\\\\." },
+        { "name": "constant.other.color.dot", "match": "#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\\b" }
+      ]
+    },
+    "html": {
+      "name": "string.unquoted.html.dot",
+      "begin": "<",
+      "end": ">",
+      "patterns": [{ "include": "#html" }]
+    },
+    "edgeop": {
+      "match": "->|--",
+      "name": "keyword.operator.edge.dot"
+    },
+    "numbers": {
+      "match": "(?<![\\w.])-?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?![\\w.])",
+      "name": "constant.numeric.dot"
+    },
+    "punctuation": {
+      "patterns": [
+        { "match": "[{}]", "name": "punctuation.section.block.dot" },
+        { "match": "[\\[\\]]", "name": "punctuation.section.brackets.dot" },
+        { "match": "[;,]", "name": "punctuation.separator.dot" }
+      ]
+    },
+    "ids": {
+      "match": "\\b[A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*\\b",
+      "name": "variable.other.dot"
+    }
+  }
+}

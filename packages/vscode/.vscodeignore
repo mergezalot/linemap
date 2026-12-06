@@ -1,0 +1,11 @@
+**
+!dist/extension.cjs
+!dist/studio.html
+!dist/logo.svg
+!syntaxes/**
+!language-configuration.json
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE
+!icon.png
