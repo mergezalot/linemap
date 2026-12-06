@@ -14,3 +14,14 @@ Use [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): 
 
 Examples: `feat(studio): download menu with SVG, embedded page and DOT`,
 `fix(route): no staircase out of a container`, `docs: europe in the README`.
+
+## Pull requests
+
+Start each pull request description with a link to its studio preview, which the Preview
+workflow publishes for every pull request from this repository:
+
+```markdown
+**[Preview the studio for this PR](https://mergezalot.github.io/linemap/pr-preview/pr-<number>/)**
+```
+
+Add it as soon as the pull request has a number, and keep it when the description is rewritten.
