@@ -29,6 +29,12 @@ edit saved back to the DOT file under `linemap studio`. Try it at
 
 [![The studio showing the postal service example, with the Parcel line pinned](docs/studio.png)](https://mergezalot.github.io/linemap/)
 
+### VS Code: the map beside the DOT file
+
+The [VS Code extension](packages/vscode) opens the studio as a live preview (`Ctrl+K V`) that
+redraws as you type. Edits on the map go into the editor, errors show in the Problems panel, and
+it exports to SVG.
+
 ## Source format
 
 ```dot

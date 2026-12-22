@@ -19,10 +19,11 @@
     "build": "pnpm --filter @linemap/studio build",
     "export": "node packages/cli/cli.mjs export",
     "studio": "node packages/studio/build.mjs --serve",
-    "test": "pnpm build && pnpm --filter @linemap/core test && pnpm --filter @linemap/studio test:unit && pnpm --filter @linemap/cli test",
-    "test:studio": "pnpm --filter @linemap/studio test",
+    "test": "pnpm build && pnpm --filter @linemap/core test && pnpm --filter @linemap/studio test:unit && pnpm --filter @linemap/cli test && pnpm --filter linemap test",
+    "test:studio": "pnpm --filter @linemap/studio test && pnpm --filter linemap test:webview",
     "pack-check": "node scripts/pack-check.mjs",
     "release": "scripts/release.sh",
-    "review": "scripts/review.sh"
+    "review": "scripts/review.sh",
+    "vsix": "pnpm --filter linemap package"
   }
 }

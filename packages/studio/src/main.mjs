@@ -2,6 +2,8 @@
 // another's DOM. Flow: source -> pipeline (with the state's settings) -> map, legend, search.
 // The source sidebar (sourcepanel.mjs) shows the source's text and commits what is typed in it
 // through the editor (one undo step a pause), so it saves and dirties as a map edit does.
+// In a host (host.mjs: an editor's preview of the file it has open) the host is the file: its text
+// comes from there and edits go back there; opening other files, downloads and links go through it.
 // Its selection and the map's follow each other (below "source <-> map"): what is selected on the
 // map (edit mode), or clicked last (view mode: a node, note, bundle or line, container title,
 // legend row), has its statements marked in the text; the caret put on a statement selects that
@@ -18,6 +20,7 @@ import { createSearch } from './search.mjs';
 import { createEditor } from './editor.mjs';
 import { createSourcePanel } from './sourcepanel.mjs';
 import { createSplit } from './split.mjs';
+import { host, on as onHost, post as postHost } from './host.mjs';
 import { download, askLabel, askLines, askNote, askConfirm, toaster } from './actions.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -69,8 +72,10 @@ try { embedded = JSON.parse(el.flows.textContent).filter((f) => typeof f?.text =
 // fills it). A page without the slot (not a built one) cannot.
 const SLOT = '<script type="application/json" id="linemap-flows">[]</script>';
 el.flows.textContent = '[]';
-let pageHtml = `<!doctype html>\n${document.documentElement.outerHTML}`;
-if (!pageHtml.includes(SLOT)) pageHtml = null;
+// (In a host the page has the host's additions in it: the host makes the page from its own copy.)
+let pageHtml = host ? null : `<!doctype html>\n${document.documentElement.outerHTML}`;
+if (!pageHtml?.includes(SLOT)) pageHtml = null;
+const canPage = () => !!(pageHtml || host);
 el.flows.remove();
 
 // ---------- state ----------
@@ -84,6 +89,8 @@ if (!initial.settings.theme) {
 const NOTES_KEY = 'linemap:notes';
 if (!initial.given.has('notes') && typeof store.get(NOTES_KEY) === 'boolean') initial.settings.notes = store.get(NOTES_KEY);
 const state = createState(initial.settings);
+// the theme of a file that names none, when none was picked here: the host's (dark in a dark editor)
+const FALLBACK_THEME = THEME_NAMES.includes(host?.theme) ? host.theme : DEFAULT_THEME;
 let pendingView = initial.view;  // applied to the first map
 let pendingPin = null;           // line to pin once the next map is shown (search on a hidden line)
 let shown = null;                // { model, base, svg, theme } on screen
@@ -191,7 +198,7 @@ function caretToStatement(e, { focus }) {
 // a press on the map leaves the text, so Del and the other keys reach the map again (and what was
 // typed is committed first)
 el.stage.addEventListener('pointerdown', () => { if (document.activeElement === sourcePanel.textarea) sourcePanel.textarea.blur(); }, true);
-const pipeline = createPipeline({ onResult: show });
+const pipeline = createPipeline({ onResult: show, fallbackTheme: FALLBACK_THEME });
 
 // ---------- source <-> map ----------
 // what each statement of a text is about (core's statementsOf), for the last text asked
@@ -374,7 +381,7 @@ el.theme.innerHTML = BASES.map((n) => {
   const fancy = THEMES[n + FANCY] ? `<button class="item fancy" role="menuitemradio" data-theme="${n + FANCY}" title="${esc(THEMES[n].label)}, fancy: shadows, glows and moving arrows (uses more CPU)" aria-label="${esc(THEMES[n].label)} fancy">${sparkles}</button>` : '';
   return `<div class="row" data-base="${n}"><button class="item" role="menuitemradio" data-theme="${n}">${swatch(n)}<span class="nm">${esc(THEMES[n].label)}</span></button>${fancy}</div>`;
 }).join('');
-const effectiveTheme = () => shown?.theme ?? state.get().theme ?? DEFAULT_THEME;
+const effectiveTheme = () => shown?.theme ?? state.get().theme ?? FALLBACK_THEME;
 function setTheme(theme) {
   try { localStorage.setItem(THEME_KEY, theme); } catch { /* no storage */ }
   if (theme !== state.get().theme) state.set({ theme });
@@ -398,7 +405,7 @@ function applyTheme(name) {
   document.body.classList.toggle('ui-dark', luminance(t.bg) < 0.4);
   document.documentElement.style.setProperty('--map-bg', t.bg);
 }
-applyTheme(state.get().theme ?? DEFAULT_THEME);
+applyTheme(state.get().theme ?? FALLBACK_THEME);
 
 function updateToolbar() {
   const { mode } = state.get();
@@ -422,7 +429,7 @@ function updateToolbar() {
   el.notes.title = notes ? 'Notes: shown. Click to draw the map without them, with a badge for each (N)' : 'Notes: off, a badge for each; hover one to read it, click to keep it open. Click to show them all (N)';
   const cur = source.current();
   el.fileName.querySelector('.name').textContent = cur?.name ?? 'No file';
-  el.fileName.title = `${cur?.src ? `${cur.src} · ` : ''}File: new, open, recent (Ctrl+O opens)`;
+  el.fileName.title = host ? (cur?.name ?? '') : `${cur?.src ? `${cur.src} · ` : ''}File: new, open, recent (Ctrl+O opens)`;
   el.fileName.querySelector('.live').hidden = !source.watching();
   document.title = cur ? `${cur.name} · linemap` : 'linemap studio';
   for (const b of [el.download, el.zoomIn, el.zoomOut, el.zoomFit, el.edit]) b.disabled = !shown;
@@ -437,8 +444,8 @@ function setEditing(on) {
   if (on) { highlight.clearPins(); highlight.leave(); }
   caretKey = null;
   editor.setOn(on);
-  // the source is beside the map while editing
-  sourcePanel.setOpen(on);
+  // the source is beside the map while editing (in a host, the editor's own is)
+  if (!host) sourcePanel.setOpen(on);
   if (on && innerWidth < 860) setMenu(false);
 }
 const HINTS = {
@@ -574,15 +581,18 @@ const source = createSource({
   onWatch: () => updateToolbar(),
   onSave(st, message) {
     if (st === 'error') toast(`Could not save: ${message}`);
-    if (st === 'conflict') toast('The file changed on disk, so the last edit was not saved; showing the file as it is now');
+    if (st === 'conflict') toast(`The file changed ${host ? 'in the editor' : 'on disk'}, so the last edit was not saved; showing the file as it is now`);
     updateEditBar();
   },
   embedded,
 });
 
-source.bindDrop(el.drop);
-source.bindPaste();
-const openFile = () => el.fileInput.click();
+// in a host, the file is the host's: no other one is opened here
+if (!host) {
+  source.bindDrop(el.drop);
+  source.bindPaste();
+}
+const openFile = () => { if (!host) el.fileInput.click(); };
 el.fileInput.addEventListener('change', () => {
   const f = el.fileInput.files[0];
   if (f) source.loadFile(f);
@@ -634,6 +644,7 @@ function renderRecent() {
 }
 el.fileName.addEventListener('click', (e) => {
   e.stopPropagation();
+  if (host) return;
   if (!el.recent.hidden) { el.recent.hidden = true; return; }
   showThemes(false);
   throughSplit.close();
@@ -764,13 +775,14 @@ const DOWNLOADS = {
   svg: { icon: 'image', label: 'SVG', ext: '.svg', desc: () => 'The map as shown, with its legend' },
   page: {
     icon: 'page', label: 'Embedded', ext: '.html',
-    desc: (cur) => (!pageHtml ? 'Only from a built studio page' : pageFlows(cur).length > 1 ? `This studio in one file, with its ${pageFlows(cur).length} flows` : 'This studio in one file, with the flow in it'),
+    desc: (cur) => (!canPage() ? 'Only from a built studio page' : pageFlows(cur).length > 1 ? `This studio in one file, with its ${pageFlows(cur).length} flows` : 'This studio in one file, with the flow in it'),
   },
   dot: { icon: 'code', label: 'DOT', ext: '.dot', desc: () => 'The source of the flow, with your edits' },
 };
 const downloadAs = {
   svg: () => download(`${baseName()}.svg`, pipeline.exportSvg(shown.model, shown.theme)),
   page: (cur) => {
+    if (host) { postHost('page', { name: `${baseName()}.html`, flows: pageFlows(cur) }); source.markClean(); return; }
     const json = JSON.stringify(pageFlows(cur)).replace(/</g, '\\u003c');
     const here = decodeURIComponent(location.pathname.split('/').pop() || '') || 'linemap.html';
     const name = isBaked(cur) ? (/\.html?$/i.test(here) ? here : `${here}.html`) : `${baseName()}.html`;
@@ -781,11 +793,11 @@ const downloadAs = {
 };
 const downloadSplit = createSplit(document.getElementById('download-split'), {
   attr: 'dl',
-  renderMenu: () => Object.entries(DOWNLOADS).map(([k, d]) => `<button class="item" role="menuitem" data-dl="${k}"${k === 'page' && !pageHtml ? ' disabled' : ''}><svg class="icon"><use href="#i-${d.icon}"/></svg><span class="txt"><span class="nm">${d.label}</span><span class="desc">${esc(d.desc(source.current()))}</span></span><kbd>${d.ext}</kbd></button>`).join(''),
+  renderMenu: () => Object.entries(DOWNLOADS).map(([k, d]) => `<button class="item" role="menuitem" data-dl="${k}"${k === 'page' && !canPage() ? ' disabled' : ''}><svg class="icon"><use href="#i-${d.icon}"/></svg><span class="txt"><span class="nm">${d.label}</span><span class="desc">${esc(d.desc(source.current()))}</span></span><kbd>${d.ext}</kbd></button>`).join(''),
   onOpen: () => { el.recent.hidden = true; throughSplit.close(); themeSplit.close(); },
   onPick: (k) => {
     const cur = source.current();
-    if (!shown || !cur || (k === 'page' && !pageHtml)) return;
+    if (!shown || !cur || (k === 'page' && !canPage())) return;
     downloadAs[k](cur);
     setMenu(false);
     updateEditBar();
@@ -846,7 +858,7 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('hashchange', async () => {
   const { settings, view, src } = readHash();
   const cur = source.current();
-  if (src && src !== (cur?.flow != null ? cur.name : cur?.src)) {
+  if (src && !host && src !== (cur?.flow != null ? cur.name : cur?.src)) {
     linked = { settings, view };
     if (!(await openSrc(src))) linked = null;
     return;
@@ -857,23 +869,32 @@ window.addEventListener('hashchange', async () => {
 
 // ---------- start ----------
 updateToolbar();
-// A #src= link opens that file, also in a page with flows baked in; one that names a baked-in
-// flow opens that flow (picking one puts its name there). If it cannot be loaded, the baked-in
-// flows are there as without it. The query is not read: hosts such as Notion's file preview put
-// their own ?src= there. One baked-in flow opens right away; several are offered on the start
-// screen.
-function openEmbedded() {
-  if (embedded.length === 1) source.loadEmbedded(0); else setEmpty(true);
-}
-if (initial.src) {
-  openSrc(initial.src).then((ok) => {
-    if (ok || !embedded.length) return;
-    keepBanner = embedded.length === 1; // the baked-in flow is drawn under the error, which stays
-    openEmbedded();
-  });
-} else if (embedded.length) {
-  openEmbedded();
+if (host) {
+  // the host's file, now and on every change; nothing from the hash, storage or the page
+  onHost('text', (m) => source.loadHost(m));
+  // the file name is only a name: no menu under it
+  el.fileName.querySelector('.icon')?.remove();
+  el.fileName.removeAttribute('aria-haspopup');
+  postHost('ready');
 } else {
-  const last = source.last();
-  if (last?.text) { source.loadText(last.text, last.name, last.src); source.restoreWatch(); } else setEmpty(true);
+  // A #src= link opens that file, also in a page with flows baked in; one that names a baked-in
+  // flow opens that flow (picking one puts its name there). If it cannot be loaded, the baked-in
+  // flows are there as without it. The query is not read: hosts such as Notion's file preview put
+  // their own ?src= there. One baked-in flow opens right away; several are offered on the start
+  // screen.
+  function openEmbedded() {
+    if (embedded.length === 1) source.loadEmbedded(0); else setEmpty(true);
+  }
+  if (initial.src) {
+    openSrc(initial.src).then((ok) => {
+      if (ok || !embedded.length) return;
+      keepBanner = embedded.length === 1; // the baked-in flow is drawn under the error, which stays
+      openEmbedded();
+    });
+  } else if (embedded.length) {
+    openEmbedded();
+  } else {
+    const last = source.last();
+    if (last?.text) { source.loadText(last.text, last.name, last.src); source.restoreWatch(); } else setEmpty(true);
+  }
 }

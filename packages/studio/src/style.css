@@ -26,7 +26,7 @@
   color: var(--ink);
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); }
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: var(--bg); }
 body { color: var(--ink); } /* again on body, so body.ui-dark's colours reach every control */
 button, input, textarea { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
