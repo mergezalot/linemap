@@ -50,15 +50,13 @@ for (const [dot, routing] of exampleFlows().flatMap((d) => Object.keys(ROUTINGS)
     }
   });
 
-  test(`${name}: no two bundles lie on top of one another`, () => {
-    // parallel pieces of two segs of the network (routes that share a corridor are one seg there),
-    // as drawn (moved sideways to line up with a wider one), side by side along a stretch longer
-    // than a bundle is wide, must be at least half of both widths apart
-    const pieces = model.net.segs.filter((e) => !e.inner).flatMap((e) => segments(e.centre).map(([a, b]) => ({ e, a, b, w: e.lines.length * STYLE.linePitch })));
+  test(`${name}: no two lines lie on top of one another`, () => {
+    // straight pieces of two lines, as drawn, side by side for more than a corner's worth
+    const pieces = model.edges.flatMap((e) => [...e.lanes].flatMap(([line, { pts }]) => segments(pts).map(([a, b]) => ({ e, line, a, b }))));
     for (let i = 0; i < pieces.length; i++) {
       for (let k = i + 1; k < pieces.length; k++) {
         const p = pieces[i], q = pieces[k];
-        if (p.e === q.e) continue;
+        if (p.line === q.line) continue;
         const L = Math.hypot(p.b.x - p.a.x, p.b.y - p.a.y);
         const u = { x: (p.b.x - p.a.x) / L, y: (p.b.y - p.a.y) / L };
         const v = { x: q.b.x - q.a.x, y: q.b.y - q.a.y };
@@ -66,8 +64,8 @@ for (const [dot, routing] of exampleFlows().flatMap((d) => Object.keys(ROUTINGS)
         const t0 = (q.a.x - p.a.x) * u.x + (q.a.y - p.a.y) * u.y, t1 = (q.b.x - p.a.x) * u.x + (q.b.y - p.a.y) * u.y;
         const shared = Math.min(L, Math.max(t0, t1)) - Math.max(0, Math.min(t0, t1));
         const apart = Math.abs((q.a.x - p.a.x) * u.y - (q.a.y - p.a.y) * u.x);
-        if (shared > Math.max(p.w, q.w)) {
-          assert.ok(apart >= (p.w + q.w) / 2 - 0.5, `segs ${p.e.id} (${p.e.edges.map((u) => u.e.id)}) and ${q.e.id} (${q.e.edges.map((u) => u.e.id)}) are ${apart.toFixed(1)} px apart over ${shared.toFixed(0)} px`);
+        if (shared > 2 * STYLE.linePitch) {
+          assert.ok(apart >= STYLE.linePitch - 0.5, `${p.line.id} on ${p.e.id} and ${q.line.id} on ${q.e.id} are ${apart.toFixed(1)} px apart over ${shared.toFixed(0)} px, at (${p.a.x.toFixed(0)}, ${p.a.y.toFixed(0)})`);
         }
       }
     }

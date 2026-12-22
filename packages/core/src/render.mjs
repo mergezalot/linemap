@@ -337,27 +337,13 @@ export function render(model, { legend: withLegend = true, theme, css = '', note
   // Each seg of the network is a bundle on a casing in the background colour, so a bundle crossing
   // another shows a clean gap. A seg carries the lines of the edges that run along it (data-seg:
   // its id in model.net; data-from and data-to: the one edge's ends, where only one does).
-  // The casings of the curves where corridors join or part, beneath all bundles: each overlaps its
-  // lanes a little, and drawn over a bundle would cut a hairline across its other lanes.
-  if (model.net.clusters.length) {
-    out.push('<g class="lm-junction-casings">');
-    for (const c of model.net.clusters) for (const j of c.joins) out.push(`<path d="${j.d}" class="lm-casing" stroke-width="${STYLE.lineWidth + 4}"/>`);
-    out.push('</g>');
-  }
   for (const sg of model.net.segs) {
-    if (sg.inner) continue;
     const one = sg.edges.length === 1 ? sg.edges[0].e : null;
     const label = one?.label ? ` data-label="${attr(one.label)}"` : '';
     const ends = one ? ` data-from="${attr(one.from)}" data-to="${attr(one.to)}"` : '';
-    out.push(`<g class="edge" data-seg="${attr(sg.id)}"${ends} data-lines="${attr(sg.strands.map((x) => x.line.id).join(' '))}"${label}>`);
-    out.push(`<path d="${sg.casing}" class="lm-casing" stroke-width="${f(sg.width + 5)}"/>`);
+    out.push(`<g class="edge" data-seg="${attr(sg.id)}"${ends} data-lines="${attr([...new Set(sg.strands.map((x) => x.line.id))].join(' '))}"${label}>`);
+    if (sg.casing) out.push(`<path d="${sg.casing.d}" class="lm-casing" stroke-width="${f(sg.casing.width)}"/>`);
     strands(sg.strands, sg.drawn);
-    out.push('</g>');
-  }
-  // Where corridors join or part, each line curves from its lane on one seg to its lane on the next.
-  for (const c of model.net.clusters) {
-    out.push(`<g class="lm-junction" data-lines="${attr([...new Set(c.joins.map((j) => j.line.id))].join(' '))}">`);
-    strands(c.joins, null);
     out.push('</g>');
   }
   function strands(list, pts) {
@@ -370,6 +356,7 @@ export function render(model, { legend: withLegend = true, theme, css = '', note
       out.push('</g>');
     }
     for (const s of list) {
+      if (!s.d) continue;
       out.push(`<path d="${s.d}" class="lm-strand" stroke="${attr(s.line.color)}" stroke-width="${STYLE.lineWidth}" data-line="${attr(s.line.id)}"><title>${esc(s.line.label ?? s.line.id)}</title></path>`);
     }
     // triangles after all lanes, so a neighbouring lane never paints over them

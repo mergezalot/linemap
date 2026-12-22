@@ -83,20 +83,18 @@ test('an edge that ends on another route splits it there, at a box', () => {
   assert.deepEqual(m.edges[0].route.map((r) => [r.seg.from, r.seg.to]), [['a', 'b'], ['b', 'c']]);
 });
 
-test('octilinear: lines that share a corridor are drawn as one bundle, with junctions', () => {
+test('octilinear: lines that share a corridor are drawn as one bundle, seg by seg', () => {
   const text = `digraph g { splines=octilinear  subgraph lines { A B C }
     a [pos="0,0"]  b [pos="1600,0"]  c [pos="1600,300"]  d [pos="1600,-300"]
     a -> b [lines=A]  a -> c [lines=B]  a -> d [lines=C] }`;
   const model = layout(parseFlow(text));
   const wide = model.net.segs.filter((s) => s.lines.length > 1);
   assert.ok(wide.length, 'some corridor carries more than one line');
-  const svg = render(model);
-  const groups = [...svg.matchAll(/<g class="edge" data-seg="([^"]+)"([^>]*)>/g)];
-  assert.equal(groups.length, model.net.segs.filter((s) => !s.inner).length);
+  const groups = [...render(model).matchAll(/<g class="edge" data-seg="([^"]+)"([^>]*)>/g)];
+  assert.equal(groups.length, model.net.segs.length);
   // a seg of several edges names none; one of a single edge names its ends
   for (const [, id, rest] of groups) {
     const sg = model.net.segs.find((s) => s.id === id);
     assert.equal(/data-from=/.test(rest), sg.edges.length === 1, id);
   }
-  assert.ok(/<g class="lm-junction"/.test(svg));
 });

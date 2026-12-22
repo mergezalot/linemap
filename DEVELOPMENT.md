@@ -55,24 +55,27 @@ once, then `pnpm test:studio`.
   pair. `net.mjs` then finds where routes lie exactly on one another (only the octilinear router
   lets them) and makes the network: segs, stretches of corridor along which the same edges run,
   meeting at boxes and at junctions (`#j<n>`); each edge gets its `route` along them. At right
-  angles every edge is a seg of its own. `bundle.mjs` splits each seg into lanes, in the order
-  `order.mjs` chooses: two lines on a seg are followed along the segs they share (across
-  junctions, and on through boxes), both ways, to where they part, and take the sides they leave
-  on there (where the two ends disagree they cross once, at one end of the stretch). A local
-  search then moves lanes wherever that lowers the crossings counted in the boxes, from that
-  order and from the order of `subgraph lines`, and keeps the better. `test/order.test.mjs`.
-  A narrower seg that runs straight on from a wider one at a junction is moved sideways so its
-  lanes line up (`align`). Junctions closer than a bundle can be drawn merge into clusters; segs
-  stop short of them, and each line crosses with a curve from its lane on one seg to its lane on
-  the next. The renderer draws one `g.edge` per seg (`data-seg`) and one `g.lm-junction` per
-  cluster. `test/net.test.mjs`.
+  angles every edge is a seg of its own. The renderer draws one `g.edge` per seg (`data-seg`).
+  `test/net.test.mjs`.
+- **A line keeps one track along each straight run** of corridor, whatever joins or leaves it on
+  the way (`tracks.mjs`). Two lines in one corridor are followed both ways to where they part, and
+  lie on the sides they part to: so lines leave a box in the order they branch off, and cross
+  only where the two ends disagree, once. Only crossings one can see count; how lines are ordered
+  under a box is a tie-break (`order.mjs`). A local search then swaps pairs along the stretch they
+  share, or moves one line, wherever that saves a crossing. Each run is shifted sideways as a whole
+  to clear boxes and other runs and to end within the sides of its boxes. `bundle.mjs` draws each
+  line from box to box along its tracks, lines that turn together round one centre, and
+  hands the pieces out to the segs. `test/tracks.test.mjs`, `test/order.test.mjs`.
 - **Octilinear routing is our own** (`splines=octilinear`). `route.mjs` hands the same request
   to `octi.mjs`: A* on a square grid over (vertex, direction), so a bend costs by its angle;
   boxes kept clear by a distance field, container borders and other bundles as costs, so a
-  route is always found. Shortest connections go first. A route's grid edges become a corridor:
+  route is always found. Connections go by length per line, the least first, so that wide bundles
+  get the straight ways. Crossing a corridor costs by the lines that cross. A route's grid edges become a corridor:
   a later route may run on it (a step costs 1 - pull there, unless the corridor has no room to
   grow wide enough for both), and beside it lies a band, half its width and a gap, that later
-  ones may cross but not run along. Ends are moved off the grid onto their exact points afterwards, unless
+  ones may cross but not run along. A corridor grows no wider than the boxes beside it allow.
+  Where more lines leave a box by one side than fit on it, those that lose least by it give the
+  side up, and what that changes is routed again (up to 3 rounds). Ends are moved off the grid onto their exact points afterwards, unless
   another route shares their first run. The
   presets of `routing.mjs` (`routing`, `pull`, `corners` in the file or the options) set two
   things. With `corners` a plain box may also be left at 45 degrees from a corner (`corners:
