@@ -1,6 +1,6 @@
 // Checks the npm tarballs as a user would get them: packs @linemap/core, @linemap/studio and
 // @linemap/cli, installs them into an empty folder outside the repository, exports an example to SVG
-// and to HTML with `npx @linemap/cli`, and checks that the bundled MSAGL carries its license header.
+// and to HTML with `npx @linemap/cli`, and checks that the page carries the license texts.
 //   pnpm pack-check
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -49,20 +49,17 @@ try {
   fs.writeFileSync(path.join(app, 'package.json'), '{ "private": true }\n');
   run('npm', ['install', '--no-audit', '--no-fund', '--loglevel=error', ...tarballs], app);
 
-  const header = fs.readFileSync(path.join(app, 'node_modules/@linemap/core/vendor/msagl.mjs'), 'utf8').slice(0, 2000);
-  if (!/^\/\*!/.test(header) || !/@msagl\/core [\d.]+ \(MIT\)/.test(header) || !/MIT License/.test(header)) {
-    fail('vendor/msagl.mjs in the tarball has no license header');
-  }
-
   const out = path.join(app, 'webshop.svg');
   run('npx', ['--no-install', '@linemap/cli', 'export', path.join(root, 'examples/webshop.dot'), '-o', out], app);
   if (!fs.readFileSync(out, 'utf8').startsWith('<svg ')) fail('npx @linemap/cli wrote no SVG');
   const page = path.join(app, 'webshop.html');
   run('npx', ['--no-install', '@linemap/cli', 'export', path.join(root, 'examples/webshop.dot'), '-o', page], app);
-  if (!fs.readFileSync(page, 'utf8').includes('"name":"webshop.dot"')) fail('npx @linemap/cli wrote no studio page with the flow');
+  const html = fs.readFileSync(page, 'utf8');
+  if (!html.includes('"name":"webshop.dot"')) fail('npx @linemap/cli wrote no studio page with the flow');
+  if (!/Mozilla Public License/.test(html) || !/@ts-graphviz\/ast[^]*MIT License/.test(html)) fail('the studio page has no license texts');
   const version = run('npx', ['--no-install', '@linemap/cli', '--version'], app).trim();
 
-  console.log(`pack-check: ok (@linemap/cli ${version}, @linemap/core ${dep}, SVG and HTML export, license header present)`);
+  console.log(`pack-check: ok (@linemap/cli ${version}, @linemap/core ${dep}, SVG and HTML export, licenses present)`);
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }

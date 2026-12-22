@@ -158,6 +158,5 @@ Working on linemap itself: see [DEVELOPMENT.md](DEVELOPMENT.md).
 closed; if you ship changes to linemap's own files, publish those files under the MPL too.
 Third-party code keeps its own license:
 
-- MSAGL (`@msagl/core`, MIT, Microsoft) is a dependency. `pnpm install` bundles the parts linemap uses into
-  `packages/core/vendor/msagl.mjs` (not in git), with the license texts of MSAGL and its
-  dependencies at the top. The studio carries them too.
+- The DOT parser of [ts-graphviz](https://github.com/ts-graphviz/ts-graphviz)
+  (`@ts-graphviz/ast`, MIT) is a dependency. The studio page contains it, with its license text.

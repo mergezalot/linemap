@@ -1,5 +1,5 @@
 // Builds the studio into one self-contained HTML file: dist/linemap.html, with the JS
-// (studio + @linemap/core, MSAGL included) and the CSS inline.
+// (studio + @linemap/core) and the CSS inline.
 // That file is the template `linemap export` fills with flows.
 //   node build.mjs                                     build              (pnpm build)
 //   node build.mjs --serve [dir] [--port n] [--open]   build, then serve like `linemap studio`, with
@@ -19,15 +19,14 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const src = path.join(here, 'src');
 const out = path.join(here, 'dist', 'linemap.html');
 
-// The notice at the top of the HTML: linemap's license (MPL-2.0). MSAGL's licenses travel with its code
-// as a /*! */ comment, which esbuild keeps at the end of the script.
+// The notice at the top of the HTML: linemap's license (MPL-2.0), and that of the DOT parser in it (MIT).
 function licenses() {
   const read = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n').trim();
   const parts = [
     'linemap studio, © 2026 Michael Karlen. linemap is free software under the Mozilla Public License 2.0:',
     read(path.join(root, 'LICENSE')),
-    'This file contains parts of MSAGL (Microsoft Automatic Graph Layout, MIT) and its\n' +
-      'dependencies; their license texts are in the /*! ... */ comment in the script below.',
+    'This file contains the DOT parser of ts-graphviz (@ts-graphviz/ast):',
+    read(path.join(root, 'packages/core/node_modules/@ts-graphviz/ast/LICENSE')),
   ];
   const text = parts.join('\n\n' + '='.repeat(78) + '\n\n');
   if (text.includes('-->') || text.includes('--!>')) throw new Error('a license text would end the HTML comment early');
