@@ -35,7 +35,7 @@ export { editDot, labelSource, statementsOf, parseFlow, crowding, render, canThr
 //                the preset's (see src/routing.mjs).
 //   corners      true: lines may leave and enter plain boxes at their corners; overrides the preset's.
 // The settings used end up in `model.splines` and `model.routing` ({ name, pull, corners }).
-// Routing (MSAGL's, or octi.mjs's with splines=octilinear) comes after placement, so it never moves a box.
+// Routing comes after placement, so it never moves a box.
 export const NOTE_MODES = ['show', 'hide'];
 export const SPLINES = ['ortho', 'octilinear'];
 export function layout(model, { hiddenLines, through, fixed, notes = 'show', legend = true, splines, routing, pull, corners } = {}) {

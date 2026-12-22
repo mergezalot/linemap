@@ -4,12 +4,12 @@
 // centre. What is drawn is then handed out by seg, the stretches along which the same edges run:
 // a seg's `strands` are its part of its lines. Every edge also gets `strands`, whole, for what
 // joins lines inside a box (inside.mjs) and for the studio.
-import { STYLE, groupRects, rectOf, textWidth, edgeLabelSize, obstacles } from './model.mjs';
-import { placeLabels } from './msagl.mjs';
+import { STYLE } from './model.mjs';
 import { f, sub, len, unit, add } from './geom.mjs';
 import { orderLines } from './order.mjs';
 import { network } from './net.mjs';
 import { tracks, offsetOf } from './tracks.mjs';
+import { placeLabels } from './labels.mjs';
 
 const CORNER = 32;   // corner radius of the bundle centre line (wide bundles get more, see cornerRadius)
 // Direction triangles are drawn inside the line, so their size follows the line width.
@@ -88,7 +88,7 @@ export function bundle(model) {
   }
   for (const sg of segs) marks(model, sg);
   casings(segs, model.net.nodes.size > 0);
-  labels(model);
+  placeLabels(model);
   return model;
 }
 
@@ -389,60 +389,6 @@ function pathLength(pts) {
   let l = 0;
   for (let i = 1; i < pts.length; i++) l += len(sub(pts[i], pts[i - 1]));
   return l;
-}
-
-// Edge labels go beside their bundle where they cover nothing, by MSAGL's edge label placement:
-// it walks along the bundle from its middle and takes the first spot clear of other labels,
-// then of boxes, notes and container titles, then of lines. MSAGL sees lines as thin (and samples
-// them sparsely), so every bundle is also given to it in pieces LINE_STEP px long, and every label
-// as its pill grown by half the widest bundle (plus a gap) all round: then a pill that clears the
-// lines comes no closer to any bundle than that.
-const LINE_STEP = 12;
-const LABEL_GAP = 6;
-function labels(model) {
-  const labelled = model.edges.filter((e) => e.label);
-  if (!labelled.length) return;
-  const pad = Math.max(...model.edges.map((e) => e.width)) / 2 + LABEL_GAP;
-  const boxes = obstacles(model).map((n) => rectOf(n));
-  for (const [id, r] of groupRects(model)) {
-    const { label, style } = model.groupById.get(id);
-    if (label) boxes.push({ x0: r.x0, y0: r.y0, x1: r.x0 + 30 + textWidth(label, style.fontSize), y1: r.y0 + 44 });
-  }
-  const pieces = [];
-  for (const e of model.edges) {
-    for (let i = 1; i < e.path.length; i++) {
-      const [a, b] = [e.path[i - 1], e.path[i]];
-      const n = Math.max(1, Math.round(len(sub(b, a)) / LINE_STEP));
-      for (let k = 0; k < n; k++) {
-        const at = (t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
-        pieces.push({ path: [at(k / n), at((k + 1) / n)] });
-      }
-    }
-  }
-  const spots = placeLabels({
-    obstacles: boxes,
-    edges: [...model.edges.map((e) => ({ path: e.path, label: e.label && edgeLabelSize(e.label) })), ...pieces],
-    pad,
-  });
-  // MSAGL leaves room for the widest bundle; move each pill in to LABEL_GAP from its own one
-  model.edges.forEach((e, i) => {
-    if (!spots.has(i)) return;
-    const c = spots.get(i);
-    const { w, h } = edgeLabelSize(e.label);
-    let best = null;
-    for (let k = 1; k < e.path.length; k++) {
-      const [a, b] = [e.path[k - 1], e.path[k]];
-      const t = Math.max(0, Math.min(1, ((c.x - a.x) * (b.x - a.x) + (c.y - a.y) * (b.y - a.y)) / (len(sub(b, a)) ** 2 || 1)));
-      const p = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
-      const d = len(sub(c, p));
-      if (!best || d < best.d) best = { d, p, horizontal: Math.abs(b.y - a.y) < Math.abs(b.x - a.x) };
-    }
-    const keep = e.width / 2 + LABEL_GAP;
-    const { p, horizontal } = best;
-    e.labelAt = horizontal
-      ? { x: c.x, y: p.y + Math.sign(c.y - p.y || 1) * Math.min(Math.abs(c.y - p.y), keep + h / 2) }
-      : { x: p.x + Math.sign(c.x - p.x || 1) * Math.min(Math.abs(c.x - p.x), keep + w / 2), y: c.y };
-  });
 }
 
 // How far the outermost lane is cut back by the slanted edge where a bundle meets a

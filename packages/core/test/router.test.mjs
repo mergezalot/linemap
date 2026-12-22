@@ -1,6 +1,6 @@
-// Octilinear routing (splines=octilinear, src/octi.mjs), with every routing preset, on every example:
-// routes run at multiples of 45 degrees, keep out of boxes that are not their ends, never lie on
-// top of one another, and pass through their `via` points.
+// The router (src/router.mjs), at right angles and, with every routing preset, at 45 degrees, on
+// every example: routes run only at those angles, keep out of boxes that are not their ends, never
+// lie on top of one another, and pass through their `via` points.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseFlow, layout, render, SPLINES, ROUTINGS } from '../index.mjs';
@@ -23,19 +23,23 @@ function crosses(a, b, poly) {
 }
 
 const octilinear = (text, options = {}) => layout(parseFlow(text), { splines: 'octilinear', ...options });
+const ortho = (text, options = {}) => layout(parseFlow(text), { splines: 'ortho', ...options });
 const segments = (path) => path.slice(1).map((b, i) => [path[i], b]);
 const inLine = (a, b) => {
   const dx = Math.abs(b.x - a.x), dy = Math.abs(b.y - a.y);
   return dx < 0.05 || dy < 0.05 || Math.abs(dx - dy) < 0.05;
 };
 
-for (const [dot, routing] of exampleFlows().flatMap((d) => Object.keys(ROUTINGS).map((r) => [d, r]))) {
-  const model = octilinear(readFlow(dot), { routing });
+const square = (a, b) => Math.abs(b.x - a.x) < 0.05 || Math.abs(b.y - a.y) < 0.05;
+
+for (const [dot, routing] of exampleFlows().flatMap((d) => ['right angles', ...Object.keys(ROUTINGS)].map((r) => [d, r]))) {
+  const right = routing === 'right angles';
+  const model = right ? ortho(readFlow(dot)) : octilinear(readFlow(dot), { routing });
   const name = `${dot} (${routing})`;
 
-  test(`${name}: every route runs at a multiple of 45 degrees`, () => {
+  test(`${name}: every route runs at a multiple of ${right ? 90 : 45} degrees`, () => {
     for (const e of model.edges) {
-      for (const [a, b] of segments(e.path)) assert.ok(inLine(a, b), `edge ${e.id}: (${a.x}, ${a.y}) to (${b.x}, ${b.y})`);
+      for (const [a, b] of segments(e.path)) assert.ok((right ? square : inLine)(a, b), `edge ${e.id}: (${a.x}, ${a.y}) to (${b.x}, ${b.y})`);
     }
   });
 
@@ -158,8 +162,45 @@ test('routing: a preset in the file, changed by pull and corners; layout options
   assert.throws(() => layout(parseFlow(dot('')), { pull: -1 }), /layout: pull must be a number from 0 to 50/);
 });
 
-test('octilinear routing is deterministic', () => {
+test('at right angles boxes that face each other are joined by a straight line, and no route has a needless jog', () => {
+  // b is a little lower than a: the line leaves both off their middle instead of bending twice
+  const [e] = ortho('digraph g { subgraph lines { A } a [pos="0,0"]  b [pos="500,30"]  a -> b [lines=A] }').edges;
+  assert.equal(e.path.length, 2);
+  // a container's side is as good anywhere
+  const m = ortho(`digraph g { subgraph lines { A }
+    subgraph cluster_c { label="C"  a [pos="0,0"]  b [pos="400,0"] }  d [pos="150,500"]  cluster_c -> d [lines=A] }`);
+  assert.equal(m.edges[0].path.length, 2);
+});
+
+test('at right angles lines into a box and lines out of it keep apart', () => {
+  const m = ortho(`digraph g { subgraph lines { A B } a [pos="0,0"]  b [pos="600,0"]
+    a -> b [lines=A]  b -> a [lines=B] }`);
+  const [p, q] = m.edges.map((e) => e.path);
+  assert.ok(Math.abs(p[0].y - q[0].y) > STYLE.linePitch + 1, JSON.stringify([p, q]));
+});
+
+test('at right angles a route meets a diamond at its corners, and passes through its via points', () => {
+  const m = ortho(`digraph g { subgraph lines { A B } d [shape=diamond, label="ok?", pos="3,7"]  a [pos="503,7"]  b [pos="211,413"]
+    d -> a [lines=A]  d -> b [lines=B, via="3,205"] }`);
+  const d = m.items.get('d'), [p, q] = m.edges.map((e) => e.path);
+  assert.deepEqual([p[0], p[1].y], [{ x: 3 + d.w / 2, y: 7 }, 7]);
+  assert.deepEqual(q[0], { x: 3, y: 7 + d.h / 2 });
+  assert.ok(segments(q).some(([a, b]) => a.x === 3 && b.x === 3 && a.y <= 205 && b.y >= 205), JSON.stringify(q));
+});
+
+test('ends on one point and boxes on top of each other still get a path', () => {
+  for (const splines of SPLINES) {
+    const m = layout(parseFlow(`digraph g { subgraph lines { A } a [pos="0,0"]  b [pos="0,0"]  c [pos="300,0"]
+      a -> b [lines=A]  a -> c [lines=A] }`), { splines });
+    for (const e of m.edges) {
+      assert.ok(e.path.length > 1 && e.path.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y)), `${splines} ${e.id}`);
+    }
+    render(m);
+  }
+});
+
+test('routing is deterministic', () => {
   const text = readFlow('examples/postal.dot');
-  assert.equal(render(octilinear(text)), render(octilinear(text)));
+  assert.equal(render(ortho(text)), render(ortho(text)));
   for (const routing of Object.keys(ROUTINGS)) assert.equal(render(octilinear(text, { routing })), render(octilinear(text, { routing })));
 });

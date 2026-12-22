@@ -70,8 +70,8 @@ digraph example {
   split and cross there. A line that only arrives or only leaves ends in a bar.
 - `splines=octilinear` on the graph routes the lines like a transit map: horizontal, vertical
   and at 45 degrees. Without it (or with Graphviz's `ortho`, `spline`, …) they run at right
-  angles. At 45 degrees lines that go the same way share a corridor, whichever boxes they join,
-  and are drawn there as one bundle that branches where they part. `routing` picks a preset:
+  angles. Lines that go the same way share a corridor, whichever boxes they join,
+  and are drawn there as one bundle that branches where they part. At 45 degrees `routing` picks a preset:
   `balanced` (the default: lines join a corridor where it is not much of a detour), `transit`
   (they keep together longer and part late, and may leave boxes at their corners) or `direct`
   (each bundle its own shortest way, sharing only where that is as short). `pull` (0 to 50, in
@@ -158,7 +158,6 @@ Working on linemap itself: see [DEVELOPMENT.md](DEVELOPMENT.md).
 closed; if you ship changes to linemap's own files, publish those files under the MPL too.
 Third-party code keeps its own license:
 
-- MSAGL (`@msagl/core`, MIT, Microsoft) is a dependency, patched for direct routes out of
-  containers (`patches/`). `pnpm install` bundles the parts linemap uses into
+- MSAGL (`@msagl/core`, MIT, Microsoft) is a dependency. `pnpm install` bundles the parts linemap uses into
   `packages/core/vendor/msagl.mjs` (not in git), with the license texts of MSAGL and its
   dependencies at the top. The studio carries them too.

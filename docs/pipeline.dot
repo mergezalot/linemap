@@ -20,7 +20,7 @@ digraph pipeline {
     node [shape=box, width=2.5, height=1.25]
     model  [label="model.mjs + dot.mjs\nload, validate",  pos="400,200"]
     place  [label="place.mjs\nplace unpinned items", pos="680,200"]
-    route  [label="route.mjs\northogonal routing",   pos="960,200"]
+    route  [label="route.mjs\nright angles or 45°",   pos="960,200"]
     bundle [label="bundle.mjs\nlanes, triangles",    pos="1240,200"]
     inside [label="inside.mjs\nlines through nodes", pos="1520,200"]
     render [label="render.mjs\nSVG",                 pos="1800,200"]
@@ -31,6 +31,6 @@ digraph pipeline {
   render -> view [lines=V]
   svg -> png [lines=P]
 
-  msagl [shape=note, label="route.mjs routes with MSAGL's rectilinear router (plain JS)"]
-  route -> msagl
+  router [shape=note, label="router.mjs finds the routes: A* over a grid"]
+  route -> router
 }

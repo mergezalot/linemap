@@ -1,5 +1,4 @@
 // Where edges meet a diamond: at one of its four corners, the one facing where the edge heads.
-// Shared by both routers (msagl.mjs, octi.mjs).
 
 // Which diamond corner each end uses: the one facing where it heads. With `exclusive` each one
 // gets its own corner, so the branches of a decision never share one.

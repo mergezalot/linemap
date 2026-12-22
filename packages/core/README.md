@@ -38,9 +38,8 @@ The command line is [`@linemap/cli`](https://www.npmjs.com/package/@linemap/cli)
 The DOT format, themes and the studio are described in the
 [project README](https://github.com/mergezalot/linemap#readme).
 
-Placement, and routing at right angles, use Microsoft's [MSAGL](https://github.com/microsoft/msagl-js) (MIT),
-bundled in `vendor/`. Octilinear routing (`splines=octilinear`, or `layout(model, { splines: 'octilinear' })`)
-is linemap's own.
+Placing boxes without a `pos` uses Microsoft's [MSAGL](https://github.com/microsoft/msagl-js) (MIT),
+bundled in `vendor/`.
 
 ## License
 

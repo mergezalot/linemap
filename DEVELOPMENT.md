@@ -52,10 +52,9 @@ once, then `pnpm test:studio`.
 - **Stages.** Load, place, route, bundle, inside, render. Each adds to one model and none moves
   what an earlier one placed, so hiding lines or switching themes reruns cheaply.
 - **One connector per bundle, a network of corridors.** The router sees one connection per node
-  pair. `net.mjs` then finds where routes lie exactly on one another (only the octilinear router
+  pair. `net.mjs` then finds where routes lie exactly on one another (the router
   lets them) and makes the network: segs, stretches of corridor along which the same edges run,
-  meeting at boxes and at junctions (`#j<n>`); each edge gets its `route` along them. At right
-  angles every edge is a seg of its own. The renderer draws one `g.edge` per seg (`data-seg`).
+  meeting at boxes and at junctions (`#j<n>`); each edge gets its `route` along them. The renderer draws one `g.edge` per seg (`data-seg`).
   `test/net.test.mjs`.
 - **A line keeps one track along each straight run** of corridor, whatever joins or leaves it on
   the way (`tracks.mjs`). Two lines in one corridor are followed both ways to where they part, and
@@ -66,26 +65,31 @@ once, then `pnpm test:studio`.
   to clear boxes and other runs and to end within the sides of its boxes. `bundle.mjs` draws each
   line from box to box along its tracks, lines that turn together round one centre, and
   hands the pieces out to the segs. `test/tracks.test.mjs`, `test/order.test.mjs`.
-- **Octilinear routing is our own** (`splines=octilinear`). `route.mjs` hands the same request
-  to `octi.mjs`: A* on a square grid over (vertex, direction), so a bend costs by its angle;
-  boxes kept clear by a distance field, container borders and other bundles as costs, so a
-  route is always found. Connections go by length per line, the least first, so that wide bundles
-  get the straight ways. Crossing a corridor costs by the lines that cross. A route's grid edges become a corridor:
-  a later route may run on it (a step costs 1 - pull there, unless the corridor has no room to
-  grow wide enough for both), and beside it lies a band, half its width and a gap, that later
-  ones may cross but not run along. A corridor grows no wider than the boxes beside it allow.
-  Where more lines leave a box by one side than fit on it, those that lose least by it give the
-  side up, and what that changes is routed again (up to 3 rounds). Ends are moved off the grid onto their exact points afterwards, unless
-  another route shares their first run. The
-  presets of `routing.mjs` (`routing`, `pull`, `corners` in the file or the options) set two
-  things. With `corners` a plain box may also be left at 45 degrees from a corner (`corners:
-  true` on its shape); `bundle.mjs` insets such an end (`cornerInset`). `pull` is the discount on
-  corridor steps (balanced 30%, transit 50%, direct 0: shares only where that is as short), so a
-  later route joins a corridor going its way and leaves it late.
-  `test/octi.test.mjs` checks every example, with every preset, for 45-degree runs, boxes kept clear and no
-  overlaps.
-- **Routing at right angles is MSAGL's.** `route.mjs` decides where each edge ends and hands one request to
-  `msagl.mjs`, which runs Microsoft's rectilinear router and its nudger.
+- **One router for right angles and 45 degrees** (`router.mjs`). `route.mjs` decides where each
+  edge may end and hands over one request of shapes, ports and connections. Each route is found by
+  A* on a grid over (vertex, direction), so a bend costs by its angle; boxes are kept clear by a
+  distance field, container borders and other bundles are costs, so a route is always found.
+  Connections go by length per line, the least first, so that wide bundles get the straight ways.
+  Crossing a corridor costs by the lines that cross. A route's grid edges become a corridor: a
+  later route may run on it (a step costs 1 - pull there, unless the corridor has no room to grow
+  wide enough for both), and beside it lies a band, half its width and a gap, that later ones may
+  cross but not run along. A corridor grows no wider than the boxes beside it allow. Where more
+  lines leave a box by one side than fit on it, those that lose least by it give the side up, and
+  what that changes is routed again (up to 3 rounds).
+  `test/router.test.mjs` checks every example, at right angles and with every preset, for its
+  angles, boxes kept clear and no overlaps.
+- **At right angles** the grid has lines of its own through the middle of every box, every diamond
+  corner, port and `via` point, and halfway between boxes that are close together, so routes run
+  exactly there. A route leaves a side from its middle, or from anywhere on it if that saves a
+  bend; lines into a box and lines out of it take different spots; and a run keeps a little
+  further from boxes where there is room.
+- **At 45 degrees** the grid is even, and ends are moved off it onto their exact points afterwards,
+  unless another route shares their first run. The presets of `routing.mjs` (`routing`, `pull`,
+  `corners` in the file or the options) set two things. With `corners` a plain box may also be left
+  at 45 degrees from a corner (`corners: true` on its shape); `bundle.mjs` insets such an end
+  (`cornerInset`). `pull` is the discount on corridor steps (balanced 30%, transit 50%, direct 0:
+  shares only where that is as short), so a later route joins a corridor going its way and leaves
+  it late.
 - **Placement is MSAGL's layered layout**, top to bottom, containers included. With nothing
   pinned it is used as it is. With pins, it is scaled and shifted to fit them, and each unpinned
   item takes the nearest free spot to where it would go, scored by distance, edge crossings and
@@ -94,5 +98,8 @@ once, then `pnpm test:studio`.
   members, so routes stay out of containers they have no business in. An edge to a container
   ends on its border, level with the other end where the side allows.
 - **`via` points** split an edge into a chain of routes joined end to end.
-- **Edge labels** are placed by MSAGL beside their bundle, near the start of the edge, where they
-  cover no other label, box or line if there is such a spot.
+- **Edge labels** (`labels.mjs`) go beside their bundle, as near the start of the edge as they can
+  without covering another label, a box, a title or a line (in that order of importance), or
+  straddling the border of a container. Every spot along the edge has a cost, and the cheapest one
+  wins. They are placed after the lines are drawn, so it is the drawn lines they keep clear of.
+  `test/labels.test.mjs`.

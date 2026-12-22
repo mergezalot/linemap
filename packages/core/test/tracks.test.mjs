@@ -1,6 +1,6 @@
 // The tracks lines keep along corridors (src/tracks.mjs): lines leave a box in the order they part,
 // cross only where they have to, run on straight where others join or leave them, and turn side by
-// side. And that the router (src/octi.mjs) leaves them the room for it at the sides of boxes.
+// side. And that the router (src/router.mjs) leaves them the room for it at the sides of boxes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseFlow, layout } from '../index.mjs';

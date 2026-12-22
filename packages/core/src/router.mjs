@@ -1,11 +1,10 @@
-// The octilinear router: every route runs horizontally, vertically or at 45 degrees, like the
-// lines of a transit map. It answers the request route.mjs makes of msagl.mjs (see there), with
-// each connection's `width` (of its bundle, px) added and containers marked `container: true` at
-// their drawn size. Its paths start and end exactly where their connection does (a port, a
+// The router: every route runs horizontally or vertically and, with `directions: 8`, at 45 degrees
+// too, like the lines of a transit map. It answers the request route.mjs makes (see there). Its
+// paths start and end exactly where their connection does (a port, a
 // diamond corner, a free point; for a box end, inside the box, level with where it leaves it),
-// so route.mjs only clips them to the shapes; `pins` is not needed and not given.
+// so route.mjs only clips them to the shapes.
 //
-// Routes are found one at a time on a square grid whose vertices link to their eight neighbours,
+// Routes are found one at a time on a grid whose vertices link to their eight (at right angles four) neighbours,
 // the shortest per line first, by A* over (vertex, direction of travel), so that a bend is paid for by its
 // angle: 45 degrees a little, 90 more, 135 a lot, and turning back not at all.
 //   Shapes   a distance field says how far each vertex is from the nearest box, note or diamond;
@@ -28,12 +27,12 @@
 //            and all that this changes is routed again (ROUNDS).
 // The rules are costs, not walls, so a route is always found; a route that breaks one is searched
 // for again in a larger window before it is taken. Each search looks only near its ends at first.
-// `directions: 4` routes at right angles only.
 //
 // A box end leaves its box straight out of one of its sides, on a grid line away from the
 // corners, or, for a shape marked `corners: true`, also at 45 degrees out of a corner; a port
 // straight out of its side, at the grid line nearest to it, so that routes from one box can share
-// their way out of it. A diamond corner and a free point are not on the grid: the route is found
+// their way out of it. At right angles the grid has lines through every such point (see marks).
+// At 45 degrees it is even, and a diamond corner or a free point is not on it: the route is found
 // from the nearest grid line, and its first run is then moved onto the exact point (at most half
 // a grid step), its bend sliding along the next run, so it stays octilinear.
 import { CORNERS, diamondCorners } from './corners.mjs';
@@ -56,6 +55,11 @@ const BEND = [0, 8, 16, 40, Infinity]; // by 0, 45, 90, 135 and 180 degrees
 const CROSS = 4;                 // crossing a corridor, and more
 const CROSS_LINES = 2;           // for each line of one that crosses a line of the other
 const NEW_STUB = 5;              // leaving a box beside others that leave by the same side, not with them
+const ASIDE = 1;                 // leaving a side of a box off its middle, for each grid step (at right angles)
+const OPPOSED = 24;              // leaving a box where a route comes in, or the other way round (at right angles)
+const LABELLED = 24;             // leaving by the side a shape has its label on (a person's, below it)
+const ROOM = 16;                 // at right angles, a run that has the room keeps this much further (px) from a shape
+const CLOSE = 0.25;              // and pays this much more for each step where it does not
 const FOREIGN = 120;
 const BLOCKED = 4000;
 const OVERLAP = 1500;
@@ -77,6 +81,32 @@ function polyDist(x, y, poly) {
   }
   return pos === 0 || neg === 0 ? 0 : best;
 }
+const bounds = (pts) => {
+  const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+  return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+};
+
+// Where the grid for right angles has lines of its own, [across, down]: through the middle of
+// every shape (and so the corners of diamonds), the ports and free points, and halfway between two
+// shapes side by side with little room between them.
+const TIGHT_GAP = 160;
+function marks(req) {
+  const mx = [], my = [];
+  for (const s of req.shapes) {
+    mx.push(s.x); my.push(s.y);
+    for (const p of s.ports ?? []) (p.side === 'left' || p.side === 'right' ? my : mx).push(p.at);
+  }
+  for (const c of req.conns) for (const e of [c.from, c.to]) if (e.point) { mx.push(e.point.x); my.push(e.point.y); }
+  const boxes = req.shapes.filter((s) => !s.container).map((s) => bounds(s.outline));
+  for (const a of boxes) {
+    for (const b of boxes) {
+      if (b.x0 > a.x1 && b.x0 - a.x1 < TIGHT_GAP && a.y0 < b.y1 && b.y0 < a.y1) mx.push((a.x1 + b.x0) / 2);
+      if (b.y0 > a.y1 && b.y0 - a.y1 < TIGHT_GAP && a.x0 < b.x1 && b.x0 < a.x1) my.push((a.y1 + b.y0) / 2);
+    }
+  }
+  return [mx, my];
+}
+
 // How far convex polygon `poly` is to the side of a route that runs from (x, y) in direction `d` for
 // `length`: Infinity if it is not beside it there, but ahead or behind.
 function flank(x, y, poly, d, length) {
@@ -142,36 +172,55 @@ class Heap {
   }
 }
 
-export function octi(req, { directions = 8, share = 0 } = {}) {
+export function router(req, { directions = 8, share = 0 } = {}) {
   // a step on a corridor (and a little less than one on its own, whatever the share, so that of
   // two ways as short the shared one wins)
   const ON = 1 - Math.max(share, 0.02);
   const shapes = new Map(req.shapes.map((s) => [s.id, s]));
   const hmax = Math.max(1, ...req.conns.map((c) => c.width ?? 0)) / 2;
 
-  // The grid, anchored at 0 so that it does not shift when the map grows.
+  // The grid. At 45 degrees it is even, and anchored at 0 so that it does not shift when the map
+  // grows. At right angles its lines may be anywhere: those of the even grid give way to lines
+  // through the places routes start, end and pass (see marks), so that they run exactly there.
   let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
   const grow = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
   for (const s of req.shapes) for (const p of s.outline) grow(p.x, p.y);
   for (const c of req.conns) for (const e of [c.from, c.to]) if (e.point) grow(e.point.x, e.point.y);
+  const square = directions === 4;
+  const step = square ? 2 : 1;
   let G = GRID;
   const margin = () => 6 * G + hmax + PAD;
   while (((x1 - x0 + 2 * margin()) / G) * ((y1 - y0 + 2 * margin()) / G) > MAX_VERTICES) G = Math.ceil(G * 1.25);
-  const i0 = Math.floor((x0 - margin()) / G), j0 = Math.floor((y0 - margin()) / G);
-  const W = Math.ceil((x1 + margin()) / G) - i0 + 1, H = Math.ceil((y1 + margin()) / G) - j0 + 1;
-  const N = W * H;
-  const X = (i) => (i0 + i) * G, Y = (j) => (j0 + j) * G;
-  const clampI = (i) => Math.max(0, Math.min(W - 1, i)), clampJ = (j) => Math.max(0, Math.min(H - 1, j));
-  const nearI = (x) => clampI(Math.round(x / G) - i0), nearJ = (y) => clampJ(Math.round(y / G) - j0);
+  const lines = (lo, hi, at) => {
+    const even = [];
+    for (let k = Math.floor((lo - margin()) / G); k <= Math.ceil((hi + margin()) / G); k++) even.push(k * G);
+    if (!at.length) return even;
+    const own = [...at].sort((a, b) => a - b).filter((x, k, all) => !k || x - all[k - 1] > 0.5);
+    let k = 0;
+    const free = even.filter((x) => {
+      while (k < own.length && own[k] < x - G / 2) k++;
+      return !(k < own.length && own[k] <= x + G / 2);
+    });
+    return [...own, ...free].sort((a, b) => a - b);
+  };
+  const [mx, my] = square ? marks(req) : [[], []];
+  const xs = lines(x0, x1, mx), ys = lines(y0, y1, my);
+  const W = xs.length, H = ys.length, N = W * H;
+  const X = (i) => xs[i], Y = (j) => ys[j];
+  // the first line at or after a place, the last at or before it, and the nearest one
+  const after = (list, x) => { let a = 0, b = list.length - 1; while (a < b) { const m = (a + b) >> 1; if (list[m] < x) a = m + 1; else b = m; } return a; };
+  const before = (list, x) => { let a = 0, b = list.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (list[m] > x) b = m - 1; else a = m; } return a; };
+  const near = (list, x) => { const b = after(list, x); return b > 0 && x - list[b - 1] < list[b] - x ? b - 1 : b; };
+  const nearI = (x) => near(xs, x), nearJ = (y) => near(ys, y);
 
   // Distance from each vertex to the nearest shape (as far as it matters).
   const dist = new Float32Array(N).fill(Infinity);
   const reach = hmax + PAD + G;
   for (const s of req.shapes) {
     if (s.container) continue;
-    const xs = s.outline.map((p) => p.x), ys = s.outline.map((p) => p.y);
-    const [ia, ib] = [clampI(Math.ceil((Math.min(...xs) - reach) / G) - i0), clampI(Math.floor((Math.max(...xs) + reach) / G) - i0)];
-    const [ja, jb] = [clampJ(Math.ceil((Math.min(...ys) - reach) / G) - j0), clampJ(Math.floor((Math.max(...ys) + reach) / G) - j0)];
+    const b = bounds(s.outline);
+    const [ia, ib] = [after(xs, b.x0 - reach), before(xs, b.x1 + reach)];
+    const [ja, jb] = [after(ys, b.y0 - reach), before(ys, b.y1 + reach)];
     for (let j = ja; j <= jb; j++) {
       for (let i = ia; i <= ib; i++) {
         const v = j * W + i;
@@ -187,12 +236,13 @@ export function octi(req, { directions = 8, share = 0 } = {}) {
   const wide = Math.max(reach, 8 * LINE);
   for (const s of req.shapes) {
     if (s.container) continue;
-    const xs = s.outline.map((p) => p.x), ys = s.outline.map((p) => p.y);
-    for (let j = clampJ(Math.ceil((Math.min(...ys) - wide) / G) - j0); j <= clampJ(Math.floor((Math.max(...ys) + wide) / G) - j0); j++) {
-      for (let i = clampI(Math.ceil((Math.min(...xs) - wide) / G) - i0); i <= clampI(Math.floor((Math.max(...xs) + wide) / G) - i0); i++) {
+    const b = bounds(s.outline);
+    const [ib, jb] = [before(xs, b.x1 + wide), before(ys, b.y1 + wide)];
+    for (let j = after(ys, b.y0 - wide); j <= jb; j++) {
+      for (let i = after(xs, b.x0 - wide); i <= ib; i++) {
         const v = j * W + i;
-        for (let a = 0; a < 4; a++) {
-          const d = flank(X(i), Y(j), s.outline, a, (a & 1 ? Math.SQRT2 : 1) * G);
+        for (let a = 0; a < 4; a += step) {
+          const d = flank(X(i), Y(j), s.outline, a, a & 1 ? Math.SQRT2 * G : a ? (ys[j + 1] ?? ys[j]) - ys[j] : (xs[i + 1] ?? xs[i]) - xs[i]);
           if (d < flanks[a][v]) flanks[a][v] = d;
         }
       }
@@ -213,8 +263,9 @@ export function octi(req, { directions = 8, share = 0 } = {}) {
   const inner = new Int16Array(N).fill(-1);
   for (const k of [...containers.keys()].sort((a, b) => containers[b].w * containers[b].h - containers[a].w * containers[a].h)) {
     const c = containers[k];
-    for (let j = clampJ(Math.ceil((c.y - c.h / 2) / G) - j0); j <= clampJ(Math.floor((c.y + c.h / 2) / G) - j0); j++) {
-      for (let i = clampI(Math.ceil((c.x - c.w / 2) / G) - i0); i <= clampI(Math.floor((c.x + c.w / 2) / G) - i0); i++) inner[j * W + i] = k;
+    const [ib, jb] = [before(xs, c.x + c.w / 2), before(ys, c.y + c.h / 2)];
+    for (let j = after(ys, c.y - c.h / 2); j <= jb; j++) {
+      for (let i = after(xs, c.x - c.w / 2); i <= ib; i++) inner[j * W + i] = k;
     }
   }
   const ancOf = (k) => (k < 0 ? [] : anc[k]);
@@ -251,8 +302,9 @@ export function octi(req, { directions = 8, share = 0 } = {}) {
     const ang = Math.atan2(b.y - a.y, b.x - a.x);
     const axis = ((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 4;
     const F1 = f1[axis], F2 = f2[axis], O1 = o1[axis], H1 = h1[axis];
-    for (let j = clampJ(Math.ceil((Math.min(a.y, b.y) - R) / G) - j0); j <= clampJ(Math.floor((Math.max(a.y, b.y) + R) / G) - j0); j++) {
-      for (let i = clampI(Math.ceil((Math.min(a.x, b.x) - R) / G) - i0); i <= clampI(Math.floor((Math.max(a.x, b.x) + R) / G) - i0); i++) {
+    const [ib, jb] = [before(xs, Math.max(a.x, b.x) + R), before(ys, Math.max(a.y, b.y) + R)];
+    for (let j = after(ys, Math.min(a.y, b.y) - R); j <= jb; j++) {
+      for (let i = after(xs, Math.min(a.x, b.x) - R); i <= ib; i++) {
         const v = j * W + i;
         const f = besideDist(X(i), Y(j), a, b, G / 2) - h - GAP;
         if (f >= h + hmax) continue;
@@ -281,16 +333,16 @@ export function octi(req, { directions = 8, share = 0 } = {}) {
   const stubKey = ({ v, d, side }) => (side === undefined ? `${v} ${d}` : `${side} ${d === 2 || d === 6 ? v % W : (v / W) | 0}`);
   let strict = false;
   const stubCost = (a, h) => {
-    const { v, d, room = Infinity, side } = a;
+    const { v, d, room = Infinity, side, extra = 0 } = a;
     const stub = stubs.get(stubKey(a)), beside = sides.get(side);
-    const full = strict && beside && 2 * (beside.h + h) > room ? FULL : 0;
-    if (stub) return full + (side === undefined && clear(d & 3, v, stub.id) < stub.h + h ? OVERLAP : 0);
+    const full = (strict && beside && 2 * (beside.h + h) > room ? FULL : 0) + extra;
+    if (stub) return full + (square && stub.out !== a.out ? OPPOSED : 0) + (side === undefined && clear(d & 3, v, stub.id) < stub.h + h ? OVERLAP : 0);
     if (f1[d & 3][v] < h) return full + OVERLAP;
-    const near = beside?.at.some((w) => (d === 2 || d === 6 ? Math.abs((w % W) - (v % W)) : Math.abs(((w / W) | 0) - ((v / W) | 0))) <= NEAR);
-    return full + (near ? NEW_STUB : 0);
+    const close = beside?.at.some((w) => Math.abs(d === 2 || d === 6 ? X(w % W) - X(v % W) : Y((w / W) | 0) - Y((v / W) | 0)) <= NEAR * G + 0.01);
+    return full + (close ? NEW_STUB : 0);
   };
 
-  // Diamond corners, chosen before routing (as for MSAGL).
+  // Diamond corners, chosen before routing.
   const cornerOf = new Map();
   const ends = req.conns.flatMap((c) => [c.from, c.to]);
   for (const [id, list] of Map.groupBy(ends.filter((e) => e.shape !== undefined), (e) => e.shape)) {
@@ -303,14 +355,15 @@ export function octi(req, { directions = 8, share = 0 } = {}) {
   // point such as a `via`).
   const beyond = (d, at, h) => { // first grid line past `at` in direction d, keeping clear by h + PAD
     const c = DIRS[d];
-    if (c[0] > 0) return clampI(Math.ceil((at + h + PAD) / G) - i0);
-    if (c[0] < 0) return clampI(Math.floor((at - h - PAD) / G) - i0);
-    if (c[1] > 0) return clampJ(Math.ceil((at + h + PAD) / G) - j0);
-    return clampJ(Math.floor((at - h - PAD) / G) - j0);
+    if (c[0] > 0) return after(xs, at + h + PAD);
+    if (c[0] < 0) return before(xs, at - h - PAD);
+    if (c[1] > 0) return after(ys, at + h + PAD);
+    return before(ys, at - h - PAD);
   };
   const access = (end, h) => {
     if (end.point) {
-      return [{ v: nearJ(end.point.y) * W + nearI(end.point.x), d: -1, P: end.point, fit: true }];
+      const [i, j] = [nearI(end.point.x), nearJ(end.point.y)];
+      return [{ v: j * W + i, d: -1, P: square ? { x: X(i), y: Y(j) } : end.point, fit: !square }];
     }
     const s = shapes.get(end.shape);
     const [left, right, top, bottom] = [s.x - s.w / 2, s.x + s.w / 2, s.y - s.h / 2, s.y + s.h / 2];
@@ -320,7 +373,7 @@ export function octi(req, { directions = 8, share = 0 } = {}) {
       return [{ v, d, P, fit }];
     };
     const port = end.port !== undefined && s.ports?.find((p) => p.id === end.port);
-    if (port) {
+    if (port && !square) {
       // on the nearest grid line, so that routes out of one box can share their way out of it
       // (and free to slide along its side, to follow a diamond corner at the other end)
       const sideways = port.side === 'left' || port.side === 'right';
@@ -334,7 +387,9 @@ export function octi(req, { directions = 8, share = 0 } = {}) {
     }
     if (cornerOf.has(end)) {
       const k = cornerOf.get(end);
-      return fixed({ x: s.x + CORNERS[k][0] * s.w, y: s.y + CORNERS[k][1] * s.h }, CORNER_DIR[k], true);
+      const P = { x: s.x + CORNERS[k][0] * s.w, y: s.y + CORNERS[k][1] * s.h }, d = CORNER_DIR[k];
+      if (square) { if (d === 2 || d === 6) P.x = X(nearI(P.x)); else P.y = Y(nearJ(P.y)); } // (half a pixel at most)
+      return fixed(P, d, !square);
     }
     // a box: straight out of any side, away from its corners; a plain box also diagonally out of
     // any corner (the lanes run on under the box, which is drawn on top of them)
@@ -351,24 +406,25 @@ export function octi(req, { directions = 8, share = 0 } = {}) {
         out.push({ v, d, P: { x: V.x + u.x * k, y: V.y + u.y * k } });
       }
     }
+    // (`s.sides`: the stretch of each side of a container where routes may end)
     const keep = h + 6;
-    const along = (lo, hi, centre, near, toCoord) => {
-      let a = Math.ceil((lo + keep) / G), b = Math.floor((hi - keep) / G);
-      if (a > b) a = b = Math.round(centre / G);
-      const out = [];
-      for (let k = a; k <= b; k++) out.push(near(k));
-      return out.map(toCoord);
+    const along = (list, lo, hi, centre) => {
+      let a = after(list, lo), b = before(list, hi);
+      if (lo > hi || list[a] > hi || list[b] < lo) a = b = near(list, lo > hi ? centre : (lo + hi) / 2);
+      return Array.from({ length: b - a + 1 }, (_, k) => a + k);
     };
-    for (const d of [0, 2, 4, 6]) {
+    // at right angles a route leaves from the middle of a side, or from its port, unless it can
+    // save a bend by moving along the side
+    const aside = (d) => (square ? (ASIDE * Math.abs(d)) / G : 0);
+    const label = (d) => (s.labelled === d ? LABELLED : 0);
+    for (const d of port ? [SIDE_DIR[port.side]] : [0, 2, 4, 6]) {
       const vertical = d === 2 || d === 6;
+      const mid = port?.at ?? (vertical ? s.x : s.y);
       const line = beyond(d, d === 0 ? right : d === 4 ? left : d === 2 ? bottom : top, h);
-      if (vertical) {
-        const slide = { lo: left + keep, hi: right - keep }, room = s.w - 2 * SIDE;
-        for (const i of along(left, right, s.x, (k) => clampI(k - i0), (i) => i)) out.push({ v: line * W + i, d, P: { x: X(i), y: s.y }, slide, room, side: `${s.id} ${d}` });
-      } else {
-        const slide = { lo: top + keep, hi: bottom - keep }, room = s.h - 2 * SIDE;
-        for (const j of along(top, bottom, s.y, (k) => clampJ(k - j0), (j) => j)) out.push({ v: j * W + line, d, P: { x: s.x, y: Y(j) }, slide, room, side: `${s.id} ${d}` });
-      }
+      const [lo, hi] = s.sides?.[d] ? [s.sides[d][0] + h, s.sides[d][1] - h] : vertical ? [left + keep, right - keep] : [top + keep, bottom - keep];
+      const slide = { lo, hi }, side = `${s.id} ${d}`;
+      if (vertical) for (const i of along(xs, lo, hi, mid)) out.push({ v: line * W + i, d, P: { x: X(i), y: s.y }, slide, room: s.w - 2 * SIDE, side, port: !!port, extra: aside(X(i) - mid) + label(d) });
+      else for (const j of along(ys, lo, hi, mid)) out.push({ v: j * W + line, d, P: { x: s.x, y: Y(j) }, slide, room: s.h - 2 * SIDE, side, port: !!port, extra: aside(Y(j) - mid) + label(d) });
     }
     return out;
   };
@@ -377,7 +433,6 @@ export function octi(req, { directions = 8, share = 0 } = {}) {
   const S = N * 8;
   const g = new Float32Array(S), gen = new Uint32Array(S), done = new Uint32Array(S), prev = new Int32Array(S);
   let generation = 0;
-  const step = directions === 4 ? 2 : 1;
 
   function search(sources, targets, h, crossable, win, startTurn) {
     generation++;
@@ -395,7 +450,7 @@ export function octi(req, { directions = 8, share = 0 } = {}) {
     const hw = (1 + ON) / 2;
     const heur = (v) => {
       const i = v % W, j = (v / W) | 0;
-      const di = Math.max(ti0 - i, 0, i - ti1), dj = Math.max(tj0 - j, 0, j - tj1);
+      const di = Math.max(xs[ti0] - xs[i], 0, xs[i] - xs[ti1]) / G, dj = Math.max(ys[tj0] - ys[j], 0, ys[j] - ys[tj1]) / G;
       return hw * (step === 2 ? di + dj : Math.max(di, dj) + (Math.SQRT2 - 1) * Math.min(di, dj));
     };
     const startOf = new Map();
@@ -462,7 +517,7 @@ export function octi(req, { directions = 8, share = 0 } = {}) {
         const w = nj * W + ni;
         const [axis, at] = edgeAt(v, nd, w);
         const on = occ[axis][at];
-        const L = nd & 1 ? Math.SQRT2 : 1;
+        const L = nd & 1 ? Math.SQRT2 : (Math.abs(xs[ni] - xs[i]) + Math.abs(ys[nj] - ys[j])) / G;
         let c;
         if (on >= 0) {
           // on a corridor: cheaper, unless it would grow into another corridor's band
@@ -480,6 +535,7 @@ export function octi(req, { directions = 8, share = 0 } = {}) {
           if (came < 0 && on < 0 && inBand(v, h, -1)) c += BUSY_BEND;
         }
         if (dist[w] < h + PAD) c += BLOCKED;
+        else if (square && dist[w] < h + PAD + ROOM) c += CLOSE * L;
         if (inner[v] !== inner[w]) c += foreign(inner[v], inner[w]);
         open(nd + w * 8, cost + c, s);
       }
@@ -508,7 +564,7 @@ export function octi(req, { directions = 8, share = 0 } = {}) {
     // a box end whose run was moved by the other end's fit slides along its side to follow it
     if (fitTo) pts = slideStart(pts, from);
     if (fitFrom) pts = slideStart(pts.reverse(), to).reverse();
-    return compress(octilinear(pts));
+    return square ? pts : compress(octilinear(pts));
   }
   const from0 = (found) => !!found.from.fit;
   const to0 = (found) => !!found.to.fit;
@@ -577,7 +633,7 @@ export function octi(req, { directions = 8, share = 0 } = {}) {
       if (e.d < 0) continue;
       const key = stubKey(e);
       if (!stubs.has(key)) {
-        stubs.set(key, { id, h: 0 });
+        stubs.set(key, { id, h: 0, out: e.out });
         if (e.side !== undefined) { if (!sides.has(e.side)) sides.set(e.side, { h: 0, at: [] }); sides.get(e.side).at.push(e.v); }
       }
       if (e.side !== undefined) sides.get(e.side).h += h;
@@ -606,6 +662,7 @@ export function octi(req, { directions = 8, share = 0 } = {}) {
     const c = req.conns[k], h = (c.width ?? 0) / 2;
     const ends = (end, key) => {
       const all = access(end, h), without = gone.get(`${k} ${key}`);
+      for (const a of all) a.out = key === 'from';
       const left = without ? all.filter((a) => !without.has(a.side)) : all;
       return left.length ? left : all;
     };

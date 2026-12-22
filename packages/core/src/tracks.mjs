@@ -478,20 +478,27 @@ function settle(model, runs) {
     }
   }
   // Move what is too close apart, each run the less the longer it is, until all of it fits. Box
-  // sides have the last word.
-  for (let round = 0; round < 200; round++) {
-    let moved = 0;
-    for (const { a, b, d } of apart) {
-      const short = d - (b.s * b.r.shift - a.s * a.r.shift);
-      if (short < 0.01) continue;
-      const w = b.r.length / (a.r.length + b.r.length);
-      a.r.shift -= a.s * short * w;
-      b.r.shift += b.s * short * (1 - w);
-      moved = Math.max(moved, short);
+  // sides have the last word. Where there is no room for that, the runs still too close do without
+  // the gap between them: then their lines at least lie side by side.
+  const short = ({ a, b, d }) => d - (b.s * b.r.shift - a.s * a.r.shift);
+  for (const last of [false, true]) {
+    for (let round = 0; round < 200; round++) {
+      let moved = 0;
+      for (const pair of apart) {
+        const { a, b } = pair, by = short(pair);
+        if (by < 0.01) continue;
+        const w = b.r.length / (a.r.length + b.r.length);
+        a.r.shift -= a.s * by * w;
+        b.r.shift += b.s * by * (1 - w);
+        moved = Math.max(moved, by);
+      }
+      for (const { r, lo, hi, end } of limits) if (!end) r.shift = Math.min(hi, Math.max(lo, r.shift));
+      for (const { r, lo, hi, end } of limits) if (end) r.shift = Math.min(hi, Math.max(lo, r.shift));
+      if (moved < 0.01) break;
     }
-    for (const { r, lo, hi, end } of limits) if (!end) r.shift = Math.min(hi, Math.max(lo, r.shift));
-    for (const { r, lo, hi, end } of limits) if (end) r.shift = Math.min(hi, Math.max(lo, r.shift));
-    if (moved < 0.01) break;
+    const tight = apart.filter((p) => short(p) > 0.1);
+    if (last || !tight.length) break;
+    for (const p of tight) p.d -= GAP;
   }
 }
 

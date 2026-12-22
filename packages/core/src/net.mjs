@@ -1,5 +1,5 @@
 // The network of corridors the lines run in, from the routed edges: where routes lie exactly on
-// one another (the octilinear router lets them share grid edges), their lines run in one
+// one another (router.mjs lets them share grid edges), their lines run in one
 // corridor. The network is made of
 //   segs   stretches of corridor along which the same edges run: { id, from, to, path, edges:
 //          [{ e, forward }], lines }, `forward` meaning that edge e runs from `from` to `to`,
@@ -7,8 +7,7 @@
 //   nodes  where segs meet: a box (or container) a seg ends at, by its id, or a junction, where
 //          routes join or part, by "#j<n>" (no box has such an id): { id, x, y, junction }.
 // Each edge gets `route`: the segs it runs along from its start to its end, [{ seg, forward }].
-// A route that shares nothing is one seg from box to box, so without sharing (right angles,
-// whose router keeps routes apart) every edge is a seg of its own.
+// A route that shares nothing is one seg from box to box.
 
 const EPS = 0.01;
 const key = (p) => `${Math.round(p.x / EPS)},${Math.round(p.y / EPS)}`;
