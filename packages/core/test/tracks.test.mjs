@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseFlow, layout } from '../index.mjs';
+import { readFlow } from '../../../scripts/flows.mjs';
 import { STYLE } from '../src/model.mjs';
 
 const model = (body) => layout(parseFlow(`digraph g { splines=octilinear\n${body} }`));
@@ -85,6 +86,24 @@ test('a line passes straight by where a wide bundle leaves the same side of a bo
     a [pos="0,0"]  b [pos="1000,0"]  c [pos="400,500"]  d [pos="600,500"]
     a -> b [lines=A]  a -> c [lines="B C D E"]  d -> b [lines="B C D E"]`);
   assert.equal(laneOf(edge(m, 'a', 'b'), 'A').length, 2);
+});
+
+test('lines that run together into one box do not cross on the way', () => {
+  // (three lines into Lyon once turned off their corridor at three places, and crossed)
+  const m = layout(parseFlow(readFlow('examples/europe.dot')));
+  const hits = crossings(m);
+  const runs = m.edges.map((e) => new Set(e.visits.map((v) => v.run)));
+  const near = (e, id, at) => [...e.lanes].some(([l, { pts }]) => l.id === id && pts.slice(1).some((b, i) => {
+    const a = pts[i], L = Math.hypot(b.x - a.x, b.y - a.y) || 1, t = ((at.x - a.x) * (b.x - a.x) + (at.y - a.y) * (b.y - a.y)) / L;
+    return t > -0.1 && t < L + 0.1 && Math.abs((at.x - a.x) * (b.y - a.y) - (at.y - a.y) * (b.x - a.x)) / L < 0.1;
+  }));
+  m.edges.forEach((e, i) => m.edges.slice(i + 1).forEach((o, k) => {
+    if (e.to !== o.to || ![...runs[i]].some((r) => runs[i + 1 + k].has(r))) return;
+    for (const h of hits) {
+      const [p, q] = h.lines.split(' ');
+      assert.ok(!(near(e, p, h) && near(o, q, h)) && !(near(e, q, h) && near(o, p, h)), `${h.lines} cross on the way to ${e.to}, at (${h.x.toFixed(0)}, ${h.y.toFixed(0)})`);
+    }
+  }));
 });
 
 test('no side of a box takes more lines than fit on it while others are free', () => {

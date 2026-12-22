@@ -77,17 +77,17 @@ function polyDist(x, y, poly) {
   }
   return pos === 0 || neg === 0 ? 0 : best;
 }
-// How far convex polygon `poly` is to the side of a route that runs through (x, y) in direction `d`,
-// within `half` along it: Infinity if it is not beside it there, or right ahead.
-function flank(x, y, poly, d, half) {
+// How far convex polygon `poly` is to the side of a route that runs from (x, y) in direction `d` for
+// `length`: Infinity if it is not beside it there, but ahead or behind.
+function flank(x, y, poly, d, length) {
   const u = unitOf(d);
   let lo = Infinity, hi = -Infinity;
   const pts = poly.map((p) => ({ t: (p.x - x) * u.x + (p.y - y) * u.y, o: (p.y - y) * u.x - (p.x - x) * u.y }));
   const take = (o) => { lo = Math.min(lo, o); hi = Math.max(hi, o); };
   pts.forEach((p, k) => {
     const q = pts[(k + 1) % pts.length];
-    if (Math.abs(p.t) <= half) take(p.o);
-    for (const t of [-half, half]) if ((p.t < t) !== (q.t < t)) take(p.o + (q.o - p.o) * (t - p.t) / (q.t - p.t));
+    if (p.t >= 0 && p.t <= length) take(p.o);
+    for (const t of [0, length]) if ((p.t < t) !== (q.t < t)) take(p.o + (q.o - p.o) * (t - p.t) / (q.t - p.t));
   });
   return lo > 0 ? lo : hi < 0 ? -hi : Infinity;
 }
@@ -181,7 +181,7 @@ export function octi(req, { directions = 8, share = 0 } = {}) {
     }
   }
 
-  // And how far to either side of a route that runs through it, per axis (E, SE, S, SW), the nearest
+  // And how far to either side of each grid edge (from a vertex along E, SE, S, SW) the nearest
   // shape beside it is: the room a corridor has there.
   const flanks = [0, 1, 2, 3].map(() => new Float32Array(N).fill(Infinity));
   const wide = Math.max(reach, 8 * LINE);
@@ -192,7 +192,7 @@ export function octi(req, { directions = 8, share = 0 } = {}) {
       for (let i = clampI(Math.ceil((Math.min(...xs) - wide) / G) - i0); i <= clampI(Math.floor((Math.max(...xs) + wide) / G) - i0); i++) {
         const v = j * W + i;
         for (let a = 0; a < 4; a++) {
-          const d = flank(X(i), Y(j), s.outline, a, (a & 1 ? Math.SQRT2 : 1) * G / 2);
+          const d = flank(X(i), Y(j), s.outline, a, (a & 1 ? Math.SQRT2 : 1) * G);
           if (d < flanks[a][v]) flanks[a][v] = d;
         }
       }
@@ -468,7 +468,7 @@ export function octi(req, { directions = 8, share = 0 } = {}) {
           // on a corridor: cheaper, unless it would grow into another corridor's band
           // or not fit between the boxes beside it
           const all = occH[axis][at] + h;
-          c = L * ON + (clear(axis, w, on) < all || Math.min(flanks[axis][v], flanks[axis][w]) < all + TIGHT ? OVERLAP : 0);
+          c = L * ON + (clear(axis, w, on) < all || flanks[axis][at] < all + TIGHT ? OVERLAP : 0);
         } else {
           c = L;
           if (f1[axis][w] < h) c += OVERLAP; // along a corridor, but not on it
