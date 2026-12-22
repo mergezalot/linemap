@@ -17,7 +17,7 @@
 // lines must cross once: they keep their order all along the stretch they share, and the one that
 // turns off crosses the other there. A crossing hidden under a box does not count; lines that
 // run from box to box together take the order they have beyond the boxes (order.mjs).
-import { STYLE, rectOf } from './model.mjs';
+import { STYLE, rectOf, obstacles } from './model.mjs';
 import { sub, unit, len } from './geom.mjs';
 import { outline } from './route.mjs';
 
@@ -405,7 +405,7 @@ function centred(run) {
 // little as can be, to where it keeps clear of boxes and of the runs beside it, and ends within the
 // sides of its boxes. Runs move only across themselves, so each direction is settled on its own.
 function settle(model, runs) {
-  const boxes = [...model.items.values()].filter((n) => n.kind !== 'legend');
+  const boxes = obstacles(model);
   const offs = (items) => { const o = items.map((it) => -it.track * P); return [Math.min(...o), Math.max(...o)]; };
   const limits = []; // { r, lo, hi }: bounds of a run's shift
   for (const r of runs) {

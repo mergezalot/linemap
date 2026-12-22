@@ -65,7 +65,7 @@ test('unpin removes the pos, and a statement that set only the pos', () => {
 test('via: on the edge statement, as a statement of its own for a chain, and removed again', () => {
   const v = edit({ op: 'via', from: 'a', to: 'c', points: [[10, 20], [30, 40]] });
   assert.deepEqual(diff(FLOW, v), ['    a -> c [lines=A]', '    a -> c [lines=A, via="10,20 30,40"]']);
-  assert.deepEqual(parseFlow(v).edges.find((e) => e.id === 'a->c').via, [[10, 20], [30, 40]]);
+  assert.deepEqual(parseFlow(v).edges.find((e) => e.id === 'a->c').via, [{ x: 10, y: 20 }, { x: 30, y: 40 }]);
   assert.equal(edit({ op: 'via', from: 'a', to: 'c', points: [] }, v), FLOW);
   const moved = edit({ op: 'via', from: 'a', to: 'c', points: [[1, 2]] }, v);
   assert.deepEqual(diff(FLOW, moved)[1], '    a -> c [lines=A, via="1,2"]');
@@ -73,7 +73,7 @@ test('via: on the edge statement, as a statement of its own for a chain, and rem
   const chain = edit({ op: 'via', from: 'b', to: 'd', points: [[5, 5]] });
   assert.deepEqual(diff(FLOW, chain), ['', '  b -> d [via="5,5"]']);
   const model = parseFlow(chain);
-  assert.deepEqual(model.edges.find((e) => e.id === 'b->d').via, [[5, 5]]);
+  assert.deepEqual(model.edges.find((e) => e.id === 'b->d').via, [{ x: 5, y: 5 }]);
   assert.deepEqual(model.edges.find((e) => e.id === 'b->d').lines.map((l) => l.id), ['A', 'B']);
   assert.equal(edit({ op: 'via', from: 'b', to: 'd', points: [] }, chain), FLOW);
 });

@@ -40,7 +40,7 @@ for (const [dot, routing] of exampleFlows().flatMap((d) => Object.keys(ROUTINGS)
   });
 
   test(`${name}: routes keep out of boxes that are not their ends`, () => {
-    const boxes = [...model.items.values()].filter((n) => n.kind !== 'legend');
+    const boxes = [...model.items.values()];
     for (const e of model.edges) {
       for (const n of boxes) {
         if (n.id === e.from || n.id === e.to) continue;

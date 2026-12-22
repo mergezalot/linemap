@@ -4,7 +4,7 @@
 // centre. What is drawn is then handed out by seg, the stretches along which the same edges run:
 // a seg's `strands` are its part of its lines. Every edge also gets `strands`, whole, for what
 // joins lines inside a box (inside.mjs) and for the studio.
-import { STYLE, groupRects, rectOf, textWidth, edgeLabelSize } from './model.mjs';
+import { STYLE, groupRects, rectOf, textWidth, edgeLabelSize, obstacles } from './model.mjs';
 import { placeLabels } from './msagl.mjs';
 import { f, sub, len, unit, add } from './geom.mjs';
 import { orderLines } from './order.mjs';
@@ -403,10 +403,10 @@ function labels(model) {
   const labelled = model.edges.filter((e) => e.label);
   if (!labelled.length) return;
   const pad = Math.max(...model.edges.map((e) => e.width)) / 2 + LABEL_GAP;
-  const obstacles = [...model.items.values()].map((n) => rectOf(n));
+  const boxes = obstacles(model).map((n) => rectOf(n));
   for (const [id, r] of groupRects(model)) {
     const { label, style } = model.groupById.get(id);
-    if (label) obstacles.push({ x0: r.x0, y0: r.y0, x1: r.x0 + 30 + textWidth(label, style.fontSize), y1: r.y0 + 44 });
+    if (label) boxes.push({ x0: r.x0, y0: r.y0, x1: r.x0 + 30 + textWidth(label, style.fontSize), y1: r.y0 + 44 });
   }
   const pieces = [];
   for (const e of model.edges) {
@@ -420,7 +420,7 @@ function labels(model) {
     }
   }
   const spots = placeLabels({
-    obstacles,
+    obstacles: boxes,
     edges: [...model.edges.map((e) => ({ path: e.path, label: e.label && edgeLabelSize(e.label) })), ...pieces],
     pad,
   });

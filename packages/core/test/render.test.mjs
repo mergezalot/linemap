@@ -220,7 +220,7 @@ const legendRect = (svg) => {
   return { x0: x, y0: y, x1: x + w, y1: y + h };
 };
 const frameOf = (model) => {
-  const r = [...model.items.values()].filter((n) => n.kind !== 'legend').map((n) => ({ x0: n.x - n.w / 2, y0: n.y - n.h / 2, x1: n.x + n.w / 2, y1: n.y + n.h / 2 }));
+  const r = [...model.items.values()].map((n) => ({ x0: n.x - n.w / 2, y0: n.y - n.h / 2, x1: n.x + n.w / 2, y1: n.y + n.h / 2 }));
   for (const e of model.edges) for (const p of e.path) r.push({ x0: p.x, y0: p.y, x1: p.x, y1: p.y });
   return { x0: Math.min(...r.map((q) => q.x0)), y0: Math.min(...r.map((q) => q.y0)), x1: Math.max(...r.map((q) => q.x1)), y1: Math.max(...r.map((q) => q.y1)) };
 };
@@ -276,9 +276,16 @@ test('legendpos centres the legend there, and lines and boxes keep clear of it',
   }
 });
 
+test('a legend at a point is no item: items are the nodes and notes, and positions leave it out', () => {
+  const model = layout(parseFlow(LEGEND_FLOW('legendpos="400,300"')));
+  assert.deepEqual([...model.items.values()], [...model.nodes, ...model.notes]);
+  assert.deepEqual(model.legend.at, { x: 400, y: 300 });
+  assert.ok(positions(model).every(({ id }) => model.items.has(id)));
+});
+
 test('layout without the legend keeps nothing clear for it', () => {
   const model = layout(parseFlow(LEGEND_FLOW('legendpos="400,300"')), { legend: false });
-  assert.ok(![...model.items.values()].some((n) => n.kind === 'legend'));
+  assert.equal(model.legend.at, null);
   assert.doesNotMatch(render(model, { legend: false }), /class="legend"/);
   // the same layout as without legendpos; a legend rendered anyway goes outside, by its anchor
   const plain = layout(parseFlow(LEGEND_FLOW()));
