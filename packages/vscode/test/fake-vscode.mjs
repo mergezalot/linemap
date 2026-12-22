@@ -30,6 +30,7 @@ export class Range {
     if (a instanceof Position) { this.start = a; this.end = b; } else { this.start = new Position(a, b); this.end = new Position(c, d); }
   }
 }
+export class RelativePattern { constructor(base, pattern) { this.baseUri = base; this.pattern = pattern; } }
 export class WorkspaceEdit {
   constructor() { this.edits = []; }
   replace(uri, range, text) { this.edits.push({ uri, range, text }); }
@@ -60,11 +61,13 @@ export class FakeDocument {
 export function createVscode() {
   const docs = new Map(); // uri string -> FakeDocument
   const commands = new Map();
-  const settings = { 'preview.theme': 'auto', 'preview.saveOnEdit': false, 'diagnostics.enable': true };
+  const settings = { 'preview.theme': 'auto', 'diagnostics.enable': true };
   const log = { info: [], errors: [], written: new Map(), opened: [], external: [], saveDialog: null };
   const onDidChangeTextDocument = listeners();
   const onDidOpenTextDocument = listeners();
   const onDidCloseTextDocument = listeners();
+  const disk = new Map(); // uri string -> text, of files a test wrote with no editor open
+  const watchers = new Set();
   const diagnostics = new Map();
   const panels = [];
 
@@ -76,7 +79,7 @@ export function createVscode() {
   }
 
   const vscode = {
-    Uri, Position, Range, WorkspaceEdit, Diagnostic,
+    Uri, Position, Range, RelativePattern, WorkspaceEdit, Diagnostic,
     DiagnosticSeverity: { Error: 0, Warning: 1 },
     ViewColumn: { Active: -1, Beside: -2, One: 1 },
     ColorThemeKind: { Light: 1, Dark: 2, HighContrast: 3, HighContrastLight: 4 },
@@ -122,11 +125,20 @@ export function createVscode() {
       get textDocuments() { return [...docs.values()]; },
       workspaceFolders: [],
       openTextDocument: async (uri) => {
-        const d = docs.get(uri.toString());
+        let d = docs.get(uri.toString());
+        if (!d && disk.has(uri.toString())) {
+          d = new FakeDocument(uri.path, disk.get(uri.toString()));
+          docs.set(uri.toString(), d);
+        }
         if (!d) throw new Error(`no document ${uri}`);
         return d;
       },
       onDidChangeTextDocument, onDidOpenTextDocument, onDidCloseTextDocument,
+      createFileSystemWatcher() {
+        const w = { onDidChange: listeners(), onDidCreate: listeners(), dispose: () => watchers.delete(w) };
+        watchers.add(w);
+        return w;
+      },
       onDidChangeConfiguration: listeners(),
       getConfiguration: () => ({ get: (k, dflt) => settings[k] ?? dflt }),
       applyEdit: async (edit) => {
@@ -149,7 +161,11 @@ export function createVscode() {
   };
 
   return {
-    vscode, log, settings, diagnostics, panels, change,
+    vscode, log, settings, diagnostics, panels, change, watchers,
+    // the document is let go of, as VS Code does when no editor shows it
+    close(doc) { docs.delete(doc.uri.toString()); doc.isClosed = true; onDidCloseTextDocument.fire(doc); },
+    // another program writes the file
+    write(uri, text) { disk.set(uri.toString(), text); for (const w of [...watchers]) w.onDidChange.fire(uri); },
     open(doc) { docs.set(doc.uri.toString(), doc); onDidOpenTextDocument.fire(doc); return doc; },
     focus(doc) { vscode.window.activeTextEditor = doc ? { document: doc, viewColumn: 1 } : null; },
     command: (id, ...args) => commands.get(id)(...args),

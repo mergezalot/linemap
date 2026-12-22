@@ -3,10 +3,11 @@
 //
 // The preview is the studio page (@linemap/studio, copied into dist/ by build.mjs) in a webview,
 // told by lib.mjs's webviewHtml that it is in a host (studio/src/host.mjs). The text is the
-// editor's, saved or not: every change is sent to the page, which redraws the map. An edit made on
+// editor's, saved or not, or the file's when no editor has it open: every change, typed or on disk,
+// is sent to the page, which redraws the map. An edit made on
 // the map comes back as the file's new text with the document version it was made on; it is
 // applied as one edit of the changed part, or refused when the document changed since (the page
-// then gets the text as it is now). Edits are not saved unless linemap.preview.saveOnEdit is on.
+// then gets the text as it is now). Edits are saved to the file unless linemap.preview.saveOnEdit is off.
 //
 // Errors: the parser's (parseFlow), as the text changes, for DOT files named *.lm.dot or that
 // declare `subgraph lines` (so plain Graphviz files get none). Layout errors are rarer and slower to find;
@@ -21,6 +22,7 @@ const VIEW = 'linemap.preview';
 const isDot = (doc) => doc.languageId === 'dot' || /\.(dot|gv)$/i.test(doc.uri.path);
 const baseName = (uri) => decodeURIComponent(uri.path.split('/').pop() || 'flow');
 const stem = (uri) => baseName(uri).replace(/\.(dot|gv)$/i, '');
+const sameLines = (a, b) => a.replace(/\r\n/g, '\n') === b.replace(/\r\n/g, '\n');
 const config = () => vscode.workspace.getConfiguration('linemap');
 
 let studio = null; // the studio page, as built
@@ -45,9 +47,11 @@ export function activate(context) {
       },
     }),
     vscode.workspace.onDidChangeTextDocument((e) => {
-      previews.get(e.document.uri.toString())?.changed(e.document);
+      previews.get(e.document.uri.toString())?.changed();
       if (e.contentChanges.length) checkLater(e.document);
     }),
+    // VS Code lets go of a document no editor shows; opened again, its versions start over
+    vscode.workspace.onDidCloseTextDocument((d) => previews.get(d.uri.toString())?.changed()),
     // the theme a file without one is drawn in follows the editor's
     vscode.window.onDidChangeActiveColorTheme(() => { for (const p of previews.values()) p.render(); }),
     vscode.workspace.onDidChangeConfiguration((e) => {
@@ -114,10 +118,12 @@ class Preview {
     this.listener = panel.webview.onDidReceiveMessage((m) => this.receive(m).catch((err) => {
       vscode.window.showErrorMessage(`linemap: ${err.message}`);
     }));
+    this.watcher = this.watch();
     panel.onDidDispose(() => {
       previews.delete(uri.toString());
       clearTimeout(this.timer);
       this.listener.dispose();
+      this.watcher?.dispose();
     });
     this.render();
   }
@@ -137,10 +143,25 @@ class Preview {
     this.panel.webview.postMessage({ type: 'linemap:text', name: baseName(this.uri), text: doc.getText(), version: doc.version });
   }
 
-  // typed in the editor: sent after a short pause, so a burst of keys is one redraw
-  changed(doc) {
+  // The file on disk: a change to it reaches no text document event when no editor has it open.
+  // (The folder is watched, as the file's name may have glob characters in it.)
+  watch() {
+    if (this.uri.scheme === 'untitled') return null;
+    const watcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(vscode.Uri.joinPath(this.uri, '..'), '*'));
+    const on = (uri) => { if (uri.toString() === this.uri.toString()) this.changed(); };
+    watcher.onDidChange(on);
+    watcher.onDidCreate(on);
+    return watcher;
+  }
+
+  // typed in the editor or changed on disk: sent after a short pause, so a burst of keys is one redraw
+  changed() {
     clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.send(doc), 120);
+    this.timer = setTimeout(async () => {
+      let doc;
+      try { doc = await this.document(); } catch { return; } // deleted: the map stays as it was
+      if (previews.get(this.uri.toString()) === this) this.send(doc);
+    }, 120);
   }
 
   async receive(m) {
@@ -164,8 +185,9 @@ class Preview {
     const ok = await vscode.workspace.applyEdit(edit);
     reply(ok, doc.version);
     // refused, or typed into meanwhile: the page gets the text as it is
-    if (!ok || doc.getText() !== text) { this.send(doc); return; }
-    if (config().get('preview.saveOnEdit', false)) await doc.save();
+    if (!ok || doc.getText() !== text) this.send(doc);
+    // (a file with CRLF line ends keeps them, so its text may differ from the page's in those)
+    if (ok && sameLines(doc.getText(), text) && config().get('preview.saveOnEdit', true)) await doc.save();
   }
 }
 

@@ -167,8 +167,8 @@
         },
         "linemap.preview.saveOnEdit": {
           "type": "boolean",
-          "default": false,
-          "description": "Save the DOT file after each edit made on the map. Off: edits are in the editor, unsaved, as if typed."
+          "default": true,
+          "description": "Save the DOT file after each edit made on the map, with anything typed and not yet saved. Off: edits are in the editor, unsaved, as if typed."
         },
         "linemap.diagnostics.enable": {
           "type": "boolean",

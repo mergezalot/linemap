@@ -45,6 +45,7 @@ test('errors: a linemap file gets its error at its line, a plain Graphviz file n
 });
 
 test('preview: the text on ready and on change, edits applied at their version', async () => {
+  fake.settings['preview.saveOnEdit'] = false;
   const doc = fake.open(new FakeDocument('/w/h.dot', DOT));
   fake.focus(doc);
   await fake.command('linemap.showPreviewToSide');
@@ -71,7 +72,7 @@ test('preview: the text on ready and on change, edits applied at their version',
   assert.equal(doc.getText(), moved);
   assert.equal(doc.version, 2);
   assert.deepEqual(sent.shift(), { type: 'linemap:reply', id: 1, ok: true, version: 2 });
-  assert.equal(doc.saves, 0, 'not saved unless saveOnEdit is on');
+  assert.equal(doc.saves, 0, 'not saved with saveOnEdit off');
   // the change comes back as text after the pause
   await tick(200);
   assert.deepEqual(sent.shift(), { type: 'linemap:text', name: 'h.dot', text: moved, version: 2 });
@@ -83,11 +84,10 @@ test('preview: the text on ready and on change, edits applied at their version',
   assert.equal(sent.shift().text, moved);
   assert.equal(doc.getText(), moved);
 
-  fake.settings['preview.saveOnEdit'] = true;
+  delete fake.settings['preview.saveOnEdit'];
   panel.fromPage({ type: 'linemap:edit', id: 3, text: DOT, version: 2 });
   await tick();
-  assert.equal(doc.saves, 1, 'saveOnEdit saves after the edit');
-  fake.settings['preview.saveOnEdit'] = false;
+  assert.equal(doc.saves, 1, 'saved after the edit by default');
   await tick(200);
   sent.length = 0;
 
@@ -113,6 +113,66 @@ test('preview: the text on ready and on change, edits applied at their version',
   fake.change(doc, DOT);
   await tick(200);
   assert.equal(sent.length, 0, 'a closed preview gets nothing');
+});
+
+test('preview: a file no editor has open follows the disk and can be edited', async () => {
+  const uri = Uri.file('/w/[d].dot');
+  fake.write(uri, DOT);
+  await fake.command('linemap.showPreview', uri);
+  const panel = fake.panels.at(-1);
+  const sent = [];
+  panel.toPage = (m) => sent.push(m);
+  panel.fromPage({ type: 'linemap:ready' });
+  await tick();
+  fake.change(await fake.vscode.workspace.openTextDocument(uri), DOT.replace('100,100', '110,100'));
+  await tick(200);
+  assert.equal(sent.pop().version, 2);
+
+  // let go of by VS Code: opened again, and the page gets the version it now has
+  const disk = DOT.replace('100,100', '130,100');
+  fake.write(uri, disk);
+  fake.close(await fake.vscode.workspace.openTextDocument(uri));
+  await tick(200);
+  assert.deepEqual(sent.pop(), { type: 'linemap:text', name: '[d].dot', text: disk, version: 1 });
+  const doc = await fake.vscode.workspace.openTextDocument(uri);
+  panel.fromPage({ type: 'linemap:edit', id: 1, text: DOT, version: 1 });
+  await tick();
+  assert.equal(doc.getText(), DOT);
+  assert.equal(doc.saves, 1);
+  await tick(200);
+
+  // written by another program with no document open: only the watcher tells
+  fake.close(doc);
+  await tick(200);
+  const reopened = await fake.vscode.workspace.openTextDocument(uri);
+  fake.vscode.workspace.openTextDocument = ((open) => async (u) => {
+    if (u.toString() === uri.toString() && reopened.stale) return new FakeDocument(uri.path, reopened.stale);
+    return open(u);
+  })(fake.vscode.workspace.openTextDocument);
+  reopened.stale = disk;
+  sent.length = 0;
+  fake.write(uri, disk);
+  await tick(200);
+  assert.equal(sent.pop().text, disk);
+  const n = fake.watchers.size;
+  panel.dispose();
+  assert.equal(fake.watchers.size, n - 1, 'the watcher goes with the preview');
+});
+
+test('preview: an edit that adds a line to a CRLF file is saved', async () => {
+  const crlf = DOT.replace(/\n/g, '\r\n');
+  const doc = fake.open(new FakeDocument('/w/crlf.dot', crlf));
+  await fake.command('linemap.showPreview', doc.uri);
+  const panel = fake.panels.at(-1);
+  const apply = fake.vscode.workspace.applyEdit;
+  // VS Code gives inserted text the document's line ends
+  fake.vscode.workspace.applyEdit = async (e) => { for (const x of e.edits) x.text = x.text.replace(/\r?\n/g, '\r\n'); return apply(e); };
+  panel.fromPage({ type: 'linemap:edit', id: 1, text: crlf.replace('  a -> b', '  c\n  a -> b'), version: 1 });
+  await tick();
+  fake.vscode.workspace.applyEdit = apply;
+  assert.match(doc.getText(), /  c\r\n  a -> b/);
+  assert.equal(doc.saves, 1);
+  panel.dispose();
 });
 
 test('export: SVG and the studio page beside the file', async () => {
