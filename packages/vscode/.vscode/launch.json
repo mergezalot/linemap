@@ -8,6 +8,7 @@
       "type": "extensionHost",
       "request": "launch",
       "args": ["--extensionDevelopmentPath=${workspaceFolder}", "${workspaceFolder}/../../examples"],
+      "outFiles": ["${workspaceFolder}/dist/**/*.cjs"],
       "preLaunchTask": "build"
     }
   ]

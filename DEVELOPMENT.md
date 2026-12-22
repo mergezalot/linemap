@@ -60,8 +60,9 @@ pnpm --filter linemap build     # dist/: extension.cjs, studio.html
 pnpm vsix                       # linemap-<version>.vsix; install with code --install-extension
 ```
 
-To try it, open `packages/vscode` in VS Code and press F5 (Run Extension), or install the
-`.vsix`. The tests run the built extension against a fake `vscode` module (`test/fake-vscode.mjs`)
+To try it, open the repository (or `packages/vscode`) in VS Code and press F5 (Run Extension), or
+install the `.vsix`. F5 builds with `--dev`, so breakpoints in `src/` work; after a change, restart
+the debug session to rebuild. The tests run the built extension against a fake `vscode` module (`test/fake-vscode.mjs`)
 and, in `test:webview`, against the real page in Chromium. Publishing is by hand:
 `pnpm dlx @vscode/vsce publish --no-dependencies` in `packages/vscode`, with the publisher's token.
 
