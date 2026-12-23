@@ -9,9 +9,9 @@ import { render, frame, legendCentre } from './src/render.mjs';
 import { editDot, labelSource } from './src/edit.mjs';
 import { statementsOf } from './src/dot.mjs';
 import { THEMES, THEME_NAMES, DEFAULT_THEME, PALETTE, themeCss, paintLines } from './src/theme.mjs';
-import { ROUTINGS, DEFAULT_ROUTING, PULL_MAX, routingOf, presetOf, checkRouting, checkPull, checkCorners } from './src/routing.mjs';
+import { DEFAULT_ROUTING, EXITS, PULL_MAX, routingOf } from './src/routing.mjs';
 
-export { ROUTINGS, DEFAULT_ROUTING, PULL_MAX, routingOf, presetOf };
+export { DEFAULT_ROUTING, EXITS, PULL_MAX };
 export { editDot, labelSource, statementsOf, parseFlow, crowding, render, canThrough, LEGEND_ANCHORS, STYLE, markColor, THEMES, THEME_NAMES, DEFAULT_THEME, PALETTE, themeCss, paintLines };
 
 // Every stage between parsing and rendering, in order. Mutates and returns the model.
@@ -27,18 +27,17 @@ export { editDot, labelSource, statementsOf, parseFlow, crowding, render, canThr
 //   legend       false: `legendpos` is ignored, so nothing keeps clear of it; for an SVG without
 //                a legend (render with { legend: false }), or one whose legend is drawn elsewhere.
 //                A legend rendered anyway goes outside the map, by its `legend` anchor.
-//   splines      'ortho' (right angles) or 'octilinear' (45 degrees too): overrides the file's
-//                `splines`.
-//   routing      at 45 degrees, a preset of ROUTINGS ('balanced', 'transit', 'direct'): overrides
-//                the file's `routing`, and its `pull` and `corners` with it.
-//   pull         0 to PULL_MAX (%): how strongly bundles from one box keep together; overrides
-//                the preset's (see src/routing.mjs).
-//   corners      true: lines may leave and enter plain boxes at their corners; overrides the preset's.
-// The settings used end up in `model.splines` and `model.routing` ({ name, pull, corners }).
+//   splines      'ortho' (4 directions, right angles) or 'octilinear' (8, at 45 degrees as well):
+//                overrides the file's `splines`.
+//   pull         with 8 directions, 0 to PULL_MAX (%): how strongly lines keep to corridors others
+//                run in; overrides the file's (see src/routing.mjs).
+//   exits        with 8 directions, 'ortho' (lines leave plain boxes by their sides) or
+//                'octilinear' (by their corners as well); overrides the file's.
+// The settings used end up in `model.splines` and `model.routing` ({ pull, exits }).
 // Routing comes after placement, so it never moves a box.
 export const NOTE_MODES = ['show', 'hide'];
 export const SPLINES = ['ortho', 'octilinear'];
-export function layout(model, { hiddenLines, through, fixed, notes = 'show', legend = true, splines, routing, pull, corners } = {}) {
+export function layout(model, { hiddenLines, through, fixed, notes = 'show', legend = true, splines, pull, exits } = {}) {
   // Stages write into the model (positions, paths, strands), so a second run would build on the
   // first one's results.
   if (model.laidOut) throw new Error('layout: this model is already laid out; parse the DOT text again');
@@ -48,13 +47,7 @@ export function layout(model, { hiddenLines, through, fixed, notes = 'show', leg
     if (!SPLINES.includes(splines)) throw new Error(`layout: splines must be ${SPLINES.join(' or ')}, not "${splines}"`);
     model.splines = splines;
   }
-  // a preset named here starts afresh from its settings; pull and corners given here change them
-  const base = routing === undefined ? model.routing : routingOf(checkRouting(routing, 'layout'));
-  model.routing = {
-    name: base.name,
-    pull: pull === undefined ? base.pull : checkPull(pull, 'layout'),
-    corners: corners === undefined ? base.corners : checkCorners(corners, 'layout'),
-  };
+  model.routing = routingOf({ pull, exits }, 'layout', model.routing);
   model.hiddenNotes = [];
   if (notes === 'hide') {
     model.hiddenNotes = model.notes;

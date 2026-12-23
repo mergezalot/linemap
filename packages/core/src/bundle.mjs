@@ -4,7 +4,7 @@
 // centre. What is drawn is then handed out by seg, the stretches along which the same edges run:
 // a seg's `strands` are its part of its lines. Every edge also gets `strands`, whole, for what
 // joins lines inside a box (inside.mjs) and for the studio.
-import { STYLE } from './model.mjs';
+import { STYLE, rectOf } from './model.mjs';
 import { f, sub, len, unit, add } from './geom.mjs';
 import { orderLines } from './order.mjs';
 import { network } from './net.mjs';
@@ -63,6 +63,7 @@ export function bundle(model) {
 
   // Each seg's part of its lines: a line that turns at a junction does so on the narrower seg, so
   // that the bundle it joins or leaves is drawn straight through.
+  cutLanes(model);
   for (const sg of segs) {
     sg.strands = sg.lanes.map(({ line, forward, edges }) => {
       const parts = [];
@@ -70,7 +71,7 @@ export function bundle(model) {
         const ln = e.lanes.get(line);
         if (!ln) continue;
         const k = e.route.findIndex((r) => r.seg === sg);
-        const from = k ? cutAt(e, ln, k) : null, to = k < e.route.length - 1 ? cutAt(e, ln, k + 1) : null;
+        const from = ln.cuts[k] ?? null, to = ln.cuts[k + 1] ?? null;
         const d = drawn(ln, from, to);
         if (d && !parts.some((x) => x.d === d)) parts.push({ d, ln, from, to });
       }
@@ -135,12 +136,12 @@ function lane(model, e, offset, lanes) {
   }
   pts.push(last);
   // into the shapes at the ends
-  const inset = (id, end, next) => {
+  const inset = (id, end, next, { o }) => {
     const n = model.items.get(id);
-    return diamondInset(n, end, next, lanes) || cornerInset(n, end, next, lanes);
+    return diamondInset(n, end, next, lanes) || cornerInset(n, end, next, Math.max((lanes * STYLE.linePitch) / 2, Math.abs(o)));
   };
   const z = pts.length - 1;
-  const [a, b] = lanes ? [inset(e.from, pts[0], pts[1]), inset(e.to, pts[z], pts[z - 1])] : [0, 0];
+  const [a, b] = lanes ? [inset(e.from, pts[0], pts[1], legs[0]), inset(e.to, pts[z], pts[z - 1], legs[legs.length - 1])] : [0, 0];
   pts = extendEnds(pts, a ? a + 2 : 0, b ? b + 2 : 0);
   const corners = [];
   for (let i = 1; i < z; i++) {
@@ -201,39 +202,82 @@ function pieces(ln) {
   return ln.pieces = out;
 }
 
+// Every lane's `cuts`: [k], where it goes from the k-1st seg of its edge's route to the kth. Segs are
+// drawn one after the other, so what crosses a line at its cut would lie on top of it on one side,
+// and under it on the other. So lines that go from one seg to another together are cut as near to
+// where the segs meet as nothing crosses any of them: a bundle is crossed as one.
+const CLEAR = 120; // px a cut is moved at most
+function cutLanes(model) {
+  const covered = coverage(model);
+  const joints = new Map(); // where two segs meet -> the lanes that go from one to the other
+  for (const e of model.edges) {
+    for (const [line, ln] of e.lanes) {
+      ln.cuts = [];
+      for (let k = 1; k < e.route.length; k++) {
+        const [p, q] = [e.route[k - 1].seg.id, e.route[k].seg.id], { seg, forward } = e.route[k];
+        const key = `${forward ? seg.from : seg.to} ${p < q ? `${p} ${q}` : `${q} ${p}`}`;
+        if (!joints.has(key)) joints.set(key, []);
+        joints.get(key).push({ line, ln, k, cut: cutAt(e, ln, k), way: p < q ? 1 : -1 });
+      }
+    }
+  }
+  for (const list of joints.values()) {
+    const by = (d) => list.map(({ ln, cut, way }) => moved(ln.pieces, cut, d * way));
+    const clear = (cuts) => cuts.every((c, n) => c && !covered(list[n].line, placeOn(list[n].ln.pieces[c.i], c.s)));
+    let cuts = by(0);
+    for (let d = 0; d <= CLEAR; d += 2) {
+      const free = [by(d), by(-d)].find(clear);
+      if (free) { cuts = free; break; }
+    }
+    list.forEach(({ ln, k }, n) => { ln.cuts[k] = cuts[n]; });
+  }
+  // (cuts go forward along the line)
+  for (const e of model.edges) {
+    for (const { cuts } of e.lanes.values()) {
+      for (let k = 2; k < cuts.length; k++) {
+        const [p, q] = [cuts[k - 1], cuts[k]];
+        if (q.i < p.i || (q.i === p.i && q.s < p.s)) cuts[k] = p;
+      }
+    }
+  }
+}
+
 // Where the line `ln` of edge e goes from the k-1st seg of its route to the kth: a place on it,
 // { i, s }, s (0 to 1) along its ith piece.
 function cutAt(e, ln, k) {
-  ln.cuts ??= new Map();
-  if (ln.cuts.has(k)) return ln.cuts.get(k);
   const ps = pieces(ln);
   const [s0, s1] = [e.route[k - 1], e.route[k]];
   const J = s1.forward ? s1.seg.path[0] : s1.seg.path[s1.seg.path.length - 1];
   const before = (s0.forward ? s0.seg.legs[s0.seg.legs.length - 1] : s0.seg.legs[0]).run;
   const after = (s1.forward ? s1.seg.legs[0] : s1.seg.legs[s1.seg.legs.length - 1]).run;
   const li = ln.legs.findIndex((l) => l.v.run === before), lo = ln.legs.findIndex((l) => l.v.run === after);
-  let cut;
   if (before !== after) {
     // it turns here: with the narrower seg (a leg left out: at the corner in its place)
     const c = 2 * Math.max(0, (li >= 0 ? li : lo - 1)) + 1;
     const i = Math.min(c, ps.length - 2);
-    cut = s1.seg.lines.length <= s0.seg.lines.length ? { i, s: 0 } : { i, s: 1 };
-  } else {
-    // it runs straight on: level with the junction
-    const i = 2 * Math.max(0, li);
-    const { a, b } = ps[i], u = ln.legs[Math.max(0, li)].u;
-    const t = (J.x - a.x) * u.x + (J.y - a.y) * u.y, L = len(sub(b, a));
-    const half = (p, t2) => Math.min(0.5, t2 / (2 * (p.c.r * p.c.k)));
-    if (t < 0) cut = ps[i - 1]?.c ? { i: i - 1, s: 1 - half(ps[i - 1], -t) } : { i, s: 0 };
-    else if (t > L) cut = ps[i + 1]?.c ? { i: i + 1, s: half(ps[i + 1], t - L) } : { i, s: 1 };
-    else cut = { i, s: L ? t / L : 0 };
+    return s1.seg.lines.length <= s0.seg.lines.length ? { i, s: 0 } : { i, s: 1 };
   }
-  // (cuts go forward along the line)
-  const prev = ln.cuts.get(k - 1);
-  if (prev && (cut.i < prev.i || (cut.i === prev.i && cut.s < prev.s))) cut = prev;
-  ln.cuts.set(k, cut);
-  return cut;
+  // it runs straight on: level with the junction
+  const i = 2 * Math.max(0, li);
+  const { a, b } = ps[i], u = ln.legs[Math.max(0, li)].u;
+  const t = (J.x - a.x) * u.x + (J.y - a.y) * u.y, L = len(sub(b, a));
+  const half = (p, t2) => Math.min(0.5, t2 / (2 * (p.c.r * p.c.k)));
+  if (t < 0) return ps[i - 1]?.c ? { i: i - 1, s: 1 - half(ps[i - 1], -t) } : { i, s: 0 };
+  if (t > L) return ps[i + 1]?.c ? { i: i + 1, s: half(ps[i + 1], t - L) } : { i, s: 1 };
+  return { i, s: L ? t / L : 0 };
 }
+
+// The place `d` px further along a lane, as pieces, than { i, s }; null beyond its ends.
+function moved(ps, { i, s }, d) {
+  const size = (p) => (p.c ? p.c.r * p.c.turn : len(sub(p.b, p.a)));
+  let l = s * size(ps[i]) + d;
+  while (l < 0) { if (!i) return null; l += size(ps[--i]); }
+  while (l > size(ps[i])) { l -= size(ps[i]); if (++i === ps.length) return null; }
+  return { i, s: l / (size(ps[i]) || 1) };
+}
+
+// Where a piece of a lane is at s (0 to 1), and which way it goes there.
+const placeOn = (p, s) => (p.c ? onArc(p, s) : { p: mix(p.a, p.b, s), u: unit(sub(p.b, p.a)) });
 
 // Along an arc: where it is at s (0 to 1), and which way it goes there.
 function onArc({ a, c }, s) {
@@ -299,6 +343,51 @@ function flat(ln, from, to) {
   return out;
 }
 
+// Visits the cells of a grid, by key, that the box around a and b (and `by` px more) lies in.
+const CELL = 64;
+function cells({ a, b }, visit, by = 0) {
+  for (let x = Math.floor((Math.min(a.x, b.x) - by) / CELL); x <= Math.floor((Math.max(a.x, b.x) + by) / CELL); x++) {
+    for (let y = Math.floor((Math.min(a.y, b.y) - by) / CELL); y <= Math.floor((Math.max(a.y, b.y) + by) / CELL); y++) visit(`${x},${y}`);
+  }
+}
+
+// Tells whether a line is covered by another at { p, u }, a place on it and which way it goes there:
+// a function of the line and the place. One that crosses it covers it with its casing too; one that
+// runs beside it does not cover it.
+function coverage(model) {
+  const grid = new Map(); // cell -> pieces of lines
+  for (const e of model.edges) {
+    for (const [line, ln] of e.lanes) {
+      for (const q of flat(ln, null, null)) cells(q, (key) => { if (!grid.has(key)) grid.set(key, []); grid.get(key).push({ ...q, line }); });
+    }
+  }
+  const half = STYLE.lineWidth / 2;
+  return (line, { p, u }) => {
+    const across = { a: add(p, left(u), half), b: add(p, left(u), -half) }; // the line's width there
+    let hit = false;
+    cells(across, (key) => {
+      hit ||= (grid.get(key) ?? []).some((q) => {
+        if (q.line === line) return false;
+        const v = unit(sub(q.b, q.a));
+        const reach = Math.abs(u.x * v.y - u.y * v.x) < FLAT ? half - 0.3 : half + CASE / 2;
+        return apart(across, q) < reach;
+      });
+    }, half + CASE / 2);
+    return hit;
+  };
+}
+
+// The distance between two segments { a, b }.
+function apart(p, q) {
+  const side = (s, x) => (s.b.x - s.a.x) * (x.y - s.a.y) - (s.b.y - s.a.y) * (x.x - s.a.x);
+  if (side(p, q.a) * side(p, q.b) < 0 && side(q, p.a) * side(q, p.b) < 0) return 0;
+  const to = (x, { a, b }) => {
+    const d = sub(b, a), t = ((x.x - a.x) * d.x + (x.y - a.y) * d.y) / (d.x * d.x + d.y * d.y || 1);
+    return len(sub(x, add(a, d, Math.max(0, Math.min(1, t)))));
+  };
+  return Math.min(to(p.a, q), to(p.b, q), to(q.a, p), to(q.b, p));
+}
+
 // Casings, in the background colour under a seg's lines, so that where it crosses what is drawn
 // before it there is a clean gap. A bundle from box to box has one all along. A seg of a corridor
 // others share has pieces just where one of its lines crosses another seg's: a casing all along
@@ -306,13 +395,7 @@ function flat(ln, from, to) {
 const CASE = 5;     // px a casing is wider than what lies on it
 const FLAT = 0.3;   // sine of the angle below which two lines run alongside, not across
 function casings(segs, shared) {
-  const cell = 64;
   const grid = new Map(); // cell -> pieces of the segs drawn so far
-  const cells = ({ a, b }, visit) => {
-    for (let x = Math.floor(Math.min(a.x, b.x) / cell); x <= Math.floor(Math.max(a.x, b.x) / cell); x++) {
-      for (let y = Math.floor(Math.min(a.y, b.y) / cell); y <= Math.floor(Math.max(a.y, b.y) / cell); y++) visit(`${x},${y}`);
-    }
-  };
   for (const sg of segs) {
     const cuts = [];
     const mine = [];
@@ -400,13 +483,19 @@ function diamondInset(shape, end, next, lanes) {
   return horizontal ? half * (shape.w / shape.h) : half * (shape.h / shape.w);
 }
 
-// How far a bundle that leaves a box diagonally (from a corner, octilinear routing) runs on into
-// it, so that every lane starts under the box, which is drawn on top. Zero for any other end.
-function cornerInset(shape, end, next, lanes) {
+// How far a line that leaves a box diagonally (at a corner, octilinear routing) runs on into it, so
+// that it starts under the box, which is drawn on top: more the further it, or the outer lines of
+// its bundle, lie from the middle of all that leaves there (`off`), but no further than half way
+// through a low box, so that it does not come out on the other side. Zero for any other end.
+function cornerInset(shape, end, next, off) {
   if (!shape || shape.shape === 'diamond' || !next) return 0;
   const dx = Math.abs(next.x - end.x), dy = Math.abs(next.y - end.y);
   if (dx < 0.5 || dy < 0.5 || Math.abs(dx - dy) > 0.5) return 0;
-  return (lanes * STYLE.linePitch) / 2 + 3;
+  // how far back from `end` the line is in the box: between left and right, and top and bottom
+  const u = unit(sub(end, next)), { x0, y0, x1, y1 } = rectOf(shape);
+  const [tx, ty] = [[(x0 - end.x) / u.x, (x1 - end.x) / u.x], [(y0 - end.y) / u.y, (y1 - end.y) / u.y]];
+  const from = Math.max(Math.min(...tx), Math.min(...ty)), to = Math.min(Math.max(...tx), Math.max(...ty));
+  return from < to ? Math.min(off + 3, (from + to) / 2 - 2) : off + 3;
 }
 
 // Lengthen the first and last segment of a polyline (into the shapes at either end).

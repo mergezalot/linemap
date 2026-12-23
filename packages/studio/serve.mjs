@@ -88,11 +88,10 @@ export function serve({ root, page, port = 8000, onError = console.error }) {
 }
 
 // What a serving command prints: where it serves, the studio's URL, and one #src= link per DOT file.
-// The routing given (`splines`, one of SPLINES; `routing`, a preset of ROUTINGS; `pull`, a number;
-// `corners`, true or false) goes into every link, so the studio routes so.
-export function announce(server, root, { splines, routing, pull, corners } = {}) {
+// The routing given (`splines`, one of SPLINES; `pull`, a number; `exits`, one of EXITS) goes into every link, so the studio routes so.
+export function announce(server, root, { splines, pull, exits } = {}) {
   const page = `http://localhost:${server.address().port}/studio.html`;
-  const route = [splines && `splines=${splines}`, routing && `routing=${routing}`, pull != null && `pull=${pull}`, corners != null && `corners=${corners ? 'on' : 'off'}`].filter(Boolean).join('&');
+  const route = [splines && `splines=${splines}`, pull != null && `pull=${pull}`, exits && `exits=${exits}`].filter(Boolean).join('&');
   const base = route ? `${page}#${route}` : page;
   const files = dotFiles(root);
   const src = (f) => `${page}#src=${f.split('/').map(encodeURIComponent).join('/')}${route ? `&${route}` : ''}`;

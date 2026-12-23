@@ -19,17 +19,19 @@
 //            right) or x (top, bottom).
 //            `container: true`: `children` are the ids of the shapes it holds, and `sides` the
 //            stretch [from, to] of each side where routes may end (0 right, 2 bottom, 4 left, 6 top).
-//   conns    [{ from: end, to: end, width }], an end being { shape, toward } (`toward` is where
-//            the connection heads), { shape, port } or { point: {x, y} } (a free point), and
-//            `width` that of the bundle.
+//   conns    [{ from: end, to: end, width, apart, round }], an end being { shape, toward } (`toward` is
+//            where the connection heads), { shape, port } or { point: {x, y} } (a free point), and
+//            `width` that of the bundle. `apart`: keep it off the lines of others (a note's link).
+//            `round`: something stands between its ends, so it can choose the side it goes round.
 // The answer: [{ path: [{x, y}] }], ending where the connections do.
 //
 // `splines` picks right angles or 45 degrees too. At 45 degrees `model.routing` (routing.mjs)
-// says how: with `corners` plain boxes may be left at their corners, and `pull` is how strongly
+// says how: with octilinear `exits` plain boxes may be left at their corners, and `pull` is how strongly
 // bundles from one box keep together.
-import { router } from './router.mjs';
-import { ROUTINGS, DEFAULT_ROUTING } from './routing.mjs';
+import { router, PAD } from './router.mjs';
+import { DEFAULT_ROUTING } from './routing.mjs';
 import { STYLE, groupRects, rectOf, textWidth, obstacles } from './model.mjs';
+import { overlaps } from './geom.mjs';
 
 const CORNER_KEEP = 40; // container ends keep this far from its corners
 const NOTE_LINK = 2;    // width of the line from a note to its node
@@ -90,7 +92,7 @@ function clip(pts, startShape, endShape) {
 
 export function route(model) {
   const octilinear = model.splines === 'octilinear';
-  const corners = octilinear && model.routing.corners; // lines may leave a plain box at a corner
+  const corners = octilinear && model.routing.exits === 'octilinear'; // lines may leave a plain box at a corner
 
   // Containers are shapes too, holding their members: routes keep out of containers that are not
   // their own where they can, and an edge to a container ends at its border (at a port of its
@@ -134,6 +136,16 @@ export function route(model) {
     }
     return r;
   };
+  // Does another shape stand in the way of a bundle `width` wide that runs straight from `side` of
+  // `box`, at `at`, to what it faces there (`to`)? Then a port in line with the other end has no
+  // straight way to offer, and only makes the route turn more, out to go round and back in again.
+  const blocked = (e, side, at, width, box, to) => {
+    const m = width / 2 + PAD;
+    const way = side === 'left' || side === 'right' ? { x0: Math.min(box.x1, to.x1), x1: Math.max(box.x0, to.x0), y0: at - m, y1: at + m }
+      : { x0: at - m, x1: at + m, y0: Math.min(box.y1, to.y1), y1: Math.max(box.y0, to.y0) };
+    return obstacles(model).some((o) => o.id !== e.from && o.id !== e.to && overlaps(rectOf(o), way));
+  };
+  const round = new Set(); // the edges that have to go round something so
   const sidePorts = (n) => {
     const ends = [];
     for (const e of model.edges) {
@@ -160,7 +172,9 @@ export function route(model) {
           const [x0, x1] = [Math.max(lo, side === 'bottom' && !point ? o.top : o.x0), Math.min(hi, o.x1)];
           if (x0 <= x1) at = (x0 + x1) / 2; else side = null;
         }
-        if (side && lo <= hi) ends.push({ id: `${e.id} ${key}`, side, at, width, lo, hi });
+        if (!side || lo > hi) continue;
+        if (octilinear && blocked(e, side, at, width, box, o.box)) round.add(e);
+        else ends.push({ id: `${e.id} ${key}`, side, at, width, lo, hi });
       }
     }
     for (const list of Map.groupBy(ends, (p) => p.side).values()) {
@@ -212,16 +226,16 @@ export function route(model) {
     const stops = [edgeEnd(e, 'from'), ...e.via.map((point) => ({ point })), edgeEnd(e, 'to')];
     const first = conns.length;
     const width = e.lines.length * STYLE.linePitch;
-    for (let i = 0; i < stops.length - 1; i++) conns.push({ from: stops[i], to: stops[i + 1], width });
+    for (let i = 0; i < stops.length - 1; i++) conns.push({ from: stops[i], to: stops[i + 1], width, round: round.has(e) });
     return { e, first, count: stops.length - 1 };
   });
   const notes = model.notes.filter((n) => n.attach).map((n) => {
     const at = model.items.get(n.attach);
-    conns.push({ from: { shape: n.id, toward: { x: at.x, y: at.y } }, to: { shape: n.attach, toward: { x: n.x, y: n.y } }, width: NOTE_LINK });
+    conns.push({ from: { shape: n.id, toward: { x: at.x, y: at.y } }, to: { shape: n.attach, toward: { x: n.x, y: n.y } }, width: NOTE_LINK, apart: true });
     return { note: n, index: conns.length - 1 };
   });
 
-  const routes = router({ shapes, conns }, octilinear ? { directions: 8, share: model.routing.pull / 100 } : { directions: 4, share: ROUTINGS[DEFAULT_ROUTING].pull / 100 });
+  const routes = router({ shapes, conns }, octilinear ? { directions: 8, share: model.routing.pull / 100 } : { directions: 4, share: DEFAULT_ROUTING.pull / 100 });
 
   // Join each edge's pieces (a `via` point ends one and starts the next), and clip the ends.
   for (const { e, first, count } of jobs) {

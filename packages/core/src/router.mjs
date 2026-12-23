@@ -4,6 +4,9 @@
 // diamond corner, a free point; for a box end, inside the box, level with where it leaves it),
 // so route.mjs only clips them to the shapes.
 //
+// A connection marked `apart` (a note's link) is no line of the map: it is routed after all others,
+// and shares no corridor where it can help it, as it would be hidden under the lines there.
+//
 // Routes are found one at a time on a grid whose vertices link to their eight (at right angles four) neighbours,
 // the shortest per line first, by A* over (vertex, direction of travel), so that a bend is paid for by its
 // angle: 45 degrees a little, 90 more, 135 a lot, and turning back not at all.
@@ -29,7 +32,9 @@
 // for again in a larger window before it is taken. Each search looks only near its ends at first.
 //
 // A box end leaves its box straight out of one of its sides, on a grid line away from the
-// corners, or, for a shape marked `corners: true`, also at 45 degrees out of a corner; a port
+// corners, or, for a shape marked `corners: true`, also at 45 degrees out of a corner or a little
+// beside it, where that makes a straight line of one with a kink, but not over what leaves by the
+// sides there (CRAMMED); a port
 // straight out of its side, at the grid line nearest to it, so that routes from one box can share
 // their way out of it. At right angles the grid has lines through every such point (see marks).
 // At 45 degrees it is even, and a diamond corner or a free point is not on it: the route is found
@@ -41,7 +46,7 @@ import { STYLE } from './model.mjs';
 const LINE = STYLE.linePitch;
 const GRID = 16;                 // px between grid lines (more for very large maps)
 const MAX_VERTICES = 250_000;
-const PAD = 8;                   // clearance between a bundle's edge and a shape
+export const PAD = 8;            // clearance between a bundle's edge and a shape
 const TIGHT = 5;                 // clearance between a corridor of several routes and a shape
 const GAP = 8;                   // clearance between two bundles side by side
 const FULL = 60;                 // ending at a side of a box that has no room left
@@ -52,8 +57,11 @@ const SIDE_DIR = { right: 0, bottom: 2, left: 4, top: 6 };
 const CORNER_DIR = [6, 0, 2, 4]; // CORNERS: top, right, bottom, left
 // Costs, in grid steps.
 const BEND = [0, 8, 16, 40, Infinity]; // by 0, 45, 90, 135 and 180 degrees
+const TURN = 0.75;               // any bend, at 45 degrees: of two ways as good, the one that turns less often
+const MIXED = 2;                 // at 45 degrees, bends of 45 and of 90 degrees in one route
 const CROSS = 4;                 // crossing a corridor, and more
 const CROSS_LINES = 2;           // for each line of one that crosses a line of the other
+const CRAMMED = 24;              // leaving a box over lines that leave it there at another angle, or at a corner past which some lines run
 const NEW_STUB = 5;              // leaving a box beside others that leave by the same side, not with them
 const ASIDE = 1;                 // leaving a side of a box off its middle, for each grid step (at right angles)
 const OPPOSED = 24;              // leaving a box where a route comes in, or the other way round (at right angles)
@@ -188,6 +196,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
   for (const c of req.conns) for (const e of [c.from, c.to]) if (e.point) grow(e.point.x, e.point.y);
   const square = directions === 4;
   const step = square ? 2 : 1;
+  const bends = square ? BEND : BEND.map((c) => c && c + TURN);
   let G = GRID;
   const margin = () => 6 * G + hmax + PAD;
   while (((x1 - x0 + 2 * margin()) / G) * ((y1 - y0 + 2 * margin()) / G) > MAX_VERTICES) G = Math.ceil(G * 1.25);
@@ -281,6 +290,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
   const occ = [0, 1, 2, 3].map(() => new Int32Array(N).fill(-1));
   const occH = [0, 1, 2, 3].map(() => new Float32Array(N));
   const stubs = new Map();
+  const taken = new Map(); // side of a box -> the stubs that take some of it: [{ key, on }], see stretch
   const sides = new Map(); // side of a box -> { h: half the width of all that leaves by it, at: its stubs' access vertices }
   // the grid edge from v in direction d (to w): [axis, the vertex it is stored at]
   const edgeAt = (v, d, w) => (d < 4 ? [d, v] : [d - 4, w]);
@@ -331,12 +341,27 @@ export function router(req, { directions = 8, share = 0 } = {}) {
   // where others leave close by.
   // (Of one side, by the grid line it leaves on: a wide route's first vertex is further out.)
   const stubKey = ({ v, d, side }) => (side === undefined ? `${v} ${d}` : `${side} ${d === 2 || d === 6 ? v % W : (v / W) | 0}`);
+  // The sides of its box an access takes some of, `on`: [{ side, c, slant, start, end }], c being
+  // where on the side its middle is, and start and end those of the side. A route straight out of
+  // a side takes its own width there; one at 45 degrees (`slant`) more, and at a corner it may
+  // take some of both sides. So: the stretch of a side that a route of half-width h takes.
+  const stretch = ({ c, slant, start, end }, h) => {
+    const half = slant ? h * Math.SQRT2 : h;
+    return [Math.max(start, c - half), Math.min(end, c + half)];
+  };
+  // Does a route at access `a` leave its box over others that leave it there at another angle?
+  // (Those that all leave straight out of a side keep apart by their bands.)
+  const crammed = (a, h) => (a.on ?? []).some((p) => taken.get(p.side)?.some(({ key, on: q }) => {
+    if (key === stubKey(a) || !(p.slant || q.slant)) return false;
+    const [p0, p1] = stretch(p, h), [q0, q1] = stretch(q, stubs.get(key).h);
+    return Math.min(p1, q1) - Math.max(p0, q0) > 1;
+  }));
   let strict = false;
-  const stubCost = (a, h) => {
-    const { v, d, room = Infinity, side, extra = 0 } = a;
+  const stubCost = (a, h, apart) => {
+    const { v, d, room = Infinity, side, extra = 0, fits = Infinity } = a;
     const stub = stubs.get(stubKey(a)), beside = sides.get(side);
-    const full = (strict && beside && 2 * (beside.h + h) > room ? FULL : 0) + extra;
-    if (stub) return full + (square && stub.out !== a.out ? OPPOSED : 0) + (side === undefined && clear(d & 3, v, stub.id) < stub.h + h ? OVERLAP : 0);
+    const full = (strict && beside && 2 * (beside.h + h) > room ? FULL : 0) + (crammed(a, h) || (stub?.h ?? 0) + h > fits ? CRAMMED : 0) + extra;
+    if (stub) return full + (apart ? OVERLAP : 0) + (square && stub.out !== a.out ? OPPOSED : 0) + (side === undefined && clear(d & 3, v, stub.id) < stub.h + h ? OVERLAP : 0);
     if (f1[d & 3][v] < h) return full + OVERLAP;
     const close = beside?.at.some((w) => Math.abs(d === 2 || d === 6 ? X(w % W) - X(v % W) : Y((w / W) | 0) - Y((v / W) | 0)) <= NEAR * G + 0.01);
     return full + (close ? NEW_STUB : 0);
@@ -360,22 +385,42 @@ export function router(req, { directions = 8, share = 0 } = {}) {
     if (c[1] > 0) return after(ys, at + h + PAD);
     return before(ys, at - h - PAD);
   };
-  const access = (end, h) => {
+  // Two shapes face each other across a gap too small for both ends to keep clear by h + PAD and
+  // for a bend between them: the grid line nearest to the middle of the gap, which both leave to
+  // instead, so that the route runs straight across (`at`: where along the side; undefined where the shapes do not face each other).
+  const across = (s, t, d, at, h) => {
+    if (!t || s === t) return undefined;
+    const sideways = d === 0 || d === 4, [a, b] = d === 0 || d === 2 ? [s, t] : [t, s]; // a before b
+    const [lo, hi] = sideways ? [a.x + a.w / 2, b.x - b.w / 2] : [a.y + a.h / 2, b.y - b.h / 2];
+    const [c, half] = sideways ? [t.y, t.h / 2] : [t.x, t.w / 2];
+    if (hi < lo || Math.abs(at - c) > half || beyond(sideways ? 0 : 2, lo, h) < beyond(sideways ? 4 : 6, hi, h)) return undefined;
+    // (unless something else is in the way)
+    const blocked = req.shapes.some((o) => {
+      if (o === s || o === t || o.container) return false;
+      const [x, w, y, l] = sideways ? [o.x, o.w / 2, o.y, o.h / 2] : [o.y, o.h / 2, o.x, o.w / 2];
+      return x + w > lo && x - w < hi && Math.abs(y - at) < l + h;
+    });
+    return blocked ? undefined : near(sideways ? xs : ys, (lo + hi) / 2);
+  };
+  const access = (end, h, other) => { // `other`: the end it is joined to
     if (end.point) {
       const [i, j] = [nearI(end.point.x), nearJ(end.point.y)];
       return [{ v: j * W + i, d: -1, P: square ? { x: X(i), y: Y(j) } : end.point, fit: !square }];
     }
-    const s = shapes.get(end.shape);
+    const s = shapes.get(end.shape), t = shapes.get(other.shape);
     const [left, right, top, bottom] = [s.x - s.w / 2, s.x + s.w / 2, s.y - s.h / 2, s.y + s.h / 2];
+    const edgeOf = (d) => (d === 0 ? right : d === 4 ? left : d === 2 ? bottom : top); // where a side is
     const fixed = (P, d, fit = false) => {
       const vertical = d === 2 || d === 6;
-      const v = vertical ? beyond(d, P.y, h) * W + nearI(P.x) : nearJ(P.y) * W + beyond(d, P.x, h);
+      const line = across(s, t, d, vertical ? P.x : P.y, h) ?? beyond(d, vertical ? P.y : P.x, h);
+      const v = vertical ? line * W + nearI(P.x) : nearJ(P.y) * W + line;
       return [{ v, d, P, fit }];
     };
     const port = end.port !== undefined && s.ports?.find((p) => p.id === end.port);
-    if (port && !square) {
+    if (port && !square && across(s, t, SIDE_DIR[port.side], port.at, h) === undefined) {
       // on the nearest grid line, so that routes out of one box can share their way out of it
       // (and free to slide along its side, to follow a diamond corner at the other end)
+      // (across a small gap both ends have to be on one line: any of the side's, see below)
       const sideways = port.side === 'left' || port.side === 'right';
       const P = sideways
         ? { x: s.x + (port.side === 'left' ? -1 : 1) * s.w / 2, y: Y(nearJ(port.at)) }
@@ -383,7 +428,8 @@ export function router(req, { directions = 8, share = 0 } = {}) {
       const keep = h + 6;
       const [end] = fixed(P, SIDE_DIR[port.side]);
       const d = SIDE_DIR[port.side];
-      return [{ ...end, side: `${s.id} ${d}`, room: (sideways ? s.h : s.w) - 2 * SIDE, port: true, slide: sideways ? { lo: top + keep, hi: bottom - keep } : { lo: left + keep, hi: right - keep } }];
+      const on = [{ side: `${s.id} ${d}`, c: sideways ? P.y : P.x, start: sideways ? top : left, end: sideways ? bottom : right }];
+      return [{ ...end, on, side: `${s.id} ${d}`, room: (sideways ? s.h : s.w) - 2 * SIDE, edge: edgeOf(d), container: s.container, port: true, slide: sideways ? { lo: top + keep, hi: bottom - keep } : { lo: left + keep, hi: right - keep } }];
     }
     if (cornerOf.has(end)) {
       const k = cornerOf.get(end);
@@ -398,12 +444,27 @@ export function router(req, { directions = 8, share = 0 } = {}) {
       for (const [sx, sy, d] of [[1, -1, 7], [1, 1, 1], [-1, 1, 3], [-1, -1, 5]]) {
         const C = { x: s.x + sx * s.w / 2, y: s.y + sy * s.h / 2 };
         const t = (h + PAD) * Math.SQRT2 + G / 2; // along each axis: clear of both sides
-        const v = nearJ(C.y + sy * t) * W + nearI(C.x + sx * t);
-        // from the point of the diagonal through v nearest to the corner (the lanes run on under
-        // the box there), so that the route stays on the grid and can share its way out
-        const V = { x: X(v % W), y: Y((v / W) | 0) }, u = { x: sx / Math.SQRT2, y: sy / Math.SQRT2 };
-        const k = (C.x - V.x) * u.x + (C.y - V.y) * u.y;
-        out.push({ v, d, P: { x: V.x + u.x * k, y: V.y + u.y * k } });
+        const [ci, cj] = [nearI(C.x + sx * t), nearJ(C.y + sy * t)];
+        // The grid's diagonal nearest to the corner, and those beside it that still leave the box
+        // close to it: `off` px up or down its side (> 0) or along its top or bottom (< 0). So two
+        // boxes whose corners are not on one diagonal may still be joined by a straight line.
+        const off0 = sx * (X(ci) - C.x) - sy * (Y(cj) - C.y);
+        const room = (side) => Math.min(side / 2, side - SIDE - h * Math.SQRT2);
+        for (let m = -Math.ceil((s.w / 2 + G) / G); m <= Math.ceil((s.h / 2 + G) / G); m++) {
+          const off = off0 + m * G;
+          if (m && Math.abs(off) > room(off > 0 ? s.h : s.w)) continue;
+          // (from the last vertex on it, on the way to the box, that is clear of the box)
+          let [i, j] = m > 0 ? [ci, cj - sy * m] : [ci + sx * m, cj];
+          while (m && polyDist(X(i - sx), Y(j - sy), s.outline) >= h + PAD) { i -= sx; j -= sy; }
+          // (from inside the box, just off its outline)
+          const P = { x: C.x - sx * (Math.max(0, -off) + 1), y: C.y - sy * (Math.max(0, off) + 1) };
+          const on = [
+            { side: `${s.id} ${sx > 0 ? 0 : 4}`, c: C.y - sy * off, slant: true, start: top, end: bottom },
+            { side: `${s.id} ${sy > 0 ? 2 : 6}`, c: C.x + sx * off, slant: true, start: left, end: right },
+          ];
+          // (`fits`: the half-width of the lines that all still meet the box)
+          out.push({ v: j * W + i, d, P, on, fits: Math.min(s.h - off, s.w + off) / Math.SQRT2, extra: (ASIDE * Math.abs(off)) / G });
+        }
       }
     }
     // (`s.sides`: the stretch of each side of a container where routes may end)
@@ -414,17 +475,18 @@ export function router(req, { directions = 8, share = 0 } = {}) {
       return Array.from({ length: b - a + 1 }, (_, k) => a + k);
     };
     // at right angles a route leaves from the middle of a side, or from its port, unless it can
-    // save a bend by moving along the side
-    const aside = (d) => (square ? (ASIDE * Math.abs(d)) / G : 0);
+    // save a bend by moving along the side (as a port at 45 degrees may across a small gap)
+    const aside = (d) => (square || port ? (ASIDE * Math.abs(d)) / G : 0);
     const label = (d) => (s.labelled === d ? LABELLED : 0);
     for (const d of port ? [SIDE_DIR[port.side]] : [0, 2, 4, 6]) {
       const vertical = d === 2 || d === 6;
       const mid = port?.at ?? (vertical ? s.x : s.y);
-      const line = beyond(d, d === 0 ? right : d === 4 ? left : d === 2 ? bottom : top, h);
+      const line = (at) => across(s, t, d, at, h) ?? beyond(d, edgeOf(d), h);
       const [lo, hi] = s.sides?.[d] ? [s.sides[d][0] + h, s.sides[d][1] - h] : vertical ? [left + keep, right - keep] : [top + keep, bottom - keep];
-      const slide = { lo, hi }, side = `${s.id} ${d}`;
-      if (vertical) for (const i of along(xs, lo, hi, mid)) out.push({ v: line * W + i, d, P: { x: X(i), y: s.y }, slide, room: s.w - 2 * SIDE, side, port: !!port, extra: aside(X(i) - mid) + label(d) });
-      else for (const j of along(ys, lo, hi, mid)) out.push({ v: j * W + line, d, P: { x: s.x, y: Y(j) }, slide, room: s.h - 2 * SIDE, side, port: !!port, extra: aside(Y(j) - mid) + label(d) });
+      const at = { d, slide: { lo, hi }, room: (vertical ? s.w : s.h) - 2 * SIDE, side: `${s.id} ${d}`, edge: edgeOf(d), container: s.container, port: !!port };
+      const on = (c) => [{ side: at.side, c, start: vertical ? left : top, end: vertical ? right : bottom }];
+      if (vertical) for (const i of along(xs, lo, hi, mid)) out.push({ ...at, v: line(X(i)) * W + i, P: { x: X(i), y: s.y }, on: on(X(i)), extra: aside(X(i) - mid) + label(d) });
+      else for (const j of along(ys, lo, hi, mid)) out.push({ ...at, v: j * W + line(Y(j)), P: { x: s.x, y: Y(j) }, on: on(Y(j)), extra: aside(Y(j) - mid) + label(d) });
     }
     return out;
   };
@@ -434,8 +496,10 @@ export function router(req, { directions = 8, share = 0 } = {}) {
   const g = new Float32Array(S), gen = new Uint32Array(S), done = new Uint32Array(S), prev = new Int32Array(S);
   let generation = 0;
 
-  function search(sources, targets, h, crossable, win, startTurn) {
+  // (`only`: 1 or 2, if it may only turn by 45 or by 90 degrees)
+  function search({ A: sources, B: targets, h, crossable, apart }, win, startTurn, only) {
     generation++;
+    const bend = (t) => (only && t && t !== only ? Infinity : bends[t]);
     const heap = new Heap();
     const tv = new Map();
     let [ti0, ti1, tj0, tj1] = [Infinity, -Infinity, Infinity, -Infinity];
@@ -461,10 +525,9 @@ export function router(req, { directions = 8, share = 0 } = {}) {
     };
     for (const a of sources) {
       for (let d = 0; d < 8; d += step) {
-        if (a.d >= 0 && d !== a.d) continue;
-        let c = startTurn === undefined || startTurn < 0 ? 0 : BEND[turn(startTurn, d)];
-        if (c === Infinity) continue;
-        if (a.d >= 0) c += stubCost(a, h);
+        // (on from a `via` point as the route came to it: it may bend there, but not turn back)
+        if (a.d >= 0 ? d !== a.d : startTurn !== undefined && d !== startTurn) continue;
+        const c = a.d >= 0 ? stubCost(a, h, apart) : 0;
         const s = a.v * 8 + d;
         if (gen[s] === generation && g[s] <= c) continue;
         startOf.set(s, a);
@@ -498,7 +561,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
       const hits = tv.get(v);
       if (hits) {
         for (const t of hits) {
-          const extra = t.d < 0 ? 0 : BEND[turn(d, (t.d + 4) % 8)] + stubCost(t, h);
+          const extra = t.d < 0 ? 0 : bend(turn(d, (t.d + 4) % 8)) + stubCost(t, h, apart);
           if (cost + extra < goalCost) { goalCost = cost + extra; goal = { s, t }; heap.push(goalCost, GOAL); }
         }
       }
@@ -511,7 +574,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
       }
       for (let nd = 0; nd < 8; nd += step) {
         const t = turn(d, nd);
-        if (BEND[t] === Infinity) continue;
+        if (bend(t) === Infinity) continue;
         const ni = i + DIRS[nd][0], nj = j + DIRS[nd][1];
         if (ni < win.i0 || ni > win.i1 || nj < win.j0 || nj > win.j1) continue;
         const w = nj * W + ni;
@@ -523,7 +586,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
           // on a corridor: cheaper, unless it would grow into another corridor's band
           // or not fit between the boxes beside it
           const all = occH[axis][at] + h;
-          c = L * ON + (clear(axis, w, on) < all || flanks[axis][at] < all + TIGHT ? OVERLAP : 0);
+          c = L * ON + (apart || clear(axis, w, on) < all || flanks[axis][at] < all + TIGHT ? OVERLAP : 0);
         } else {
           c = L;
           if (f1[axis][w] < h) c += OVERLAP; // along a corridor, but not on it
@@ -531,7 +594,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
         }
         if (t) {
           // a bend not inside a band, but where it joins or leaves a corridor
-          c += BEND[t];
+          c += bend(t);
           if (came < 0 && on < 0 && inBand(v, h, -1)) c += BUSY_BEND;
         }
         if (dist[w] < h + PAD) c += BLOCKED;
@@ -584,7 +647,8 @@ export function router(req, { directions = 8, share = 0 } = {}) {
 
   // Routing order: chains of connections (an edge through `via` points) stay together and in
   // order; the shortest first (they have the fewest ways round), by their length per line, so that
-  // a wide bundle goes before thin ones that would have to cross all of it.
+  // a wide bundle goes before thin ones that would have to cross all of it. Those that have to go
+  // round something go after the others: they can choose the side where less is in their way.
   const chains = [];
   req.conns.forEach((c, k) => {
     const last = chains[chains.length - 1];
@@ -598,22 +662,38 @@ export function router(req, { directions = 8, share = 0 } = {}) {
     return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
   };
   const key = (chain) => span(chain) / Math.max(1, (req.conns[chain[0]].width ?? 0) / LINE);
-  chains.sort((p, q) => key(p) - key(q) || (req.conns[q[0]].width ?? 0) - (req.conns[p[0]].width ?? 0));
+  const late = (chain) => (req.conns[chain[0]].apart ? 2 : req.conns[chain[0]].round ? 1 : 0);
+  chains.sort((p, q) => late(p) - late(q) || key(p) - key(q) || (req.conns[q[0]].width ?? 0) - (req.conns[p[0]].width ?? 0));
 
   let order = 0;
-  const find = (r, arrived) => {
+  const find = (r, arrived, only) => {
     let found = null;
     for (const grow of [1, 3, Infinity]) {
       const { box } = r;
       const m = grow === Infinity ? Infinity : grow * Math.max(10, Math.ceil(0.5 * Math.max(box[1] - box[0], box[3] - box[2])));
       const win = { i0: Math.max(0, box[0] - m), i1: Math.min(W - 1, box[1] + m), j0: Math.max(0, box[2] - m), j1: Math.min(H - 1, box[3] + m) };
-      const f = search(r.A, r.B, r.h, r.crossable, win, arrived);
+      const f = search(r, win, arrived, only);
       if (f && (!found || f.cost < found.cost)) found = f;
       // a dear route rarely gets cheaper in the whole grid, and searching all of it takes long
       if (found && (found.cost < PENALTY || grow === 3)) break;
       if (win.i0 === 0 && win.j0 === 0 && win.i1 === W - 1 && win.j1 === H - 1) break;
     }
     return found;
+  };
+  // The same, but a line that turns by 45 degrees here and by 90 there looks restless: a route that
+  // does is given up for the best one that keeps to either, if that costs hardly more.
+  const findEven = (r, arrived) => {
+    const found = find(r, arrived);
+    if (square || !found) return found;
+    const way = found.states.map((s) => s % 8);
+    if (found.to.d >= 0) way.push((found.to.d + 4) % 8);
+    if (new Set(way.slice(1).map((d, k) => turn(way[k], d)).filter(Boolean)).size < 2) return found;
+    let best = { cost: found.cost + MIXED };
+    for (const only of [1, 2]) {
+      const f = find(r, arrived, only);
+      if (f && f.cost <= best.cost) best = f;
+    }
+    return best.states ? best : found;
   };
   // A route found: its grid edges become corridors (or wider ones, where it runs on one), whose
   // bands are stamped again, in runs along one axis.
@@ -634,19 +714,23 @@ export function router(req, { directions = 8, share = 0 } = {}) {
       const key = stubKey(e);
       if (!stubs.has(key)) {
         stubs.set(key, { id, h: 0, out: e.out });
+        for (const on of e.on ?? []) { if (!taken.has(on.side)) taken.set(on.side, []); taken.get(on.side).push({ key, on }); }
         if (e.side !== undefined) { if (!sides.has(e.side)) sides.set(e.side, { h: 0, at: [] }); sides.get(e.side).at.push(e.v); }
       }
       if (e.side !== undefined) sides.get(e.side).h += h;
       stubs.get(key).h += h;
       // the way from the box to where a wide route starts is a corridor too, for thinner ones,
-      // which may start (and turn off) closer to the box
+      // which may start (and turn off) closer to the box; up to its side, as a container is no
+      // obstacle, and what is in it and beyond is no part of this route
       const back = DIRS[e.d][1] * W + DIRS[e.d][0];
-      for (let w = e.v, v = w - back; e.side !== undefined && dist[v] > 0; w = v, v -= back) {
+      const outside = (v) => (e.d === 0 ? X(v % W) > e.edge : e.d === 4 ? X(v % W) < e.edge : e.d === 2 ? Y((v / W) | 0) > e.edge : Y((v / W) | 0) < e.edge);
+      for (let w = e.v, v = w - back; e.side !== undefined && outside(v) && dist[v] > 0; w = v, v -= back) {
         const [a, at] = edgeAt(v, e.d, w);
         if (occ[a][at] < 0) occ[a][at] = stubs.get(key).id;
         occH[a][at] += h;
       }
-      stampSegment(e.P, pt(e.v), stubs.get(key).h, stubs.get(key).id);
+      const from = !e.container ? e.P : e.d === 0 || e.d === 4 ? { x: e.edge, y: e.P.y } : { x: e.P.x, y: e.edge };
+      stampSegment(from, pt(e.v), stubs.get(key).h, stubs.get(key).id);
     }
     const same = (p, q) => p.a === q.a && p.v === q.w && occ[p.a][p.at] === occ[q.a][q.at] && occH[p.a][p.at] === occH[q.a][q.at];
     for (let k = 0; k < steps.length;) {
@@ -661,7 +745,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
   const job = (k) => {
     const c = req.conns[k], h = (c.width ?? 0) / 2;
     const ends = (end, key) => {
-      const all = access(end, h), without = gone.get(`${k} ${key}`);
+      const all = access(end, h, key === 'from' ? c.to : c.from), without = gone.get(`${k} ${key}`);
       for (const a of all) a.out = key === 'from';
       const left = without ? all.filter((a) => !without.has(a.side)) : all;
       return left.length ? left : all;
@@ -671,7 +755,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
     const crossable = new Set([...ca.filter((x) => !cb.includes(x)), ...cb.filter((x) => !ca.includes(x))]);
     const vs = [...A, ...B].map((a) => a.v);
     const is = vs.map((v) => v % W), js = vs.map((v) => (v / W) | 0);
-    return { h, A, B, crossable, box: [Math.min(...is), Math.max(...is), Math.min(...js), Math.max(...js)] };
+    return { h, A, B, crossable, apart: c.apart, box: [Math.min(...is), Math.max(...is), Math.min(...js), Math.max(...js)] };
   };
   // Lays every route, in order. With `old`, the routes of the round before, only those are searched
   // for again that `again` names or that run near one that has changed.
@@ -685,7 +769,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
     for (const list of [f1, f2]) for (const a of list) a.fill(Infinity);
     for (const list of [o1, occ]) for (const a of list) a.fill(-1);
     for (const a of occH) a.fill(0);
-    stubs.clear(); sides.clear();
+    stubs.clear(); sides.clear(); taken.clear();
     order = 0;
     const out = new Array(req.conns.length);
     for (const chain of chains) {
@@ -698,11 +782,10 @@ export function router(req, { directions = 8, share = 0 } = {}) {
         const c = req.conns[k];
         if (c.from.point && c.to.point && Math.round(c.from.point.x) === Math.round(c.to.point.x) && Math.round(c.from.point.y) === Math.round(c.to.point.y)) {
           out[k] = { path: [{ ...c.from.point }, { ...c.to.point }] };
-          arrived = undefined;
           continue;
         }
         const r = job(k);
-        const found = find(r, arrived);
+        const found = findEven(r, arrived);
         if (!found) {
           out[k] = { path: [r.A[0].P, r.B[0].P] };
           arrived = undefined;
@@ -762,7 +845,31 @@ export function router(req, { directions = 8, share = 0 } = {}) {
     strict = round === ROUNDS;
     out = layAll(out, again);
   }
-  return out.map((r) => (r.path ? r : { path: polyline(r.found, r.found.from.fit && !sharesRun(r.found, r.h, false), r.found.to.fit && !sharesRun(r.found, r.h, true)) }));
+  const routes = out.map((r) => (r.path ? r : { path: polyline(r.found, r.found.from.fit && !sharesRun(r.found, r.h, false), r.found.to.fit && !sharesRun(r.found, r.h, true)) }));
+  // At 45 degrees a free point is off the grid, and routes that stay on it get there by a jog. Where
+  // a chain comes to its point and goes on from it by the same jog, out and back, it turns where the
+  // jog starts instead: a line cannot double back on itself.
+  for (let k = 1; k < routes.length && !square; k++) {
+    const P = req.conns[k].from.point, Q = req.conns[k - 1].to.point;
+    if (!P || !Q || P.x !== Q.x || P.y !== Q.y) continue;
+    const pts = [...routes[k - 1].path, ...routes[k].path.slice(1)];
+    let i = routes[k - 1].path.length - 1;
+    while (i > 0 && i < pts.length - 1 && doublesBack(pts[i - 1], pts[i], pts[i + 1])) {
+      const [a, b] = [Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y), Math.hypot(pts[i].x - pts[i + 1].x, pts[i].y - pts[i + 1].y)];
+      const near = a <= b ? pts[i - 1] : pts[i + 1];
+      if (Math.hypot(near.x - P.x, near.y - P.y) > 1.5 * G) break;
+      if (Math.abs(a - b) < 0.01) { pts.splice(i, 2); i--; } else { pts.splice(i, 1); if (a <= b) i--; }
+    }
+    routes[k - 1] = { path: pts.slice(0, i + 1) };
+    routes[k] = { path: pts.slice(i) };
+  }
+  return routes;
+}
+
+// Does a path from a over b to c go back the way it came?
+function doublesBack(a, b, c) {
+  const [ax, ay, bx, by] = [b.x - a.x, b.y - a.y, c.x - b.x, c.y - b.y];
+  return Math.abs(ax * by - ay * bx) < 1e-3 * Math.hypot(ax, ay) * Math.hypot(bx, by) && ax * bx + ay * by < 0;
 }
 
 // Drop repeated points and the middle of three points in line (running on in the same direction).

@@ -2,7 +2,7 @@
 // The first run for a text and a notes setting uses the file as it is (no hidden lines, the
 // file's `through`); its positions of unpinned items become `fixed` for every later run of the
 // same text and notes setting, so hiding a line, switching `through` or changing how lines are
-// routed (`splines`, and at 45 degrees `routing`, `pull` and `corners`) never moves a box. Notes
+// routed (`splines`, `pull` and `exits`) never moves a box. Notes
 // off lays the map out without the notes (as `linemap export --notes hide` does), so lines and
 // boxes may take their room; each note is then drawn as a badge in its node. The theme only
 // paints: a change of theme alone renders the last model again. The legend is an HTML panel, so
@@ -45,7 +45,7 @@ export function createPipeline({ onResult }) {
     const base = baseFor(text, noteMode, carry);
     // routing other than the file's (null, or the same as the file: the file's)
     const splines = settings.splines && settings.splines !== base.model.splines ? settings.splines : null;
-    const tune = { routing: settings.routing ?? undefined, pull: settings.pull ?? undefined, corners: settings.corners ?? undefined };
+    const tune = { pull: settings.pull ?? undefined, exits: settings.exits ?? undefined };
     const known = new Set(base.model.lines.map((l) => l.id));
     const hiddenLines = new Set([...hidden].filter((id) => known.has(id)));
     const key = JSON.stringify([mode, [...hiddenLines].sort(), splines, tune]);

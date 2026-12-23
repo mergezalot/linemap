@@ -1,9 +1,9 @@
-// The router (src/router.mjs), at right angles and, with every routing preset, at 45 degrees, on
+// The router (src/router.mjs), at right angles and, with several settings, in 8 directions, on
 // every example: routes run only at those angles, keep out of boxes that are not their ends, never
 // lie on top of one another, and pass through their `via` points.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFlow, layout, render, SPLINES, ROUTINGS } from '../index.mjs';
+import { parseFlow, layout, render, SPLINES, EXITS, DEFAULT_ROUTING } from '../index.mjs';
 import { exampleFlows, readFlow } from '../../../scripts/flows.mjs';
 import { STYLE } from '../src/model.mjs';
 import { outline } from '../src/route.mjs';
@@ -32,9 +32,11 @@ const inLine = (a, b) => {
 
 const square = (a, b) => Math.abs(b.x - a.x) < 0.05 || Math.abs(b.y - a.y) < 0.05;
 
-for (const [dot, routing] of exampleFlows().flatMap((d) => ['right angles', ...Object.keys(ROUTINGS)].map((r) => [d, r]))) {
+// (the studio's presets, and no pull)
+const SETTINGS = { zurich: {}, tokyo: { pull: 50, exits: 'octilinear' }, 'pull 0': { pull: 0 } };
+for (const [dot, routing] of exampleFlows().flatMap((d) => ['right angles', ...Object.keys(SETTINGS)].map((r) => [d, r]))) {
   const right = routing === 'right angles';
-  const model = right ? ortho(readFlow(dot)) : octilinear(readFlow(dot), { routing });
+  const model = right ? ortho(readFlow(dot)) : octilinear(readFlow(dot), SETTINGS[routing]);
   const name = `${dot} (${routing})`;
 
   test(`${name}: every route runs at a multiple of ${right ? 90 : 45} degrees`, () => {
@@ -96,16 +98,87 @@ test('a diagonal neighbour is reached with a 45-degree run', () => {
   assert.ok(segments(e.path).some(([a, b]) => Math.abs(b.x - a.x) > 100 && Math.abs(Math.abs(b.x - a.x) - Math.abs(b.y - a.y)) < 0.05), JSON.stringify(e.path));
 });
 
-test('with corners a diagonal neighbour is reached at a corner; without, at a side', () => {
+test('with octilinear exits a diagonal neighbour is reached at a corner; without, at a side', () => {
   const text = `digraph g { subgraph lines { A } a [pos="0,0"]  b [pos="600,600"]  a -> b [lines=A] }`;
-  const diagonalEnds = (corners) => {
-    const [e] = octilinear(text, { corners }).edges, p = e.path;
+  const diagonalEnds = (exits) => {
+    const [e] = octilinear(text, { exits }).edges, p = e.path;
     const diagonal = (u, v) => Math.abs(u.x - v.x) > 0.5 && Math.abs(u.y - v.y) > 0.5;
     return [diagonal(p[0], p[1]), diagonal(p.at(-1), p.at(-2))];
   };
   // (boxes are wider than tall, so their corners are not on one 45-degree line: one end may jog)
-  assert.ok(diagonalEnds(true).includes(true));
-  assert.deepEqual(diagonalEnds(false), [false, false]);
+  assert.ok(diagonalEnds('octilinear').includes(true));
+  assert.deepEqual(diagonalEnds('ortho'), [false, false]);
+});
+
+test('with octilinear exits a straight diagonal joins boxes whose corners are not quite on one', () => {
+  // (each of these once ran diagonally, level for 40 px, and diagonally again)
+  const m = octilinear(readFlow('examples/europe.dot'), SETTINGS.tokyo);
+  for (const id of ['ulm->muenchen', 'wuerzburg->nuernberg', 'nuernberg->regensburg', 'strasbourg->mulhouse', 'lausanne->geneve']) {
+    const { path } = m.edges.find((e) => e.id === id);
+    assert.equal(path.length, 2, `${id} runs ${path.map((p) => `${p.x.toFixed(0)},${p.y.toFixed(0)}`).join(' ')}`);
+  }
+});
+
+test('with octilinear exits a line does not leave a box over the lines that leave its side', () => {
+  // the straight way from Olten to Bern leaves Olten's left side, where the lines from Basel come in
+  const m = octilinear(readFlow('examples/europe.dot'), SETTINGS.tokyo);
+  const olten = m.items.get('olten'), left = olten.x - olten.w / 2;
+  // where the lines of an edge pass that side
+  const at = (id) => [...m.edges.find((e) => e.id === id).lanes.values()].flatMap(({ pts }) => segments(pts)
+    .filter(([p, q]) => p.x !== q.x && (p.x - left) * (q.x - left) <= 0)
+    .map(([p, q]) => p.y + (q.y - p.y) * (left - p.x) / (q.x - p.x))).filter((y) => Math.abs(y - olten.y) <= olten.h / 2);
+  const basel = at('basel->olten');
+  assert.equal(basel.length, 3);
+  for (const y of at('olten->bern')) for (const b of basel) assert.ok(Math.abs(y - b) >= STYLE.linePitch - 0.5, `a line to Bern leaves ${Math.abs(y - b).toFixed(1)} px from one from Basel`);
+});
+
+test('with octilinear exits large boxes at the edge of the map can be left at their corners', () => {
+  for (const [w, h] of [[2, 30], [30, 2], [30, 30]]) {
+    const m = octilinear(`digraph g { subgraph lines { A } a [pos="0,0", width=${w}, height=${h}]  b [pos="3400,2900"]  a -> b [lines=A]  b -> a [lines=A] }`, SETTINGS.tokyo);
+    for (const e of m.edges) assert.ok(e.path.length > 1 && segments(e.path).every(([p, q]) => inLine(p, q)), e.id);
+  }
+});
+
+// The turns of a path, in degrees; clockwise ones are above 0.
+const turns = (path) => segments(path).slice(1).map(([a, b], i) => {
+  const [p, q] = segments(path)[i];
+  const u = { x: q.x - p.x, y: q.y - p.y }, v = { x: b.x - a.x, y: b.y - a.y };
+  return Math.round(Math.atan2(u.x * v.y - u.y * v.x, u.x * v.x + u.y * v.y) * 180 / Math.PI);
+}).filter(Boolean);
+
+test('at 45 degrees a line goes round a box in its way with two turns by one angle, and no line turns more than 4 times', () => {
+  for (const [name, settings] of Object.entries(SETTINGS)) {
+    const m = octilinear(readFlow('examples/europe.dot'), settings);
+    // Utrecht is halfway between the two (this one once turned 7 times)
+    const way = turns(m.edges.find((e) => e.id === 'rotterdam->amsterdam').path);
+    assert.equal(way.length, 2, `${name}: turns by ${way.join(', ')}`);
+    assert.equal(new Set(way.map(Math.abs)).size, 1, `${name}: turns by ${way.join(', ')}`);
+    for (const e of m.edges) assert.ok(turns(e.path).length <= 4, `${name}: ${e.id} turns by ${turns(e.path).join(', ')}`);
+  }
+});
+
+test('at 45 degrees a line does not run through a box that stands close to its ends', () => {
+  // (30 px of room above b and below it)
+  for (const [name, settings] of Object.entries(SETTINGS)) {
+    const m = octilinear(`digraph g { subgraph lines { A } a [pos="0,0"]  b [pos="0,200"]  c [pos="0,400"]  a -> c [lines=A] }`, settings);
+    const [e] = m.edges;
+    assert.ok(!segments(e.path).some(([p, q]) => crosses(p, q, outline(m.items.get('b')))), `${name}: ${JSON.stringify(e.path)}`);
+  }
+});
+
+test('at 45 degrees a line goes round a box on the side where no line is in its way', () => {
+  // a to c, round b, whose line to d or e leaves on one side
+  for (const [to, x] of [['d', 700], ['e', -700]]) {
+    for (const [name, settings] of Object.entries(SETTINGS)) {
+      const m = octilinear(`digraph g { subgraph lines { A B } a [pos="0,0"]  b [pos="0,300"]  c [pos="0,600"]  ${to} [pos="${x},300"]
+        a -> c [lines=A]  b -> ${to} [lines=B] }`, settings);
+      const { path } = m.edges.find((e) => e.id === 'a->c');
+      const { x: mid } = m.items.get('b');
+      assert.ok(path.every((p) => Math.sign(p.x - mid) !== Math.sign(x)), `${name}: round b on the side of ${to}`);
+      // out, along b and back in, by one angle
+      assert.ok(turns(path).length <= 4 && new Set(turns(path).map(Math.abs)).size === 1, `${name}: turns by ${turns(path).join(', ')}`);
+    }
+  }
 });
 
 test('with a pull two bundles from one box run side by side, tight, before they part', () => {
@@ -144,22 +217,19 @@ test('splines=octilinear in the file, or the layout option, picks the router; th
   assert.throws(() => layout(parseFlow(dot('')), { splines: 'curved' }), /layout: splines must be ortho or octilinear, not "curved"/);
 });
 
-test('routing: a preset in the file, changed by pull and corners; layout options win', () => {
+test('routing: pull and exits in the file; layout options win', () => {
   const dot = (attr) => `digraph g { splines=octilinear ${attr} subgraph lines { A } a [pos="0,0"]  b [pos="600,600"]  a -> b [lines=A] }`;
   const routing = (attr, options) => layout(parseFlow(dot(attr)), options).routing;
-  assert.deepEqual(Object.keys(ROUTINGS), ['balanced', 'transit', 'direct']);
-  assert.deepEqual(routing(''), { name: 'balanced', ...ROUTINGS.balanced });
-  assert.deepEqual(routing('routing=transit'), { name: 'transit', pull: 50, corners: true });
-  assert.deepEqual(routing('routing=transit pull=20'), { name: 'transit', pull: 20, corners: true });
-  assert.deepEqual(routing('pull="25%" corners=true'), { name: 'balanced', pull: 25, corners: true });
-  // a preset named in the options starts afresh from its settings; pull and corners there change it
-  assert.deepEqual(routing('pull=20 corners=true', { routing: 'direct' }), { name: 'direct', pull: 0, corners: false });
-  assert.deepEqual(routing('routing=transit', { pull: 5 }), { name: 'transit', pull: 5, corners: true });
-  assert.deepEqual(routing('', { routing: 'direct', corners: true }), { name: 'direct', pull: 0, corners: true });
-  assert.throws(() => parseFlow(dot('routing=fast')), /graph: routing must be one of balanced, transit, direct, not "fast"/);
+  assert.deepEqual(EXITS, ['ortho', 'octilinear']);
+  assert.deepEqual(DEFAULT_ROUTING, { pull: 30, exits: 'ortho' });
+  assert.deepEqual(routing(''), DEFAULT_ROUTING);
+  assert.deepEqual(routing('pull="25%" exits=octilinear'), { pull: 25, exits: 'octilinear' });
+  assert.deepEqual(routing('exits=octilinear', { pull: 5 }), { pull: 5, exits: 'octilinear' });
+  assert.deepEqual(routing('pull=20 exits=octilinear', { exits: 'ortho' }), { pull: 20, exits: 'ortho' });
   assert.throws(() => parseFlow(dot('pull=80')), /graph: pull must be a number from 0 to 50, not "80"/);
-  assert.throws(() => parseFlow(dot('corners=yes')), /graph: corners must be true or false, not "yes"/);
+  assert.throws(() => parseFlow(dot('exits=yes')), /graph: exits must be ortho or octilinear, not "yes"/);
   assert.throws(() => layout(parseFlow(dot('')), { pull: -1 }), /layout: pull must be a number from 0 to 50/);
+  assert.throws(() => layout(parseFlow(dot('')), { exits: 'all' }), /layout: exits must be ortho or octilinear, not "all"/);
 });
 
 test('at right angles boxes that face each other are joined by a straight line, and no route has a needless jog', () => {
@@ -202,5 +272,5 @@ test('ends on one point and boxes on top of each other still get a path', () => 
 test('routing is deterministic', () => {
   const text = readFlow('examples/postal.dot');
   assert.equal(render(ortho(text)), render(ortho(text)));
-  for (const routing of Object.keys(ROUTINGS)) assert.equal(render(octilinear(text, { routing })), render(octilinear(text, { routing })));
+  for (const o of Object.values(SETTINGS)) assert.equal(render(octilinear(text, o)), render(octilinear(text, o)));
 });

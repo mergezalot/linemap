@@ -13,12 +13,12 @@ const svg = render(layout(parseFlow(dotText)), { theme: 'dark' });
 ```
 
 - `parseFlow(text)` reads a linemap DOT file into a model; errors are thrown with one-line messages.
-- `layout(model, { hiddenLines, through, fixed, notes, legend, splines, routing, pull, corners })` places, routes and bundles it.
+- `layout(model, { hiddenLines, through, fixed, notes, legend, splines, pull, exits })` places, routes and bundles it.
   Call it once per parsed model. `notes: 'hide'` lays the map out as if the notes were not there
   (they move to `model.hiddenNotes`); the default is `'show'`.
-  `splines: 'octilinear'` (or `'ortho'`; both in `SPLINES`) overrides the file's `splines`. At
-  45 degrees `routing` (a preset of `ROUTINGS`: `'balanced'`, `'transit'`, `'direct'`), `pull`
-  (0 to `PULL_MAX`, %) and `corners` override the file's; the settings used are in `model.routing`.
+  `splines: 'octilinear'` (8 directions) or `'ortho'` (4, right angles; both in `SPLINES`) overrides
+  the file's `splines`. With 8 directions `pull` (0 to `PULL_MAX`, %) and `exits` (one of `EXITS`:
+  `'ortho'`, `'octilinear'`) override the file's; the settings used are in `model.routing`.
 - `render(model, { theme, css, legend, noteIcons })` returns the SVG. Themes: `minimal` (default),
   `light`, `dark`, `neon`, `neond`, each also as `-fancy` (shadows, glows, moving arrows; costlier).
   `legend: false` (to both) drops the legend. `noteIcons: true` (for interactive pages such as the
