@@ -31,3 +31,10 @@ test('a line with a via point off its way reaches its box, also where another sh
     }
   }
 });
+
+test('an edge to a container leaves routes on the far side of it alone', () => {
+  const far = (edge) => draw(`subgraph cluster_c { label="C"; a [pos="400,300"]; b [pos="400,900"] }
+    x [pos="1200,600"]  p [pos="-300,420"]  q [pos="-300,850"]  r [pos="-900,600"]
+    ${edge}  p -> r [lines=D]`, { splines: 'ortho' }).edges.find((e) => e.to === 'r').path;
+  assert.deepEqual(far('x -> cluster_c [lines="A,B,C"]'), far(''));
+});

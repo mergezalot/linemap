@@ -367,6 +367,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
     }
     const s = shapes.get(end.shape);
     const [left, right, top, bottom] = [s.x - s.w / 2, s.x + s.w / 2, s.y - s.h / 2, s.y + s.h / 2];
+    const edgeOf = (d) => (d === 0 ? right : d === 4 ? left : d === 2 ? bottom : top); // where a side is
     const fixed = (P, d, fit = false) => {
       const vertical = d === 2 || d === 6;
       const v = vertical ? beyond(d, P.y, h) * W + nearI(P.x) : nearJ(P.y) * W + beyond(d, P.x, h);
@@ -383,7 +384,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
       const keep = h + 6;
       const [end] = fixed(P, SIDE_DIR[port.side]);
       const d = SIDE_DIR[port.side];
-      return [{ ...end, side: `${s.id} ${d}`, room: (sideways ? s.h : s.w) - 2 * SIDE, port: true, slide: sideways ? { lo: top + keep, hi: bottom - keep } : { lo: left + keep, hi: right - keep } }];
+      return [{ ...end, side: `${s.id} ${d}`, room: (sideways ? s.h : s.w) - 2 * SIDE, edge: edgeOf(d), container: s.container, port: true, slide: sideways ? { lo: top + keep, hi: bottom - keep } : { lo: left + keep, hi: right - keep } }];
     }
     if (cornerOf.has(end)) {
       const k = cornerOf.get(end);
@@ -420,11 +421,11 @@ export function router(req, { directions = 8, share = 0 } = {}) {
     for (const d of port ? [SIDE_DIR[port.side]] : [0, 2, 4, 6]) {
       const vertical = d === 2 || d === 6;
       const mid = port?.at ?? (vertical ? s.x : s.y);
-      const line = beyond(d, d === 0 ? right : d === 4 ? left : d === 2 ? bottom : top, h);
+      const line = beyond(d, edgeOf(d), h);
       const [lo, hi] = s.sides?.[d] ? [s.sides[d][0] + h, s.sides[d][1] - h] : vertical ? [left + keep, right - keep] : [top + keep, bottom - keep];
-      const slide = { lo, hi }, side = `${s.id} ${d}`;
-      if (vertical) for (const i of along(xs, lo, hi, mid)) out.push({ v: line * W + i, d, P: { x: X(i), y: s.y }, slide, room: s.w - 2 * SIDE, side, port: !!port, extra: aside(X(i) - mid) + label(d) });
-      else for (const j of along(ys, lo, hi, mid)) out.push({ v: j * W + line, d, P: { x: s.x, y: Y(j) }, slide, room: s.h - 2 * SIDE, side, port: !!port, extra: aside(Y(j) - mid) + label(d) });
+      const at = { d, slide: { lo, hi }, room: (vertical ? s.w : s.h) - 2 * SIDE, side: `${s.id} ${d}`, edge: edgeOf(d), container: s.container, port: !!port };
+      if (vertical) for (const i of along(xs, lo, hi, mid)) out.push({ ...at, v: line * W + i, P: { x: X(i), y: s.y }, extra: aside(X(i) - mid) + label(d) });
+      else for (const j of along(ys, lo, hi, mid)) out.push({ ...at, v: j * W + line, P: { x: s.x, y: Y(j) }, extra: aside(Y(j) - mid) + label(d) });
     }
     return out;
   };
@@ -638,14 +639,17 @@ export function router(req, { directions = 8, share = 0 } = {}) {
       if (e.side !== undefined) sides.get(e.side).h += h;
       stubs.get(key).h += h;
       // the way from the box to where a wide route starts is a corridor too, for thinner ones,
-      // which may start (and turn off) closer to the box
+      // which may start (and turn off) closer to the box; up to its side, as a container is no
+      // obstacle, and what is in it and beyond is no part of this route
       const back = DIRS[e.d][1] * W + DIRS[e.d][0];
-      for (let w = e.v, v = w - back; e.side !== undefined && dist[v] > 0; w = v, v -= back) {
+      const outside = (v) => (e.d === 0 ? X(v % W) > e.edge : e.d === 4 ? X(v % W) < e.edge : e.d === 2 ? Y((v / W) | 0) > e.edge : Y((v / W) | 0) < e.edge);
+      for (let w = e.v, v = w - back; e.side !== undefined && outside(v) && dist[v] > 0; w = v, v -= back) {
         const [a, at] = edgeAt(v, e.d, w);
         if (occ[a][at] < 0) occ[a][at] = stubs.get(key).id;
         occH[a][at] += h;
       }
-      stampSegment(e.P, pt(e.v), stubs.get(key).h, stubs.get(key).id);
+      const from = !e.container ? e.P : e.d === 0 || e.d === 4 ? { x: e.edge, y: e.P.y } : { x: e.P.x, y: e.edge };
+      stampSegment(from, pt(e.v), stubs.get(key).h, stubs.get(key).id);
     }
     const same = (p, q) => p.a === q.a && p.v === q.w && occ[p.a][p.at] === occ[q.a][q.at] && occH[p.a][p.at] === occH[q.a][q.at];
     for (let k = 0; k < steps.length;) {
