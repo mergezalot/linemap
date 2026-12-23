@@ -32,7 +32,9 @@
 // for again in a larger window before it is taken. Each search looks only near its ends at first.
 //
 // A box end leaves its box straight out of one of its sides, on a grid line away from the
-// corners, or, for a shape marked `corners: true`, also at 45 degrees out of a corner; a port
+// corners, or, for a shape marked `corners: true`, also at 45 degrees out of a corner or a little
+// beside it, where that makes a straight line of one with a kink, but not over what leaves by the
+// sides there (CRAMMED); a port
 // straight out of its side, at the grid line nearest to it, so that routes from one box can share
 // their way out of it. At right angles the grid has lines through every such point (see marks).
 // At 45 degrees it is even, and a diamond corner or a free point is not on it: the route is found
@@ -57,6 +59,7 @@ const CORNER_DIR = [6, 0, 2, 4]; // CORNERS: top, right, bottom, left
 const BEND = [0, 8, 16, 40, Infinity]; // by 0, 45, 90, 135 and 180 degrees
 const CROSS = 4;                 // crossing a corridor, and more
 const CROSS_LINES = 2;           // for each line of one that crosses a line of the other
+const CRAMMED = 24;              // leaving a box over lines that leave it there at another angle, or at a corner past which some lines run
 const NEW_STUB = 5;              // leaving a box beside others that leave by the same side, not with them
 const ASIDE = 1;                 // leaving a side of a box off its middle, for each grid step (at right angles)
 const OPPOSED = 24;              // leaving a box where a route comes in, or the other way round (at right angles)
@@ -284,6 +287,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
   const occ = [0, 1, 2, 3].map(() => new Int32Array(N).fill(-1));
   const occH = [0, 1, 2, 3].map(() => new Float32Array(N));
   const stubs = new Map();
+  const taken = new Map(); // side of a box -> the stubs that take some of it: [{ key, on }], see stretch
   const sides = new Map(); // side of a box -> { h: half the width of all that leaves by it, at: its stubs' access vertices }
   // the grid edge from v in direction d (to w): [axis, the vertex it is stored at]
   const edgeAt = (v, d, w) => (d < 4 ? [d, v] : [d - 4, w]);
@@ -334,11 +338,26 @@ export function router(req, { directions = 8, share = 0 } = {}) {
   // where others leave close by.
   // (Of one side, by the grid line it leaves on: a wide route's first vertex is further out.)
   const stubKey = ({ v, d, side }) => (side === undefined ? `${v} ${d}` : `${side} ${d === 2 || d === 6 ? v % W : (v / W) | 0}`);
+  // The sides of its box an access takes some of, `on`: [{ side, c, slant, start, end }], c being
+  // where on the side its middle is, and start and end those of the side. A route straight out of
+  // a side takes its own width there; one at 45 degrees (`slant`) more, and at a corner it may
+  // take some of both sides. So: the stretch of a side that a route of half-width h takes.
+  const stretch = ({ c, slant, start, end }, h) => {
+    const half = slant ? h * Math.SQRT2 : h;
+    return [Math.max(start, c - half), Math.min(end, c + half)];
+  };
+  // Does a route at access `a` leave its box over others that leave it there at another angle?
+  // (Those that all leave straight out of a side keep apart by their bands.)
+  const crammed = (a, h) => (a.on ?? []).some((p) => taken.get(p.side)?.some(({ key, on: q }) => {
+    if (key === stubKey(a) || !(p.slant || q.slant)) return false;
+    const [p0, p1] = stretch(p, h), [q0, q1] = stretch(q, stubs.get(key).h);
+    return Math.min(p1, q1) - Math.max(p0, q0) > 1;
+  }));
   let strict = false;
   const stubCost = (a, h, apart) => {
-    const { v, d, room = Infinity, side, extra = 0 } = a;
+    const { v, d, room = Infinity, side, extra = 0, fits = Infinity } = a;
     const stub = stubs.get(stubKey(a)), beside = sides.get(side);
-    const full = (strict && beside && 2 * (beside.h + h) > room ? FULL : 0) + extra;
+    const full = (strict && beside && 2 * (beside.h + h) > room ? FULL : 0) + (crammed(a, h) || (stub?.h ?? 0) + h > fits ? CRAMMED : 0) + extra;
     if (stub) return full + (apart ? OVERLAP : 0) + (square && stub.out !== a.out ? OPPOSED : 0) + (side === undefined && clear(d & 3, v, stub.id) < stub.h + h ? OVERLAP : 0);
     if (f1[d & 3][v] < h) return full + OVERLAP;
     const close = beside?.at.some((w) => Math.abs(d === 2 || d === 6 ? X(w % W) - X(v % W) : Y((w / W) | 0) - Y((v / W) | 0)) <= NEAR * G + 0.01);
@@ -406,7 +425,8 @@ export function router(req, { directions = 8, share = 0 } = {}) {
       const keep = h + 6;
       const [end] = fixed(P, SIDE_DIR[port.side]);
       const d = SIDE_DIR[port.side];
-      return [{ ...end, side: `${s.id} ${d}`, room: (sideways ? s.h : s.w) - 2 * SIDE, edge: edgeOf(d), container: s.container, port: true, slide: sideways ? { lo: top + keep, hi: bottom - keep } : { lo: left + keep, hi: right - keep } }];
+      const on = [{ side: `${s.id} ${d}`, c: sideways ? P.y : P.x, start: sideways ? top : left, end: sideways ? bottom : right }];
+      return [{ ...end, on, side: `${s.id} ${d}`, room: (sideways ? s.h : s.w) - 2 * SIDE, edge: edgeOf(d), container: s.container, port: true, slide: sideways ? { lo: top + keep, hi: bottom - keep } : { lo: left + keep, hi: right - keep } }];
     }
     if (cornerOf.has(end)) {
       const k = cornerOf.get(end);
@@ -421,12 +441,27 @@ export function router(req, { directions = 8, share = 0 } = {}) {
       for (const [sx, sy, d] of [[1, -1, 7], [1, 1, 1], [-1, 1, 3], [-1, -1, 5]]) {
         const C = { x: s.x + sx * s.w / 2, y: s.y + sy * s.h / 2 };
         const t = (h + PAD) * Math.SQRT2 + G / 2; // along each axis: clear of both sides
-        const v = nearJ(C.y + sy * t) * W + nearI(C.x + sx * t);
-        // from the point of the diagonal through v nearest to the corner (the lanes run on under
-        // the box there), so that the route stays on the grid and can share its way out
-        const V = { x: X(v % W), y: Y((v / W) | 0) }, u = { x: sx / Math.SQRT2, y: sy / Math.SQRT2 };
-        const k = (C.x - V.x) * u.x + (C.y - V.y) * u.y;
-        out.push({ v, d, P: { x: V.x + u.x * k, y: V.y + u.y * k } });
+        const [ci, cj] = [nearI(C.x + sx * t), nearJ(C.y + sy * t)];
+        // The grid's diagonal nearest to the corner, and those beside it that still leave the box
+        // close to it: `off` px up or down its side (> 0) or along its top or bottom (< 0). So two
+        // boxes whose corners are not on one diagonal may still be joined by a straight line.
+        const off0 = sx * (X(ci) - C.x) - sy * (Y(cj) - C.y);
+        const room = (side) => Math.min(side / 2, side - SIDE - h * Math.SQRT2);
+        for (let m = -Math.ceil((s.w / 2 + G) / G); m <= Math.ceil((s.h / 2 + G) / G); m++) {
+          const off = off0 + m * G;
+          if (m && Math.abs(off) > room(off > 0 ? s.h : s.w)) continue;
+          // (from the last vertex on it, on the way to the box, that is clear of the box)
+          let [i, j] = m > 0 ? [ci, cj - sy * m] : [ci + sx * m, cj];
+          while (m && polyDist(X(i - sx), Y(j - sy), s.outline) >= h + PAD) { i -= sx; j -= sy; }
+          // (from inside the box, just off its outline)
+          const P = { x: C.x - sx * (Math.max(0, -off) + 1), y: C.y - sy * (Math.max(0, off) + 1) };
+          const on = [
+            { side: `${s.id} ${sx > 0 ? 0 : 4}`, c: C.y - sy * off, slant: true, start: top, end: bottom },
+            { side: `${s.id} ${sy > 0 ? 2 : 6}`, c: C.x + sx * off, slant: true, start: left, end: right },
+          ];
+          // (`fits`: the half-width of the lines that all still meet the box)
+          out.push({ v: j * W + i, d, P, on, fits: Math.min(s.h - off, s.w + off) / Math.SQRT2, extra: (ASIDE * Math.abs(off)) / G });
+        }
       }
     }
     // (`s.sides`: the stretch of each side of a container where routes may end)
@@ -446,8 +481,9 @@ export function router(req, { directions = 8, share = 0 } = {}) {
       const line = (at) => across(s, t, d, at, h) ?? beyond(d, edgeOf(d), h);
       const [lo, hi] = s.sides?.[d] ? [s.sides[d][0] + h, s.sides[d][1] - h] : vertical ? [left + keep, right - keep] : [top + keep, bottom - keep];
       const at = { d, slide: { lo, hi }, room: (vertical ? s.w : s.h) - 2 * SIDE, side: `${s.id} ${d}`, edge: edgeOf(d), container: s.container, port: !!port };
-      if (vertical) for (const i of along(xs, lo, hi, mid)) out.push({ ...at, v: line(X(i)) * W + i, P: { x: X(i), y: s.y }, extra: aside(X(i) - mid) + label(d) });
-      else for (const j of along(ys, lo, hi, mid)) out.push({ ...at, v: j * W + line(Y(j)), P: { x: s.x, y: Y(j) }, extra: aside(Y(j) - mid) + label(d) });
+      const on = (c) => [{ side: at.side, c, start: vertical ? left : top, end: vertical ? right : bottom }];
+      if (vertical) for (const i of along(xs, lo, hi, mid)) out.push({ ...at, v: line(X(i)) * W + i, P: { x: X(i), y: s.y }, on: on(X(i)), extra: aside(X(i) - mid) + label(d) });
+      else for (const j of along(ys, lo, hi, mid)) out.push({ ...at, v: j * W + line(Y(j)), P: { x: s.x, y: Y(j) }, on: on(Y(j)), extra: aside(Y(j) - mid) + label(d) });
     }
     return out;
   };
@@ -657,6 +693,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
       const key = stubKey(e);
       if (!stubs.has(key)) {
         stubs.set(key, { id, h: 0, out: e.out });
+        for (const on of e.on ?? []) { if (!taken.has(on.side)) taken.set(on.side, []); taken.get(on.side).push({ key, on }); }
         if (e.side !== undefined) { if (!sides.has(e.side)) sides.set(e.side, { h: 0, at: [] }); sides.get(e.side).at.push(e.v); }
       }
       if (e.side !== undefined) sides.get(e.side).h += h;
@@ -711,7 +748,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
     for (const list of [f1, f2]) for (const a of list) a.fill(Infinity);
     for (const list of [o1, occ]) for (const a of list) a.fill(-1);
     for (const a of occH) a.fill(0);
-    stubs.clear(); sides.clear();
+    stubs.clear(); sides.clear(); taken.clear();
     order = 0;
     const out = new Array(req.conns.length);
     for (const chain of chains) {
