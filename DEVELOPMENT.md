@@ -94,6 +94,10 @@ once, then `pnpm test:studio`.
   it can. `bundle.mjs` insets such an end (`cornerInset`). `pull` is the discount on corridor steps
   (30% by default; at 0 it shares only where that is as short), so a later route joins a corridor
   going its way and leaves it late.
+  An end gets a port in line with the other end only where the way between them is free. Where
+  something stands in it, the route picks its own ends and is found after the others, so that it can
+  go round on the side where less is in its way. A route that turns by 45 degrees here and by 90
+  there gives way to one that keeps to either, if that costs hardly more (`MIXED`).
 - **Placement is MSAGL's layered layout**, top to bottom, containers included. With nothing
   pinned it is used as it is. With pins, it is scaled and shifted to fit them, and each unpinned
   item takes the nearest free spot to where it would go, scored by distance, edge crossings and

@@ -139,6 +139,48 @@ test('with octilinear exits large boxes at the edge of the map can be left at th
   }
 });
 
+// The turns of a path, in degrees; clockwise ones are above 0.
+const turns = (path) => segments(path).slice(1).map(([a, b], i) => {
+  const [p, q] = segments(path)[i];
+  const u = { x: q.x - p.x, y: q.y - p.y }, v = { x: b.x - a.x, y: b.y - a.y };
+  return Math.round(Math.atan2(u.x * v.y - u.y * v.x, u.x * v.x + u.y * v.y) * 180 / Math.PI);
+}).filter(Boolean);
+
+test('at 45 degrees a line goes round a box in its way with two turns by one angle, and no line turns more than 4 times', () => {
+  for (const [name, settings] of Object.entries(SETTINGS)) {
+    const m = octilinear(readFlow('examples/europe.dot'), settings);
+    // Utrecht is halfway between the two (this one once turned 7 times)
+    const way = turns(m.edges.find((e) => e.id === 'rotterdam->amsterdam').path);
+    assert.equal(way.length, 2, `${name}: turns by ${way.join(', ')}`);
+    assert.equal(new Set(way.map(Math.abs)).size, 1, `${name}: turns by ${way.join(', ')}`);
+    for (const e of m.edges) assert.ok(turns(e.path).length <= 4, `${name}: ${e.id} turns by ${turns(e.path).join(', ')}`);
+  }
+});
+
+test('at 45 degrees a line does not run through a box that stands close to its ends', () => {
+  // (30 px of room above b and below it)
+  for (const [name, settings] of Object.entries(SETTINGS)) {
+    const m = octilinear(`digraph g { subgraph lines { A } a [pos="0,0"]  b [pos="0,200"]  c [pos="0,400"]  a -> c [lines=A] }`, settings);
+    const [e] = m.edges;
+    assert.ok(!segments(e.path).some(([p, q]) => crosses(p, q, outline(m.items.get('b')))), `${name}: ${JSON.stringify(e.path)}`);
+  }
+});
+
+test('at 45 degrees a line goes round a box on the side where no line is in its way', () => {
+  // a to c, round b, whose line to d or e leaves on one side
+  for (const [to, x] of [['d', 700], ['e', -700]]) {
+    for (const [name, settings] of Object.entries(SETTINGS)) {
+      const m = octilinear(`digraph g { subgraph lines { A B } a [pos="0,0"]  b [pos="0,300"]  c [pos="0,600"]  ${to} [pos="${x},300"]
+        a -> c [lines=A]  b -> ${to} [lines=B] }`, settings);
+      const { path } = m.edges.find((e) => e.id === 'a->c');
+      const { x: mid } = m.items.get('b');
+      assert.ok(path.every((p) => Math.sign(p.x - mid) !== Math.sign(x)), `${name}: round b on the side of ${to}`);
+      // out, along b and back in, by one angle
+      assert.ok(turns(path).length <= 4 && new Set(turns(path).map(Math.abs)).size === 1, `${name}: turns by ${turns(path).join(', ')}`);
+    }
+  }
+});
+
 test('with a pull two bundles from one box run side by side, tight, before they part', () => {
   // a fans out to b and c, far off in the same direction: the two bundles should leave together
   const text = `digraph g { subgraph lines { A B } a [pos="0,0"]  b [pos="1200,500"]  c [pos="1200,800"]
