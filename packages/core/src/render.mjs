@@ -346,7 +346,8 @@ export function render(model, { legend: withLegend = true, theme, css = '', note
     strands(sg.strands, sg.drawn);
     out.push('</g>');
   }
-  function strands(list, pts) {
+  function strands(all, pts) {
+    const list = all.filter((s) => s.d); // (a line may have no part of its own on a very short seg)
     // the theme's glow: wider, faint copies of every lane, under all of them
     if (T.line?.glow) {
       out.push('<g class="lm-glows">');
@@ -356,7 +357,6 @@ export function render(model, { legend: withLegend = true, theme, css = '', note
       out.push('</g>');
     }
     for (const s of list) {
-      if (!s.d) continue;
       out.push(`<path d="${s.d}" class="lm-strand" stroke="${attr(s.line.color)}" stroke-width="${STYLE.lineWidth}" data-line="${attr(s.line.id)}"><title>${esc(s.line.label)}</title></path>`);
     }
     // triangles after all lanes, so a neighbouring lane never paints over them
