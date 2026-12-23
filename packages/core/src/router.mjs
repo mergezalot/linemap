@@ -461,10 +461,9 @@ export function router(req, { directions = 8, share = 0 } = {}) {
     };
     for (const a of sources) {
       for (let d = 0; d < 8; d += step) {
-        if (a.d >= 0 && d !== a.d) continue;
-        let c = startTurn === undefined || startTurn < 0 ? 0 : BEND[turn(startTurn, d)];
-        if (c === Infinity) continue;
-        if (a.d >= 0) c += stubCost(a, h);
+        // (on from a `via` point as the route came to it: it may bend there, but not turn back)
+        if (a.d >= 0 ? d !== a.d : startTurn !== undefined && d !== startTurn) continue;
+        const c = a.d >= 0 ? stubCost(a, h) : 0;
         const s = a.v * 8 + d;
         if (gen[s] === generation && g[s] <= c) continue;
         startOf.set(s, a);
@@ -698,7 +697,6 @@ export function router(req, { directions = 8, share = 0 } = {}) {
         const c = req.conns[k];
         if (c.from.point && c.to.point && Math.round(c.from.point.x) === Math.round(c.to.point.x) && Math.round(c.from.point.y) === Math.round(c.to.point.y)) {
           out[k] = { path: [{ ...c.from.point }, { ...c.to.point }] };
-          arrived = undefined;
           continue;
         }
         const r = job(k);

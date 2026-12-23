@@ -1,0 +1,33 @@
+// Lines, as drawn, run from box to box: they start and end at their boxes, pass by their `via`
+// points, and go straight across where two boxes are close together.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseFlow, layout, SPLINES } from '../index.mjs';
+import { rectOf } from '../src/model.mjs';
+
+const draw = (body, options) => layout(parseFlow(`digraph g { subgraph lines { A B C D E F } ${body} }`), options);
+const toRect = (p, r) => Math.hypot(Math.max(r.x0 - p.x, 0, p.x - r.x1), Math.max(r.y0 - p.y, 0, p.y - r.y1));
+const toPath = (p, pts) => Math.min(...pts.slice(1).map((b, i) => {
+  const a = pts[i], dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy;
+  const t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)) : 0;
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+}));
+// every line of every edge between two boxes meets both, and passes within `near` px of its `via` points
+function checkEnds(m, name, near = 20) {
+  for (const e of m.edges) {
+    for (const [line, { pts }] of e.lanes) {
+      assert.ok(toRect(pts[0], rectOf(m.items.get(e.from))) < 6, `${name}: ${line.id} on ${e.id} starts away from ${e.from}`);
+      assert.ok(toRect(pts.at(-1), rectOf(m.items.get(e.to))) < 6, `${name}: ${line.id} on ${e.id} ends away from ${e.to}`);
+      for (const v of e.via) assert.ok(toPath(v, pts) < near, `${name}: ${line.id} on ${e.id} misses its via ${v.x},${v.y} by ${toPath(v, pts).toFixed(0)} px`);
+    }
+  }
+}
+
+test('a line with a via point off its way reaches its box, also where another shares its corridor', () => {
+  for (const splines of SPLINES) {
+    for (const via of ['200,-200', '300,-200', '850,0', '300,500', '-250,200']) {
+      checkEnds(draw(`a [pos="0,0"]  b [pos="600,300"]  c [pos="600,0"]
+        a -> b [lines=A, via="${via}"]  a -> c [lines=B]`, { splines }), `${splines} via ${via}`);
+    }
+  }
+});
