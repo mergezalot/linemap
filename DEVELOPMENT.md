@@ -84,10 +84,10 @@ once, then `pnpm test:studio`.
   bend; lines into a box and lines out of it take different spots; and a run keeps a little
   further from boxes where there is room.
 - **At 45 degrees** the grid is even, and ends are moved off it onto their exact points afterwards,
-  unless another route shares their first run. The presets of `routing.mjs` (`routing`, `pull`,
-  `corners` in the file or the options) set two things. With `corners` a plain box may also be left
+  unless another route shares their first run. The settings of `routing.mjs` (`pull`, `exits`
+  in the file or the options) say two things. With octilinear `exits` a plain box may also be left
   at 45 degrees from a corner (`corners: true` on its shape); `bundle.mjs` insets such an end
-  (`cornerInset`). `pull` is the discount on corridor steps (balanced 30%, transit 50%, direct 0:
+  (`cornerInset`). `pull` is the discount on corridor steps (30% by default; at 0 it
   shares only where that is as short), so a later route joins a corridor going its way and leaves
   it late.
 - **Placement is MSAGL's layered layout**, top to bottom, containers included. With nothing

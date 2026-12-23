@@ -27,11 +27,11 @@ test('no src, no src part', () => {
 });
 
 test('routing settings round-trip; wrong ones are ignored', () => {
-  const s = { ...settings(), splines: 'octilinear', routing: 'transit', pull: 20, corners: false };
+  const s = { ...settings(), splines: 'octilinear', pull: 20, exits: 'octilinear' };
   const h = hashOf(s, null);
-  assert.equal(h, '#splines=octilinear&routing=transit&pull=20&corners=off');
+  assert.equal(h, '#splines=octilinear&pull=20&exits=octilinear');
   const back = readHash(h).settings;
-  assert.deepEqual([back.splines, back.routing, back.pull, back.corners], ['octilinear', 'transit', 20, false]);
-  const bad = readHash('#splines=curved&routing=fast&pull=80&corners=yes').settings;
-  assert.deepEqual([bad.splines, bad.routing, bad.pull, bad.corners], [null, null, null, null]);
+  assert.deepEqual([back.splines, back.pull, back.exits], ['octilinear', 20, 'octilinear']);
+  const bad = readHash('#splines=curved&pull=80&exits=yes').settings;
+  assert.deepEqual([bad.splines, bad.pull, bad.exits], [null, null, null]);
 });

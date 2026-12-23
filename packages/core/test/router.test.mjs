@@ -1,9 +1,9 @@
-// The router (src/router.mjs), at right angles and, with every routing preset, at 45 degrees, on
+// The router (src/router.mjs), at right angles and, with several settings, in 8 directions, on
 // every example: routes run only at those angles, keep out of boxes that are not their ends, never
 // lie on top of one another, and pass through their `via` points.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFlow, layout, render, SPLINES, ROUTINGS } from '../index.mjs';
+import { parseFlow, layout, render, SPLINES, EXITS, DEFAULT_ROUTING } from '../index.mjs';
 import { exampleFlows, readFlow } from '../../../scripts/flows.mjs';
 import { STYLE } from '../src/model.mjs';
 import { outline } from '../src/route.mjs';
@@ -32,9 +32,11 @@ const inLine = (a, b) => {
 
 const square = (a, b) => Math.abs(b.x - a.x) < 0.05 || Math.abs(b.y - a.y) < 0.05;
 
-for (const [dot, routing] of exampleFlows().flatMap((d) => ['right angles', ...Object.keys(ROUTINGS)].map((r) => [d, r]))) {
+// (the studio's presets, and no pull)
+const SETTINGS = { zurich: {}, tokyo: { pull: 50, exits: 'octilinear' }, 'pull 0': { pull: 0 } };
+for (const [dot, routing] of exampleFlows().flatMap((d) => ['right angles', ...Object.keys(SETTINGS)].map((r) => [d, r]))) {
   const right = routing === 'right angles';
-  const model = right ? ortho(readFlow(dot)) : octilinear(readFlow(dot), { routing });
+  const model = right ? ortho(readFlow(dot)) : octilinear(readFlow(dot), SETTINGS[routing]);
   const name = `${dot} (${routing})`;
 
   test(`${name}: every route runs at a multiple of ${right ? 90 : 45} degrees`, () => {
@@ -96,16 +98,16 @@ test('a diagonal neighbour is reached with a 45-degree run', () => {
   assert.ok(segments(e.path).some(([a, b]) => Math.abs(b.x - a.x) > 100 && Math.abs(Math.abs(b.x - a.x) - Math.abs(b.y - a.y)) < 0.05), JSON.stringify(e.path));
 });
 
-test('with corners a diagonal neighbour is reached at a corner; without, at a side', () => {
+test('with octilinear exits a diagonal neighbour is reached at a corner; without, at a side', () => {
   const text = `digraph g { subgraph lines { A } a [pos="0,0"]  b [pos="600,600"]  a -> b [lines=A] }`;
-  const diagonalEnds = (corners) => {
-    const [e] = octilinear(text, { corners }).edges, p = e.path;
+  const diagonalEnds = (exits) => {
+    const [e] = octilinear(text, { exits }).edges, p = e.path;
     const diagonal = (u, v) => Math.abs(u.x - v.x) > 0.5 && Math.abs(u.y - v.y) > 0.5;
     return [diagonal(p[0], p[1]), diagonal(p.at(-1), p.at(-2))];
   };
   // (boxes are wider than tall, so their corners are not on one 45-degree line: one end may jog)
-  assert.ok(diagonalEnds(true).includes(true));
-  assert.deepEqual(diagonalEnds(false), [false, false]);
+  assert.ok(diagonalEnds('octilinear').includes(true));
+  assert.deepEqual(diagonalEnds('ortho'), [false, false]);
 });
 
 test('with a pull two bundles from one box run side by side, tight, before they part', () => {
@@ -144,22 +146,19 @@ test('splines=octilinear in the file, or the layout option, picks the router; th
   assert.throws(() => layout(parseFlow(dot('')), { splines: 'curved' }), /layout: splines must be ortho or octilinear, not "curved"/);
 });
 
-test('routing: a preset in the file, changed by pull and corners; layout options win', () => {
+test('routing: pull and exits in the file; layout options win', () => {
   const dot = (attr) => `digraph g { splines=octilinear ${attr} subgraph lines { A } a [pos="0,0"]  b [pos="600,600"]  a -> b [lines=A] }`;
   const routing = (attr, options) => layout(parseFlow(dot(attr)), options).routing;
-  assert.deepEqual(Object.keys(ROUTINGS), ['balanced', 'transit', 'direct']);
-  assert.deepEqual(routing(''), { name: 'balanced', ...ROUTINGS.balanced });
-  assert.deepEqual(routing('routing=transit'), { name: 'transit', pull: 50, corners: true });
-  assert.deepEqual(routing('routing=transit pull=20'), { name: 'transit', pull: 20, corners: true });
-  assert.deepEqual(routing('pull="25%" corners=true'), { name: 'balanced', pull: 25, corners: true });
-  // a preset named in the options starts afresh from its settings; pull and corners there change it
-  assert.deepEqual(routing('pull=20 corners=true', { routing: 'direct' }), { name: 'direct', pull: 0, corners: false });
-  assert.deepEqual(routing('routing=transit', { pull: 5 }), { name: 'transit', pull: 5, corners: true });
-  assert.deepEqual(routing('', { routing: 'direct', corners: true }), { name: 'direct', pull: 0, corners: true });
-  assert.throws(() => parseFlow(dot('routing=fast')), /graph: routing must be one of balanced, transit, direct, not "fast"/);
+  assert.deepEqual(EXITS, ['ortho', 'octilinear']);
+  assert.deepEqual(DEFAULT_ROUTING, { pull: 30, exits: 'ortho' });
+  assert.deepEqual(routing(''), DEFAULT_ROUTING);
+  assert.deepEqual(routing('pull="25%" exits=octilinear'), { pull: 25, exits: 'octilinear' });
+  assert.deepEqual(routing('exits=octilinear', { pull: 5 }), { pull: 5, exits: 'octilinear' });
+  assert.deepEqual(routing('pull=20 exits=octilinear', { exits: 'ortho' }), { pull: 20, exits: 'ortho' });
   assert.throws(() => parseFlow(dot('pull=80')), /graph: pull must be a number from 0 to 50, not "80"/);
-  assert.throws(() => parseFlow(dot('corners=yes')), /graph: corners must be true or false, not "yes"/);
+  assert.throws(() => parseFlow(dot('exits=yes')), /graph: exits must be ortho or octilinear, not "yes"/);
   assert.throws(() => layout(parseFlow(dot('')), { pull: -1 }), /layout: pull must be a number from 0 to 50/);
+  assert.throws(() => layout(parseFlow(dot('')), { exits: 'all' }), /layout: exits must be ortho or octilinear, not "all"/);
 });
 
 test('at right angles boxes that face each other are joined by a straight line, and no route has a needless jog', () => {
@@ -202,5 +201,5 @@ test('ends on one point and boxes on top of each other still get a path', () => 
 test('routing is deterministic', () => {
   const text = readFlow('examples/postal.dot');
   assert.equal(render(ortho(text)), render(ortho(text)));
-  for (const routing of Object.keys(ROUTINGS)) assert.equal(render(octilinear(text, { routing })), render(octilinear(text, { routing })));
+  for (const o of Object.values(SETTINGS)) assert.equal(render(octilinear(text, o)), render(octilinear(text, o)));
 });

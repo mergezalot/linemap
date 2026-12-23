@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { parseFlow, layout, crowding, render, positions, legendPosition, THEMES, THEME_NAMES, NOTE_MODES, SPLINES, ROUTINGS, PULL_MAX } from '@linemap/core';
+import { parseFlow, layout, crowding, render, positions, legendPosition, THEMES, THEME_NAMES, NOTE_MODES, SPLINES, EXITS, PULL_MAX, DEFAULT_ROUTING } from '@linemap/core';
 import { studioHtml, serve, announce, openBrowser } from '@linemap/studio';
 
 const USAGE = `usage: linemap <command> [options]
@@ -24,14 +24,13 @@ linemap export [flow.dot ...] [-o <out.svg|out.html>] [options]
                      or \`legendpos="x,y"\`
   --notes <mode>     ${NOTE_MODES.join(', ')}: hide draws the map as if the notes were not there,
                      so boxes and lines may take their room (default: show; SVG only)
-  --splines <kind>   ${SPLINES.join(', ')}: lines at right angles, or at 45 degrees too
+  --splines <kind>   ${SPLINES.join(', ')}: lines run in 4 directions (right angles) or in 8
                      (default: the DOT file's \`splines\`, else ortho; SVG only)
-  --routing <preset> ${Object.keys(ROUTINGS).join(', ')}: at 45 degrees, how bundles are routed
-                     (default: the DOT file's \`routing\`, else balanced; SVG only)
-  --pull <0-${PULL_MAX}>      at 45 degrees, how strongly bundles from one box keep together, in %
-                     (default: the preset's; SVG only)
-  --corners on|off   at 45 degrees, whether lines may leave boxes at their corners
-                     (default: the preset's; SVG only)
+  --pull <0-${PULL_MAX}>      how strongly lines keep to corridors others run in, in %; needs octilinear
+                     splines (default: the DOT file's \`pull\`, else ${DEFAULT_ROUTING.pull}; SVG only)
+  --exits <kind>     ${EXITS.join(', ')}: lines leave boxes in 4 directions (by the sides) or in 8
+                     (by the corners as well); needs octilinear splines
+                     (default: the DOT file's \`exits\`, else ${DEFAULT_ROUTING.exits}; SVG only)
   --positions        also print the computed position of every unpinned node and note,
                      ready to paste into the DOT file as \`pos\` to pin it, and the legend's
                      as \`legendpos\` (SVG only)
@@ -42,9 +41,8 @@ linemap studio [dir] [options]
   --port <n>         default 8000
   --open             also open the studio in the browser
   --splines <kind>   ${SPLINES.join(', ')}
-  --routing <preset> ${Object.keys(ROUTINGS).join(', ')}
   --pull <0-${PULL_MAX}>
-  --corners on|off   the links route the lines so, whatever the files say
+  --exits <kind>     ${EXITS.join(', ')}: the links route the lines so, whatever the files say
                      (the studio's routing button changes it too)
 
   -h, --help         print this help
@@ -69,17 +67,15 @@ const COMMANDS = {
     positions: { type: 'boolean' },
     notes: { type: 'string' },
     splines: { type: 'string' },
-    routing: { type: 'string' },
     pull: { type: 'string' },
-    corners: { type: 'string' },
+    exits: { type: 'string' },
   },
   studio: {
     port: { type: 'string' },
     open: { type: 'boolean' },
     splines: { type: 'string' },
-    routing: { type: 'string' },
     pull: { type: 'string' },
-    corners: { type: 'string' },
+    exits: { type: 'string' },
   },
 };
 
@@ -93,18 +89,16 @@ try {
 }
 const { values: o, positionals } = opts;
 
-// --splines, --routing, --pull and --corners: for layout(), and for the studio's links
+// --splines, --pull and --exits: for layout(), and for the studio's links
 const route = {
   splines: o.splines,
-  routing: o.routing,
   pull: o.pull === undefined ? undefined : Number(o.pull.replace(/%$/, '')),
-  corners: o.corners === undefined ? undefined : o.corners === 'on',
+  exits: o.exits,
 };
 function checkRoute() {
   if (o.splines !== undefined && !SPLINES.includes(o.splines)) usage(`unknown splines "${o.splines}" (known: ${SPLINES.join(', ')})`);
-  if (o.routing !== undefined && !Object.hasOwn(ROUTINGS, o.routing)) usage(`unknown routing "${o.routing}" (known: ${Object.keys(ROUTINGS).join(', ')})`);
   if (o.pull !== undefined && !(/^\d+(\.\d+)?%?$/.test(o.pull) && route.pull <= PULL_MAX)) usage(`--pull must be a number from 0 to ${PULL_MAX}, got "${o.pull}"`);
-  if (o.corners !== undefined && !['on', 'off'].includes(o.corners)) usage(`--corners must be on or off, got "${o.corners}"`);
+  if (o.exits !== undefined && !EXITS.includes(o.exits)) usage(`unknown exits "${o.exits}" (known: ${EXITS.join(', ')})`);
 }
 if (o.help) {
   console.log(USAGE);
@@ -186,7 +180,7 @@ function exportCommand() {
     return;
   }
   if (ext === '.html' || ext === '.htm') {
-    const svgOnly = ['theme', 'css', 'legend', 'positions', 'notes', 'splines', 'routing', 'pull', 'corners'].filter((k) => o[k] !== undefined);
+    const svgOnly = ['theme', 'css', 'legend', 'positions', 'notes', 'splines', 'pull', 'exits'].filter((k) => o[k] !== undefined);
     if (svgOnly.length) usage(`${svgOnly.map((k) => `--${k}`).join(', ')} only ${svgOnly.length === 1 ? 'applies' : 'apply'} to an SVG export`);
     return exportHtml(inputs, output);
   }

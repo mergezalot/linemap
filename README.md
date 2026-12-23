@@ -68,19 +68,18 @@ digraph example {
 - Shapes: `box` (default), `diamond`, `person`, `cylinder`, `queue`, `note`.
 - `through=true` on a box, queue or cylinder joins the lines inside it, so they can merge,
   split and cross there. A line that only arrives or only leaves ends in a bar.
-- `splines=octilinear` on the graph routes the lines like a transit map: horizontal, vertical
-  and at 45 degrees. Without it (or with Graphviz's `ortho`, `spline`, …) they run at right
-  angles. Lines that go the same way share a corridor, whichever boxes they join,
-  and are drawn there as one bundle that branches where they part. At 45 degrees `routing` picks a preset:
-  `balanced` (the default: lines join a corridor where it is not much of a detour), `transit`
-  (they keep together longer and part late, and may leave boxes at their corners) or `direct`
-  (each bundle its own shortest way, sharing only where that is as short). `pull` (0 to 50, in
-  %: how much cheaper a corridor others run in is) and `corners` (true or false) change one
-  setting of it. The studio's routing button (key `O` goes
-  on to the next preset; its arrow lists them, with a Keep together slider and a Corner exits
-  toggle) and `--splines`, `--routing`, `--pull`, `--corners` change it without editing the
-  file; boxes stay where they are.
-- Attributes. Graph: `label`, `theme`, `legend`/`legendpos` (where the legend goes), `splines`, `routing`, `pull`, `corners`. Node:
+- `splines=octilinear` on the graph routes the lines like a transit map, in 8 directions:
+  horizontal, vertical and at 45 degrees. Without it (or with Graphviz's `ortho`, `spline`, …) they
+  run in 4, at right angles. Lines that go the same way share a corridor, whichever boxes they
+  join, and are drawn there as one bundle that branches where they part. With 8 directions two more
+  attributes tune this. `pull` (0 to 50, default 30) is how much cheaper, in %, a corridor others
+  run in is: at 0 each bundle takes its own shortest way, at 50 lines keep together longest and
+  part late. `exits=octilinear` lets lines leave boxes by their corners as well; by default
+  (`ortho`) they leave by the sides. `--splines`, `--pull` and `--exits` change all this without
+  editing the file, and so does the studio's routing button: its arrow shows the same settings
+  below three presets that set them (Manhattan, Zurich, Tokyo; key `O` goes on to the next).
+  Boxes stay where they are.
+- Attributes. Graph: `label`, `theme`, `legend`/`legendpos` (where the legend goes), `splines`, `pull`, `exits`. Node:
   `label`, `shape`, `pos`, `width`, `height`, `through`, `class`, `URL`/`href`, `color`,
   `fillcolor`, `fontcolor`, `fontsize`. Cluster: `label` (`""`: no title), `class`, `color`, `fillcolor`,
   `fontcolor`, `fontsize`. Line: `label`, `color`. Edge: `label`, `lines`, `via`.
@@ -102,18 +101,18 @@ Needs Node 22 or later.
 npx @linemap/cli export flow.dot                      # -> flow.svg
 npx @linemap/cli export flow.dot -o map.svg [--positions] [--legend show|hide]
             [--theme minimal|light|dark|neon|neond[-fancy]] [--css extra.css] [--notes show|hide]
-            [--splines ortho|octilinear] [--routing balanced|transit|direct] [--pull 0-50] [--corners on|off]
+            [--splines ortho|octilinear] [--pull 0-50] [--exits ortho|octilinear]
 npx @linemap/cli export flow.dot -o flow.html         # the studio with the flow baked in
 npx @linemap/cli export a.dot b.dot -o flows.html     # several, picked on the start screen
 npx @linemap/cli export                               # the empty studio: linemap.html
-npx @linemap/cli studio [dir] [--port 8000] [--open] [--splines …] [--routing …] [--pull …] [--corners …]  # serve the DOT files under dir; the map follows saves
+npx @linemap/cli studio [dir] [--port 8000] [--open] [--splines …] [--pull …] [--exits …]  # serve the DOT files under dir; the map follows saves
 ```
 
 `export` writes what the output's extension says: `.svg` is the static map, `.html` is the
 studio as one self-contained file, which works offline, from `file://`, and as an
 embed in pages that cannot fetch files (e.g. Notion). `--positions` prints the computed positions as `name [pos="x,y"]`, ready to paste into the file.
 `--notes hide` draws the map as if the notes were not there, so boxes and lines may take their
-room. `--splines`, `--routing`, `--pull` and `--corners` override the file's. `--theme`, `--css`, `--legend`, `--positions`, `--notes` and the routing options are for SVG. `linemap --help` lists the options. Exit codes: 0 done, 1 the file could not be drawn, 2 wrong
+room. `--splines`, `--pull` and `--exits` override the file's. `--theme`, `--css`, `--legend`, `--positions`, `--notes` and the routing options are for SVG. `linemap --help` lists the options. Exit codes: 0 done, 1 the file could not be drawn, 2 wrong
 usage. Errors are one line; `LINEMAP_DEBUG=1` prints the stack instead.
 
 To get a PNG, convert the SVG, e.g. `resvg out.svg out.png` or `rsvg-convert`. The text uses

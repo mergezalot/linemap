@@ -81,9 +81,9 @@ test('--splines octilinear (with any routing) routes at 45 degrees too, --spline
   };
   assert.equal(run('export', flow, '-o', out, '--splines', 'octilinear').code, 0);
   assert.ok(diagonal());
-  assert.equal(run('export', flow, '-o', out, '--splines', 'octilinear', '--routing', 'transit').code, 0);
+  assert.equal(run('export', flow, '-o', out, '--splines', 'octilinear', '--pull', '50', '--exits', 'octilinear').code, 0);
   assert.ok(diagonal());
-  assert.equal(run('export', flow, '-o', out, '--splines', 'octilinear', '--routing', 'direct', '--pull', '25%', '--corners', 'on').code, 0);
+  assert.equal(run('export', flow, '-o', out, '--splines', 'octilinear', '--pull', '25%', '--exits', 'ortho').code, 0);
   assert.ok(diagonal());
   assert.equal(run('export', flow, '-o', out, '--splines', 'ortho').code, 0);
   assert.ok(!diagonal());
@@ -92,9 +92,8 @@ test('--splines octilinear (with any routing) routes at 45 degrees too, --spline
 test('an unknown flag is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--bogus'), /Unknown option '--bogus'/));
 test('an unknown notes mode is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--notes', 'icon'), /unknown notes mode "icon" \(known: show, hide\)/));
 test('an unknown splines kind is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--splines', 'curved'), /unknown splines "curved" \(known: ortho, octilinear\)/));
-test('an unknown routing is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--routing', 'fast'), /unknown routing "fast" \(known: balanced, transit, direct\)/));
 test('a pull out of range is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--pull', '80'), /--pull must be a number from 0 to 50, got "80"/));
-test('corners other than on or off is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--corners', 'yes'), /--corners must be on or off, got "yes"/));
+test('an unknown exits kind is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--exits', 'yes'), /unknown exits "yes" \(known: ortho, octilinear\)/));
 test('an unknown theme is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--theme', 'sepia'), /unknown theme "sepia"/));
 test('no command is wrong usage', () => usageError(run(), /no command/));
 test('the old form without a command is wrong usage', () => usageError(run(pipeline, out), /unknown command ".*pipeline\.dot" \(known: export, studio\)/));
@@ -192,9 +191,9 @@ test('studio --splines octilinear and routing settings put them in every link', 
   fs.mkdirSync(dir, { recursive: true });
   fs.copyFileSync(pipeline, path.join(dir, 'a.dot'));
   fs.copyFileSync(pipeline, path.join(dir, 'b.dot'));
-  const { child, out: text } = await studio(dir, '--port', '0', '--splines', 'octilinear', '--routing', 'transit', '--pull', '20', '--corners', 'off');
+  const { child, out: text } = await studio(dir, '--port', '0', '--splines', 'octilinear', '--pull', '20', '--exits', 'octilinear');
   try {
-    const route = 'splines=octilinear&routing=transit&pull=20&corners=off';
+    const route = 'splines=octilinear&pull=20&exits=octilinear';
     assert.match(text, new RegExp(`studio\\.html#${route}\n`));
     assert.match(text, new RegExp(`studio\\.html#src=a\\.dot&${route}\n`));
     assert.match(text, new RegExp(`studio\\.html#src=b\\.dot&${route}\n`));
@@ -216,7 +215,7 @@ test('--help prints the usage with every option', () => {
     const r = run(flag);
     assert.equal(r.code, 0);
     assert.equal(r.err, '');
-    for (const o of ['export', 'studio', '--out', '--theme', '--css', '--legend', '--positions', '--notes', '--splines', '--routing', '--pull', '--corners', '--port', '--open', '--help', '--version']) assert.match(r.out, new RegExp(o));
+    for (const o of ['export', 'studio', '--out', '--theme', '--css', '--legend', '--positions', '--notes', '--splines', '--pull', '--exits', '--port', '--open', '--help', '--version']) assert.match(r.out, new RegExp(o));
   }
 });
 

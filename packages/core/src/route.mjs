@@ -25,10 +25,10 @@
 // The answer: [{ path: [{x, y}] }], ending where the connections do.
 //
 // `splines` picks right angles or 45 degrees too. At 45 degrees `model.routing` (routing.mjs)
-// says how: with `corners` plain boxes may be left at their corners, and `pull` is how strongly
+// says how: with octilinear `exits` plain boxes may be left at their corners, and `pull` is how strongly
 // bundles from one box keep together.
 import { router } from './router.mjs';
-import { ROUTINGS, DEFAULT_ROUTING } from './routing.mjs';
+import { DEFAULT_ROUTING } from './routing.mjs';
 import { STYLE, groupRects, rectOf, textWidth, obstacles } from './model.mjs';
 
 const CORNER_KEEP = 40; // container ends keep this far from its corners
@@ -90,7 +90,7 @@ function clip(pts, startShape, endShape) {
 
 export function route(model) {
   const octilinear = model.splines === 'octilinear';
-  const corners = octilinear && model.routing.corners; // lines may leave a plain box at a corner
+  const corners = octilinear && model.routing.exits === 'octilinear'; // lines may leave a plain box at a corner
 
   // Containers are shapes too, holding their members: routes keep out of containers that are not
   // their own where they can, and an edge to a container ends at its border (at a port of its
@@ -221,7 +221,7 @@ export function route(model) {
     return { note: n, index: conns.length - 1 };
   });
 
-  const routes = router({ shapes, conns }, octilinear ? { directions: 8, share: model.routing.pull / 100 } : { directions: 4, share: ROUTINGS[DEFAULT_ROUTING].pull / 100 });
+  const routes = router({ shapes, conns }, octilinear ? { directions: 8, share: model.routing.pull / 100 } : { directions: 4, share: DEFAULT_ROUTING.pull / 100 });
 
   // Join each edge's pieces (a `via` point ends one and starts the next), and clip the ends.
   for (const { e, first, count } of jobs) {
