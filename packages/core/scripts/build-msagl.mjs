@@ -1,14 +1,8 @@
 // Bundles the parts of @msagl/core that src/msagl.mjs uses into vendor/msagl.mjs, one ES module
 // that runs in node and the browser as it is. (The package's own ESM build has extensionless
-// imports, which node cannot load, and its index does not export Shape.) vendor/ is not in git:
+// imports, which node cannot load.) vendor/ is not in git:
 // `pnpm install` runs this (core's `prepare` script).
 //   node scripts/build-msagl.mjs       (pnpm --filter @linemap/core build:msagl)
-// @msagl/core is patched (patches/@msagl__core@1.1.25.patch): it took the direct route between
-// two ports (straight, or one bend) only when no container border lay on it, not even the border
-// of a container the route has to leave anyway; the sparse graph has no vertex at that bend, so
-// such routes came out as staircases. Borders of containers only one end is in no longer rule the
-// direct route out; and of two direct routes with one bend, the one that runs into the target
-// along its longer leg wins.
 //
 // Licenses: @msagl/core and most of what it pulls in are MIT; reliable-random is Apache-2.0.
 // Both want their notice kept with every copy, so the full text of each bundled package's
@@ -25,14 +19,8 @@ const out = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'vendo
 const pkgDir = path.dirname(createRequire(import.meta.url).resolve('@msagl/core/package.json'));
 const src = path.join(pkgDir, 'src');
 const names = {
-  RectilinearEdgeRouter: 'routing/rectilinear/RectilinearEdgeRouter',
-  Shape: 'routing/shape',
   GeomEdge: 'layout/core/geomEdge',
-  FloatingPort: 'layout/core/floatingPort',
-  RelativeFloatingPort: 'layout/core/relativeFloatingPort',
   Point: 'math/geometry/point',
-  Polyline: 'math/geometry/polyline',
-  // placement (place.mjs): MSAGL's layered (Sugiyama) layout
   layoutGeomGraph: 'layout/driver',
   SugiyamaLayoutSettings: 'layout/layered/sugiyamaLayoutSettings',
   LayerDirectionEnum: 'layout/layered/layerDirectionEnum',
@@ -44,10 +32,6 @@ const names = {
   GeomGraph: 'layout/core/geomGraph',
   GeomNode: 'layout/core/geomNode',
   CurveFactory: 'math/geometry/curveFactory',
-  // edge labels (bundle.mjs)
-  EdgeLabelPlacement: 'layout/edgeLabelPlacement',
-  GeomLabel: 'layout/core/geomLabel',
-  Label: 'structs/label',
 };
 const entry = Object.entries(names)
   .map(([n, f]) => `export {${n}} from ${JSON.stringify(path.join(src, f))}`).join('\n');
@@ -107,7 +91,7 @@ const notices = list.map((p) => `${'='.repeat(78)}\n${p.name} ${p.version} (${p.
 if (notices.includes('*/')) throw new Error('a license text contains "*/"');
 
 const header = 'vendor/msagl.mjs: parts of @msagl/core (https://github.com/microsoft/msagljs), bundled and\n' +
-  'minified by scripts/build-msagl.mjs, with a patch (patches/@msagl__core@1.1.25.patch). Do not edit.\n' +
+  'minified by scripts/build-msagl.mjs. Do not edit.\n' +
   `It contains these packages: ${list.map((p) => `${p.name} ${p.version} (${p.license})`).join(', ')}.\n` +
   'Their licenses follow.\n\n';
 fs.mkdirSync(out, { recursive: true });

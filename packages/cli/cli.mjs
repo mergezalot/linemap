@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { parseFlow, layout, crowding, render, positions, legendPosition, THEMES, THEME_NAMES, NOTE_MODES } from '@linemap/core';
+import { parseFlow, layout, crowding, render, positions, legendPosition, THEMES, THEME_NAMES, NOTE_MODES, SPLINES, EXITS, PULL_MAX, DEFAULT_ROUTING } from '@linemap/core';
 import { studioHtml, serve, announce, openBrowser } from '@linemap/studio';
 
 const USAGE = `usage: linemap <command> [options]
@@ -24,6 +24,13 @@ linemap export [flow.dot ...] [-o <out.svg|out.html>] [options]
                      or \`legendpos="x,y"\`
   --notes <mode>     ${NOTE_MODES.join(', ')}: hide draws the map as if the notes were not there,
                      so boxes and lines may take their room (default: show; SVG only)
+  --splines <kind>   ${SPLINES.join(', ')}: lines run in 4 directions (right angles) or in 8
+                     (default: the DOT file's \`splines\`, else ortho; SVG only)
+  --pull <0-${PULL_MAX}>      how strongly lines keep to corridors others run in, in %; needs octilinear
+                     splines (default: the DOT file's \`pull\`, else ${DEFAULT_ROUTING.pull}; SVG only)
+  --exits <kind>     ${EXITS.join(', ')}: lines leave boxes in 4 directions (by the sides) or in 8
+                     (by the corners as well); needs octilinear splines
+                     (default: the DOT file's \`exits\`, else ${DEFAULT_ROUTING.exits}; SVG only)
   --positions        also print the computed position of every unpinned node and note,
                      ready to paste into the DOT file as \`pos\` to pin it, and the legend's
                      as \`legendpos\` (SVG only)
@@ -33,6 +40,10 @@ linemap studio [dir] [options]
   open one with #src=<file>, and Watch redraws it on every save
   --port <n>         default 8000
   --open             also open the studio in the browser
+  --splines <kind>   ${SPLINES.join(', ')}
+  --pull <0-${PULL_MAX}>
+  --exits <kind>     ${EXITS.join(', ')}: the links route the lines so, whatever the files say
+                     (the studio's routing button changes it too)
 
   -h, --help         print this help
   -v, --version      print the version`;
@@ -55,10 +66,16 @@ const COMMANDS = {
     legend: { type: 'string' },
     positions: { type: 'boolean' },
     notes: { type: 'string' },
+    splines: { type: 'string' },
+    pull: { type: 'string' },
+    exits: { type: 'string' },
   },
   studio: {
     port: { type: 'string' },
     open: { type: 'boolean' },
+    splines: { type: 'string' },
+    pull: { type: 'string' },
+    exits: { type: 'string' },
   },
 };
 
@@ -71,6 +88,18 @@ try {
   usage(e.message);
 }
 const { values: o, positionals } = opts;
+
+// --splines, --pull and --exits: for layout(), and for the studio's links
+const route = {
+  splines: o.splines,
+  pull: o.pull === undefined ? undefined : Number(o.pull.replace(/%$/, '')),
+  exits: o.exits,
+};
+function checkRoute() {
+  if (o.splines !== undefined && !SPLINES.includes(o.splines)) usage(`unknown splines "${o.splines}" (known: ${SPLINES.join(', ')})`);
+  if (o.pull !== undefined && !(/^\d+(\.\d+)?%?$/.test(o.pull) && route.pull <= PULL_MAX)) usage(`--pull must be a number from 0 to ${PULL_MAX}, got "${o.pull}"`);
+  if (o.exits !== undefined && !EXITS.includes(o.exits)) usage(`unknown exits "${o.exits}" (known: ${EXITS.join(', ')})`);
+}
 if (o.help) {
   console.log(USAGE);
   process.exit(0);
@@ -106,7 +135,7 @@ function load(file, text = read(file)) {
 
 function exportSvg(input, output, heading = false) {
   const legend = o.legend !== 'hide';
-  const model = layout(load(input), { notes: o.notes, legend });
+  const model = layout(load(input), { notes: o.notes, legend, ...route });
   for (const w of crowding(model)) console.error(`warning: ${w}`);
   const svg = render(model, { legend, theme: o.theme, css: o.css !== undefined ? read(o.css) : '' });
   write(output, svg);
@@ -145,12 +174,13 @@ function exportCommand() {
     if (o.legend !== undefined && !['show', 'hide'].includes(o.legend)) usage(`--legend must be show or hide, got "${o.legend}"`);
     if (o.theme !== undefined && !THEMES[o.theme]) usage(`unknown theme "${o.theme}" (known: ${THEME_NAMES.join(', ')})`);
     if (o.notes !== undefined && !NOTE_MODES.includes(o.notes)) usage(`unknown notes mode "${o.notes}" (known: ${NOTE_MODES.join(', ')})`);
+    checkRoute();
     if (o.out !== undefined) return exportSvg(inputs[0], output);
     for (const input of inputs) exportSvg(input, input.replace(/(\.[^./\\]*)?$/, '.svg'), inputs.length > 1);
     return;
   }
   if (ext === '.html' || ext === '.htm') {
-    const svgOnly = ['theme', 'css', 'legend', 'positions', 'notes'].filter((k) => o[k] !== undefined);
+    const svgOnly = ['theme', 'css', 'legend', 'positions', 'notes', 'splines', 'pull', 'exits'].filter((k) => o[k] !== undefined);
     if (svgOnly.length) usage(`${svgOnly.map((k) => `--${k}`).join(', ')} only ${svgOnly.length === 1 ? 'applies' : 'apply'} to an SVG export`);
     return exportHtml(inputs, output);
   }
@@ -163,6 +193,7 @@ async function studioCommand() {
   if (!fs.statSync(dir, { throwIfNoEntry: false })?.isDirectory()) throw new Error(`${positionals[0]}: no such folder`);
   const port = o.port === undefined ? 8000 : Number(o.port);
   if (!Number.isInteger(port) || port < 0 || port > 65535) usage(`--port must be a port number, got "${o.port}"`);
+  checkRoute();
 
   const html = studioHtml(); // read once: the page does not change while serving
   let server;
@@ -172,7 +203,7 @@ async function studioCommand() {
     if (e.code === 'EADDRINUSE') throw new Error(`port ${port} is in use; pick another with --port`);
     throw e;
   }
-  const { text, url } = announce(server, dir);
+  const { text, url } = announce(server, dir, route);
   console.log(text);
   if (o.open) openBrowser(url);
 }

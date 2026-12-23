@@ -4,7 +4,7 @@
 // long route found by the router alone, one steered round the outside with `via`, many edges
 // between whole containers, and notes placed automatically or pinned out of the way.
 digraph postal {
-  subgraph lines {                               // order = lane order in every bundle
+  subgraph lines {                               // order = legend order
     A [label="Letter",                 color="#1565c0"]
     B [label="Registered letter",      color="#00838f"]
     G [label="Bulk mail",              color="#2e7d32"]

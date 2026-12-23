@@ -1,29 +1,40 @@
-// Routes every edge (one connector per bundle) and every note link with MSAGL's rectilinear
-// router (msagl.mjs). This file decides where ends go and hands msagl.mjs one request of shapes,
-// ports and connections, answered with one polyline per connection; afterwards it snaps the ends
-// back onto their ports, clips them to the shapes and slides off short doglegs.
+// Routes every edge (one connector per bundle) and every note link. This file decides where ends
+// go and hands the router (router.mjs) one request of shapes, ports and connections, answered with
+// one polyline per connection; afterwards it joins the pieces of each edge and clips them to the
+// shapes.
 // Nodes, notes and containers are obstacles; a container holds its members, and routes stay out
-// of containers that are not theirs where they can. Each connector attaches to a shape's centre
-// (or a port of its own) and is clipped to the shape outline afterwards, so an edge to a
-// container ends on its border. `via` points split an edge into a chain of connectors, which is
-// how a route is changed by hand.
+// of containers that are not theirs where they can. Each connector ends inside a shape (or at a
+// port of its own) and is clipped to the shape outline afterwards, so an edge to a container ends
+// on its border. `via` points split an edge into a chain of connectors, which is how a route is
+// changed by hand.
 //
 // The request:
-//   shapes   [{ id, x, y, w, h, diamond, exclusive, ports: [{ id, side, at }], children }]
-//            `children`: the ids of the shapes a container holds.
-//            A diamond connects at one of its four corners, chosen by msagl.mjs; with
-//            `exclusive` each corner takes one end at most. A port is a fixed point on a side
-//            (left/right/top/bottom), `at` being its y (left, right) or x (top, bottom).
-//   conns    [{ from: end, to: end }], an end being { shape, toward } (the shape's centre, or a
-//            diamond corner; `toward` is where the connection heads), { shape, port } or
-//            { point: {x, y} } (a free point).
-//   padding  clearance around shapes; spacing: distance between parallel routes.
-// The answer: [{ path: [{x, y}], pins: [start?, end?] }], `pins` being the points MSAGL
-// meant a route's ends to be at, where nudging may have moved them off.
-import { msagl } from './msagl.mjs';
+//   shapes   [{ id, x, y, w, h, outline, ports: [{ id, side, at }], diamond, exclusive, corners,
+//            labelled, container, children, sides }]
+//            A diamond connects at one of its four corners, chosen by the router; with
+//            `exclusive` each corner takes one end at most. Any other shape connects at its
+//            sides, and with `corners` (at 45 degrees only) at its corners too. `labelled` is the
+//            side (a direction, as in `sides`) with its label, used only if it saves a long way.
+//            A port is a fixed point on a side (left/right/top/bottom), `at` being its y (left,
+//            right) or x (top, bottom).
+//            `container: true`: `children` are the ids of the shapes it holds, and `sides` the
+//            stretch [from, to] of each side where routes may end (0 right, 2 bottom, 4 left, 6 top).
+//   conns    [{ from: end, to: end, width, apart, round }], an end being { shape, toward } (`toward` is
+//            where the connection heads), { shape, port } or { point: {x, y} } (a free point), and
+//            `width` that of the bundle. `apart`: keep it off the lines of others (a note's link).
+//            `round`: something stands between its ends, so it can choose the side it goes round.
+// The answer: [{ path: [{x, y}] }], ending where the connections do.
+//
+// `splines` picks right angles or 45 degrees too. At 45 degrees `model.routing` (routing.mjs)
+// says how: with octilinear `exits` plain boxes may be left at their corners, and `pull` is how strongly
+// bundles from one box keep together.
+import { router, PAD } from './router.mjs';
+import { DEFAULT_ROUTING } from './routing.mjs';
 import { STYLE, groupRects, rectOf, textWidth, obstacles } from './model.mjs';
+import { overlaps } from './geom.mjs';
 
 const CORNER_KEEP = 40; // container ends keep this far from its corners
+const NOTE_LINK = 2;    // width of the line from a note to its node
 
 export function outline(n) {
   const { x, y, w, h } = n;
@@ -76,79 +87,16 @@ function clip(pts, startShape, endShape) {
       }
     }
   }
-  return dedupe(out);
-}
-
-function dedupe(pts) {
-  const out = [];
-  for (const p of pts) {
-    const q = out[out.length - 1];
-    if (q && Math.abs(q.x - p.x) < 0.01 && Math.abs(q.y - p.y) < 0.01) continue;
-    // drop the middle of three collinear points
-    const r = out[out.length - 2];
-    if (q && r && ((Math.abs(r.x - q.x) < 0.01 && Math.abs(q.x - p.x) < 0.01) ||
-                   (Math.abs(r.y - q.y) < 0.01 && Math.abs(q.y - p.y) < 0.01))) {
-      out[out.length - 1] = p;
-      continue;
-    }
-    out.push(p);
-  }
-  return out;
-}
-
-// the router nudges routes that end at free points, so a route to a stub tip may end beside it.
-// Move the end back onto the tip, and the segment next to it along, so the route stays orthogonal.
-function snap(pts, i, j, tip) {
-  if (pts.length > 1) {
-    const horizontal = Math.abs(pts[i].y - pts[j].y) < Math.abs(pts[i].x - pts[j].x);
-    if (horizontal) pts[j] = { ...pts[j], y: tip.y };
-    else pts[j] = { ...pts[j], x: tip.x };
-  }
-  pts[i] = tip;
-}
-
-// A route that ends in a short dogleg (at most JOG px) at a box can meet the box a little further
-// along its side instead, and lose the dogleg. (Diamonds connect at fixed corners, so they keep theirs.)
-const JOG = 30;
-function slideEnds(pts, startShape, endShape) {
-  const slide = (p, shape) => {
-    if (!shape || shape.shape === 'diamond' || p.length < 4) return p;
-    const n = p.length;
-    const [a, b, c, z] = [p[n - 4], p[n - 3], p[n - 2], p[n - 1]];
-    const vertical = Math.abs(a.x - b.x) < 0.5 && Math.abs(c.x - z.x) < 0.5 && Math.abs(b.y - c.y) < 0.5;
-    const horizontal = Math.abs(a.y - b.y) < 0.5 && Math.abs(c.y - z.y) < 0.5 && Math.abs(b.x - c.x) < 0.5;
-    if (vertical && Math.abs(b.x - c.x) <= JOG && Math.abs(a.x - shape.x) <= shape.w / 2 - STYLE.linePitch) {
-      return [...p.slice(0, n - 3), { x: a.x, y: z.y }];
-    }
-    if (horizontal && Math.abs(b.y - c.y) <= JOG && Math.abs(a.y - shape.y) <= shape.h / 2 - STYLE.linePitch) {
-      return [...p.slice(0, n - 3), { x: z.x, y: a.y }];
-    }
-    return p;
-  };
-  return slide(slide(pts, endShape).reverse(), startShape).reverse();
-}
-
-// Put an elbow into any segment that is neither horizontal nor vertical.
-function orthogonal(pts) {
-  const out = [pts[0]];
-  for (let i = 1; i < pts.length; i++) {
-    const a = out[out.length - 1], b = pts[i];
-    if (Math.abs(a.x - b.x) > 0.5 && Math.abs(a.y - b.y) > 0.5) out.push({ x: b.x, y: a.y });
-    out.push(b);
-  }
-  return out;
+  return simplify(out);
 }
 
 export function route(model) {
-  const widest = Math.max(1, ...model.edges.map((e) => e.lines.length)) * STYLE.linePitch;
-  // Clearance around shapes. Two clearances must fit in the smallest gap between shapes
-  // (60 px in the grid used so far), or the router treats the gap as blocked and detours.
-  const padding = Math.min(widest / 2 + 4, 24);
-  const spacing = widest + 6;
+  const octilinear = model.splines === 'octilinear';
+  const corners = octilinear && model.routing.exits === 'octilinear'; // lines may leave a plain box at a corner
 
-  // Containers are shapes too, holding their members: MSAGL keeps routes out of containers that
-  // are not their own where it can, and an edge to a container is routed to its centre (or a
-  // port of its own, see sidePorts) and cut at its border, like an edge to a node.
+  // Containers are shapes too, holding their members: routes keep out of containers that are not
+  // their own where they can, and an edge to a container ends at its border (at a port of its
+  // own, see sidePorts), like an edge to a node.
   const containers = new Map();
   for (const [id, r] of groupRects(model)) {
     const w = r.x1 - r.x0, h = r.y1 - r.y0;
@@ -188,6 +136,16 @@ export function route(model) {
     }
     return r;
   };
+  // Does another shape stand in the way of a bundle `width` wide that runs straight from `side` of
+  // `box`, at `at`, to what it faces there (`to`)? Then a port in line with the other end has no
+  // straight way to offer, and only makes the route turn more, out to go round and back in again.
+  const blocked = (e, side, at, width, box, to) => {
+    const m = width / 2 + PAD;
+    const way = side === 'left' || side === 'right' ? { x0: Math.min(box.x1, to.x1), x1: Math.max(box.x0, to.x0), y0: at - m, y1: at + m }
+      : { x0: at - m, x1: at + m, y0: Math.min(box.y1, to.y1), y1: Math.max(box.y0, to.y0) };
+    return obstacles(model).some((o) => o.id !== e.from && o.id !== e.to && overlaps(rectOf(o), way));
+  };
+  const round = new Set(); // the edges that have to go round something so
   const sidePorts = (n) => {
     const ends = [];
     for (const e of model.edges) {
@@ -214,7 +172,9 @@ export function route(model) {
           const [x0, x1] = [Math.max(lo, side === 'bottom' && !point ? o.top : o.x0), Math.min(hi, o.x1)];
           if (x0 <= x1) at = (x0 + x1) / 2; else side = null;
         }
-        if (side && lo <= hi) ends.push({ id: `${e.id} ${key}`, side, at, width, lo, hi });
+        if (!side || lo > hi) continue;
+        if (octilinear && blocked(e, side, at, width, box, o.box)) round.add(e);
+        else ends.push({ id: `${e.id} ${key}`, side, at, width, lo, hi });
       }
     }
     for (const list of Map.groupBy(ends, (p) => p.side).values()) {
@@ -242,24 +202,18 @@ export function route(model) {
     } else if (n.kind === 'node' && n.shape !== 'person') {
       // bundles from a level neighbour run straight in
       s.ports = sidePorts(n);
-    }
+      // a plain box may also be left at 45 degrees from a corner; a through node's
+      // lines are joined inside it, so they meet its sides square
+      if (corners && n.shape === 'box' && !n.through) s.corners = true;
+    } else if (n.shape === 'person') s.labelled = 2; // (render.mjs puts its name below, if that is free)
     shapes.push(s);
-  }
-  // MSAGL hulls a shape that is not a rectangle together with any shape it overlaps, and its hull
-  // code throws; so a diamond that comes near another box (padding included) is handed over as its
-  // bounding box. Its corners, where it connects, lie on that box.
-  const close = (a, b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 2 * padding && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + 2 * padding;
-  for (const s of shapes) {
-    if (s.diamond && shapes.some((o) => o !== s && close(s, o))) s.outline = outline({ ...s, shape: 'box' });
   }
   for (const c of containers.values()) {
     const children = [...model.items.values()].filter((n) => n.group === c.id).map((n) => n.id)
       .concat(model.groups.filter((g) => g.parent === c.id && containers.has(g.id)).map((g) => g.id));
-    // MSAGL keeps `padding` clear around every shape, containers too; hand it the container shrunk
-    // by that much, so routes may run right along the drawn border (members are further in). Ends
-    // are cut at the drawn border afterwards.
-    const inner = { ...c, w: c.w - 2 * padding, h: c.h - 2 * padding };
-    shapes.push({ ...inner, outline: outline(inner), ports: sidePorts(c), children });
+    const u = usable(c, 0);
+    const sides = { 0: [u.y0, u.y1], 2: [u.x0, u.x1], 4: [u.y0, u.y1], 6: [u.top, u.x1] };
+    shapes.push({ ...c, container: true, outline: outline(c), ports: sidePorts(c), children, sides });
   }
 
   const edgeEnd = (e, key) => {
@@ -271,53 +225,56 @@ export function route(model) {
   const jobs = model.edges.map((e) => {
     const stops = [edgeEnd(e, 'from'), ...e.via.map((point) => ({ point })), edgeEnd(e, 'to')];
     const first = conns.length;
-    for (let i = 0; i < stops.length - 1; i++) conns.push({ from: stops[i], to: stops[i + 1] });
+    const width = e.lines.length * STYLE.linePitch;
+    for (let i = 0; i < stops.length - 1; i++) conns.push({ from: stops[i], to: stops[i + 1], width, round: round.has(e) });
     return { e, first, count: stops.length - 1 };
   });
   const notes = model.notes.filter((n) => n.attach).map((n) => {
     const at = model.items.get(n.attach);
-    conns.push({ from: { shape: n.id, toward: { x: at.x, y: at.y } }, to: { shape: n.attach, toward: { x: n.x, y: n.y } } });
+    conns.push({ from: { shape: n.id, toward: { x: at.x, y: at.y } }, to: { shape: n.attach, toward: { x: n.x, y: n.y } }, width: NOTE_LINK, apart: true });
     return { note: n, index: conns.length - 1 };
   });
 
-  const routes = msagl({ shapes, conns, padding, spacing });
+  const routes = router({ shapes, conns }, octilinear ? { directions: 8, share: model.routing.pull / 100 } : { directions: 4, share: DEFAULT_ROUTING.pull / 100 });
 
+  // Join each edge's pieces (a `via` point ends one and starts the next), and clip the ends.
   for (const { e, first, count } of jobs) {
-    const pieces = routes.slice(first, first + count);
-    // pin every piece of the chain back onto the points it starts and ends at: `via` points, and
-    // the points MSAGL meant its ends to be at
-    const fixed = [pieces[0].pins?.[0], ...e.via.map((p) => ({ ...p })), pieces[count - 1].pins?.[1]];
-    const pts = pieces.flatMap(({ path }, i) => {
-      let piece = path.slice();
-      const [s0, s1] = [fixed[i], fixed[i + 1]];
-      // two `via` points in line: the author asked for a straight piece, even if the router would
-      // rather detour round a crossing (ports in line are left to the router, which may have
-      // detoured round a box)
-      if (i > 0 && i < count - 1 && (Math.abs(s0.x - s1.x) < 0.5 || Math.abs(s0.y - s1.y) < 0.5)) piece = [s0, s1];
-      if (piece.length === 2) {
-        if (s0) piece[0] = s0;
-        if (s1) piece[1] = s1;
-      } else {
-        if (s0) snap(piece, 0, 1, s0);
-        if (s1) snap(piece, piece.length - 1, piece.length - 2, s1);
-      }
+    const pts = routes.slice(first, first + count).flatMap(({ path }, i) => {
+      // two `via` points in line: the author asked for a straight piece
+      const ends = [path[0], path[path.length - 1]];
+      const piece = i > 0 && i < count - 1 && inLine(...ends, octilinear) ? ends : path;
       return i ? piece.slice(1) : piece;
     });
-    e.path = clip(orthogonal(pts), shapeOf(e.from), shapeOf(e.to));
-    e.path = slideEnds(e.path, shapeOf(e.from), shapeOf(e.to));
+    e.path = clip(simplify(pts), shapeOf(e.from), shapeOf(e.to));
     // ends on one point (boxes pinned on top of each other): a path of no length, still two points
     if (e.path.length === 1) e.path.push({ ...e.path[0] });
   }
   model.noteLinks = notes.map(({ note, index }) => {
-    const { path, pins } = routes[index];
-    const pts = path.slice();
-    if (pts.length > 1) {
-      if (pins?.[0]) snap(pts, 0, 1, pins[0]);
-      if (pins?.[1]) snap(pts, pts.length - 1, pts.length - 2, pins[1]);
-    }
-    const cut = clip(pts, note, model.items.get(note.attach));
+    const cut = clip(routes[index].path, note, model.items.get(note.attach));
     if (cut.length === 1) cut.push({ ...cut[0] });
     return { from: note.id, to: note.attach, path: cut };
   });
   return model;
+}
+
+const inLine = (a, b, octilinear) => Math.abs(a.x - b.x) < 0.5 || Math.abs(a.y - b.y) < 0.5 ||
+  (octilinear && Math.abs(Math.abs(a.x - b.x) - Math.abs(a.y - b.y)) < 0.5);
+
+// Drop repeated points and the middle one of three in line, at any angle.
+function simplify(pts) {
+  const out = [];
+  for (const p of pts) {
+    const q = out[out.length - 1];
+    if (q && Math.abs(q.x - p.x) < 0.01 && Math.abs(q.y - p.y) < 0.01) continue;
+    const r = out[out.length - 2];
+    if (q && r) {
+      const [ax, ay, bx, by] = [q.x - r.x, q.y - r.y, p.x - q.x, p.y - q.y];
+      if (Math.abs(ax * by - ay * bx) < 1e-6 * Math.hypot(ax, ay) * Math.hypot(bx, by) && ax * bx + ay * by > 0) {
+        out[out.length - 1] = p;
+        continue;
+      }
+    }
+    out.push(p);
+  }
+  return out;
 }

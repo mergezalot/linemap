@@ -1,10 +1,11 @@
 // The railways of Europe as a line map: 242 cities pinned on a grid close to where they lie, and
 // 132 long-distance routes, real or nearly so, each its own line. The big example for testing the
 // studio's speed: everything is pinned, there are no containers, and the router finds all 355
-// routes between the pins. Brig, where the Simplon, the Lötschberg and the Glacier Express
-// cross, sits south-west of the middle.
+// routes between the pins, octilinear as on a railway map. Brig, where the Simplon, the
+// Lötschberg and the Glacier Express cross, sits south-west of the middle.
 digraph europe {
-  subgraph lines {                               // order = lane order in every bundle
+  splines = octilinear
+  subgraph lines {                               // order = legend order
     ES1  [label="Eurostar London to Amsterdam",         color="#a51d1d"]
     ES2  [label="Eurostar London to Paris",             color="#26d95a"]
     NOR  [label="Nord Express",                         color="#7d22bf"]

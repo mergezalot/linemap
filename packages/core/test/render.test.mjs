@@ -323,3 +323,12 @@ test('boxes pinned on top of each other lay out and render', () => {
     }
   }
 });
+
+test('a line with no part of its own on a stretch is left out there, its glow and arrows too', () => {
+  const m = layout(parseFlow('digraph g { subgraph lines { A B } a [pos="0,0"]  b [pos="600,0"]  a -> b [lines="A,B"] }'));
+  m.net.segs[0].strands.find((s) => s.line.id === 'A').d = '';
+  const svg = render(m, { theme: 'neon-fancy' });
+  assertWellFormed(svg);
+  assert.match(svg, /offset-path/, 'the theme has travelling arrows');
+  assert.doesNotMatch(svg, /path\(''\)| d=""/);
+});

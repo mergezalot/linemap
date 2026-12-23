@@ -6,7 +6,7 @@
 // map (edit mode), or clicked last (view mode: a node, note, bundle or line, container title,
 // legend row), has its statements marked in the text; the caret put on a statement selects that
 // thing on the map (edit mode) or pins its lines and outlines it (view mode).
-import { statementsOf, markColor, THEMES, THEME_NAMES, DEFAULT_THEME, PALETTE } from '@linemap/core';
+import { statementsOf, markColor, THEMES, THEME_NAMES, DEFAULT_THEME, PALETTE, SPLINES, EXITS, DEFAULT_ROUTING, PULL_MAX } from '@linemap/core';
 import { createState, readHash, hashWriter } from './state.mjs';
 import { createPipeline } from './pipeline.mjs';
 import { createSource, isHttp, store } from './source.mjs';
@@ -26,7 +26,7 @@ const $ = (id) => document.getElementById(id);
 const el = {
   toolbar: document.querySelector('.toolbar'),
   fileName: $('file-name'), recent: $('recent'), sourcePanel: $('source-panel'),
-  through: $('through'), notes: $('notes'), theme: $('theme'), themeBtn: $('theme-btn'), fancy: $('fancy'),
+  through: $('through'), notes: $('notes'), splines: $('splines'), theme: $('theme'), themeBtn: $('theme-btn'), fancy: $('fancy'),
   search: $('search'), results: $('results'), download: $('download'), downloadMenu: $('download-menu'), helpBtn: $('help-btn'),
   menuBtn: $('menu-btn'), more: $('tb-more'),
   banner: $('banner'), stage: $('stage'), map: $('map'), empty: $('empty'), busy: $('busy'), legend: $('legend'),
@@ -347,7 +347,7 @@ const throughSplit = createSplit(document.getElementById('through-split'), {
   onMain: () => state.set({ mode: MODES[(MODES.indexOf(state.get().mode) + 1) % MODES.length] }),
   renderMenu: () => MODES.map((m) => `<button class="item" role="menuitemradio" aria-checked="${m === state.get().mode}" data-value="${m}"><svg class="icon"><use href="#i-through-${m}"/></svg><span class="txt"><span class="nm">${THROUGH[m].label}</span><span class="desc">${THROUGH[m].desc}</span></span><svg class="icon check"><use href="#i-check"/></svg></button>`).join(''),
   onPick: (m) => { if (m !== state.get().mode) state.set({ mode: m }); },
-  onOpen: () => { el.recent.hidden = true; themeSplit.close(); downloadSplit.close(); },
+  onOpen: () => { el.recent.hidden = true; themeSplit.close(); downloadSplit.close(); splinesSplit.close(); },
 });
 // notes on, or off: the map without them, a badge for each (hover one to read it, click to keep
 // it open); remembered for the next visit
@@ -357,6 +357,82 @@ const toggleNotes = () => {
   state.set({ notes });
 };
 el.notes.addEventListener('click', toggleNotes);
+// How lines are routed: the CLI's three settings (splines, pull, exits), named as in the file, and
+// above them three presets, which set them. As the file says until chosen here; what the file says
+// drops the override. A split button: a click goes on to the next preset, the arrow opens the
+// presets and the settings. pull and exits are for 8 directions (splines=octilinear) only.
+const ROUTING = {
+  manhattan: { icon: 'ortho', label: 'Manhattan', desc: '4 directions; lines run across and down only', set: { splines: 'ortho' } },
+  zurich: { icon: 'octi', label: 'Zurich', desc: '8 directions; lines that go the same way run as one bundle', set: { splines: 'octilinear', ...DEFAULT_ROUTING } },
+  tokyo: { icon: 'octi-trunks', label: 'Tokyo', desc: '8 directions, for exits as well; bundles keep together longer, part late', set: { splines: 'octilinear', pull: PULL_MAX, exits: 'octilinear' } },
+};
+const CUSTOM = { icon: 'octi', label: 'Custom' };
+const PRESETS = Object.keys(ROUTING);
+el.splines.querySelector('.stack').innerHTML = [...PRESETS.map((k) => [k, ROUTING[k].label]), ['custom', CUSTOM.label]].map(([k, l]) => `<span data-s="${k}">${l}</span>`).join('');
+const fileRouting = () => ({ splines: shown?.base.splines ?? 'ortho', ...(shown?.base.routing ?? DEFAULT_ROUTING) });
+// the settings in effect: the file's, changed by those chosen here
+const effectiveRouting = () => {
+  const s = state.get(), r = fileRouting();
+  return { splines: s.splines ?? r.splines, pull: s.pull ?? r.pull, exits: s.exits ?? r.exits };
+};
+// the preset that sets these settings, or null: changed by hand
+const presetOf = (r) => PRESETS.find((k) => Object.entries(ROUTING[k].set).every(([key, v]) => r[key] === v)) ?? null;
+const currentPreset = () => presetOf(effectiveRouting());
+const nextPreset = () => PRESETS[(PRESETS.indexOf(currentPreset()) + 1) % PRESETS.length]; // after custom: the first
+// Settings chosen here are kept only where they differ from the file's.
+function setRouting(values) {
+  const s = state.get(), f = fileRouting();
+  const patch = Object.fromEntries(Object.entries(values).map(([k, v]) => [k, v === f[k] ? null : v]));
+  if (Object.entries(patch).some(([k, v]) => s[k] !== v)) state.set(patch);
+}
+// A preset sets every setting; one it has no use for goes back to the file's.
+const setPreset = (k) => setRouting({ ...fileRouting(), ...ROUTING[k].set });
+const cyclePreset = () => setPreset(nextPreset());
+const routingMenu = document.getElementById('splines-menu');
+const presetItem = (k) => `<button class="item" role="menuitemradio" aria-checked="false" data-value="${k}"><svg class="icon"><use href="#i-${ROUTING[k].icon}"/></svg><span class="txt"><span class="nm">${ROUTING[k].label}</span><span class="desc">${ROUTING[k].desc}</span></span><svg class="icon check"><use href="#i-check"/></svg></button>`;
+// a setting that is ortho or octilinear, with what that means beside its name
+const DIRECTIONS = { ortho: '4 directions', octilinear: '8 directions' };
+const kindRow = (name, label, kinds, title) => `<div class="tune-row" role="radiogroup" aria-label="${label}" title="${title}"><span class="nm">${label}</span><output id="${name}-out"></output>
+        <span class="tune-kinds">${kinds.map((k) => `<label><input type="radio" name="${name}" value="${k}">${k}</label>`).join('')}</span></div>`;
+const splinesSplit = createSplit(document.getElementById('splines-split'), {
+  onMain: cyclePreset,
+  renderMenu: () => `${PRESETS.map(presetItem).join('')}
+    <hr><div class="tune" role="group" aria-label="Routing settings">
+      ${kindRow('splines', 'Splines', SPLINES, 'The directions lines run in: 4, at right angles, or 8, at 45 degrees as well')}
+      <label class="tune-row" title="How strongly lines keep to corridors others run in, before they part"><span class="nm">Pull</span><output id="pull-out"></output>
+        <input id="pull" type="range" min="0" max="${PULL_MAX}" step="5"></label>
+      ${kindRow('exits', 'Exits', EXITS, 'The directions lines leave boxes in: 4, by the sides, or 8, by the corners as well')}
+    </div>`,
+  onPick: setPreset,
+  onOpen: () => { el.recent.hidden = true; throughSplit.close(); themeSplit.close(); downloadSplit.close(); syncRouting(); },
+});
+// the slider shows its value while it moves and lays the map out where it stops
+routingMenu.addEventListener('input', (e) => { if (e.target.id === 'pull') routingMenu.querySelector('#pull-out').textContent = `${e.target.value}%`; });
+routingMenu.addEventListener('change', (e) => {
+  if (e.target.id === 'pull') setRouting({ pull: Number(e.target.value) });
+  else if (e.target.type === 'radio') setRouting({ [e.target.name]: e.target.value });
+});
+// the open panel follows the settings: the preset checked, and each setting
+function syncRouting() {
+  if (!routingMenu.innerHTML) return; // not opened yet
+  const cur = currentPreset(), r = effectiveRouting(), ortho = r.splines === 'ortho';
+  for (const b of routingMenu.querySelectorAll('[data-value]')) {
+    b.setAttribute('aria-checked', String(b.dataset.value === cur));
+    const nm = b.querySelector('.nm');
+    const file = b.dataset.value === presetOf(fileRouting());
+    nm.innerHTML = `${ROUTING[b.dataset.value].label}${file ? ' <span class="faint">(file)</span>' : ''}`;
+  }
+  const pull = routingMenu.querySelector('#pull');
+  pull.value = String(r.pull);
+  routingMenu.querySelector('#pull-out').textContent = `${pull.value}%`;
+  for (const b of routingMenu.querySelectorAll('[type="radio"]')) b.checked = b.value === r[b.name];
+  for (const k of ['splines', 'exits']) routingMenu.querySelector(`#${k}-out`).textContent = DIRECTIONS[r[k]];
+  // pull and exits: for 8 directions only
+  for (const b of routingMenu.querySelectorAll('#pull, [name="exits"]')) {
+    b.disabled = ortho;
+    b.closest('.tune-row').classList.toggle('off', ortho);
+  }
+}
 const hasNotes = () => !!(shown?.model.notes.length || shown?.model.hiddenNotes.length);
 // theme menu: a swatch of each theme (background, a node outline, a line) and its name
 const swatch = (n) => {
@@ -384,7 +460,7 @@ const themeSplit = createSplit(document.getElementById('theme-split'), {
   attr: 'theme',
   onMain: () => { const cur = effectiveTheme(), base = baseOf(cur); setTheme(isFancy(cur) ? base : base + FANCY); },
   onPick: setTheme,
-  onOpen: () => { el.recent.hidden = true; throughSplit.close(); downloadSplit.close(); },
+  onOpen: () => { el.recent.hidden = true; throughSplit.close(); downloadSplit.close(); splinesSplit.close(); },
 });
 const showThemes = (open) => { if (!open) themeSplit.close(); };
 // The page around the map follows the theme: dark chrome for dark maps.
@@ -416,6 +492,15 @@ function updateToolbar() {
   el.fancy.hidden = !THEMES[base + FANCY];
   el.fancy.setAttribute('aria-pressed', String(isFancy(theme)));
   el.fancy.title = isFancy(theme) ? 'Fancy: on (shadows, glows, moving arrows; uses more CPU). Click for plain' : 'Fancy: off. Click for shadows, glows and moving arrows (uses more CPU)';
+  const preset = currentPreset(), look = preset ? ROUTING[preset] : CUSTOM, r = effectiveRouting();
+  el.splines.dataset.splines = r.splines;
+  el.splines.dataset.routing = preset ?? 'custom';
+  el.splines.querySelector('use').setAttribute('href', `#i-${look.icon}`);
+  for (const l of el.splines.querySelectorAll('.stack > span')) l.classList.toggle('on', l.dataset.s === (preset ?? 'custom'));
+  const own = ['splines', 'pull', 'exits'].some((k) => state.get()[k] != null);
+  const detail = preset === 'manhattan' ? '' : ` (pull ${r.pull}%, exits ${r.exits})`;
+  el.splines.title = `Line routing: ${look.label}${detail}${own ? '' : ', as in the file'}. Click: ${ROUTING[nextPreset()].label} (O)`;
+  syncRouting();
   const { notes } = state.get();
   el.notes.hidden = !hasNotes();
   el.notes.setAttribute('aria-pressed', String(notes));
@@ -563,7 +648,10 @@ const source = createSource({
       highlight.clearPins();
       freshNext = true;
       const { hidden, mode, theme } = link?.settings ?? { hidden: new Set(), mode: 'file' };
-      state.set(theme ? { hidden, mode, theme } : { hidden, mode }); // runs it
+      // routing: the link's (none: the file's); a file opened by hand keeps the one chosen here
+      const { splines, pull, exits } = link ? link.settings : state.get();
+      const route = { splines, pull, exits };
+      state.set(theme ? { hidden, mode, theme, ...route } : { hidden, mode, ...route }); // runs it
       return;
     }
     loadedOnce = true;
@@ -637,6 +725,7 @@ el.fileName.addEventListener('click', (e) => {
   if (!el.recent.hidden) { el.recent.hidden = true; return; }
   showThemes(false);
   throughSplit.close();
+  splinesSplit.close();
   downloadSplit.close();
   renderRecent();
   el.recent.hidden = false;
@@ -782,7 +871,7 @@ const downloadAs = {
 const downloadSplit = createSplit(document.getElementById('download-split'), {
   attr: 'dl',
   renderMenu: () => Object.entries(DOWNLOADS).map(([k, d]) => `<button class="item" role="menuitem" data-dl="${k}"${k === 'page' && !pageHtml ? ' disabled' : ''}><svg class="icon"><use href="#i-${d.icon}"/></svg><span class="txt"><span class="nm">${d.label}</span><span class="desc">${esc(d.desc(source.current()))}</span></span><kbd>${d.ext}</kbd></button>`).join(''),
-  onOpen: () => { el.recent.hidden = true; throughSplit.close(); themeSplit.close(); },
+  onOpen: () => { el.recent.hidden = true; throughSplit.close(); themeSplit.close(); splinesSplit.close(); },
   onPick: (k) => {
     const cur = source.current();
     if (!shown || !cur || (k === 'page' && !pageHtml)) return;
@@ -829,12 +918,13 @@ window.addEventListener('keydown', (e) => {
     r: () => source.reload(),
     e: () => setEditing(!editor.on()),
     n: () => { if (hasNotes()) toggleNotes(); },
+    o: cyclePreset,
     // the next theme, fancy or not as now
     t: () => {
       const cur = effectiveTheme(), next = BASES[(BASES.indexOf(baseOf(cur)) + 1) % BASES.length];
       setTheme(isFancy(cur) && THEMES[next + FANCY] ? next + FANCY : next);
     },
-    Escape: () => { el.recent.hidden = true; showThemes(false); throughSplit.close(); downloadSplit.close(); setMenu(false); highlight.clearPins(); highlight.foldNotes(); hideBanner(); },
+    Escape: () => { el.recent.hidden = true; showThemes(false); throughSplit.close(); splinesSplit.close(); downloadSplit.close(); setMenu(false); highlight.clearPins(); highlight.foldNotes(); hideBanner(); },
   };
   const fn = keys[e.key];
   if (!fn || (!shown && !['/', '?', 'Escape', 's'].includes(e.key))) return;
