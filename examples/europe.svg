@@ -233,18 +233,18 @@
 <path d="M2336.5,5018.3 L2336.5,5018.9 A104.3,104.3 0 0 0 2367,5092.6 L2497.4,5223" class="lm-strand" stroke="#a5621d" stroke-width="9" data-line="TPB"><title>TGV Paris to Barcelona</title></path>
 </g>
 <g class="edge" data-seg="s22" data-lines="VSO SIM MED TBL PMI CEV">
-<path d="M2535,5184.2 L2655.8,5305" class="lm-strand" stroke="#d95d26" stroke-width="9" data-line="VSO"><title>Venice Simplon-Orient-Express</title></path>
-<path d="M2528.6,5190.6 L2649.4,5311.4" class="lm-strand" stroke="#9ebf22" stroke-width="9" data-line="SIM"><title>Simplon-Orient</title></path>
-<path d="M2522.2,5196.9 L2643.1,5317.8" class="lm-strand" stroke="#a5941d" stroke-width="9" data-line="MED"><title>Paris to the Côte d'Azur</title></path>
-<path d="M2515.9,5203.3 L2636.7,5324.1" class="lm-strand" stroke="#26d9b6" stroke-width="9" data-line="TBL"><title>Le Train Bleu</title></path>
+<path d="M2535,5184.2 L2679.8,5329.1" class="lm-strand" stroke="#d95d26" stroke-width="9" data-line="VSO"><title>Venice Simplon-Orient-Express</title></path>
+<path d="M2528.6,5190.6 L2673.5,5335.5" class="lm-strand" stroke="#9ebf22" stroke-width="9" data-line="SIM"><title>Simplon-Orient</title></path>
+<path d="M2522.2,5196.9 L2667.1,5341.8" class="lm-strand" stroke="#a5941d" stroke-width="9" data-line="MED"><title>Paris to the Côte d'Azur</title></path>
+<path d="M2515.9,5203.3 L2660.8,5348.2" class="lm-strand" stroke="#26d9b6" stroke-width="9" data-line="TBL"><title>Le Train Bleu</title></path>
 <path d="M2509.5,5209.7 L2606.8,5307" class="lm-strand" stroke="#70a51d" stroke-width="9" data-line="PMI"><title>TGV Paris to Milano</title></path>
 <path d="M2503.1,5216 L2600.5,5313.4" class="lm-strand" stroke="#bf2288" stroke-width="9" data-line="CEV"><title>Le Cévenol</title></path>
 </g>
 <g class="edge" data-seg="s23" data-lines="VSO SIM MED TBL">
-<path d="M2655,5304.2 L2728.1,5377.4" class="lm-strand" stroke="#d95d26" stroke-width="9" data-line="VSO"><title>Venice Simplon-Orient-Express</title></path>
-<path d="M2648.6,5310.6 L2729.4,5391.4" class="lm-strand" stroke="#9ebf22" stroke-width="9" data-line="SIM"><title>Simplon-Orient</title></path>
-<path d="M2642.2,5316.9 L2723.1,5397.8" class="lm-strand" stroke="#a5941d" stroke-width="9" data-line="MED"><title>Paris to the Côte d'Azur</title></path>
-<path d="M2635.9,5323.3 L2716.7,5404.1" class="lm-strand" stroke="#26d9b6" stroke-width="9" data-line="TBL"><title>Le Train Bleu</title></path>
+<path d="M2679,5328.2 L2728.1,5377.4" class="lm-strand" stroke="#d95d26" stroke-width="9" data-line="VSO"><title>Venice Simplon-Orient-Express</title></path>
+<path d="M2672.6,5334.6 L2729.4,5391.4" class="lm-strand" stroke="#9ebf22" stroke-width="9" data-line="SIM"><title>Simplon-Orient</title></path>
+<path d="M2666.3,5341 L2723.1,5397.8" class="lm-strand" stroke="#a5941d" stroke-width="9" data-line="MED"><title>Paris to the Côte d'Azur</title></path>
+<path d="M2659.9,5347.3 L2716.7,5404.1" class="lm-strand" stroke="#26d9b6" stroke-width="9" data-line="TBL"><title>Le Train Bleu</title></path>
 </g>
 <g class="edge" data-seg="s24" data-from="paris" data-to="dijon" data-lines="SIM MED TBL">
 <path d="M2728.6,5390.6 L2806.4,5468.3 A77.3,77.3 0 0 1 2829,5523 L2829,5523" class="lm-strand" stroke="#9ebf22" stroke-width="9" data-line="SIM"><title>Simplon-Orient</title></path>
@@ -384,12 +384,12 @@
 </g>
 <g class="edge" data-seg="s35" data-lines="ABC SUD SXL">
 <path d="M980.6,7355.5 L947.5,7355.5" class="lm-strand" stroke="#2649d9" stroke-width="9" data-line="ABC"><title>Alvia Barcelona to A Coruña</title></path>
-<path d="M946.6,7346.5 L899.4,7346.5" class="lm-strand" stroke="#26bbd9" stroke-width="9" data-line="SUD"><title>Sud Express</title></path>
-<path d="M946.6,7337.5 L899.4,7337.5" class="lm-strand" stroke="#33d926" stroke-width="9" data-line="SXL"><title>Sud Express Lisboa to Hendaye</title></path>
+<path d="M946.6,7346.5 L881.4,7346.5" class="lm-strand" stroke="#26bbd9" stroke-width="9" data-line="SUD"><title>Sud Express</title></path>
+<path d="M946.6,7337.5 L881.4,7337.5" class="lm-strand" stroke="#33d926" stroke-width="9" data-line="SXL"><title>Sud Express Lisboa to Hendaye</title></path>
 </g>
 <g class="edge" data-seg="s36" data-from="irun" data-to="valladolid" data-lines="SUD SXL">
-<path d="M900.6,7346.5 L845,7346.5" class="lm-strand" stroke="#26bbd9" stroke-width="9" data-line="SUD"><title>Sud Express</title></path>
-<path d="M900.6,7337.5 L845,7337.5" class="lm-strand" stroke="#33d926" stroke-width="9" data-line="SXL"><title>Sud Express Lisboa to Hendaye</title></path>
+<path d="M882.6,7346.5 L845,7346.5" class="lm-strand" stroke="#26bbd9" stroke-width="9" data-line="SUD"><title>Sud Express</title></path>
+<path d="M882.6,7337.5 L845,7337.5" class="lm-strand" stroke="#33d926" stroke-width="9" data-line="SXL"><title>Sud Express Lisboa to Hendaye</title></path>
 </g>
 <g class="edge" data-seg="s37" data-from="valladolid" data-to="madrid" data-lines="SUD GAL">
 <path d="M820,7377 L820,7528 A77.3,77.3 0 0 0 842.6,7582.6 L977.4,7717.4 A77.3,77.3 0 0 1 1000,7772 L1000,7773" class="lm-casing" stroke-width="23"/>
@@ -605,13 +605,13 @@
 </g>
 </g>
 <g class="edge" data-seg="s65" data-from="clermont" data-to="lyon" data-lines="FRE">
-<path d="M2665,6013 L2780.6,6013" class="lm-strand" stroke="#ca26d9" stroke-width="9" data-line="FRE"><title>Fréjus</title></path>
+<path d="M2665,6013 L2784.6,6013" class="lm-strand" stroke="#ca26d9" stroke-width="9" data-line="FRE"><title>Fréjus</title></path>
 </g>
 <g class="edge" data-seg="s66" data-lines="TBM EMA PMI FRE">
 <path d="M2794.4,5986 L2795,5986" class="lm-strand" stroke="#bf229c" stroke-width="9" data-line="TBM"><title>TGV Bruxelles to Marseille</title></path>
 <path d="M2794.4,5995 L2795,5995" class="lm-strand" stroke="#2660d9" stroke-width="9" data-line="EMA"><title>Eurostar London to Marseille</title></path>
 <path d="M2794.4,6004 L2795,6004" class="lm-strand" stroke="#70a51d" stroke-width="9" data-line="PMI"><title>TGV Paris to Milano</title></path>
-<path d="M2779.4,6013 L2795,6013" class="lm-strand" stroke="#ca26d9" stroke-width="9" data-line="FRE"><title>Fréjus</title></path>
+<path d="M2783.4,6013 L2795,6013" class="lm-strand" stroke="#ca26d9" stroke-width="9" data-line="FRE"><title>Fréjus</title></path>
 </g>
 <g class="edge" data-seg="s67" data-from="lyon" data-to="chambery" data-lines="PMI FRE">
 <path d="M2925,6000 L3055,6000" class="lm-casing" stroke-width="23"/>
@@ -637,10 +637,10 @@
 </g>
 <g class="edge" data-seg="s69" data-lines="RRH SIM">
 <path d="M2925.6,5551.3 L2925,5551.3" class="lm-strand" stroke="#5fa51d" stroke-width="9" data-line="RRH"><title>TGV Rhin-Rhône</title></path>
-<path d="M2925,5560.3 L2940.6,5560.3" class="lm-strand" stroke="#9ebf22" stroke-width="9" data-line="SIM"><title>Simplon-Orient</title></path>
+<path d="M2925,5560.3 L2944.6,5560.3" class="lm-strand" stroke="#9ebf22" stroke-width="9" data-line="SIM"><title>Simplon-Orient</title></path>
 </g>
 <g class="edge" data-seg="s70" data-from="dijon" data-to="lausanne" data-lines="SIM">
-<path d="M2939.4,5560.3 L3088.3,5560.3 A77.3,77.3 0 0 1 3143,5583 L3228.4,5668.4 A77.3,77.3 0 0 0 3283,5691 L3283.6,5691" class="lm-strand" stroke="#9ebf22" stroke-width="9" data-line="SIM"><title>Simplon-Orient</title></path>
+<path d="M2943.4,5560.3 L3088.3,5560.3 A77.3,77.3 0 0 1 3143,5583 L3228.4,5668.4 A77.3,77.3 0 0 0 3283,5691 L3283.6,5691" class="lm-strand" stroke="#9ebf22" stroke-width="9" data-line="SIM"><title>Simplon-Orient</title></path>
 </g>
 <g class="edge" data-seg="s71" data-lines="SIM CIS CH1">
 <path d="M3282.4,5691 L3315,5691" class="lm-strand" stroke="#9ebf22" stroke-width="9" data-line="SIM"><title>Simplon-Orient</title></path>
@@ -1036,24 +1036,24 @@
 <path d="M3358.1,5277 L3358.1,5320.6" class="lm-strand" stroke="#bf22b0" stroke-width="9" data-line="LYR"><title>TGV Lyria Paris to Zürich</title></path>
 </g>
 <g class="edge" data-seg="s121" data-lines="VSO WWA VAU LYR NJZ EFM RHE">
-<path d="M3430.1,5373 L3430.1,5345.5" class="lm-strand" stroke="#d95d26" stroke-width="9" data-line="VSO"><title>Venice Simplon-Orient-Express</title></path>
-<path d="M3421.1,5373 L3421.1,5345.5" class="lm-strand" stroke="#301da5" stroke-width="9" data-line="WWA"><title>Wiener Walzer</title></path>
-<path d="M3412.1,5373 L3412.1,5345.5" class="lm-strand" stroke="#22bfb9" stroke-width="9" data-line="VAU"><title>Vauban</title></path>
-<path d="M3403.1,5373 L3403.1,5345.5" class="lm-strand" stroke="#bf22b0" stroke-width="9" data-line="LYR"><title>TGV Lyria Paris to Zürich</title></path>
-<path d="M3394.1,5373 L3394.1,5345.5" class="lm-strand" stroke="#bf223a" stroke-width="9" data-line="NJZ"><title>Nightjet Hamburg to Zürich</title></path>
-<path d="M3385.1,5373 L3385.1,5345.5" class="lm-strand" stroke="#1d81a5" stroke-width="9" data-line="EFM"><title>EuroCity Frankfurt to Milano</title></path>
-<path d="M3376.1,5373 L3376.1,5345.5" class="lm-strand" stroke="#26d971" stroke-width="9" data-line="RHE"><title>Rheingold</title></path>
+<path d="M3430.1,5373 L3430.1,5348.9" class="lm-strand" stroke="#d95d26" stroke-width="9" data-line="VSO"><title>Venice Simplon-Orient-Express</title></path>
+<path d="M3421.1,5373 L3421.1,5348.9" class="lm-strand" stroke="#301da5" stroke-width="9" data-line="WWA"><title>Wiener Walzer</title></path>
+<path d="M3412.1,5373 L3412.1,5348.9" class="lm-strand" stroke="#22bfb9" stroke-width="9" data-line="VAU"><title>Vauban</title></path>
+<path d="M3403.1,5373 L3403.1,5348.9" class="lm-strand" stroke="#bf22b0" stroke-width="9" data-line="LYR"><title>TGV Lyria Paris to Zürich</title></path>
+<path d="M3394.1,5373 L3394.1,5348.9" class="lm-strand" stroke="#bf223a" stroke-width="9" data-line="NJZ"><title>Nightjet Hamburg to Zürich</title></path>
+<path d="M3385.1,5373 L3385.1,5348.9" class="lm-strand" stroke="#1d81a5" stroke-width="9" data-line="EFM"><title>EuroCity Frankfurt to Milano</title></path>
+<path d="M3376.1,5373 L3376.1,5348.9" class="lm-strand" stroke="#26d971" stroke-width="9" data-line="RHE"><title>Rheingold</title></path>
 <path d="M3367.1,5319.4 L3367.1,5373" class="lm-strand" stroke="#22bfb9" stroke-width="9" data-line="VAU"><title>Vauban</title></path>
 <path d="M3358.1,5319.4 L3358.1,5373" class="lm-strand" stroke="#bf22b0" stroke-width="9" data-line="LYR"><title>TGV Lyria Paris to Zürich</title></path>
 </g>
 <g class="edge" data-seg="s122" data-lines="RHE EFM NJZ LYR VAU WWA VSO">
-<path d="M3376.1,5346.1 L3376.1,5345.5 A59,59 0 0 1 3435.1,5286.5 L3474.8,5286.5" class="lm-strand" stroke="#26d971" stroke-width="9" data-line="RHE"><title>Rheingold</title></path>
-<path d="M3385.1,5346.1 L3385.1,5345.5 A50,50 0 0 1 3435.1,5295.5 L3474.8,5295.5" class="lm-strand" stroke="#1d81a5" stroke-width="9" data-line="EFM"><title>EuroCity Frankfurt to Milano</title></path>
-<path d="M3394.1,5346.1 L3394.1,5345.5 A41,41 0 0 1 3435.1,5304.5 L3480.6,5304.5 M3394.1,5346.1 L3394.1,5345.5 A41,41 0 0 1 3435.1,5304.5 L3474.8,5304.5" class="lm-strand" stroke="#bf223a" stroke-width="9" data-line="NJZ"><title>Nightjet Hamburg to Zürich</title></path>
-<path d="M3403.1,5346.1 L3403.1,5345.5 A32,32 0 0 1 3435.1,5313.5 L3480.6,5313.5" class="lm-strand" stroke="#bf22b0" stroke-width="9" data-line="LYR"><title>TGV Lyria Paris to Zürich</title></path>
-<path d="M3412.1,5346.1 L3412.1,5345.5 A23,23 0 0 1 3435.1,5322.5 L3480.6,5322.5" class="lm-strand" stroke="#22bfb9" stroke-width="9" data-line="VAU"><title>Vauban</title></path>
-<path d="M3421.1,5346.1 L3421.1,5345.5 A14,14 0 0 1 3435.1,5331.5 L3480.6,5331.5" class="lm-strand" stroke="#301da5" stroke-width="9" data-line="WWA"><title>Wiener Walzer</title></path>
-<path d="M3430.1,5346.1 L3430.1,5345.5 A5,5 0 0 1 3435.1,5340.5 L3480.6,5340.5" class="lm-strand" stroke="#d95d26" stroke-width="9" data-line="VSO"><title>Venice Simplon-Orient-Express</title></path>
+<path d="M3376.1,5350.1 L3376.1,5345.5 A59,59 0 0 1 3435.1,5286.5 L3474.8,5286.5" class="lm-strand" stroke="#26d971" stroke-width="9" data-line="RHE"><title>Rheingold</title></path>
+<path d="M3385.1,5350.1 L3385.1,5345.5 A50,50 0 0 1 3435.1,5295.5 L3474.8,5295.5" class="lm-strand" stroke="#1d81a5" stroke-width="9" data-line="EFM"><title>EuroCity Frankfurt to Milano</title></path>
+<path d="M3394.1,5350.1 L3394.1,5345.5 A41,41 0 0 1 3435.1,5304.5 L3480.6,5304.5 M3394.1,5350.1 L3394.1,5345.5 A41,41 0 0 1 3435.1,5304.5 L3474.8,5304.5" class="lm-strand" stroke="#bf223a" stroke-width="9" data-line="NJZ"><title>Nightjet Hamburg to Zürich</title></path>
+<path d="M3403.1,5350.1 L3403.1,5345.5 A32,32 0 0 1 3435.1,5313.5 L3480.6,5313.5" class="lm-strand" stroke="#bf22b0" stroke-width="9" data-line="LYR"><title>TGV Lyria Paris to Zürich</title></path>
+<path d="M3412.1,5350.1 L3412.1,5345.5 A23,23 0 0 1 3435.1,5322.5 L3480.6,5322.5" class="lm-strand" stroke="#22bfb9" stroke-width="9" data-line="VAU"><title>Vauban</title></path>
+<path d="M3421.1,5350.1 L3421.1,5345.5 A14,14 0 0 1 3435.1,5331.5 L3480.6,5331.5" class="lm-strand" stroke="#301da5" stroke-width="9" data-line="WWA"><title>Wiener Walzer</title></path>
+<path d="M3430.1,5350.1 L3430.1,5345.5 A5,5 0 0 1 3435.1,5340.5 L3480.6,5340.5" class="lm-strand" stroke="#d95d26" stroke-width="9" data-line="VSO"><title>Venice Simplon-Orient-Express</title></path>
 </g>
 <g class="edge" data-seg="s123" data-from="basel" data-to="zuerich" data-lines="NJZ LYR VAU WWA VSO">
 <path d="M3479.4,5304.5 L3705.5,5304.5 A59.3,59.3 0 0 0 3747.4,5287.1 L3779.6,5254.9 A78.4,78.4 0 0 1 3835,5232 L3835,5232" class="lm-strand" stroke="#bf223a" stroke-width="9" data-line="NJZ"><title>Nightjet Hamburg to Zürich</title></path>
@@ -1499,7 +1499,7 @@
 <path d="M4664.8,4002.6 L4664.8,4003.2 A77.3,77.3 0 0 1 4642.1,4057.9 L4525.1,4174.9 A56.7,56.7 0 0 1 4485,4191.5 L4484.4,4191.5" class="lm-strand" stroke="#a4a51d" stroke-width="9" data-line="BMU"><title>Berlin to München</title></path>
 </g>
 <g class="edge" data-seg="s167" data-lines="LDR BMU">
-<path d="M4485,4200.5 L4500.6,4200.5" class="lm-strand" stroke="#bf2263" stroke-width="9" data-line="LDR"><title>Luxembourg to Dresden</title></path>
+<path d="M4485,4200.5 L4504.6,4200.5" class="lm-strand" stroke="#bf2263" stroke-width="9" data-line="LDR"><title>Luxembourg to Dresden</title></path>
 <path d="M4485.6,4191.5 L4485,4191.5" class="lm-strand" stroke="#a4a51d" stroke-width="9" data-line="BMU"><title>Berlin to München</title></path>
 </g>
 <g class="edge" data-seg="s168" data-from="leipzig" data-to="erfurt" data-lines="BMU LDR">
@@ -1610,7 +1610,7 @@
 <path d="M3965,4504.5 L3988,4504.5 A81.8,81.8 0 0 0 4045.8,4480.6 L4106.9,4419.4 A60,60 0 0 0 4124.5,4377 L4124.5,4377" class="lm-strand" stroke="#1d2da5" stroke-width="9" data-line="PMO"><title>Paris to Moskva</title></path>
 </g>
 <g class="edge" data-seg="s182" data-from="leipzig" data-to="dresden" data-lines="LDR">
-<path d="M4499.4,4200.5 L4615,4200.5" class="lm-strand" stroke="#bf2263" stroke-width="9" data-line="LDR"><title>Luxembourg to Dresden</title></path>
+<path d="M4503.4,4200.5 L4615,4200.5" class="lm-strand" stroke="#bf2263" stroke-width="9" data-line="LDR"><title>Luxembourg to Dresden</title></path>
 <g class="lm-marks" data-line="LDR">
 <polygon points="4609,4200.5 4598.7,4197.8 4598.7,4203.2" fill="#ffffff"/>
 </g>
@@ -2016,10 +2016,10 @@
 </g>
 </g>
 <g class="edge" data-seg="s234" data-from="vilnius" data-to="kaunas" data-lines="HAN">
-<path d="M6435,3000.5 L6319.4,3000.5" class="lm-strand" stroke="#22bf43" stroke-width="9" data-line="HAN"><title>Hańcza</title></path>
+<path d="M6435,3000.5 L6315.4,3000.5" class="lm-strand" stroke="#22bf43" stroke-width="9" data-line="HAN"><title>Hańcza</title></path>
 </g>
 <g class="edge" data-seg="s235" data-lines="HAN BLX">
-<path d="M6320.6,3000.5 L6305,3000.5" class="lm-strand" stroke="#22bf43" stroke-width="9" data-line="HAN"><title>Hańcza</title></path>
+<path d="M6316.6,3000.5 L6305,3000.5" class="lm-strand" stroke="#22bf43" stroke-width="9" data-line="HAN"><title>Hańcza</title></path>
 <path d="M6305.6,2991.5 L6305,2991.5" class="lm-strand" stroke="#2632d9" stroke-width="9" data-line="BLX"><title>Baltic Express</title></path>
 </g>
 <g class="edge" data-seg="s236" data-from="kaunas" data-to="bialystok" data-lines="HAN BLX">
@@ -2047,9 +2047,9 @@
 <path d="M6011,3862.4 L6011,3873" class="lm-strand" stroke="#d9b426" stroke-width="9" data-line="CMK"><title>Gdańsk to Kraków</title></path>
 </g>
 <g class="edge" data-seg="s239" data-lines="CMK CHO MNI HAN">
-<path d="M5956.5,3927 L5956.5,3940.6" class="lm-strand" stroke="#d9b426" stroke-width="9" data-line="CMK"><title>Gdańsk to Kraków</title></path>
-<path d="M5947.5,3927 L5947.5,3940.6" class="lm-strand" stroke="#1d92a5" stroke-width="9" data-line="CHO"><title>Chopin</title></path>
-<path d="M5938.5,3927 L5938.5,3940.6" class="lm-strand" stroke="#bf3122" stroke-width="9" data-line="MNI"><title>Moskva to Nice</title></path>
+<path d="M5956.5,3927 L5956.5,3938.6" class="lm-strand" stroke="#d9b426" stroke-width="9" data-line="CMK"><title>Gdańsk to Kraków</title></path>
+<path d="M5947.5,3927 L5947.5,3938.6" class="lm-strand" stroke="#1d92a5" stroke-width="9" data-line="CHO"><title>Chopin</title></path>
+<path d="M5938.5,3927 L5938.5,3938.6" class="lm-strand" stroke="#bf3122" stroke-width="9" data-line="MNI"><title>Moskva to Nice</title></path>
 <path d="M5929.5,3927 L5929.5,3927" class="lm-strand" stroke="#22bf43" stroke-width="9" data-line="HAN"><title>Hańcza</title></path>
 </g>
 <g class="edge" data-seg="s240" data-from="warszawa" data-to="lodz" data-lines="HAN">
@@ -2141,9 +2141,9 @@
 </g>
 </g>
 <g class="edge" data-seg="s250" data-lines="CMK CHO MNI">
-<path d="M5956.5,3939.4 L5956.5,3967.4 A86.3,86.3 0 0 1 5931.2,4028.4 L5769.4,4190.3" class="lm-strand" stroke="#d9b426" stroke-width="9" data-line="CMK"><title>Gdańsk to Kraków</title></path>
-<path d="M5947.5,3939.4 L5947.5,3967.4 A77.3,77.3 0 0 1 5924.9,4022.1 L5763,4183.9" class="lm-strand" stroke="#1d92a5" stroke-width="9" data-line="CHO"><title>Chopin</title></path>
-<path d="M5938.5,3939.4 L5938.5,3967.4 A68.3,68.3 0 0 1 5918.5,4015.7 L5756.7,4177.5" class="lm-strand" stroke="#bf3122" stroke-width="9" data-line="MNI"><title>Moskva to Nice</title></path>
+<path d="M5956.5,3937.4 L5956.5,3967.4 A86.3,86.3 0 0 1 5931.2,4028.4 L5769.4,4190.3" class="lm-strand" stroke="#d9b426" stroke-width="9" data-line="CMK"><title>Gdańsk to Kraków</title></path>
+<path d="M5947.5,3937.4 L5947.5,3967.4 A77.3,77.3 0 0 1 5924.9,4022.1 L5763,4183.9" class="lm-strand" stroke="#1d92a5" stroke-width="9" data-line="CHO"><title>Chopin</title></path>
+<path d="M5938.5,3937.4 L5938.5,3967.4 A68.3,68.3 0 0 1 5918.5,4015.7 L5756.7,4177.5" class="lm-strand" stroke="#bf3122" stroke-width="9" data-line="MNI"><title>Moskva to Nice</title></path>
 </g>
 <g class="edge" data-seg="s251" data-lines="CMK CHO MNI BAD">
 <path d="M5770.3,4189.4 L5742.6,4217" class="lm-strand" stroke="#d9b426" stroke-width="9" data-line="CMK"><title>Gdańsk to Kraków</title></path>
@@ -2535,10 +2535,10 @@
 </g>
 <g class="edge" data-seg="s297" data-lines="PRI DAC">
 <path d="M6825.6,6451.3 L6825,6451.3" class="lm-strand" stroke="#bf224e" stroke-width="9" data-line="PRI"><title>Prietenia</title></path>
-<path d="M6825,6460.3 L6840.6,6460.3" class="lm-strand" stroke="#268dd9" stroke-width="9" data-line="DAC"><title>Dacia</title></path>
+<path d="M6825,6460.3 L6844.6,6460.3" class="lm-strand" stroke="#268dd9" stroke-width="9" data-line="DAC"><title>Dacia</title></path>
 </g>
 <g class="edge" data-seg="s298" data-from="bucuresti" data-to="constanta" data-lines="DAC">
-<path d="M6839.4,6460.3 L7028.3,6460.3 A77.3,77.3 0 0 1 7082.9,6482.9 L7189.4,6589.4 A36.2,36.2 0 0 0 7215,6600 L7215,6600" class="lm-strand" stroke="#268dd9" stroke-width="9" data-line="DAC"><title>Dacia</title></path>
+<path d="M6843.4,6460.3 L7028.3,6460.3 A77.3,77.3 0 0 1 7082.9,6482.9 L7189.4,6589.4 A36.2,36.2 0 0 0 7215,6600 L7215,6600" class="lm-strand" stroke="#268dd9" stroke-width="9" data-line="DAC"><title>Dacia</title></path>
 </g>
 <g class="edge" data-seg="s299" data-from="odesa" data-to="chisinau" data-lines="PRI">
 <path d="M7475,5700 L7452,5700 A77.3,77.3 0 0 1 7397.4,5677.4 L7336.3,5616.3 A55.5,55.5 0 0 1 7320,5577 L7320,5577" class="lm-casing" stroke-width="14"/>
@@ -2859,7 +2859,7 @@
 </g>
 <g class="edge" data-seg="s343" data-lines="WCM IRM">
 <path d="M1291.6,3573 L1291.6,3573" class="lm-strand" stroke="#d9cb26" stroke-width="9" data-line="WCM"><title>West Coast main line</title></path>
-<path d="M1300.6,3559.4 L1300.6,3573" class="lm-strand" stroke="#a5511d" stroke-width="9" data-line="IRM"><title>Irish Mail</title></path>
+<path d="M1300.6,3555.4 L1300.6,3573" class="lm-strand" stroke="#a5511d" stroke-width="9" data-line="IRM"><title>Irish Mail</title></path>
 </g>
 <g class="edge" data-seg="s344" data-from="crewe" data-to="glasgow" data-lines="WCM">
 <path d="M1291.6,3573.6 L1291.6,3573 A51.6,51.6 0 0 0 1276.5,3536.5 L1102.6,3362.6 A77.3,77.3 0 0 1 1080,3308 L1080,2727" class="lm-strand" stroke="#d9cb26" stroke-width="9" data-line="WCM"><title>West Coast main line</title></path>
@@ -2994,7 +2994,7 @@
 </g>
 </g>
 <g class="edge" data-seg="s360" data-from="manchester" data-to="crewe" data-lines="IRM">
-<path d="M1300.6,3477 L1300.6,3560.6" class="lm-strand" stroke="#a5511d" stroke-width="9" data-line="IRM"><title>Irish Mail</title></path>
+<path d="M1300.6,3477 L1300.6,3556.6" class="lm-strand" stroke="#a5511d" stroke-width="9" data-line="IRM"><title>Irish Mail</title></path>
 </g>
 <g class="edge" data-seg="s361" data-from="crewe" data-to="holyhead" data-lines="IRM">
 <path d="M1235,3600 L845,3600" class="lm-casing" stroke-width="14"/>
@@ -3010,10 +3010,10 @@
 </g>
 <g class="edge" data-seg="s363" data-lines="ENT IRM">
 <path d="M455,3462.5 L455,3462.5" class="lm-strand" stroke="#26d99f" stroke-width="9" data-line="ENT"><title>Enterprise</title></path>
-<path d="M455,3453.5 L439.4,3453.5" class="lm-strand" stroke="#a5511d" stroke-width="9" data-line="IRM"><title>Irish Mail</title></path>
+<path d="M455,3453.5 L437.4,3453.5" class="lm-strand" stroke="#a5511d" stroke-width="9" data-line="IRM"><title>Irish Mail</title></path>
 </g>
 <g class="edge" data-seg="s364" data-from="dublin" data-to="galway" data-lines="IRM">
-<path d="M440.6,3453.5 L258.5,3453.5 A77.3,77.3 0 0 0 203.9,3476.1 L90.6,3589.4 A36.2,36.2 0 0 1 65,3600 L65,3600" class="lm-strand" stroke="#a5511d" stroke-width="9" data-line="IRM"><title>Irish Mail</title></path>
+<path d="M438.6,3453.5 L258.5,3453.5 A77.3,77.3 0 0 0 203.9,3476.1 L90.6,3589.4 A36.2,36.2 0 0 1 65,3600 L65,3600" class="lm-strand" stroke="#a5511d" stroke-width="9" data-line="IRM"><title>Irish Mail</title></path>
 </g>
 <g class="edge" data-seg="s365" data-from="belfast" data-to="dublin" data-lines="ENT">
 <path d="M520,3177 L520,3423" class="lm-casing" stroke-width="14"/>
@@ -3344,9 +3344,8 @@
 </g>
 </g>
 <g class="edge" data-seg="s398" data-lines="TBM EMA PMI CEV">
-<path d="M2648.8,5320 L2648.8,5350.1 M2639.8,5320 L2639.8,5341.1" class="lm-casing" stroke-width="14"/>
-<path d="M2648.8,5319.4 L2648.8,5827.8" class="lm-strand" stroke="#bf229c" stroke-width="9" data-line="TBM"><title>TGV Bruxelles to Marseille</title></path>
-<path d="M2639.8,5319.4 L2639.8,5827.8" class="lm-strand" stroke="#2660d9" stroke-width="9" data-line="EMA"><title>Eurostar London to Marseille</title></path>
+<path d="M2648.8,5351.4 L2648.8,5827.8" class="lm-strand" stroke="#bf229c" stroke-width="9" data-line="TBM"><title>TGV Bruxelles to Marseille</title></path>
+<path d="M2639.8,5351.4 L2639.8,5827.8" class="lm-strand" stroke="#2660d9" stroke-width="9" data-line="EMA"><title>Eurostar London to Marseille</title></path>
 <path d="M2606.4,5306.6 L2606.8,5307 A81.8,81.8 0 0 1 2630.8,5364.8 L2630.8,5827.8" class="lm-strand" stroke="#70a51d" stroke-width="9" data-line="PMI"><title>TGV Paris to Milano</title></path>
 <path d="M2600.1,5312.9 L2600.5,5313.4 A72.8,72.8 0 0 1 2621.8,5364.8 L2621.8,5860.6" class="lm-strand" stroke="#bf2288" stroke-width="9" data-line="CEV"><title>Le Cévenol</title></path>
 <g class="lm-marks" data-line="TBM">
@@ -3371,9 +3370,9 @@
 <path d="M2469.9,4362.5 L2470.5,4362.5 A77.3,77.3 0 0 1 2525.1,4385.1 L2617.2,4477.2 A77.3,77.3 0 0 1 2639.8,4531.8 L2639.8,4532.4" class="lm-strand" stroke="#2660d9" stroke-width="9" data-line="EMA"><title>Eurostar London to Marseille</title></path>
 </g>
 <g class="edge" data-seg="s401" data-lines="TBM EMA">
-<path d="M2648.8,4551 L2648.8,4558.6 L2648.8,4591.4 M2648.8,4915.6 L2648.8,4933.5 M2648.8,4936 L2648.8,4968.6 L2648.8,4973 M2648.8,5284.2 L2648.8,5320 M2639.8,4560 L2639.8,4588.1 L2639.8,4600.4 M2639.8,4920.5 L2639.8,4925.9 L2639.8,4935.7 M2639.8,4936 L2639.8,4973 M2639.8,5275.2 L2639.8,5320" class="lm-casing" stroke-width="14"/>
-<path d="M2648.8,4499.4 L2648.8,5320.6" class="lm-strand" stroke="#bf229c" stroke-width="9" data-line="TBM"><title>TGV Bruxelles to Marseille</title></path>
-<path d="M2639.8,4531.2 L2639.8,5320.6" class="lm-strand" stroke="#2660d9" stroke-width="9" data-line="EMA"><title>Eurostar London to Marseille</title></path>
+<path d="M2648.8,4551 L2648.8,4556.8 L2648.8,4591.4 M2648.8,4915.6 L2648.8,4933.5 M2648.8,4936 L2648.8,4954.4 L2648.8,4973 M2648.8,5284.2 L2648.8,5295.2 L2648.8,5350.1 M2639.8,4560 L2639.8,4590.4 L2639.8,4600.4 M2639.8,4920.5 L2639.8,4935.7 M2639.8,4936 L2639.8,4941.9 L2639.8,4973 M2639.8,5275.2 L2639.8,5293.4 L2639.8,5341.1" class="lm-casing" stroke-width="14"/>
+<path d="M2648.8,4499.4 L2648.8,5352.6" class="lm-strand" stroke="#bf229c" stroke-width="9" data-line="TBM"><title>TGV Bruxelles to Marseille</title></path>
+<path d="M2639.8,4531.2 L2639.8,5352.6" class="lm-strand" stroke="#2660d9" stroke-width="9" data-line="EMA"><title>Eurostar London to Marseille</title></path>
 <g class="lm-marks" data-line="TBM">
 <polygon points="2648.8,4732.9 2651.5,4722.6 2646.1,4722.6" fill="#ffffff"/>
 <polygon points="2648.8,4915.2 2651.5,4904.8 2646.1,4904.8" fill="#ffffff"/>

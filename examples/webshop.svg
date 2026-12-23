@@ -133,11 +133,11 @@
 <path d="M1640,573.5 L1640,420.2 A32,32 0 0 0 1608,388.2 L1607.4,388.2" class="lm-strand" stroke="#16a34a" stroke-width="9" data-line="P"><title>Payment</title></path>
 </g>
 <g class="edge" data-seg="s10" data-lines="P R">
-<path d="M1608.6,388.2 L1407.5,388.2 A32,32 0 0 1 1395.6,385.9 L1395.1,385.7" class="lm-strand" stroke="#16a34a" stroke-width="9" data-line="P"><title>Payment</title></path>
+<path d="M1608.6,388.2 L1407.5,388.2 A32,32 0 0 1 1393.8,385.1 L1393.2,384.9" class="lm-strand" stroke="#16a34a" stroke-width="9" data-line="P"><title>Payment</title></path>
 <path d="M1608.6,379.2 L1424,379.2" class="lm-strand" stroke="#dc2626" stroke-width="9" data-line="R"><title>Refund</title></path>
 </g>
 <g class="edge" data-seg="s11" data-from="paid" data-to="orders_q" data-lines="P" data-label="Yes">
-<path d="M1396.2,386.1 L1395.6,385.9 A32,32 0 0 1 1375.5,356.2 L1375.5,350.5" class="lm-strand" stroke="#16a34a" stroke-width="9" data-line="P"><title>Payment</title></path>
+<path d="M1394.3,385.4 L1393.8,385.1 A32,32 0 0 1 1375.5,356.2 L1375.5,350.5" class="lm-strand" stroke="#16a34a" stroke-width="9" data-line="P"><title>Payment</title></path>
 </g>
 <g class="edge" data-seg="s12" data-from="picking" data-to="courier" data-lines="S">
 <path d="M2285,300 L2355,300" class="lm-casing" stroke-width="14"/>
@@ -168,7 +168,7 @@
 <path d="M1640,346.5 L1640,347.2 A32,32 0 0 1 1608,379.2 L1607.4,379.2" class="lm-strand" stroke="#dc2626" stroke-width="9" data-line="R"><title>Refund</title></path>
 </g>
 <g class="edge" data-seg="s15" data-from="check" data-to="psp" data-lines="R" data-label="No">
-<path d="M1413.8,381.1 L1408,383.5 L1401.4,388.6 L1396.3,395.2 L1394.9,398.6" class="lm-casing" stroke-width="14"/>
+<path d="M1413.3,381.3 L1408,383.5 L1401.4,388.6 L1396.3,395.2 L1395.1,398.1" class="lm-casing" stroke-width="14"/>
 <path d="M1424.6,379.2 L1424,379.2 A32,32 0 0 0 1392,411.2 L1392,569.5" class="lm-strand" stroke="#dc2626" stroke-width="9" data-line="R"><title>Refund</title></path>
 <g class="lm-marks" data-line="R">
 <polygon points="1392,563.5 1394.7,553.2 1389.3,553.2" fill="#ffffff"/>
