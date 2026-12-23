@@ -19,9 +19,9 @@
 //            right) or x (top, bottom).
 //            `container: true`: `children` are the ids of the shapes it holds, and `sides` the
 //            stretch [from, to] of each side where routes may end (0 right, 2 bottom, 4 left, 6 top).
-//   conns    [{ from: end, to: end, width }], an end being { shape, toward } (`toward` is where
+//   conns    [{ from: end, to: end, width, apart }], an end being { shape, toward } (`toward` is where
 //            the connection heads), { shape, port } or { point: {x, y} } (a free point), and
-//            `width` that of the bundle.
+//            `width` that of the bundle. `apart`: keep it off the lines of others (a note's link).
 // The answer: [{ path: [{x, y}] }], ending where the connections do.
 //
 // `splines` picks right angles or 45 degrees too. At 45 degrees `model.routing` (routing.mjs)
@@ -217,7 +217,7 @@ export function route(model) {
   });
   const notes = model.notes.filter((n) => n.attach).map((n) => {
     const at = model.items.get(n.attach);
-    conns.push({ from: { shape: n.id, toward: { x: at.x, y: at.y } }, to: { shape: n.attach, toward: { x: n.x, y: n.y } }, width: NOTE_LINK });
+    conns.push({ from: { shape: n.id, toward: { x: at.x, y: at.y } }, to: { shape: n.attach, toward: { x: n.x, y: n.y } }, width: NOTE_LINK, apart: true });
     return { note: n, index: conns.length - 1 };
   });
 

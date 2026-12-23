@@ -55,7 +55,8 @@ export function network(model) {
         const id = forward ? `${ka}|${kb}` : `${kb}|${ka}`;
         if (!pieces.has(id)) pieces.set(id, { id, a: forward ? pts[k - 1] : pts[k], b: forward ? pts[k] : pts[k - 1], uses: [] });
         const piece = pieces.get(id);
-        if (!piece.uses.some((u) => u.e === e)) piece.uses.push({ e, forward });
+        const use = piece.uses.find((u) => u.e === e);
+        if (use) use.times++; else piece.uses.push({ e, forward, times: 1 });
         list.push({ piece, forward });
       }
     }
@@ -66,7 +67,9 @@ export function network(model) {
   const at = new Map(); // point key -> { p, pieces: [], box }
   const point = (p) => { const k = key(p); if (!at.has(k)) at.set(k, { p, pieces: [], box: null }); return at.get(k); };
   for (const piece of pieces.values()) {
-    piece.sig = piece.uses.map((u) => u.e.id).sort().join(' ');
+    // (what an edge runs along twice, on its way to a `via` point and from it, is a seg of its own: as
+    // part of a longer one, the edge would seem to run all of that twice)
+    piece.sig = piece.uses.map((u) => `${u.e.id} ${u.times}`).sort().join(' ');
     point(piece.a).pieces.push(piece);
     point(piece.b).pieces.push(piece);
   }
@@ -76,11 +79,11 @@ export function network(model) {
     point(e.path[e.path.length - 1]).box ??= e.to;
   }
   // A piece runs on into the next where both carry the same edges and nothing else meets them
-  // with those edges, and no edge ends there.
+  // with any of those edges (as where an edge comes back to its own way), and no edge ends there.
   const through = (pt, piece) => {
     if (pt.box !== null) return null;
-    const same = pt.pieces.filter((q) => q !== piece && q.sig === piece.sig);
-    return same.length === 1 ? same[0] : null;
+    const on = pt.pieces.filter((q) => q !== piece && q.uses.some((u) => piece.uses.some((w) => w.e === u.e)));
+    return on.length === 1 && on[0].sig === piece.sig ? on[0] : null;
   };
 
   // Segs: chains of pieces that run on into one another.
