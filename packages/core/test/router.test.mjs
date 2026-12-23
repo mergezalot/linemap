@@ -110,6 +110,35 @@ test('with octilinear exits a diagonal neighbour is reached at a corner; without
   assert.deepEqual(diagonalEnds('ortho'), [false, false]);
 });
 
+test('with octilinear exits a straight diagonal joins boxes whose corners are not quite on one', () => {
+  // (each of these once ran diagonally, level for 40 px, and diagonally again)
+  const m = octilinear(readFlow('examples/europe.dot'), SETTINGS.tokyo);
+  for (const id of ['ulm->muenchen', 'wuerzburg->nuernberg', 'nuernberg->regensburg', 'strasbourg->mulhouse', 'lausanne->geneve']) {
+    const { path } = m.edges.find((e) => e.id === id);
+    assert.equal(path.length, 2, `${id} runs ${path.map((p) => `${p.x.toFixed(0)},${p.y.toFixed(0)}`).join(' ')}`);
+  }
+});
+
+test('with octilinear exits a line does not leave a box over the lines that leave its side', () => {
+  // the straight way from Olten to Bern leaves Olten's left side, where the lines from Basel come in
+  const m = octilinear(readFlow('examples/europe.dot'), SETTINGS.tokyo);
+  const olten = m.items.get('olten'), left = olten.x - olten.w / 2;
+  // where the lines of an edge pass that side
+  const at = (id) => [...m.edges.find((e) => e.id === id).lanes.values()].flatMap(({ pts }) => segments(pts)
+    .filter(([p, q]) => p.x !== q.x && (p.x - left) * (q.x - left) <= 0)
+    .map(([p, q]) => p.y + (q.y - p.y) * (left - p.x) / (q.x - p.x))).filter((y) => Math.abs(y - olten.y) <= olten.h / 2);
+  const basel = at('basel->olten');
+  assert.equal(basel.length, 3);
+  for (const y of at('olten->bern')) for (const b of basel) assert.ok(Math.abs(y - b) >= STYLE.linePitch - 0.5, `a line to Bern leaves ${Math.abs(y - b).toFixed(1)} px from one from Basel`);
+});
+
+test('with octilinear exits large boxes at the edge of the map can be left at their corners', () => {
+  for (const [w, h] of [[2, 30], [30, 2], [30, 30]]) {
+    const m = octilinear(`digraph g { subgraph lines { A } a [pos="0,0", width=${w}, height=${h}]  b [pos="3400,2900"]  a -> b [lines=A]  b -> a [lines=A] }`, SETTINGS.tokyo);
+    for (const e of m.edges) assert.ok(e.path.length > 1 && segments(e.path).every(([p, q]) => inLine(p, q)), e.id);
+  }
+});
+
 test('with a pull two bundles from one box run side by side, tight, before they part', () => {
   // a fans out to b and c, far off in the same direction: the two bundles should leave together
   const text = `digraph g { subgraph lines { A B } a [pos="0,0"]  b [pos="1200,500"]  c [pos="1200,800"]
