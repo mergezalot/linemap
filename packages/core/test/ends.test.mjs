@@ -38,3 +38,20 @@ test('an edge to a container leaves routes on the far side of it alone', () => {
     ${edge}  p -> r [lines=D]`, { splines: 'ortho' }).edges.find((e) => e.to === 'r').path;
   assert.deepEqual(far('x -> cluster_c [lines="A,B,C"]'), far(''));
 });
+
+test('boxes close together are joined straight across the gap, however wide the bundle', () => {
+  const straight = (dot, splines, name) => {
+    for (const e of draw(dot, { splines }).edges) assert.equal(e.path.length, 2, `${name}, ${splines}: ${e.id} runs ${e.path.map((p) => `${p.x},${p.y}`).join(' ')}`);
+  };
+  for (const splines of SPLINES) {
+    for (const gap of [0, 5, 12, 20, 40, 60]) {
+      for (const lines of ['A', 'A,B,C', 'A,B,C,D,E,F']) {
+        const off = gap < 60 ? 20 : 0; // (with more room, boxes that are not level may be joined at a slant)
+        const boxes = `a [pos="0,0", width=2.5, height=2]  b [pos="${180 + gap},${off}", width=2.5, height=2]  c [pos="${off},${144 + gap}", width=2.5, height=2]`;
+        straight(`${boxes} a -> b [lines="${lines}"]  a -> c [lines="${lines}"]`, splines, `gap ${gap}, ${lines}`);
+      }
+    }
+    straight('a [pos="0,0", width=2.5, height=2]  b [pos="230,0", width=2.5, height=2]  a -> b [lines="A,B"]  b -> a [lines=C]', splines, 'there and back');
+    straight('a [pos="0,0", width=2.5, height=2]  d [shape=diamond, pos="230,0", width=2.5, height=2]  a -> d [lines="A,B"]', splines, 'to a diamond');
+  }
+});

@@ -360,23 +360,42 @@ export function router(req, { directions = 8, share = 0 } = {}) {
     if (c[1] > 0) return after(ys, at + h + PAD);
     return before(ys, at - h - PAD);
   };
-  const access = (end, h) => {
+  // Two shapes face each other across a gap too small for both ends to keep clear by h + PAD and
+  // for a bend between them: the grid line nearest to the middle of the gap, which both leave to
+  // instead, so that the route runs straight across (`at`: where along the side; undefined where the shapes do not face each other).
+  const across = (s, t, d, at, h) => {
+    if (!t || s === t) return undefined;
+    const sideways = d === 0 || d === 4, [a, b] = d === 0 || d === 2 ? [s, t] : [t, s]; // a before b
+    const [lo, hi] = sideways ? [a.x + a.w / 2, b.x - b.w / 2] : [a.y + a.h / 2, b.y - b.h / 2];
+    const [c, half] = sideways ? [t.y, t.h / 2] : [t.x, t.w / 2];
+    if (hi < lo || Math.abs(at - c) > half || beyond(sideways ? 0 : 2, lo, h) < beyond(sideways ? 4 : 6, hi, h)) return undefined;
+    // (unless something else is in the way)
+    const blocked = req.shapes.some((o) => {
+      if (o === s || o === t || o.container) return false;
+      const [x, w, y, l] = sideways ? [o.x, o.w / 2, o.y, o.h / 2] : [o.y, o.h / 2, o.x, o.w / 2];
+      return x + w > lo && x - w < hi && Math.abs(y - at) < l + h;
+    });
+    return blocked ? undefined : near(sideways ? xs : ys, (lo + hi) / 2);
+  };
+  const access = (end, h, other) => { // `other`: the end it is joined to
     if (end.point) {
       const [i, j] = [nearI(end.point.x), nearJ(end.point.y)];
       return [{ v: j * W + i, d: -1, P: square ? { x: X(i), y: Y(j) } : end.point, fit: !square }];
     }
-    const s = shapes.get(end.shape);
+    const s = shapes.get(end.shape), t = shapes.get(other.shape);
     const [left, right, top, bottom] = [s.x - s.w / 2, s.x + s.w / 2, s.y - s.h / 2, s.y + s.h / 2];
     const edgeOf = (d) => (d === 0 ? right : d === 4 ? left : d === 2 ? bottom : top); // where a side is
     const fixed = (P, d, fit = false) => {
       const vertical = d === 2 || d === 6;
-      const v = vertical ? beyond(d, P.y, h) * W + nearI(P.x) : nearJ(P.y) * W + beyond(d, P.x, h);
+      const line = across(s, t, d, vertical ? P.x : P.y, h) ?? beyond(d, vertical ? P.y : P.x, h);
+      const v = vertical ? line * W + nearI(P.x) : nearJ(P.y) * W + line;
       return [{ v, d, P, fit }];
     };
     const port = end.port !== undefined && s.ports?.find((p) => p.id === end.port);
-    if (port && !square) {
+    if (port && !square && across(s, t, SIDE_DIR[port.side], port.at, h) === undefined) {
       // on the nearest grid line, so that routes out of one box can share their way out of it
       // (and free to slide along its side, to follow a diamond corner at the other end)
+      // (across a small gap both ends have to be on one line: any of the side's, see below)
       const sideways = port.side === 'left' || port.side === 'right';
       const P = sideways
         ? { x: s.x + (port.side === 'left' ? -1 : 1) * s.w / 2, y: Y(nearJ(port.at)) }
@@ -415,17 +434,17 @@ export function router(req, { directions = 8, share = 0 } = {}) {
       return Array.from({ length: b - a + 1 }, (_, k) => a + k);
     };
     // at right angles a route leaves from the middle of a side, or from its port, unless it can
-    // save a bend by moving along the side
-    const aside = (d) => (square ? (ASIDE * Math.abs(d)) / G : 0);
+    // save a bend by moving along the side (as a port at 45 degrees may across a small gap)
+    const aside = (d) => (square || port ? (ASIDE * Math.abs(d)) / G : 0);
     const label = (d) => (s.labelled === d ? LABELLED : 0);
     for (const d of port ? [SIDE_DIR[port.side]] : [0, 2, 4, 6]) {
       const vertical = d === 2 || d === 6;
       const mid = port?.at ?? (vertical ? s.x : s.y);
-      const line = beyond(d, edgeOf(d), h);
+      const line = (at) => across(s, t, d, at, h) ?? beyond(d, edgeOf(d), h);
       const [lo, hi] = s.sides?.[d] ? [s.sides[d][0] + h, s.sides[d][1] - h] : vertical ? [left + keep, right - keep] : [top + keep, bottom - keep];
       const at = { d, slide: { lo, hi }, room: (vertical ? s.w : s.h) - 2 * SIDE, side: `${s.id} ${d}`, edge: edgeOf(d), container: s.container, port: !!port };
-      if (vertical) for (const i of along(xs, lo, hi, mid)) out.push({ ...at, v: line * W + i, P: { x: X(i), y: s.y }, extra: aside(X(i) - mid) + label(d) });
-      else for (const j of along(ys, lo, hi, mid)) out.push({ ...at, v: j * W + line, P: { x: s.x, y: Y(j) }, extra: aside(Y(j) - mid) + label(d) });
+      if (vertical) for (const i of along(xs, lo, hi, mid)) out.push({ ...at, v: line(X(i)) * W + i, P: { x: X(i), y: s.y }, extra: aside(X(i) - mid) + label(d) });
+      else for (const j of along(ys, lo, hi, mid)) out.push({ ...at, v: j * W + line(Y(j)), P: { x: s.x, y: Y(j) }, extra: aside(Y(j) - mid) + label(d) });
     }
     return out;
   };
@@ -664,7 +683,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
   const job = (k) => {
     const c = req.conns[k], h = (c.width ?? 0) / 2;
     const ends = (end, key) => {
-      const all = access(end, h), without = gone.get(`${k} ${key}`);
+      const all = access(end, h, key === 'from' ? c.to : c.from), without = gone.get(`${k} ${key}`);
       for (const a of all) a.out = key === 'from';
       const left = without ? all.filter((a) => !without.has(a.side)) : all;
       return left.length ? left : all;
