@@ -180,13 +180,6 @@ importers:
       '@ts-graphviz/ast':
         specifier: 3.0.6
         version: 3.0.6
-    devDependencies:
-      '@msagl/core':
-        specifier: 1.1.25
-        version: 1.1.25
-      esbuild:
-        specifier: 0.28.2
-        version: 0.28.2
 
   packages/studio:
     devDependencies:
@@ -358,9 +351,6 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@msagl/core@1.1.25':
-    resolution: {integrity: sha512-tGu1cr8oL2L/NFRZ2Es3OJTvPD0eKO3LGRr1ps2MciVKzyyzlYG4s8H0z1ifvzSPiknP3+G+b1OW+/MQo8FFFA==}
-
   '@ts-graphviz/ast@3.0.6':
     resolution: {integrity: sha512-9QOBQFanq0n7Ju9opTURHSvqXOqzHkplls3kkD6veWXNuJwaH8lzZUIEksU4i2gjAjRi+RafQWSWATZDKCCt8g==}
     engines: {node: '>=20'}
@@ -374,9 +364,6 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
-  linked-list-typescript@1.0.15:
-    resolution: {integrity: sha512-RIyUu9lnJIyIaMe63O7/aFv/T2v3KsMFuXMBbUQCHX+cgtGro86ETDj5ed0a8gQL2+DFjzYYsgVG4I36/cUwgw==}
-
   playwright-core@1.65.0:
     resolution: {integrity: sha512-vNSKgH6YqtN7cdT/L334zo0a+YwkrpicyrHJlWWPIm/Q+Nn2SWInil01oT0mbu96U4GgoRtCYQD9CzJQgju+lA==}
     engines: {node: '>=20'}
@@ -386,18 +373,6 @@ packages:
     resolution: {integrity: sha512-F3AMWcR44qMBt4kq+6Kb6mX7bjGXshktKFOPULd7reED6ZJWevjbNRqysP7q+AATE9kdPEZBibex1BYsvpVoeA==}
     engines: {node: '>=20'}
     hasBin: true
-
-  queue-typescript@1.0.1:
-    resolution: {integrity: sha512-tkK08uPfmpPl0cX1WRSU3EoNb/T5zSoZPGkkpfGX4E8QayWvEmLS2cI3pFngNPkNTCU5pCDQ1IwlzN0L5gdFPg==}
-
-  reliable-random@0.0.1:
-    resolution: {integrity: sha512-xIGavEfnUNhy0PynyoqaWSkPBvDQf1NzVdXWXWYqeMH4Xx+887kuHSkoJm6uR/79XA0T5hkjv4H6GRTSNHih7A==}
-
-  stack-typescript@1.0.4:
-    resolution: {integrity: sha512-LAFycOVCWRYP6TDbwXR2XeXTmKjZT+wpdC4GEnBWWYfyTUK7NOassuqVTbUXsEA6CTCgk4FMOkUi+yFS33D1mw==}
-
-  typescript-string-operations@1.6.1:
-    resolution: {integrity: sha512-F6ScCJ15PcOniU2Rve/9ber5bDgFHlys74HbNXzpB3jP63gdM15Uow4DpT9sIwoyyiOW9HbIjSDVs/U0XtfjfQ==}
 
 snapshots:
 
@@ -479,13 +454,6 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@msagl/core@1.1.25':
-    dependencies:
-      queue-typescript: 1.0.1
-      reliable-random: 0.0.1
-      stack-typescript: 1.0.4
-      typescript-string-operations: 1.6.1
-
   '@ts-graphviz/ast@3.0.6':
     dependencies:
       '@ts-graphviz/common': 3.0.6
@@ -521,22 +489,8 @@ snapshots:
       '@esbuild/win32-ia32': 0.28.2
       '@esbuild/win32-x64': 0.28.2
 
-  linked-list-typescript@1.0.15: {}
-
   playwright-core@1.65.0: {}
 
   playwright@1.65.0:
     dependencies:
       playwright-core: 1.65.0
-
-  queue-typescript@1.0.1:
-    dependencies:
-      linked-list-typescript: 1.0.15
-
-  reliable-random@0.0.1: {}
-
-  stack-typescript@1.0.4:
-    dependencies:
-      linked-list-typescript: 1.0.15
-
-  typescript-string-operations@1.6.1: {}

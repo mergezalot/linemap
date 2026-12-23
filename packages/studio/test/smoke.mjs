@@ -66,6 +66,8 @@ async function downloadAs(page, kind) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click(`#download-menu [data-dl="${kind}"]`)]);
   return { name: dl.suggestedFilename(), text: fs.readFileSync(await dl.path(), 'utf8') };
 }
+// all of the studio is in a page: it is about as long as the built one (or longer, with flows in it)
+const isWhole = (html) => html.length > 0.9 * fs.readFileSync(dist, 'utf8').length;
 const flowsIn = (html) => JSON.parse(/<script type="application\/json" id="linemap-flows">(.*?)<\/script>/s.exec(html)[1]);
 async function pickThrough(page, mode) {
   await page.click('#through-split .split-arrow');
@@ -407,7 +409,7 @@ for (const src of EXAMPLES) {
   check(dot.name === `${name}.dot` && dot.text === readFlow(src), `DOT download ${dot.name} is the file`);
   const pg = await downloadAs(page, 'page');
   const flows = flowsIn(pg.text);
-  check(pg.name === `${name}.html` && flows.length === 1 && flows[0].name === `${name}.dot` && flows[0].text === dot.text && pg.text.length > 500000, `Embedded downloads the studio with this flow baked in (${pg.name}: ${flows.map((f) => f.name).join(', ')})`);
+  check(pg.name === `${name}.html` && flows.length === 1 && flows[0].name === `${name}.dot` && flows[0].text === dot.text && isWhole(pg.text), `Embedded downloads the studio with this flow baked in (${pg.name}: ${flows.map((f) => f.name).join(', ')})`);
 
   check(page.errors.length === 0, `no page errors${page.errors.length ? `: ${page.errors.join(' | ')}` : ''}`);
   await page.close();
@@ -739,7 +741,7 @@ console.log('file:// page, recent list, empty state');
   await page.keyboard.press('?');
   check(await page.evaluate(() => document.getElementById('help').open), '? opens the help');
   const lic = await page.evaluate(() => document.querySelector('#help .licenses').innerText);
-  check(/Mozilla Public License/.test(lic) && /MSAGL/.test(lic), `help names the licenses ("${lic.slice(0, 60)}…")`);
+  check(/Mozilla Public License/.test(lic) && /ts-graphviz/.test(lic), `help names the licenses ("${lic.slice(0, 60)}…")`);
   await shot(page, 'help');
   await page.keyboard.press('Escape');
   await page.click('#brand');
@@ -1919,7 +1921,7 @@ console.log('edit mode, flows baked in: kept in the page, downloaded');
   check(dlName === 'webshop.dot' && /web +\[label="Web shop", pos="\d+,\d+"\]/.test(dot) && dot !== readFlow('examples/webshop.dot'), `DOT downloads the edited flow (${dlName})`);
   const { name: pageName, text: html } = await downloadAs(page, 'page');
   const flows = flowsIn(html);
-  check(pageName === '_smoke-edit.html' && flows.length === 2 && flows[0].text === dot && flows[1].name === 'postal.dot' && html.length > 500000, `Embedded downloads the studio with the edited flow baked in (${flows.map((f) => f.name).join(', ')})`);
+  check(pageName === '_smoke-edit.html' && flows.length === 2 && flows[0].text === dot && flows[1].name === 'postal.dot' && isWhole(html), `Embedded downloads the studio with the edited flow baked in (${flows.map((f) => f.name).join(', ')})`);
   // that page opens with the edit
   fs.writeFileSync(file, html);
   const again = await newPage();

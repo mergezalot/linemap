@@ -35,4 +35,4 @@ Needs Node 22 or later. No dependencies: the layout engine is inside the page.
 ## License
 
 [Mozilla Public License 2.0](https://github.com/mergezalot/linemap/blob/master/LICENSE). The page
-contains parts of MSAGL (MIT); their license texts are in it.
+contains the DOT parser of [ts-graphviz](https://github.com/ts-graphviz/ts-graphviz) (MIT); its license text is in it.

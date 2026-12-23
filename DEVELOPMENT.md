@@ -4,7 +4,7 @@ Needs Node 22 or later and pnpm.
 
 ```sh
 git clone https://github.com/mergezalot/linemap.git && cd linemap
-pnpm install       # also bundles MSAGL into packages/core/vendor/
+pnpm install
 pnpm example       # redraws examples/*.svg, docs/pipeline.svg and the studio screenshot docs/studio.png
 pnpm export [flow.dot ...] [-o out.svg|out.html] [options]   # linemap export, from the sources
 pnpm studio [dir] [--port n] [--open]   # linemap studio, the page rebuilt when its sources change
@@ -98,7 +98,12 @@ once, then `pnpm test:studio`.
   something stands in it, the route picks its own ends and is found after the others, so that it can
   go round on the side where less is in its way. A route that turns by 45 degrees here and by 90
   there gives way to one that keeps to either, if that costs hardly more (`MIXED`).
-- **Placement is MSAGL's layered layout**, top to bottom, containers included. With nothing
+- **Placement is a layered layout** (`layered.mjs`), top to bottom, containers included: each one
+  is laid out by itself, the innermost first, and is then one box in its parent. An edge between
+  containers joins the two boxes that lie side by side in the container that holds both, and tells
+  the inside of each where the other end is, so all is laid out three times, each with the hints
+  of the last. Loops are broken in the file's order, so what the file begins with is on top.
+  Nothing in it is random. `test/layered.test.mjs`. With nothing
   pinned it is used as it is. With pins, it is scaled and shifted to fit them, and each unpinned
   item takes the nearest free spot to where it would go, scored by distance, edge crossings and
   container borders. Notes sit beside their node. The CLI warns when a pinned node touches a container.

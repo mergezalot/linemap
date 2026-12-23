@@ -38,9 +38,6 @@ The command line is [`@linemap/cli`](https://www.npmjs.com/package/@linemap/cli)
 The DOT format, themes and the studio are described in the
 [project README](https://github.com/mergezalot/linemap#readme).
 
-Placing boxes without a `pos` uses Microsoft's [MSAGL](https://github.com/microsoft/msagl-js) (MIT),
-bundled in `vendor/`.
-
 ## License
 
 [Mozilla Public License 2.0](https://github.com/mergezalot/linemap/blob/master/LICENSE)

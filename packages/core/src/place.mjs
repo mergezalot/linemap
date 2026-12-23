@@ -1,21 +1,19 @@
 // Places every node and note that has no `pos`.
-// MSAGL's layered layout lays out every node, containers included, top to bottom. With nothing
-// pinned that is the placement. Otherwise that layout is scaled and shifted to fit the pinned
+// A layered layout (layered.mjs) lays out every node, containers included, top to bottom. With
+// nothing pinned that is the placement. Otherwise it is scaled and shifted to fit the pinned
 // nodes as well as it can, which gives each unpinned node a target; pinned items never move, so
 // each unpinned item then tries spots around its target (a note: around its node) and takes the
 // cheapest one that overlaps nothing and keeps out of containers it is not part of.
 import { STYLE, rectOf, groupRects, containersOf, obstacles } from './model.mjs';
 import { overlaps, contains, segHitsRect } from './geom.mjs';
-import { layeredLayout } from './msagl.mjs';
+import { layeredLayout } from './layered.mjs';
 
 const GAP = 64;        // free space kept around placed items; must exceed two router clearances
 const STEP = 60;       // distance between candidate rings
 const RINGS = 14;
 const CLEAR = 40;      // distance kept from the border of a container an item is not part of
-// MSAGL's layout gets every box this much larger on each side: it packs pieces of a container
-// that share no edge only 20 px apart, which leaves the router no room between them.
-const HALO = 40;
-const SEP = 2 * GAP - 2 * HALO; // distance between neighbouring (enlarged) boxes, and between layers
+// Between two boxes in the layered layout, and between a container and what is beside it.
+const LAYOUT_GAP = { item: 2 * GAP, group: 88 };
 
 // Spots on a grid around a target, the target itself included.
 function around(target) {
@@ -25,17 +23,19 @@ function around(target) {
   return out;
 }
 
-// Where MSAGL's layered layout would put each node (Map id -> {x, y}), fitted onto the nodes that
+// Where the layered layout would put each node (Map id -> {x, y}), fitted onto the nodes that
 // already have a position: the scale and shift that bring them closest (least squares).
 function targets(model) {
   // (a legend at a point is pinned, but is no item: it has no place in the layered layout)
   const nodes = [...model.items.values()].filter((n) => !(n.kind === 'note' && n.attach));
   const ids = new Set([...nodes.map((n) => n.id), ...model.groups.map((g) => g.id)]);
   const layout = layeredLayout({
-    items: nodes.map((n) => ({ id: n.id, w: n.w + 2 * HALO, h: n.h + 2 * HALO, group: n.group })),
-    groups: model.groups.map((g) => ({ id: g.id, parent: g.parent, margin: STYLE.groupPad - HALO, title: g.label ? g.style.fontSize + 26 : 0 })),
-    links: model.edges.filter((e) => ids.has(e.from) && ids.has(e.to) && e.from !== e.to).map((e) => [e.from, e.to]),
-    sep: SEP,
+    items: nodes.map(({ id, w, h, group }) => ({ id, w, h, group })),
+    groups: model.groups.map((g) => ({ id: g.id, parent: g.parent })),
+    links: model.edges.filter((e) => ids.has(e.from) && ids.has(e.to) && e.from !== e.to).map((e) => ({ from: e.from, to: e.to, lines: e.lines.length })),
+    pad: { item: STYLE.groupPad, group: STYLE.groupPad / 2 }, // (as model.mjs draws containers)
+    gap: LAYOUT_GAP,
+    pitch: STYLE.linePitch,
   });
   const fixed = nodes.filter((n) => n.x !== undefined);
   let scale = 1, dx = 0, dy = 0;
@@ -83,7 +83,7 @@ export function place(model) {
   ];
 
   const target = todo.length ? targets(model) : new Map();
-  // Nothing pinned: MSAGL's layout is the placement (it has no overlaps). Only notes beside their
+  // Nothing pinned: the layout is the placement (it has no overlaps). Only notes beside their
   // node, and nodes the legend (at a point, like a pinned node) would cover, are left to the
   // search below.
   if (![...model.items.values()].some((n) => n.x !== undefined)) {
