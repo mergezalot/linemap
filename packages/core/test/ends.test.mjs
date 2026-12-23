@@ -32,6 +32,19 @@ test('a line with a via point off its way reaches its box, also where another sh
   }
 });
 
+test('lines that leave a box at a corner start under it, also beside others and at a low box', () => {
+  const options = { splines: 'octilinear', pull: 50, exits: 'octilinear' };
+  for (const height of [0.3, 0.5, 0.75]) {
+    for (const [x, y] of [[300, 220], [-340, 240], [600, 520]]) {
+      // two bundles that go the same way, and so may share their way out of a
+      for (const [b, c] of [['A,B,C,D', 'E'], ['A,B,C', 'D,E,F']]) {
+        checkEnds(draw(`a [pos="0,0", width=1.8, height=${height}]  b [pos="${x},${y}"]  c [pos="${2 * x},${2 * y + 150}"]
+          a -> b [lines="${b}"]  a -> c [lines="${c}"]`, options), `height ${height}, to ${x},${y}`);
+      }
+    }
+  }
+});
+
 test('an edge to a container leaves routes on the far side of it alone', () => {
   const far = (edge) => draw(`subgraph cluster_c { label="C"; a [pos="400,300"]; b [pos="400,900"] }
     x [pos="1200,600"]  p [pos="-300,420"]  q [pos="-300,850"]  r [pos="-900,600"]

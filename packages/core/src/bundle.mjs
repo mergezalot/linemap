@@ -4,7 +4,7 @@
 // centre. What is drawn is then handed out by seg, the stretches along which the same edges run:
 // a seg's `strands` are its part of its lines. Every edge also gets `strands`, whole, for what
 // joins lines inside a box (inside.mjs) and for the studio.
-import { STYLE } from './model.mjs';
+import { STYLE, rectOf } from './model.mjs';
 import { f, sub, len, unit, add } from './geom.mjs';
 import { orderLines } from './order.mjs';
 import { network } from './net.mjs';
@@ -136,12 +136,12 @@ function lane(model, e, offset, lanes) {
   }
   pts.push(last);
   // into the shapes at the ends
-  const inset = (id, end, next) => {
+  const inset = (id, end, next, { o }) => {
     const n = model.items.get(id);
-    return diamondInset(n, end, next, lanes) || cornerInset(n, end, next, lanes);
+    return diamondInset(n, end, next, lanes) || cornerInset(n, end, next, Math.max((lanes * STYLE.linePitch) / 2, Math.abs(o)));
   };
   const z = pts.length - 1;
-  const [a, b] = lanes ? [inset(e.from, pts[0], pts[1]), inset(e.to, pts[z], pts[z - 1])] : [0, 0];
+  const [a, b] = lanes ? [inset(e.from, pts[0], pts[1], legs[0]), inset(e.to, pts[z], pts[z - 1], legs[legs.length - 1])] : [0, 0];
   pts = extendEnds(pts, a ? a + 2 : 0, b ? b + 2 : 0);
   const corners = [];
   for (let i = 1; i < z; i++) {
@@ -483,13 +483,19 @@ function diamondInset(shape, end, next, lanes) {
   return horizontal ? half * (shape.w / shape.h) : half * (shape.h / shape.w);
 }
 
-// How far a bundle that leaves a box diagonally (from a corner, octilinear routing) runs on into
-// it, so that every lane starts under the box, which is drawn on top. Zero for any other end.
-function cornerInset(shape, end, next, lanes) {
+// How far a line that leaves a box diagonally (at a corner, octilinear routing) runs on into it, so
+// that it starts under the box, which is drawn on top: more the further it, or the outer lines of
+// its bundle, lie from the middle of all that leaves there (`off`), but no further than half way
+// through a low box, so that it does not come out on the other side. Zero for any other end.
+function cornerInset(shape, end, next, off) {
   if (!shape || shape.shape === 'diamond' || !next) return 0;
   const dx = Math.abs(next.x - end.x), dy = Math.abs(next.y - end.y);
   if (dx < 0.5 || dy < 0.5 || Math.abs(dx - dy) > 0.5) return 0;
-  return (lanes * STYLE.linePitch) / 2 + 3;
+  // how far back from `end` the line is in the box: between left and right, and top and bottom
+  const u = unit(sub(end, next)), { x0, y0, x1, y1 } = rectOf(shape);
+  const [tx, ty] = [[(x0 - end.x) / u.x, (x1 - end.x) / u.x], [(y0 - end.y) / u.y, (y1 - end.y) / u.y]];
+  const from = Math.max(Math.min(...tx), Math.min(...ty)), to = Math.min(Math.max(...tx), Math.max(...ty));
+  return from < to ? Math.min(off + 3, (from + to) / 2 - 2) : off + 3;
 }
 
 // Lengthen the first and last segment of a polyline (into the shapes at either end).
