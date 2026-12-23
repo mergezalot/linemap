@@ -73,3 +73,25 @@ test("a note's link keeps off the lines that go its way", () => {
     }
   }
 });
+
+test('a line that comes back to its own way keeps to its via points, and never doubles back', () => {
+  const maps = {
+    ortho: `a [pos="0,0"]  b [pos="480,0"]  c [pos="960,0"]  d [pos="0,420"]  e [pos="480,420"]
+      d -> c [lines=D, via="1188,-74 199,632"]  c -> a [lines="B,C,D", via="1187,173"]`,
+    octilinear: `b [pos="480,0"]  e [pos="480,420"]  f [pos="960,420"]
+      e -> b [lines=A, via="860,219"]  f -> b [lines="A,B"]`,
+  };
+  for (const [name, dot] of Object.entries(maps)) {
+    for (const splines of SPLINES) {
+      const m = draw(dot, { splines });
+      checkEnds(m, `${name} map, ${splines}`, 30); // (four lines wide)
+      for (const e of m.edges) {
+        e.path.slice(2).forEach((c, i) => {
+          const [a, b] = [e.path[i], e.path[i + 1]], u = [b.x - a.x, b.y - a.y], w = [c.x - b.x, c.y - b.y];
+          const cos = (u[0] * w[0] + u[1] * w[1]) / (Math.hypot(...u) * Math.hypot(...w));
+          assert.ok(cos > -0.99, `${name} map, ${splines}: ${e.id} doubles back at ${b.x},${b.y}`);
+        });
+      }
+    }
+  }
+});

@@ -787,7 +787,31 @@ export function router(req, { directions = 8, share = 0 } = {}) {
     strict = round === ROUNDS;
     out = layAll(out, again);
   }
-  return out.map((r) => (r.path ? r : { path: polyline(r.found, r.found.from.fit && !sharesRun(r.found, r.h, false), r.found.to.fit && !sharesRun(r.found, r.h, true)) }));
+  const routes = out.map((r) => (r.path ? r : { path: polyline(r.found, r.found.from.fit && !sharesRun(r.found, r.h, false), r.found.to.fit && !sharesRun(r.found, r.h, true)) }));
+  // At 45 degrees a free point is off the grid, and routes that stay on it get there by a jog. Where
+  // a chain comes to its point and goes on from it by the same jog, out and back, it turns where the
+  // jog starts instead: a line cannot double back on itself.
+  for (let k = 1; k < routes.length && !square; k++) {
+    const P = req.conns[k].from.point, Q = req.conns[k - 1].to.point;
+    if (!P || !Q || P.x !== Q.x || P.y !== Q.y) continue;
+    const pts = [...routes[k - 1].path, ...routes[k].path.slice(1)];
+    let i = routes[k - 1].path.length - 1;
+    while (i > 0 && i < pts.length - 1 && doublesBack(pts[i - 1], pts[i], pts[i + 1])) {
+      const [a, b] = [Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y), Math.hypot(pts[i].x - pts[i + 1].x, pts[i].y - pts[i + 1].y)];
+      const near = a <= b ? pts[i - 1] : pts[i + 1];
+      if (Math.hypot(near.x - P.x, near.y - P.y) > 1.5 * G) break;
+      if (Math.abs(a - b) < 0.01) { pts.splice(i, 2); i--; } else { pts.splice(i, 1); if (a <= b) i--; }
+    }
+    routes[k - 1] = { path: pts.slice(0, i + 1) };
+    routes[k] = { path: pts.slice(i) };
+  }
+  return routes;
+}
+
+// Does a path from a over b to c go back the way it came?
+function doublesBack(a, b, c) {
+  const [ax, ay, bx, by] = [b.x - a.x, b.y - a.y, c.x - b.x, c.y - b.y];
+  return Math.abs(ax * by - ay * bx) < 1e-3 * Math.hypot(ax, ay) * Math.hypot(bx, by) && ax * bx + ay * by < 0;
 }
 
 // Drop repeated points and the middle of three points in line (running on in the same direction).
