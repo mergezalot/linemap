@@ -46,7 +46,7 @@ import { STYLE } from './model.mjs';
 const LINE = STYLE.linePitch;
 const GRID = 16;                 // px between grid lines (more for very large maps)
 const MAX_VERTICES = 250_000;
-const PAD = 8;                   // clearance between a bundle's edge and a shape
+export const PAD = 8;            // clearance between a bundle's edge and a shape
 const TIGHT = 5;                 // clearance between a corridor of several routes and a shape
 const GAP = 8;                   // clearance between two bundles side by side
 const FULL = 60;                 // ending at a side of a box that has no room left
@@ -57,6 +57,8 @@ const SIDE_DIR = { right: 0, bottom: 2, left: 4, top: 6 };
 const CORNER_DIR = [6, 0, 2, 4]; // CORNERS: top, right, bottom, left
 // Costs, in grid steps.
 const BEND = [0, 8, 16, 40, Infinity]; // by 0, 45, 90, 135 and 180 degrees
+const TURN = 0.75;               // any bend, at 45 degrees: of two ways as good, the one that turns less often
+const MIXED = 2;                 // at 45 degrees, bends of 45 and of 90 degrees in one route
 const CROSS = 4;                 // crossing a corridor, and more
 const CROSS_LINES = 2;           // for each line of one that crosses a line of the other
 const CRAMMED = 24;              // leaving a box over lines that leave it there at another angle, or at a corner past which some lines run
@@ -194,6 +196,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
   for (const c of req.conns) for (const e of [c.from, c.to]) if (e.point) grow(e.point.x, e.point.y);
   const square = directions === 4;
   const step = square ? 2 : 1;
+  const bends = square ? BEND : BEND.map((c) => c && c + TURN);
   let G = GRID;
   const margin = () => 6 * G + hmax + PAD;
   while (((x1 - x0 + 2 * margin()) / G) * ((y1 - y0 + 2 * margin()) / G) > MAX_VERTICES) G = Math.ceil(G * 1.25);
@@ -493,8 +496,10 @@ export function router(req, { directions = 8, share = 0 } = {}) {
   const g = new Float32Array(S), gen = new Uint32Array(S), done = new Uint32Array(S), prev = new Int32Array(S);
   let generation = 0;
 
-  function search({ A: sources, B: targets, h, crossable, apart }, win, startTurn) {
+  // (`only`: 1 or 2, if it may only turn by 45 or by 90 degrees)
+  function search({ A: sources, B: targets, h, crossable, apart }, win, startTurn, only) {
     generation++;
+    const bend = (t) => (only && t && t !== only ? Infinity : bends[t]);
     const heap = new Heap();
     const tv = new Map();
     let [ti0, ti1, tj0, tj1] = [Infinity, -Infinity, Infinity, -Infinity];
@@ -556,7 +561,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
       const hits = tv.get(v);
       if (hits) {
         for (const t of hits) {
-          const extra = t.d < 0 ? 0 : BEND[turn(d, (t.d + 4) % 8)] + stubCost(t, h, apart);
+          const extra = t.d < 0 ? 0 : bend(turn(d, (t.d + 4) % 8)) + stubCost(t, h, apart);
           if (cost + extra < goalCost) { goalCost = cost + extra; goal = { s, t }; heap.push(goalCost, GOAL); }
         }
       }
@@ -569,7 +574,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
       }
       for (let nd = 0; nd < 8; nd += step) {
         const t = turn(d, nd);
-        if (BEND[t] === Infinity) continue;
+        if (bend(t) === Infinity) continue;
         const ni = i + DIRS[nd][0], nj = j + DIRS[nd][1];
         if (ni < win.i0 || ni > win.i1 || nj < win.j0 || nj > win.j1) continue;
         const w = nj * W + ni;
@@ -589,7 +594,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
         }
         if (t) {
           // a bend not inside a band, but where it joins or leaves a corridor
-          c += BEND[t];
+          c += bend(t);
           if (came < 0 && on < 0 && inBand(v, h, -1)) c += BUSY_BEND;
         }
         if (dist[w] < h + PAD) c += BLOCKED;
@@ -642,7 +647,8 @@ export function router(req, { directions = 8, share = 0 } = {}) {
 
   // Routing order: chains of connections (an edge through `via` points) stay together and in
   // order; the shortest first (they have the fewest ways round), by their length per line, so that
-  // a wide bundle goes before thin ones that would have to cross all of it.
+  // a wide bundle goes before thin ones that would have to cross all of it. Those that have to go
+  // round something go after the others: they can choose the side where less is in their way.
   const chains = [];
   req.conns.forEach((c, k) => {
     const last = chains[chains.length - 1];
@@ -656,23 +662,38 @@ export function router(req, { directions = 8, share = 0 } = {}) {
     return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
   };
   const key = (chain) => span(chain) / Math.max(1, (req.conns[chain[0]].width ?? 0) / LINE);
-  const last = (chain) => (req.conns[chain[0]].apart ? 1 : 0);
-  chains.sort((p, q) => last(p) - last(q) || key(p) - key(q) || (req.conns[q[0]].width ?? 0) - (req.conns[p[0]].width ?? 0));
+  const late = (chain) => (req.conns[chain[0]].apart ? 2 : req.conns[chain[0]].round ? 1 : 0);
+  chains.sort((p, q) => late(p) - late(q) || key(p) - key(q) || (req.conns[q[0]].width ?? 0) - (req.conns[p[0]].width ?? 0));
 
   let order = 0;
-  const find = (r, arrived) => {
+  const find = (r, arrived, only) => {
     let found = null;
     for (const grow of [1, 3, Infinity]) {
       const { box } = r;
       const m = grow === Infinity ? Infinity : grow * Math.max(10, Math.ceil(0.5 * Math.max(box[1] - box[0], box[3] - box[2])));
       const win = { i0: Math.max(0, box[0] - m), i1: Math.min(W - 1, box[1] + m), j0: Math.max(0, box[2] - m), j1: Math.min(H - 1, box[3] + m) };
-      const f = search(r, win, arrived);
+      const f = search(r, win, arrived, only);
       if (f && (!found || f.cost < found.cost)) found = f;
       // a dear route rarely gets cheaper in the whole grid, and searching all of it takes long
       if (found && (found.cost < PENALTY || grow === 3)) break;
       if (win.i0 === 0 && win.j0 === 0 && win.i1 === W - 1 && win.j1 === H - 1) break;
     }
     return found;
+  };
+  // The same, but a line that turns by 45 degrees here and by 90 there looks restless: a route that
+  // does is given up for the best one that keeps to either, if that costs hardly more.
+  const findEven = (r, arrived) => {
+    const found = find(r, arrived);
+    if (square || !found) return found;
+    const way = found.states.map((s) => s % 8);
+    if (found.to.d >= 0) way.push((found.to.d + 4) % 8);
+    if (new Set(way.slice(1).map((d, k) => turn(way[k], d)).filter(Boolean)).size < 2) return found;
+    let best = { cost: found.cost + MIXED };
+    for (const only of [1, 2]) {
+      const f = find(r, arrived, only);
+      if (f && f.cost <= best.cost) best = f;
+    }
+    return best.states ? best : found;
   };
   // A route found: its grid edges become corridors (or wider ones, where it runs on one), whose
   // bands are stamped again, in runs along one axis.
@@ -764,7 +785,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
           continue;
         }
         const r = job(k);
-        const found = find(r, arrived);
+        const found = findEven(r, arrived);
         if (!found) {
           out[k] = { path: [r.A[0].P, r.B[0].P] };
           arrived = undefined;
