@@ -4,6 +4,9 @@
 // diamond corner, a free point; for a box end, inside the box, level with where it leaves it),
 // so route.mjs only clips them to the shapes.
 //
+// A connection marked `apart` (a note's link) is no line of the map: it is routed after all others,
+// and shares no corridor where it can help it, as it would be hidden under the lines there.
+//
 // Routes are found one at a time on a grid whose vertices link to their eight (at right angles four) neighbours,
 // the shortest per line first, by A* over (vertex, direction of travel), so that a bend is paid for by its
 // angle: 45 degrees a little, 90 more, 135 a lot, and turning back not at all.
@@ -332,11 +335,11 @@ export function router(req, { directions = 8, share = 0 } = {}) {
   // (Of one side, by the grid line it leaves on: a wide route's first vertex is further out.)
   const stubKey = ({ v, d, side }) => (side === undefined ? `${v} ${d}` : `${side} ${d === 2 || d === 6 ? v % W : (v / W) | 0}`);
   let strict = false;
-  const stubCost = (a, h) => {
+  const stubCost = (a, h, apart) => {
     const { v, d, room = Infinity, side, extra = 0 } = a;
     const stub = stubs.get(stubKey(a)), beside = sides.get(side);
     const full = (strict && beside && 2 * (beside.h + h) > room ? FULL : 0) + extra;
-    if (stub) return full + (square && stub.out !== a.out ? OPPOSED : 0) + (side === undefined && clear(d & 3, v, stub.id) < stub.h + h ? OVERLAP : 0);
+    if (stub) return full + (apart ? OVERLAP : 0) + (square && stub.out !== a.out ? OPPOSED : 0) + (side === undefined && clear(d & 3, v, stub.id) < stub.h + h ? OVERLAP : 0);
     if (f1[d & 3][v] < h) return full + OVERLAP;
     const close = beside?.at.some((w) => Math.abs(d === 2 || d === 6 ? X(w % W) - X(v % W) : Y((w / W) | 0) - Y((v / W) | 0)) <= NEAR * G + 0.01);
     return full + (close ? NEW_STUB : 0);
@@ -454,7 +457,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
   const g = new Float32Array(S), gen = new Uint32Array(S), done = new Uint32Array(S), prev = new Int32Array(S);
   let generation = 0;
 
-  function search(sources, targets, h, crossable, win, startTurn) {
+  function search({ A: sources, B: targets, h, crossable, apart }, win, startTurn) {
     generation++;
     const heap = new Heap();
     const tv = new Map();
@@ -483,7 +486,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
       for (let d = 0; d < 8; d += step) {
         // (on from a `via` point as the route came to it: it may bend there, but not turn back)
         if (a.d >= 0 ? d !== a.d : startTurn !== undefined && d !== startTurn) continue;
-        const c = a.d >= 0 ? stubCost(a, h) : 0;
+        const c = a.d >= 0 ? stubCost(a, h, apart) : 0;
         const s = a.v * 8 + d;
         if (gen[s] === generation && g[s] <= c) continue;
         startOf.set(s, a);
@@ -517,7 +520,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
       const hits = tv.get(v);
       if (hits) {
         for (const t of hits) {
-          const extra = t.d < 0 ? 0 : BEND[turn(d, (t.d + 4) % 8)] + stubCost(t, h);
+          const extra = t.d < 0 ? 0 : BEND[turn(d, (t.d + 4) % 8)] + stubCost(t, h, apart);
           if (cost + extra < goalCost) { goalCost = cost + extra; goal = { s, t }; heap.push(goalCost, GOAL); }
         }
       }
@@ -542,7 +545,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
           // on a corridor: cheaper, unless it would grow into another corridor's band
           // or not fit between the boxes beside it
           const all = occH[axis][at] + h;
-          c = L * ON + (clear(axis, w, on) < all || flanks[axis][at] < all + TIGHT ? OVERLAP : 0);
+          c = L * ON + (apart || clear(axis, w, on) < all || flanks[axis][at] < all + TIGHT ? OVERLAP : 0);
         } else {
           c = L;
           if (f1[axis][w] < h) c += OVERLAP; // along a corridor, but not on it
@@ -617,7 +620,8 @@ export function router(req, { directions = 8, share = 0 } = {}) {
     return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
   };
   const key = (chain) => span(chain) / Math.max(1, (req.conns[chain[0]].width ?? 0) / LINE);
-  chains.sort((p, q) => key(p) - key(q) || (req.conns[q[0]].width ?? 0) - (req.conns[p[0]].width ?? 0));
+  const last = (chain) => (req.conns[chain[0]].apart ? 1 : 0);
+  chains.sort((p, q) => last(p) - last(q) || key(p) - key(q) || (req.conns[q[0]].width ?? 0) - (req.conns[p[0]].width ?? 0));
 
   let order = 0;
   const find = (r, arrived) => {
@@ -626,7 +630,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
       const { box } = r;
       const m = grow === Infinity ? Infinity : grow * Math.max(10, Math.ceil(0.5 * Math.max(box[1] - box[0], box[3] - box[2])));
       const win = { i0: Math.max(0, box[0] - m), i1: Math.min(W - 1, box[1] + m), j0: Math.max(0, box[2] - m), j1: Math.min(H - 1, box[3] + m) };
-      const f = search(r.A, r.B, r.h, r.crossable, win, arrived);
+      const f = search(r, win, arrived);
       if (f && (!found || f.cost < found.cost)) found = f;
       // a dear route rarely gets cheaper in the whole grid, and searching all of it takes long
       if (found && (found.cost < PENALTY || grow === 3)) break;
@@ -693,7 +697,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
     const crossable = new Set([...ca.filter((x) => !cb.includes(x)), ...cb.filter((x) => !ca.includes(x))]);
     const vs = [...A, ...B].map((a) => a.v);
     const is = vs.map((v) => v % W), js = vs.map((v) => (v / W) | 0);
-    return { h, A, B, crossable, box: [Math.min(...is), Math.max(...is), Math.min(...js), Math.max(...js)] };
+    return { h, A, B, crossable, apart: c.apart, box: [Math.min(...is), Math.max(...is), Math.min(...js), Math.max(...js)] };
   };
   // Lays every route, in order. With `old`, the routes of the round before, only those are searched
   // for again that `again` names or that run near one that has changed.

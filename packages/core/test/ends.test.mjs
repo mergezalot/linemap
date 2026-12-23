@@ -55,3 +55,21 @@ test('boxes close together are joined straight across the gap, however wide the 
     straight('a [pos="0,0", width=2.5, height=2]  d [shape=diamond, pos="230,0", width=2.5, height=2]  a -> d [lines="A,B"]', splines, 'to a diamond');
   }
 });
+
+test("a note's link keeps off the lines that go its way", () => {
+  for (const [splines, edge] of SPLINES.flatMap((x) => [[x, 'b -> a [lines=C]'], [x, 'c -> a [lines="A,B,C"]']])) {
+    const m = draw(`a [pos="0,0"]  b [pos="460,360"]  c [pos="460,720"]  d [pos="0,360"]
+      n [shape=note, label="a note", pos="250,180"]  ${edge}  a -> n`, { splines });
+    const [{ path }] = m.noteLinks;
+    for (const e of m.edges) {
+      for (const [line, { pts }] of e.lanes) {
+        let under = 0; // px of the link that lie under this line
+        path.slice(1).forEach((b, i) => {
+          const a = path[i], L = Math.hypot(b.x - a.x, b.y - a.y);
+          for (let t = 0.5; t < L; t++) if (toPath({ x: a.x + (b.x - a.x) * t / L, y: a.y + (b.y - a.y) * t / L }, pts) < 4) under++;
+        });
+        assert.ok(under < 20, `${splines}: ${under} px of the link lie under ${line.id} on ${e.id}`);
+      }
+    }
+  }
+});
