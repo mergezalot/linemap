@@ -45,13 +45,13 @@ export function bundle(model) {
   }
 
   // Each edge's lines, end to end: the track of the line on each run, met at the corners. And the
-  // middle of them, for what lies along the edge as a whole.
+  // middle of them, for what lies along the edge as a whole (its route, where it runs alone).
   const corners = new Map(); // "run run" -> [corner of a lane]: lines that turn together
   for (const e of model.edges) {
     e.lanes = new Map();
     if (!e.visits.length) continue;
     for (const line of e.lines) e.lanes.set(line, lane(model, e, (v) => offsetOf(v.items.get(line)), e.lines.length));
-    if (!e.visits.every((v) => v.legs[0].seg.whole)) e.path = lane(model, e, (v) => middle(e.lines.map((l) => offsetOf(v.items.get(l)))), 0).pts;
+    if (!e.visits.every((v) => v.legs[0].seg.whole && v.legs[0].seg.edges.length === 1)) e.path = lane(model, e, (v) => middle(e.lines.map((l) => offsetOf(v.items.get(l)))), 0).pts;
     for (const ln of e.lanes.values()) {
       for (const c of ln.corners) {
         if (!corners.has(c.key)) corners.set(c.key, []);

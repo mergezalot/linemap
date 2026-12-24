@@ -63,3 +63,13 @@ test('a label too long for a short edge is still placed, on no other label', () 
   const [p, q] = m.edges.map(pill);
   assert.ok(!overlaps(p, q));
 });
+
+test('the labels of edges both ways are each beside their own line', () => {
+  for (const splines of ['ortho', 'octilinear']) {
+    const m = draw('a [pos="0,0"]  b [pos="900,0"]  a -> b [lines="A B", label="ask"]  b -> a [lines=C, label="answer"]', { splines });
+    const [ask, answer] = m.edges;
+    const from = (e, o) => Math.min(...lanes(o).map((l) => gap(pill(e), l)));
+    assert.ok(from(ask, ask) < from(ask, answer), JSON.stringify(ask.labelAt));
+    assert.ok(from(answer, answer) < from(answer, ask), JSON.stringify(answer.labelAt));
+  }
+});

@@ -1,7 +1,7 @@
-// Routes every edge (one connector per bundle) and every note link. This file decides where ends
-// go and hands the router (router.mjs) one request of shapes, ports and connections, answered with
-// one polyline per connection; afterwards it joins the pieces of each edge and clips them to the
-// shapes.
+// Routes every edge (one connector per bundle, which a -> b and b -> a share: see linksOf) and
+// every note link. This file decides where ends go and hands the router (router.mjs) one request
+// of shapes, ports and connections, answered with one polyline per connection; afterwards it joins
+// the pieces of each edge and clips them to the shapes.
 // Nodes, notes and containers are obstacles; a container holds its members, and routes stay out
 // of containers that are not theirs where they can. Each connector ends inside a shape (or at a
 // port of its own) and is clipped to the shape outline afterwards, so an edge to a container ends
@@ -19,9 +19,10 @@
 //            right) or x (top, bottom).
 //            `container: true`: `children` are the ids of the shapes it holds, and `sides` the
 //            stretch [from, to] of each side where routes may end (0 right, 2 bottom, 4 left, 6 top).
-//   conns    [{ from: end, to: end, width, apart, round }], an end being { shape, toward } (`toward` is
-//            where the connection heads), { shape, port } or { point: {x, y} } (a free point), and
-//            `width` that of the bundle. `apart`: keep it off the lines of others (a note's link).
+//   conns    [{ from: end, to: end, width, both, apart, round }], an end being { shape, toward }
+//            (`toward` is where the connection heads), { shape, port } or { point: {x, y} } (a free
+//            point), and `width` that of the bundle. `both`: its lines run both ways.
+//            `apart`: keep it off the lines of others (a note's link).
 //            `round`: something stands between its ends, so it can choose the side it goes round.
 // The answer: [{ path: [{x, y}] }], ending where the connections do.
 //
@@ -90,6 +91,22 @@ function clip(pts, startShape, endShape) {
   return simplify(out);
 }
 
+// What is routed as one: an edge, with the one back between the same two ends if there is one, so
+// that the lines of both run in one bundle. If their `via` points differ, each goes its own way.
+//   [{ id, from, to, via, edge, back, width }], in the order of their first edges; id, from, to and
+//   via are those of `edge`, and `back` is the edge the other way, or null.
+function linksOf(edges) {
+  const out = new Map();
+  for (const e of edges) {
+    const there = out.get(`${e.to}->${e.from}`);
+    if (there && sameWay(there.via, e.via.toReversed())) there.back = e;
+    else out.set(e.id, { id: e.id, from: e.from, to: e.to, via: e.via, edge: e, back: null });
+  }
+  for (const l of out.values()) l.width = (l.edge.lines.length + (l.back?.lines.length ?? 0)) * STYLE.linePitch;
+  return [...out.values()];
+}
+const sameWay = (a, b) => a.length === b.length && a.every((p, i) => p.x === b[i].x && p.y === b[i].y);
+
 export function route(model) {
   const octilinear = model.splines === 'octilinear';
   const corners = octilinear && model.routing.exits === 'octilinear'; // lines may leave a plain box at a corner
@@ -108,6 +125,7 @@ export function route(model) {
     }
   }
   const shapeOf = (id) => model.items.get(id) ?? containers.get(id);
+  const links = linksOf(model.edges);
 
   // What an edge end at a node heads for: its nearest `via` point, or the other end.
   const near = (e, key) => (key === 'from' ? e.via[0] : e.via.at(-1));
@@ -148,10 +166,10 @@ export function route(model) {
   const round = new Set(); // the edges that have to go round something so
   const sidePorts = (n) => {
     const ends = [];
-    for (const e of model.edges) {
+    for (const e of links) {
       for (const key of ['from', 'to']) {
         if (e[key] !== n.id) continue;
-        const width = e.lines.length * STYLE.linePitch;
+        const { width } = e;
         const u = usable(n, width);
         const { box } = u;
         // what the end faces: its nearest `via` point, a node's centre, or a container's usable
@@ -196,7 +214,7 @@ export function route(model) {
     if (n.shape === 'diamond') {
       // Diamonds connect at their four corners. With at most four connections each one gets
       // its own corner, so the branches of a decision never share one.
-      const uses = model.edges.filter((e) => e.from === n.id || e.to === n.id).length +
+      const uses = links.filter((e) => e.from === n.id || e.to === n.id).length +
         model.notes.filter((o) => o.attach === n.id).length;
       Object.assign(s, { diamond: true, exclusive: uses <= 4 });
     } else if (n.kind === 'node' && n.shape !== 'person') {
@@ -222,11 +240,10 @@ export function route(model) {
     return { shape: e[key], toward: toward(e, key) };
   };
   const conns = [];
-  const jobs = model.edges.map((e) => {
+  const jobs = links.map((e) => {
     const stops = [edgeEnd(e, 'from'), ...e.via.map((point) => ({ point })), edgeEnd(e, 'to')];
     const first = conns.length;
-    const width = e.lines.length * STYLE.linePitch;
-    for (let i = 0; i < stops.length - 1; i++) conns.push({ from: stops[i], to: stops[i + 1], width, round: round.has(e) });
+    for (let i = 0; i < stops.length - 1; i++) conns.push({ from: stops[i], to: stops[i + 1], width: e.width, both: !!e.back, round: round.has(e) });
     return { e, first, count: stops.length - 1 };
   });
   const notes = model.notes.filter((n) => n.attach).map((n) => {
@@ -237,7 +254,7 @@ export function route(model) {
 
   const routes = router({ shapes, conns }, octilinear ? { directions: 8, share: model.routing.pull / 100 } : { directions: 4, share: DEFAULT_ROUTING.pull / 100 });
 
-  // Join each edge's pieces (a `via` point ends one and starts the next), and clip the ends.
+  // Join each link's pieces (a `via` point ends one and starts the next), and clip the ends.
   for (const { e, first, count } of jobs) {
     const pts = routes.slice(first, first + count).flatMap(({ path }, i) => {
       // two `via` points in line: the author asked for a straight piece
@@ -245,9 +262,11 @@ export function route(model) {
       const piece = i > 0 && i < count - 1 && inLine(...ends, octilinear) ? ends : path;
       return i ? piece.slice(1) : piece;
     });
-    e.path = clip(simplify(pts), shapeOf(e.from), shapeOf(e.to));
+    const path = clip(simplify(pts), shapeOf(e.from), shapeOf(e.to));
     // ends on one point (boxes pinned on top of each other): a path of no length, still two points
-    if (e.path.length === 1) e.path.push({ ...e.path[0] });
+    if (path.length === 1) path.push({ ...path[0] });
+    e.edge.path = path;
+    if (e.back) e.back.path = path.map((p) => ({ ...p })).reverse();
   }
   model.noteLinks = notes.map(({ note, index }) => {
     const cut = clip(routes[index].path, note, model.items.get(note.attach));

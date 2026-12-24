@@ -64,7 +64,7 @@ const CROSS_LINES = 2;           // for each line of one that crosses a line of 
 const CRAMMED = 24;              // leaving a box over lines that leave it there at another angle, or at a corner past which some lines run
 const NEW_STUB = 5;              // leaving a box beside others that leave by the same side, not with them
 const ASIDE = 1;                 // leaving a side of a box off its middle, for each grid step (at right angles)
-const OPPOSED = 24;              // leaving a box where a route comes in, or the other way round (at right angles)
+const OPPOSED = 24;              // leaving a box where a route only comes in, or the other way round (at right angles)
 const LABELLED = 24;             // leaving by the side a shape has its label on (a person's, below it)
 const ROOM = 16;                 // at right angles, a run that has the room keeps this much further (px) from a shape
 const CLOSE = 0.25;              // and pays this much more for each step where it does not
@@ -356,12 +356,15 @@ export function router(req, { directions = 8, share = 0 } = {}) {
     const [p0, p1] = stretch(p, h), [q0, q1] = stretch(q, stubs.get(key).h);
     return Math.min(p1, q1) - Math.max(p0, q0) > 1;
   }));
+  // Does one of two stubs only leave the box, and the other only come in? (`out`: true, false, or
+  // null for one whose lines run both ways.)
+  const opposed = (p, q) => p.out !== null && q.out !== null && p.out !== q.out;
   let strict = false;
   const stubCost = (a, h, apart) => {
     const { v, d, room = Infinity, side, extra = 0, fits = Infinity } = a;
     const stub = stubs.get(stubKey(a)), beside = sides.get(side);
     const full = (strict && beside && 2 * (beside.h + h) > room ? FULL : 0) + (crammed(a, h) || (stub?.h ?? 0) + h > fits ? CRAMMED : 0) + extra;
-    if (stub) return full + (apart ? OVERLAP : 0) + (square && stub.out !== a.out ? OPPOSED : 0) + (side === undefined && clear(d & 3, v, stub.id) < stub.h + h ? OVERLAP : 0);
+    if (stub) return full + (apart ? OVERLAP : 0) + (square && opposed(stub, a) ? OPPOSED : 0) + (side === undefined && clear(d & 3, v, stub.id) < stub.h + h ? OVERLAP : 0);
     if (f1[d & 3][v] < h) return full + OVERLAP;
     const close = beside?.at.some((w) => Math.abs(d === 2 || d === 6 ? X(w % W) - X(v % W) : Y((w / W) | 0) - Y((v / W) | 0)) <= NEAR * G + 0.01);
     return full + (close ? NEW_STUB : 0);
@@ -719,6 +722,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
       }
       if (e.side !== undefined) sides.get(e.side).h += h;
       stubs.get(key).h += h;
+      if (e.out === null) stubs.get(key).out = null;
       // the way from the box to where a wide route starts is a corridor too, for thinner ones,
       // which may start (and turn off) closer to the box; up to its side, as a container is no
       // obstacle, and what is in it and beyond is no part of this route
@@ -746,7 +750,7 @@ export function router(req, { directions = 8, share = 0 } = {}) {
     const c = req.conns[k], h = (c.width ?? 0) / 2;
     const ends = (end, key) => {
       const all = access(end, h, key === 'from' ? c.to : c.from), without = gone.get(`${k} ${key}`);
-      for (const a of all) a.out = key === 'from';
+      for (const a of all) a.out = c.both ? null : key === 'from';
       const left = without ? all.filter((a) => !without.has(a.side)) : all;
       return left.length ? left : all;
     };
