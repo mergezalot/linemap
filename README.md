@@ -122,7 +122,7 @@ Needs Node 22 or later.
 npx @linemap/cli export flow.dot                      # -> flow.svg
 npx @linemap/cli export flow.dot -o map.svg [--positions] [--legend show|hide]
             [--theme minimal|light|dark|neon|neond[-fancy]] [--css extra.css] [--notes show|hide]
-            [--splines ortho|octilinear] [--pull 0-50] [--exits ortho|octilinear]
+            [--labels show|hide] [--splines ortho|octilinear] [--pull 0-50] [--exits ortho|octilinear]
 npx @linemap/cli export flow.dot -o flow.html         # the studio with the flow baked in
 npx @linemap/cli export a.dot b.dot -o flows.html     # several, picked on the start screen
 npx @linemap/cli export                               # the empty studio: linemap.html
@@ -133,7 +133,7 @@ npx @linemap/cli studio [dir] [--port 8000] [--open] [--splines …] [--pull …
 studio as one self-contained file, which works offline, from `file://`, and as an
 embed in pages that cannot fetch files (e.g. Notion). `--positions` prints the computed positions as `name [pos="x,y"]`, ready to paste into the file.
 `--notes hide` draws the map as if the notes were not there, so boxes and lines may take their
-room. `--splines`, `--pull` and `--exits` override the file's. `--theme`, `--css`, `--legend`, `--positions`, `--notes` and the routing options are for SVG. `linemap --help` lists the options. Exit codes: 0 done, 1 the file could not be drawn, 2 wrong
+room. `--labels hide` leaves out the labels on the lines. `--splines`, `--pull` and `--exits` override the file's. `--theme`, `--css`, `--legend`, `--positions`, `--notes`, `--labels` and the routing options are for SVG. `linemap --help` lists the options. Exit codes: 0 done, 1 the file could not be drawn, 2 wrong
 usage. Errors are one line; `LINEMAP_DEBUG=1` prints the stack instead.
 
 To get a PNG, convert the SVG, e.g. `resvg out.svg out.png` or `rsvg-convert`. The text uses

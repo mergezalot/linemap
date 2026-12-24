@@ -26,7 +26,7 @@ const $ = (id) => document.getElementById(id);
 const el = {
   toolbar: document.querySelector('.toolbar'),
   fileName: $('file-name'), recent: $('recent'), sourcePanel: $('source-panel'),
-  through: $('through'), notes: $('notes'), splines: $('splines'), theme: $('theme'), themeBtn: $('theme-btn'), fancy: $('fancy'),
+  through: $('through'), notes: $('notes'), labels: $('labels'), splines: $('splines'), theme: $('theme'), themeBtn: $('theme-btn'), fancy: $('fancy'),
   search: $('search'), results: $('results'), download: $('download'), downloadMenu: $('download-menu'), helpBtn: $('help-btn'),
   menuBtn: $('menu-btn'), more: $('tb-more'),
   banner: $('banner'), stage: $('stage'), map: $('map'), empty: $('empty'), busy: $('busy'), legend: $('legend'),
@@ -80,9 +80,11 @@ const THEME_KEY = 'linemap.theme';
 if (!initial.settings.theme) {
   try { const t = localStorage.getItem(THEME_KEY); if (THEME_NAMES.includes(t)) initial.settings.theme = t; } catch { /* no storage */ }
 }
-// notes on or off as last switched here, unless the link says
+// notes and line labels on or off as last switched here, unless the link says
 const NOTES_KEY = 'linemap:notes';
 if (!initial.given.has('notes') && typeof store.get(NOTES_KEY) === 'boolean') initial.settings.notes = store.get(NOTES_KEY);
+const LABELS_KEY = 'linemap:labels';
+if (!initial.given.has('labels') && typeof store.get(LABELS_KEY) === 'boolean') initial.settings.labels = store.get(LABELS_KEY);
 const state = createState(initial.settings);
 let pendingView = initial.view;  // applied to the first map
 let pendingPin = null;           // line to pin once the next map is shown (search on a hidden line)
@@ -371,6 +373,13 @@ const toggleNotes = () => {
   state.set({ notes });
 };
 el.notes.addEventListener('click', toggleNotes);
+// the labels on the lines, drawn or not; remembered likewise
+const toggleLabels = () => {
+  const labels = !state.get().labels;
+  store.set(LABELS_KEY, labels);
+  state.set({ labels });
+};
+el.labels.addEventListener('click', toggleLabels);
 // How lines are routed: the CLI's three settings (splines, pull, exits), named as in the file, and
 // above them three presets, which set them. As the file says until chosen here; what the file says
 // drops the override. A split button: a click goes on to the next preset, the arrow opens the
@@ -448,6 +457,8 @@ function syncRouting() {
   }
 }
 const hasNotes = () => !!(shown?.model.notes.length || shown?.model.hiddenNotes.length);
+// (of the base model: hiding lines does not take the button away)
+const hasLabels = () => !!shown?.base.edges.some((e) => e.label);
 // theme menu: a swatch of each theme (background, a node outline, a line) and its name
 const swatch = (n) => {
   const t = THEMES[n], pal = t.palette ?? PALETTE;
@@ -515,10 +526,13 @@ function updateToolbar() {
   const detail = preset === 'manhattan' ? '' : ` (pull ${r.pull}%, exits ${r.exits})`;
   el.splines.title = `Line routing: ${look.label}${detail}${own ? '' : ', as in the file'}. Click: ${ROUTING[nextPreset()].label} (O)`;
   syncRouting();
-  const { notes } = state.get();
+  const { notes, labels } = state.get();
   el.notes.hidden = !hasNotes();
   el.notes.setAttribute('aria-pressed', String(notes));
   el.notes.title = notes ? 'Notes: shown. Click to draw the map without them, with a badge for each (N)' : 'Notes: off, a badge for each; hover one to read it, click to keep it open. Click to show them all (N)';
+  el.labels.hidden = !hasLabels();
+  el.labels.setAttribute('aria-pressed', String(labels));
+  el.labels.title = `Labels on the lines: ${labels ? 'shown. Click to hide them' : 'off. Click to show them'} (L)`;
   const cur = source.current();
   el.fileName.querySelector('.name').textContent = cur?.name ?? 'No file';
   el.fileName.title = `${cur?.src ? `${cur.src} · ` : ''}File: new, open, recent (Ctrl+O opens)`;
@@ -873,7 +887,7 @@ const DOWNLOADS = {
   dot: { icon: 'code', label: 'DOT', ext: '.dot', desc: () => 'The source of the flow, with your edits' },
 };
 const downloadAs = {
-  svg: () => download(`${baseName()}.svg`, pipeline.exportSvg(shown.model, shown.theme)),
+  svg: () => download(`${baseName()}.svg`, pipeline.exportSvg(shown.model, shown.theme, state.get().labels)),
   page: (cur) => {
     const json = JSON.stringify(pageFlows(cur)).replace(/</g, '\\u003c');
     const here = decodeURIComponent(location.pathname.split('/').pop() || '') || 'linemap.html';
@@ -933,6 +947,7 @@ window.addEventListener('keydown', (e) => {
     r: () => source.reload(),
     e: () => setEditing(!editor.on()),
     n: () => { if (hasNotes()) toggleNotes(); },
+    l: () => { if (hasLabels()) toggleLabels(); },
     o: cyclePreset,
     // the next theme, fancy or not as now
     t: () => {

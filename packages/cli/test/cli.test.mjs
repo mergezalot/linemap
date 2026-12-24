@@ -70,6 +70,16 @@ test('--notes hide leaves the notes out, --notes show draws them', () => {
   assert.match(fs.readFileSync(out, 'utf8'), /<g class="note"/);
 });
 
+test('--labels hide leaves out the labels on the lines and moves nothing', () => {
+  const flow = path.join(tmp, 'labelled.dot');
+  fs.writeFileSync(flow, 'digraph g { subgraph lines { A } a -> b [lines=A, label="Yes"] }');
+  const draw = (...args) => { const r = run('export', flow, '-o', out, ...args); assert.equal(r.code, 0, r.err); return fs.readFileSync(out, 'utf8'); };
+  const shown = draw(), hidden = draw('--labels', 'hide');
+  assert.match(shown, /<g class="lm-edge-label-group">/);
+  assert.equal(draw('--labels', 'show'), shown);
+  assert.equal(hidden, shown.replace(/<g class="lm-edge-label-group">.*?<\/g>\n/gs, ''));
+});
+
 test('--splines octilinear (with any routing) routes at 45 degrees too, --splines ortho at right angles only', () => {
   const flow = path.join(tmp, 'diagonal.dot');
   fs.writeFileSync(flow, 'digraph g { subgraph lines { A } a [pos="0,0"]  b [pos="600,600"]  a -> b [lines=A] }');
@@ -91,6 +101,7 @@ test('--splines octilinear (with any routing) routes at 45 degrees too, --spline
 
 test('an unknown flag is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--bogus'), /Unknown option '--bogus'/));
 test('an unknown notes mode is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--notes', 'icon'), /unknown notes mode "icon" \(known: show, hide\)/));
+test('--labels other than show or hide is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--labels', 'off'), /--labels must be show or hide, got "off"/));
 test('an unknown splines kind is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--splines', 'curved'), /unknown splines "curved" \(known: ortho, octilinear\)/));
 test('a pull out of range is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--pull', '80'), /--pull must be a number from 0 to 50, got "80"/));
 test('an unknown exits kind is wrong usage', () => usageError(run('export', pipeline, '-o', out, '--exits', 'yes'), /unknown exits "yes" \(known: ortho, octilinear\)/));
@@ -117,6 +128,7 @@ test('SVG options on an HTML export are wrong usage', () => {
   usageError(run('export', pipeline, '-o', html, '--theme', 'dark'), /--theme only applies to an SVG export/);
   usageError(run('export', pipeline, '-o', html, '--css', 'a.css', '--positions'), /--css, --positions only apply to an SVG export/);
   usageError(run('export', pipeline, '-o', html, '--notes', 'hide'), /--notes only applies to an SVG export/);
+  usageError(run('export', pipeline, '-o', html, '--labels', 'hide'), /--labels only applies to an SVG export/);
   usageError(run('export', pipeline, '-o', html, '--legend', 'hide'), /--legend only applies to an SVG export/);
 });
 
@@ -215,7 +227,7 @@ test('--help prints the usage with every option', () => {
     const r = run(flag);
     assert.equal(r.code, 0);
     assert.equal(r.err, '');
-    for (const o of ['export', 'studio', '--out', '--theme', '--css', '--legend', '--positions', '--notes', '--splines', '--pull', '--exits', '--port', '--open', '--help', '--version']) assert.match(r.out, new RegExp(o));
+    for (const o of ['export', 'studio', '--out', '--theme', '--css', '--legend', '--positions', '--notes', '--labels', '--splines', '--pull', '--exits', '--port', '--open', '--help', '--version']) assert.match(r.out, new RegExp(o));
   }
 });
 

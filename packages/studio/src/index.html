@@ -43,6 +43,7 @@
     <symbol id="i-octi" viewBox="0 0 16 16"><path d="M1.2 12.6h4l5.6-5.6v-5.6" style="stroke: var(--accent)"/></symbol>
     <symbol id="i-octi-trunks" viewBox="0 0 16 16"><path d="M1.2 13.2h3.6l5-5v-6.6M1.2 10.8h2.6l4.4-4.4" style="stroke: var(--accent)"/></symbol>
     <symbol id="i-note" viewBox="0 0 16 16"><path d="M3.2 2.6h6.6l3 3v7.8H3.2zM9.8 2.6v3h3M5.6 8.2h4.8M5.6 10.8h3.2"/></symbol>
+    <symbol id="i-label" viewBox="0 0 16 16"><path d="M1.8 13.4h12.4"/><rect x="1.8" y="3" width="12.4" height="6.8" rx="3.4"/><path d="M5 6.4h6"/></symbol>
     <symbol id="i-note-add" viewBox="0 0 16 16"><path d="M8.6 13.4H2.6V2.6h6.2l2.8 2.8v2.4M8.8 2.6v2.8h2.8M4.8 7.2h4M4.8 9.6h2.4M12.2 9.6v4.8M9.8 12h4.8"/></symbol>
     <symbol id="i-close" viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></symbol>
     <symbol id="i-edit" viewBox="0 0 16 16"><path d="M10.6 2.8 13.2 5.4 5.6 13 2.6 13.4 3 10.4zM9.2 4.2l2.6 2.6"/></symbol>
@@ -114,6 +115,7 @@
     </div>
     <div class="tb-group notes-group">
       <button id="notes" class="btn" aria-pressed="true" hidden><svg class="icon"><use href="#i-note"/></svg><span class="lbl">Notes</span></button>
+      <button id="labels" class="btn" aria-pressed="true" hidden><svg class="icon"><use href="#i-label"/></svg><span class="lbl">Labels</span></button>
     </div>
     <div class="tb-group edit-group">
       <button id="edit" class="btn" aria-pressed="false" title="Edit the map and its DOT source: move, add and connect boxes, bend lines (E)"><svg class="icon"><use href="#i-edit"/></svg><span class="lbl">Edit</span></button>
@@ -302,6 +304,7 @@
           <dt>Search</dt><dd><kbd>/</kbd> · <kbd>Ctrl</kbd> <kbd>F</kbd></dd>
           <dt>Next theme</dt><dd><kbd>T</kbd></dd>
           <dt>Notes on / off</dt><dd><kbd>N</kbd></dd>
+          <dt>Line labels on / off</dt><dd><kbd>L</kbd></dd>
           <dt>Line routing: Manhattan, Zurich, Tokyo</dt><dd><kbd>O</kbd></dd>
           <dt>Reload</dt><dd><kbd>R</kbd></dd>
           <dt>Open a file</dt><dd><kbd>Ctrl</kbd> <kbd>O</kbd> · drop · paste</dd>

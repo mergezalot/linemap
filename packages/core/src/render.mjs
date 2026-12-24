@@ -233,6 +233,7 @@ function legend(model, box, ctx = FLAT) {
 
 // Options:
 //   legend  false leaves out the legend and the room for it
+//   labels  false leaves out the labels on the lines (an edge's `label`)
 //   noteIcons  true draws each note that layout left out (its `notes: 'hide'`) as a
 //           half-transparent badge at a fixed spot on the node it belongs to, with the text as a tooltip (for the studio; a static picture has
 //           no use for them). Each g.note.lm-note-folded also holds the whole note, hidden, beside
@@ -243,7 +244,7 @@ function legend(model, box, ctx = FLAT) {
 //   theme   a theme name (theme.mjs); default: the DOT file's `theme`, else minimal
 //   css     more CSS, after the theme's: restyle any lm-* class
 // Elements carry data-* attributes (line ids, labels, shapes) for scripts; they change nothing drawn.
-export function render(model, { legend: withLegend = true, theme, css = '', noteIcons = false, linkIcons = false } = {}) {
+export function render(model, { legend: withLegend = true, labels = true, theme, css = '', noteIcons = false, linkIcons = false } = {}) {
   // the CSS goes inside <style>, so it must not be able to end that element
   if (/<\/style/i.test(css)) throw new Error('css: must not contain "</style"');
   const folded = noteIcons ? model.hiddenNotes ?? [] : [];
@@ -387,7 +388,7 @@ export function render(model, { legend: withLegend = true, theme, css = '', note
   for (const n of model.notes) out.push(`<g class="${cls('note', n)}" ${data(n)}>${link(n, note(n, paint))}</g>`);
 
   // edge labels: pills beside the bundle (placed in bundle.mjs)
-  for (const e of model.edges) {
+  for (const e of labels ? model.edges : []) {
     if (!e.labelAt) continue;
     const { w, h } = edgeLabelSize(e.label);
     const { x: cx, y: cy } = e.labelAt;

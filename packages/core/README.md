@@ -19,9 +19,9 @@ const svg = render(layout(parseFlow(dotText)), { theme: 'dark' });
   `splines: 'octilinear'` (8 directions) or `'ortho'` (4, right angles; both in `SPLINES`) overrides
   the file's `splines`. With 8 directions `pull` (0 to `PULL_MAX`, %) and `exits` (one of `EXITS`:
   `'ortho'`, `'octilinear'`) override the file's; the settings used are in `model.routing`.
-- `render(model, { theme, css, legend, noteIcons })` returns the SVG. Themes: `minimal` (default),
+- `render(model, { theme, css, legend, labels, noteIcons })` returns the SVG. Themes: `minimal` (default),
   `light`, `dark`, `neon`, `neond`, each also as `-fancy` (shadows, glows, moving arrows; costlier).
-  `legend: false` (to both) drops the legend. `noteIcons: true` (for interactive pages such as the
+  `legend: false` (to both) drops the legend. `labels: false` leaves out the labels on the lines. `noteIcons: true` (for interactive pages such as the
   studio) draws each hidden note as a badge inside its node with the text as its tooltip; the class
   `lm-open` on its `g.note` shows the note beside the badge.
 - `positions(model)` gives the computed positions of unpinned nodes, ready to pin with `pos`;

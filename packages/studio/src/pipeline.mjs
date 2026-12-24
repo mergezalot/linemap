@@ -4,8 +4,8 @@
 // same text and notes setting, so hiding a line, switching `through` or changing how lines are
 // routed (`splines`, `pull` and `exits`) never moves a box. Notes
 // off lays the map out without the notes (as `linemap export --notes hide` does), so lines and
-// boxes may take their room; each note is then drawn as a badge in its node. The theme only
-// paints: a change of theme alone renders the last model again. The legend is an HTML panel, so
+// boxes may take their room; each note is then drawn as a badge in its node. The theme and
+// the labels on the lines only paint: a change of those alone renders the last model again. The legend is an HTML panel, so
 // `legendpos` is ignored: nothing keeps clear of it, and the exported SVG puts the legend outside
 // the map. An edit (meta.carry) keeps every box where the last map had it: the new text's first run
 // gets the last map's positions as `fixed`, so only what the edit moved or added moves.
@@ -21,7 +21,7 @@ export function errorText(err) {
 
 export function createPipeline({ onResult }) {
   let bases = null; // { text, carry, show, hide }: { model, fixed } of the first run of the current text, per notes setting
-  let last = null; // { key, model } of the last run, for a change of theme alone
+  let last = null; // { key, model } of the last run, for a change of theme or labels alone
   let running = false;
   let pending = null;
 
@@ -40,7 +40,7 @@ export function createPipeline({ onResult }) {
 
   async function runOnce(text, settings, carry) {
     const t0 = performance.now();
-    const { hidden, mode, theme, notes } = settings;
+    const { hidden, mode, theme, notes, labels } = settings;
     const noteMode = notes ? 'show' : 'hide';
     const base = baseFor(text, noteMode, carry);
     // routing other than the file's (null, or the same as the file: the file's)
@@ -57,7 +57,7 @@ export function createPipeline({ onResult }) {
     last = { base, key, model };
     const used = theme ?? model.theme ?? DEFAULT_THEME;
     paintLines(base.model.lines, THEMES[used]); // the legend and search show the base model's lines
-    return { ok: true, model, base: base.model, theme: used, svg: render(model, { legend: false, theme: used, noteIcons: true, linkIcons: true }), ms: performance.now() - t0 };
+    return { ok: true, model, base: base.model, theme: used, svg: render(model, { legend: false, labels, theme: used, noteIcons: true, linkIcons: true }), ms: performance.now() - t0 };
   }
 
   // Runs now, or after the run in flight; requests made meanwhile collapse into the latest one
@@ -95,7 +95,7 @@ export function createPipeline({ onResult }) {
     },
     busy: () => running,
     // export with the legend: a second render of the model on screen, so it shows what the studio
-    // shows (hidden lines, through, theme, and notes off as `--notes hide`), but no badges
-    exportSvg: (model, theme) => render(model, { legend: true, theme }),
+    // shows (hidden lines, through, theme, line labels, and notes off as `--notes hide`), but no badges
+    exportSvg: (model, theme, labels) => render(model, { legend: true, labels, theme }),
   };
 }
