@@ -24,6 +24,8 @@ linemap export [flow.dot ...] [-o <out.svg|out.html>] [options]
                      or \`legendpos="x,y"\`
   --notes <mode>     ${NOTE_MODES.join(', ')}: hide draws the map as if the notes were not there,
                      so boxes and lines may take their room (default: show; SVG only)
+  --labels show|hide draw the labels on the lines or not (default: show; SVG only);
+                     nothing else moves
   --splines <kind>   ${SPLINES.join(', ')}: lines run in 4 directions (right angles) or in 8
                      (default: the DOT file's \`splines\`, else ortho; SVG only)
   --pull <0-${PULL_MAX}>      how strongly lines keep to corridors others run in, in %; needs octilinear
@@ -66,6 +68,7 @@ const COMMANDS = {
     legend: { type: 'string' },
     positions: { type: 'boolean' },
     notes: { type: 'string' },
+    labels: { type: 'string' },
     splines: { type: 'string' },
     pull: { type: 'string' },
     exits: { type: 'string' },
@@ -137,7 +140,7 @@ function exportSvg(input, output, heading = false) {
   const legend = o.legend !== 'hide';
   const model = layout(load(input), { notes: o.notes, legend, ...route });
   for (const w of crowding(model)) console.error(`warning: ${w}`);
-  const svg = render(model, { legend, theme: o.theme, css: o.css !== undefined ? read(o.css) : '' });
+  const svg = render(model, { legend, labels: o.labels !== 'hide', theme: o.theme, css: o.css !== undefined ? read(o.css) : '' });
   write(output, svg);
   const notes = model.hiddenNotes.length ? `${model.hiddenNotes.length} notes left out` : `${model.notes.length} notes`;
   console.error(`wrote ${output}: ${model.nodes.length} nodes, ${notes}, ${model.edges.length} edges`);
@@ -174,13 +177,14 @@ function exportCommand() {
     if (o.legend !== undefined && !['show', 'hide'].includes(o.legend)) usage(`--legend must be show or hide, got "${o.legend}"`);
     if (o.theme !== undefined && !THEMES[o.theme]) usage(`unknown theme "${o.theme}" (known: ${THEME_NAMES.join(', ')})`);
     if (o.notes !== undefined && !NOTE_MODES.includes(o.notes)) usage(`unknown notes mode "${o.notes}" (known: ${NOTE_MODES.join(', ')})`);
+    if (o.labels !== undefined && !['show', 'hide'].includes(o.labels)) usage(`--labels must be show or hide, got "${o.labels}"`);
     checkRoute();
     if (o.out !== undefined) return exportSvg(inputs[0], output);
     for (const input of inputs) exportSvg(input, input.replace(/(\.[^./\\]*)?$/, '.svg'), inputs.length > 1);
     return;
   }
   if (ext === '.html' || ext === '.htm') {
-    const svgOnly = ['theme', 'css', 'legend', 'positions', 'notes', 'splines', 'pull', 'exits'].filter((k) => o[k] !== undefined);
+    const svgOnly = ['theme', 'css', 'legend', 'positions', 'notes', 'labels', 'splines', 'pull', 'exits'].filter((k) => o[k] !== undefined);
     if (svgOnly.length) usage(`${svgOnly.map((k) => `--${k}`).join(', ')} only ${svgOnly.length === 1 ? 'applies' : 'apply'} to an SVG export`);
     return exportHtml(inputs, output);
   }

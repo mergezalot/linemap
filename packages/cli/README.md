@@ -12,7 +12,7 @@ drawn as transit-map bundles.
 npx @linemap/cli export flow.dot                      # -> flow.svg
 npx @linemap/cli export flow.dot -o map.svg [--positions] [--legend show|hide]
             [--theme minimal|light|dark|neon|neond[-fancy]] [--css extra.css] [--notes show|hide]
-            [--splines ortho|octilinear] [--pull 0-50] [--exits ortho|octilinear]
+            [--labels show|hide] [--splines ortho|octilinear] [--pull 0-50] [--exits ortho|octilinear]
 npx @linemap/cli export flow.dot -o flow.html         # the studio with the flow baked in
 npx @linemap/cli export a.dot b.dot -o flows.html     # several, picked on the start screen
 npx @linemap/cli export                               # the empty studio: linemap.html
@@ -23,12 +23,13 @@ Or install it once with `npm install -g @linemap/cli` and run `linemap` with the
 
 - `export` writes what the output's extension says: `.svg` is the static map, `.html` the
   studio as one self-contained file (works offline, from `file://`, and as an embed, e.g. in
-  Notion). `--theme`, `--css`, `--legend`, `--positions`, `--notes` and the routing options are for SVG.
+  Notion). `--theme`, `--css`, `--legend`, `--positions`, `--notes`, `--labels` and the routing options are for SVG.
 - `studio` serves the studio and the DOT files under a folder on this machine; open one with
   `#src=<file>`, and **Watch** redraws it on every save.
 - `--positions` prints the computed positions as `name [pos="x,y"]`, ready to paste into the file.
 - `--css` adds a CSS file after the theme's, to restyle any `lm-*` class.
 - `--notes hide` draws the map as if the notes were not there, so boxes and lines may take their room.
+- `--labels hide` leaves out the labels on the lines; nothing else moves.
 - `--splines octilinear` runs the lines in 8 directions, `--splines ortho` in 4 (right angles),
   whatever the file's `splines` says. With 8 directions, `--pull 0-50` is how strongly lines keep
   to corridors others run in, in % (0: each bundle its own shortest way), and

@@ -530,6 +530,32 @@ console.log('line routing: the split button overrides the file, boxes stay');
   await page.close();
 }
 
+console.log('labels off: the lines without their labels');
+{
+  const page = await newPage();
+  await page.goto(`${base}#src=examples/postal.dot`);
+  await ready(page);
+  const labels = () => page.evaluate(() => document.querySelectorAll('#map .lm-edge-label-group').length);
+  const lanes = () => page.evaluate(() => [...document.querySelectorAll('#map .lm-strand')].map((p) => p.getAttribute('d')).join());
+  const all = await labels(), before = await lanes();
+  check(all > 0 && await page.getAttribute('#labels', 'aria-pressed') === 'true', `labels button on (${all} labels)`);
+  await rerun(page, () => page.click('#labels'));
+  check(await labels() === 0 && await lanes() === before && await page.getAttribute('#labels', 'aria-pressed') === 'false', 'labels off: none drawn, no line moved');
+  await page.waitForTimeout(400);
+  check((await page.evaluate(() => location.hash)).includes('labels=off'), 'hash records labels=off');
+  await shot(page, 'labels-off');
+  const { text } = await downloadAs(page, 'svg');
+  check(!text.includes('lm-edge-label-group'), 'SVG export with labels off leaves them out');
+  await page.goto('about:blank');
+  await page.goto(`${base}#src=examples/postal.dot`);
+  await ready(page);
+  check(await labels() === 0, 'labels off is remembered');
+  await rerun(page, () => page.keyboard.press('l'));
+  check(await labels() === all, 'L shows them again');
+  check(page.errors.length === 0, `no page errors${page.errors.length ? `: ${page.errors.join(' | ')}` : ''}`);
+  await page.close();
+}
+
 console.log('notes off: the map without them, a badge for each');
 {
   const page = await newPage();

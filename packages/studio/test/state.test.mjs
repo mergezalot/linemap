@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readHash, hashOf } from '../src/state.mjs';
 
-const settings = (hidden = [], mode = 'file', theme = null, notes = true) => ({ hidden: new Set(hidden), mode, theme, notes });
+const settings = (hidden = [], mode = 'file', theme = null, notes = true) => ({ hidden: new Set(hidden), mode, theme, notes, labels: true });
 
 test('src is read from the hash, decoded', () => {
   assert.equal(readHash('#src=examples/postal.dot').src, 'examples/postal.dot');
@@ -34,4 +34,11 @@ test('routing settings round-trip; wrong ones are ignored', () => {
   assert.deepEqual([back.splines, back.pull, back.exits], ['octilinear', 20, 'octilinear']);
   const bad = readHash('#splines=curved&pull=80&exits=yes').settings;
   assert.deepEqual([bad.splines, bad.pull, bad.exits], [null, null, null]);
+});
+
+test('labels off round-trips; on is the default, and given when the hash names it', () => {
+  assert.equal(hashOf({ ...settings(), labels: false }, null), '#labels=off');
+  assert.equal(readHash('#labels=off').settings.labels, false);
+  assert.equal(readHash('').settings.labels, true);
+  assert.ok(readHash('#labels=on').given.has('labels') && !readHash('').given.has('labels'));
 });
