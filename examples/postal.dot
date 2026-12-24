@@ -2,7 +2,7 @@
 // runs alongside: tracking data, supplies, complaints and the night mail train.
 // A large example: 13 lines, 15 containers (nested up to three deep), 7 decisions, loops, a
 // long route found by the router alone, one steered round the outside with `via`, many edges
-// between whole containers, and notes placed automatically or pinned out of the way.
+// between whole containers, notes placed automatically or pinned out of the way, and scenarios.
 digraph postal {
   // Boxes, queues, cylinders and decisions are flatter than the defaults. Notes keep their own size.
   { node [height=1.4]
@@ -308,6 +308,28 @@ digraph postal {
       complaints -> apology
       apology -> cluster_town [label="Sorry note"]
       cluster_complaints -> cluster_depot [label="A stern word"]
+    }
+  }
+
+  // ---- Scenarios: lines and boxes that belong together, to pick in the studio ---------------
+  subgraph scenarios {
+    subgraph nobody_home {
+      label = "Nobody is home"
+      description = "The van rings once. Then the neighbour signs, or the parcel waits at the pickup point.\nAfter 7 days it goes all the way back."
+      lines = "C F"
+      nodes = "home next_door locker collected returns note_returns"
+    }
+    subgraph lost_letter {
+      label = "A letter gets lost"
+      description = "It can happen in any hall of the sorting centre. The dead letter office opens everything, and once it finds an address the letter goes to the depot."
+      lines = "A L"
+      nodes = "cluster_sorting dead_letters note_dead"
+    }
+    subgraph customs {
+      label = "Unpaid duties"
+      description = "Held for up to 20 days, until somebody pays."
+      lines = "D"
+      nodes = "duties held note_held"
     }
   }
 

@@ -8,7 +8,7 @@ import { parseRich, plainOf, RICH_LABEL } from './rich.mjs';
 // collapses, `<br/>` breaks the line, <b> <i> <u> <s> <font color> style the text, any other tag
 // is an error. Lines are trimmed in both cases. Values are the plain text; the rows of an
 // HTML-like label also go under attrs[RICH_LABEL] (see rich.mjs).
-function text(lit) {
+export function text(lit) {
   if (lit.quoted === 'html') return plainOf(parseRich(lit.value));
   const s = lit.value.replace(/\\\r?\n/g, '').replace(/\\([nlr\\])/g, (_, c) => (c === '\\' ? '\\' : '\n'));
   return s.split('\n').map((r) => r.trim()).join('\n').trim();
@@ -30,8 +30,10 @@ const attrsOf = (stmt) => {
   return out;
 };
 
+// The ids in an attribute that lists some, such as `lines="A B"`.
+export const idsIn = (value) => (value ?? '').split(/[\s,]+/).filter(Boolean);
 // The ids of the lines an edge of readDot carries: the line it is written in, or its `lines`.
-export const linesOf = (edge) => (edge.on !== null ? [edge.on] : (edge.attrs.lines ?? '').split(/[\s,]+/).filter(Boolean));
+export const linesOf = (edge) => (edge.on !== null ? [edge.on] : idsIn(edge.attrs.lines));
 
 // Where the statements about each thing are in a DOT text: a list of { kind, start, end (offsets,
 // end exclusive, trailing blanks left out), line, endLine (1-based, inclusive) } in text order:
@@ -41,6 +43,7 @@ export const linesOf = (edge) => (edge.on !== null ? [edge.on] : (edge.attrs.lin
 //                                   where: { ids, line, endLine } for each end (a, b and c)
 //   { kind: 'group', id }           a `subgraph cluster… { }` block, all of it (one per block)
 //   { kind: 'line', id }            a line declared in `subgraph lines` (`subgraph A { .. }` or `A [..]`)
+//   { kind: 'scenario', id }        a scenario declared in `subgraph scenarios` (`subgraph lost { .. }`)
 // Throws as readDot does on a text it cannot read.
 export const statementsOf = (source) => readDot(source).statements;
 
@@ -51,7 +54,7 @@ export function readDot(source) {
   if (!graph) throw new Error('no graph in DOT file');
   if (!graph.directed) throw new Error('the graph must be a digraph');
 
-  const out = { id: graph.id?.value ?? 'graph', attrs: {}, lines: [], clusters: [], nodes: [], edges: [], statements: [] };
+  const out = { id: graph.id?.value ?? 'graph', attrs: {}, lines: [], scenarios: [], clusters: [], nodes: [], edges: [], statements: [] };
   // where each statement is in the text (see statementsOf)
   const at = (stmt, entry) => {
     const loc = stmt.location;
@@ -111,6 +114,27 @@ export function readDot(source) {
     walk(s.children, { ...scope, edge, inLines: false, onLine: id }, attrs);
   };
 
+  // A scenario is a subgraph of `subgraph scenarios` with nothing but attributes: it names the lines
+  // and nodes it groups (`lines = "A B"; nodes = "a b"`), so it is no mention of them, neither here
+  // nor for Graphviz, which ignores it.
+  const readScenarios = (stmts) => {
+    for (const s of stmts) {
+      if (s.type === 'Comment' || s.type === 'Attribute') continue;
+      const id = s.type === 'Subgraph' ? s.id?.value : undefined;
+      if (id === undefined) throw new Error(`DOT ${where(s)}: "subgraph scenarios" takes only scenarios, each a subgraph with a name: subgraph lost { label = "..." }`);
+      if (id.startsWith('cluster')) throw new Error(`DOT ${where(s)}: scenario "${id}": an id that starts with "cluster" is a container's`);
+      if (out.scenarios.some((x) => x.id === id)) throw new Error(`DOT ${where(s)}: scenario "${id}" declared twice`);
+      const attrs = {};
+      for (const c of s.children) {
+        if (c.type === 'Attribute') attrs[c.key.value] = text(c.value);
+        else if (c.type === 'AttributeList' && c.kind === 'Graph') Object.assign(attrs, attrsOf(c));
+        else if (c.type !== 'Comment') throw new Error(`DOT ${where(c)}: scenario "${id}" takes only attributes, such as lines = "A B" and nodes = "a b"`);
+      }
+      out.scenarios.push({ id, attrs, line: s.location?.start.line });
+      at(s, { kind: 'scenario', id });
+    }
+  };
+
   // `scope` carries the defaults set by `node [...]` and `edge [...]`, which apply to what follows
   // them in the same subgraph and in nested ones.
   const walk = (stmts, scope, target) => {
@@ -142,6 +166,10 @@ export function readDot(source) {
         const id = s.id?.value;
         if (scope.inLines && id !== undefined) {
           readLine(s, scope);
+          continue;
+        }
+        if (id === 'scenarios' && !scope.cluster) {
+          readScenarios(s.children);
           continue;
         }
         const inner = { ...scope };

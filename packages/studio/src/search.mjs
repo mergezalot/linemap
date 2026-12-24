@@ -1,9 +1,9 @@
-// Search over nodes (label or id), containers and lines. Enter or a click selects a result;
+// Search over nodes (label or id), containers, lines and scenarios. Enter or a click selects a result;
 // what selecting does (zoom, focus) is up to the caller.
 import { esc } from './tooltip.mjs';
 
 const MAX = 12;
-const KIND_LABEL = { node: 'node', container: 'container', line: 'line', note: 'note' };
+const KIND_LABEL = { node: 'node', container: 'container', line: 'line', scenario: 'scenario', note: 'note' };
 
 export function createSearch({ input, list, onSelect }) {
   let entries = [];
@@ -80,7 +80,7 @@ export function createSearch({ input, list, onSelect }) {
     // [{ kind, id, label, color? }]
     index(next) {
       entries = next.map((e) => ({ ...e, label: e.label.replace(/\s*\n\s*/g, ' '), text: norm(e.label), idText: norm(e.id),
-        rank: { node: 0, container: 1, line: 2, note: 3 }[e.kind] }));
+        rank: { node: 0, container: 1, line: 2, scenario: 3, note: 4 }[e.kind] }));
       if (document.activeElement === input) show();
     },
     focus() { input.focus(); input.select(); },

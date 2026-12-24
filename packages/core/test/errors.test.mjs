@@ -50,6 +50,14 @@ const CASES = [
   ['unknown legend anchor', `digraph g { legend=middle; ${L} a }`, /graph: unknown legend "middle" \(known: bottom-left, bottom,/],
   ['bad legendpos', `digraph g { legendpos="1,2,3"; ${L} a }`, /graph: legendpos: expected "x,y", got "1,2,3"/],
   ['the legend\'s id', `digraph g { legendpos="0,0"; ${L} "(legend)" }`, /node \(legend\): this id is taken by the legend/],
+  ['scenario with an unknown line', `digraph g { ${L} a; subgraph scenarios { subgraph s { lines = "A B" } } }`, /DOT line 1: scenario s: unknown line "B"/],
+  ['scenario with an unknown node', `digraph g { ${L} a; subgraph scenarios { subgraph s { nodes = "a b" } } }`, /DOT line 1: scenario s: unknown node "b"/],
+  ['misspelt scenario attribute', `digraph g { ${L} a; subgraph scenarios { subgraph s { desc = "x" } } }`, /scenario s: unknown attribute "desc"/],
+  ['scenario declared twice', `digraph g { ${L} a; subgraph scenarios { subgraph s { } subgraph s { } } }`, /DOT line 1: scenario "s" declared twice/],
+  ['scenario without a name', `digraph g { ${L} a; subgraph scenarios { { label = x } } }`, /DOT line 1: "subgraph scenarios" takes only scenarios/],
+  ['scenario named like a container', `digraph g { ${L} a; subgraph scenarios { subgraph cluster_s { } } }`, /scenario "cluster_s": an id that starts with "cluster" is a container's/],
+  ['node statement in a scenario', `digraph g { ${L} a; subgraph scenarios { subgraph s { a } } }`, /DOT line 1: scenario "s" takes only attributes/],
+  ['edge in a scenario', `digraph g { ${L} a; subgraph scenarios { subgraph s { a -> b } } }`, /DOT line 1: scenario "s" takes only attributes/],
   ['container without members', `digraph g { ${L} subgraph cluster_x { label=X } a -> cluster_x [lines=A] }`, /container cluster_x has no members/],
 ];
 

@@ -548,15 +548,105 @@ console.log('links: a full one is read, the address keeps the file only, Share w
   await page.close();
 }
 
+console.log('scenarios');
+{
+  const page = await newPage();
+  await page.goto(`${base}#src=examples/postal.dot`);
+  await ready(page);
+  const row = (id) => `#scenarios li[data-scenario="${id}"] button`;
+  // the scenario selected, its text; the lines pinned; what is outlined, and the notes open
+  const now = () => page.evaluate(() => ({
+    on: [...document.querySelectorAll('#scenarios li.on')].map((li) => li.dataset.scenario).join(),
+    text: document.querySelector('#scenarios li p')?.textContent ?? '',
+    lines: [...document.querySelectorAll('#legend li.on')].map((li) => li.dataset.line).join(),
+    boxes: document.querySelectorAll('#map .lm-found').length,
+    open: [...document.querySelectorAll('#map g.note.lm-open')].map((g) => g.id).join(),
+  }));
+  const is = (s, on, lines, boxes) => s.on === on && s.lines === lines && s.boxes === boxes && !!s.text === !!on;
+  check(await page.evaluate(() => document.querySelectorAll('#scenarios li').length) === 3 && is(await now(), '', '', 0), 'listed above the legend, none selected');
+  await page.click(row('nobody_home'));
+  let s = await now();
+  check(is(s, 'nobody_home', 'C,F', 6) && /rings once/.test(s.text), `a click pins its lines, outlines its nodes and note, shows its text (${JSON.stringify(s)})`);
+  await page.waitForTimeout(250); // the dimming is over
+  check(await page.evaluate(() => ['note_returns', 'returns', 'bank'].map((id) => getComputedStyle(document.getElementById(id)).opacity).join()) === '1,1,0.45', 'they stand out, the rest is dimmed');
+  await shot(page, 'scenario');
+  const link = await copiedLink(page);
+  check(/&scenario=nobody_home$/.test(link) && await hashOf(page) === '#src=examples/postal.dot', `Share names the scenario, not all in it (${link})`);
+  await page.click('#share-split .split-arrow');
+  const part = await page.evaluate(() => [...document.querySelectorAll('#share-menu .when')].slice(0, 3).map((e) => e.textContent).join());
+  check(part === 'Nobody is home,none besides,none besides', `the Share menu lists it (${part})`);
+  await page.click('#share-menu input[value="scenario"]');
+  check(await copiedLink(page) === link.replace('&scenario=nobody_home', '') && (await now()).on === 'nobody_home', 'unticked, the link goes without, and it stays selected here');
+  await page.click('#share-split .split-arrow');
+  await page.click('#share-menu input[value="scenario"]');
+  await page.click('#share-split .split-arrow');
+  await page.click(row('nobody_home'));
+  check(is(await now(), '', '', 0), 'a second click drops it');
+  await page.click(row('customs'));
+  await page.click(row('lost_letter'));
+  s = await now();
+  check(is(s, 'lost_letter', 'A,L', 3), `another one takes its place (${JSON.stringify(s)})`);
+  // notes off: the note in it is open; one opened besides is in the link too
+  await rerun(page, () => page.keyboard.press('n'));
+  s = await now();
+  check(is(s, 'lost_letter', 'A,L', 2) && s.open === 'note_dead', `with notes off its note is open (${JSON.stringify(s)})`);
+  await page.evaluate(() => document.querySelector('#note_bank .lm-note-icon').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+  check((await now()).on === 'lost_letter' && (await copiedLink(page)).endsWith('&scenario=lost_letter&nodes=note_bank'), 'a note opened besides keeps the scenario, and is in the link');
+  await rerun(page, () => page.keyboard.press('t'));
+  s = await now();
+  check(is(s, 'lost_letter', 'A,L', 2) && s.open.split(',').sort().join() === 'note_bank,note_dead', `all of it stays when the map is drawn again (${JSON.stringify(s)})`);
+  await rerun(page, () => page.keyboard.press('n'));
+  await page.keyboard.press('Escape');
+  check(is(await now(), '', '', 0), 'Esc drops it');
+  // picked by hand: no longer the scenario
+  await page.click(row('customs'));
+  const pt = await strandPoint(page, ['D']);
+  await page.mouse.click(pt.x, pt.y);
+  check(is(await now(), '', pt.id, 0), 'a click on another line pins that line instead');
+  // its hidden lines are shown again
+  await rerun(page, () => page.click('#legend [data-act="hide"]'));
+  await rerun(page, () => page.click(row('customs')));
+  check(is(await now(), 'customs', 'D', 3) && await page.evaluate(() => document.querySelectorAll('#legend li:not(.hidden)').length) === 1, 'its lines are shown if they were hidden');
+  await page.keyboard.press('Escape');
+  await page.fill('#search', 'gets lost');
+  await page.keyboard.press('Enter');
+  check((await now()).on === 'lost_letter', 'the search finds a scenario');
+  // edit mode: the caret goes to where it is written; it is picked once editing ends
+  await page.keyboard.press('e');
+  check(is(await now(), '', '', 0), 'editing starts with nothing picked');
+  await page.click(row('customs'));
+  const caret = await page.evaluate(() => { const t = document.querySelector('.src-text'); return t.value.slice(t.selectionStart).split('\n')[0]; });
+  check(caret === 'subgraph customs {' && is(await now(), 'customs', '', 0), `in edit mode a click goes to its source ("${caret}")`);
+  await page.click('#edit');
+  check(is(await now(), 'customs', 'D', 3), 'and it is picked when editing ends');
+  // a link: on the file shown, on a page load, and on a phone, where the panel is folded
+  await rerun(page, () => page.evaluate(() => { location.hash = '#scenario=nobody_home&hide=F'; }));
+  check(is(await now(), 'nobody_home', 'C', 6), 'a link selects a scenario; a line it hides stays hidden');
+  await page.goto('about:blank');
+  await page.goto(link);
+  await ready(page);
+  check(is(await now(), 'nobody_home', 'C,F', 6), 'also on a page load');
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('about:blank');
+  await page.goto(link);
+  await ready(page);
+  check(await page.isVisible('#scenarios li.on p') && !(await page.isVisible('#legend li')), 'on a phone its text shows, the legend stays folded');
+  // a file without scenarios has no panel
+  await rerun(page, () => page.evaluate(() => { location.hash = '#src=examples/webshop.dot'; }));
+  check(await page.isHidden('#scenarios') && await page.isVisible('#legend'), 'no scenarios in the file: no panel');
+  check(page.errors.length === 0, `no page errors${page.errors.length ? `: ${page.errors.join(' | ')}` : ''}`);
+  await page.close();
+}
+
 console.log('links: the same map, whichever way one is opened');
 {
-  const file = '#src=examples/postal.dot', link = `${file}&hide=B&through=none&theme=dark&notes=off&labels=off&lines=A,L&nodes=note_bank,desk&view=900,300,700,500`;
+  const file = '#src=examples/postal.dot', link = `${file}&hide=B&through=none&theme=dark&notes=off&labels=off&scenario=customs&lines=A&nodes=note_bank,desk&view=900,300,700,500`;
   const now = (page) => page.evaluate(() => JSON.stringify({
     file: document.querySelector('#file-name .name').textContent, hash: location.hash,
     hidden: [...document.querySelectorAll('#legend li.hidden')].map((l) => l.dataset.line).join(),
     through: document.getElementById('through').dataset.mode, theme: getComputedStyle(document.body).backgroundColor,
     on: ['notes', 'labels', 'edit'].map((id) => document.getElementById(id).getAttribute('aria-pressed')).join(),
-    lines: [...document.querySelectorAll('#legend li.on')].map((l) => l.dataset.line).join(),
+    scenario: document.querySelector('#scenarios li.on')?.dataset.scenario, lines: [...document.querySelectorAll('#legend li.on')].map((l) => l.dataset.line).join(),
     boxes: document.querySelectorAll('#map .lm-found').length, open: [...document.querySelectorAll('#map g.note.lm-open')].map((g) => g.id).join(),
     view: document.querySelector('#map svg').getAttribute('viewBox').split(' ').map(Math.round).join(' '),
   }));
@@ -574,7 +664,7 @@ console.log('links: the same map, whichever way one is opened');
     return got;
   };
   const loaded = await after(link), l = JSON.parse(loaded);
-  check(l.hidden === 'B' && l.through === 'none' && l.on === 'false,false,false' && l.lines === 'A,L' && l.open === 'note_bank' && l.hash === file, `a page load has all of it (${loaded})`);
+  check(l.hidden === 'B' && l.through === 'none' && l.on === 'false,false,false' && l.scenario === 'customs' && l.lines === 'A,D' && l.open.split(',').sort().join() === 'note_bank,note_held' && l.hash === file, `a page load has all of it (${loaded})`);
   const ways = {
     'on the start screen': ['', (page) => setHash(page, link)],
     'with another file open': ['#src=examples/webshop.dot', (page) => setHash(page, link)],

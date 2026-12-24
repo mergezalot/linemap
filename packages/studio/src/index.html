@@ -140,7 +140,7 @@
   <div class="spacer"></div>
   <div class="search">
     <svg class="icon"><use href="#i-search"/></svg>
-    <input id="search" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-label="Search nodes, containers and lines">
+    <input id="search" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-label="Search nodes, containers, lines and scenarios">
     <kbd>/</kbd>
     <ul id="results" class="popover results" role="listbox" hidden></ul>
   </div>
@@ -172,7 +172,11 @@
   <div id="busy" class="busy" hidden></div>
 </main>
 
-<aside id="legend" class="panel legend" hidden></aside>
+<!-- floating at the left: the scenarios (scenarios.mjs) above the legend (legend.mjs) -->
+<div id="side" class="side">
+  <aside id="scenarios" class="panel scenarios" aria-label="Scenarios" hidden></aside>
+  <aside id="legend" class="panel legend" hidden></aside>
+</div>
 
 <!-- the DOT text of the flow, editable (sourcepanel.mjs) -->
 <aside id="source-panel" class="panel source-panel" aria-label="DOT source" hidden>
@@ -307,6 +311,7 @@
           <dt>Fit</dt><dd><kbd>0</kbd></dd>
           <dt>Pan</dt><dd>drag · wheel · arrow keys</dd>
           <dt>Pin lines</dt><dd>click a line or node · <kbd>Shift</kbd> adds · <kbd>Esc</kbd> clears</dd>
+          <dt>Select a scenario</dt><dd>click its row · again or <kbd>Esc</kbd>: drop it</dd>
           <dt>Hide a line</dt><dd>click its legend row · <kbd>Shift</kbd>: only it</dd>
           <dt>Open a link</dt><dd>click a node's link icon · <kbd>Ctrl</kbd>-click the node</dd>
           <dt>Search</dt><dd><kbd>/</kbd> · <kbd>Ctrl</kbd> <kbd>F</kbd></dd>

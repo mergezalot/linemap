@@ -14,7 +14,7 @@ test('the menu has every part of a link', () => {
 
 test('by default: what is picked and hidden, not how the map looks', () => {
   const ticks = createTicks(memory());
-  assert.deepEqual(ticked(ticks), ['lines', 'nodes', 'hide']);
+  assert.deepEqual(ticked(ticks), ['scenario', 'lines', 'nodes', 'hide']);
   assert.deepEqual(ticks.leftOut().sort(), ['labels', 'notes', 'routing', 'theme', 'through', 'view']);
   assert.ok(ticks.isDefault());
 });
@@ -24,7 +24,7 @@ test('only what differs from the default is kept, for the next visit too; a rese
   ticks.set('theme', true);
   ticks.set('lines', false);
   assert.deepEqual(store.get(KEY), { theme: true, lines: false });
-  assert.deepEqual(ticked(createTicks(store)), ['nodes', 'hide', 'theme']);
+  assert.deepEqual(ticked(createTicks(store)), ['scenario', 'nodes', 'hide', 'theme']);
   ticks.set('theme', false);
   assert.deepEqual(store.get(KEY), { lines: false });
   assert.ok(!ticks.isDefault());
