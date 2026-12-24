@@ -52,7 +52,8 @@ once, then `pnpm test:studio`.
 - **Stages.** Load, place, route, bundle, inside, render. Each adds to one model and none moves
   what an earlier one placed, so hiding lines or switching themes reruns cheaply.
 - **One connector per bundle, a network of corridors.** The router sees one connection per node
-  pair. `net.mjs` then finds where routes lie exactly on one another (the router
+  pair, whichever way its edges run: `a -> b` and `b -> a` get one route, unless their `via` points
+  differ. `net.mjs` then finds where routes lie exactly on one another (the router
   lets them) and makes the network: segs, stretches of corridor along which the same edges run,
   meeting at boxes and at junctions (`#j<n>`); each edge gets its `route` along them. The renderer draws one `g.edge` per seg (`data-seg`).
   `test/net.test.mjs`.
@@ -83,8 +84,8 @@ once, then `pnpm test:studio`.
 - **At right angles** the grid has lines of its own through the middle of every box, every diamond
   corner, port and `via` point, and halfway between boxes that are close together, so routes run
   exactly there. A route leaves a side from its middle, or from anywhere on it if that saves a
-  bend; lines into a box and lines out of it take different spots; and a run keeps a little
-  further from boxes where there is room.
+  bend; lines into a box and lines out of it take different spots, unless they join the same two
+  boxes; and a run keeps a little further from boxes where there is room.
 - **At 45 degrees** the grid is even, and ends are moved off it onto their exact points afterwards,
   unless another route shares their first run. The settings of `routing.mjs` (`pull`, `exits` in the
   file or the options) say two things. With octilinear `exits` a plain box may also be left at 45

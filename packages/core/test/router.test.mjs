@@ -242,11 +242,54 @@ test('at right angles boxes that face each other are joined by a straight line, 
   assert.equal(m.edges[0].path.length, 2);
 });
 
-test('at right angles lines into a box and lines out of it keep apart', () => {
-  const m = ortho(`digraph g { subgraph lines { A B } a [pos="0,0"]  b [pos="600,0"]
-    a -> b [lines=A]  b -> a [lines=B] }`);
-  const [p, q] = m.edges.map((e) => e.path);
-  assert.ok(Math.abs(p[0].y - q[0].y) > STYLE.linePitch + 1, JSON.stringify([p, q]));
+test('at right angles lines into a box and lines out of it to another one keep apart', () => {
+  const m = ortho(`digraph g { subgraph lines { A B } a [pos="0,0"]  b [pos="600,-300"]  c [pos="600,300"]
+    a -> b [lines=A]  c -> a [lines=B] }`);
+  const [p, q] = [m.edges[0].path[0], m.edges[1].path.at(-1)];
+  assert.ok(Math.hypot(p.x - q.x, p.y - q.y) > STYLE.linePitch + 1, JSON.stringify([p, q]));
+});
+
+// each at right angles and with every preset
+const PAIRS = {
+  'side by side': 'a [pos="0,0"]  b [pos="700,0"]',
+  'not quite level': 'a [pos="0,0"]  b [pos="700,60"]',
+  'off to the side': 'a [pos="0,0"]  b [pos="700,500"]',
+  'round a box': 'a [pos="0,0"]  x [pos="500,0"]  b [pos="1000,0"]',
+  'at a diamond': 'a [pos="0,0"]  b [pos="700,0", shape=diamond]',
+  'at a person': 'a [pos="0,0", shape=person]  b [pos="700,400"]',
+  'at a container': 'subgraph cluster_a { p [pos="0,0"]  q [pos="0,300"] }  b [pos="700,150"]',
+};
+for (const [name, boxes] of Object.entries(PAIRS)) {
+  test(`edges both ways between two boxes run in one bundle: ${name}`, () => {
+    const a = boxes.includes('cluster_a') ? 'cluster_a' : 'a';
+    const text = `digraph g { subgraph lines { A B C }  ${boxes}  ${a} -> b [lines="A B"]  b -> ${a} [lines="C"] }`;
+    for (const [preset, m] of [['ortho', ortho(text)], ...Object.entries(SETTINGS).map(([k, o]) => [k, octilinear(text, o)])]) {
+      const [there, back] = m.edges;
+      assert.deepEqual(there.route.map((r) => r.seg.id), back.route.map((r) => r.seg.id).reverse(), preset);
+      for (const { seg } of there.route) assert.equal(seg.lanes.length, 3, preset);
+      // each line on a lane of its own, side by side
+      const starts = [...there.strands.map((s) => s.start.p), ...back.strands.map((s) => s.end.p)];
+      starts.forEach((p, i) => starts.slice(i + 1).forEach((q) => assert.ok(Math.hypot(p.x - q.x, p.y - q.y) > STYLE.linePitch - 0.1, `${preset} ${JSON.stringify(starts)}`)));
+      render(m);
+    }
+  });
+}
+
+test('a line that runs both ways between two boxes has a lane for each way', () => {
+  for (const splines of SPLINES) {
+    const m = layout(parseFlow('digraph g { subgraph lines { A } a [pos="0,0"]  b [pos="700,0"]  a -> b -> a [lines=A] }'), { splines });
+    assert.deepEqual(m.net.segs.map((s) => s.lanes.map((l) => l.forward).sort()), [[false, true]]);
+  }
+});
+
+test('edges both ways part where only one has a via point, and stay together where both have the same', () => {
+  const both = (there, back) => `digraph g { subgraph lines { A B } a [pos="0,0"]  b [pos="700,0"]
+    a -> b [lines=A${there}]  b -> a [lines=B${back}] }`;
+  for (const splines of SPLINES) {
+    const shared = (text) => { const [p, q] = layout(parseFlow(text), { splines }).edges; return p.route.some((r) => q.route.some((s) => s.seg === r.seg)); };
+    assert.equal(shared(both('', ', via="350,300"')), false, splines);
+    assert.equal(shared(both(', via="200,300 500,300"', ', via="500,300 200,300"')), true, splines);
+  }
 });
 
 test('at right angles a route meets a diamond at its corners, and passes through its via points', () => {

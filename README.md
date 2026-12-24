@@ -79,6 +79,8 @@ digraph example {
 - An edge elsewhere names its lines: `a -> b [lines="A B"]`, handy for a stretch that many lines
   share.
 - An edge may be written several times; its lines are merged.
+- Edges both ways between two boxes (`a -> b` and `b -> a`) run in one bundle. To draw them apart,
+  give one of them a `via` point.
 - The older `A [label="Letter", color="#1565c0"]` in `subgraph lines` still declares a line, but
   Graphviz draws a stray node for it.
 - The lines in each bundle are ordered so that they cross as little as they can where they pass
