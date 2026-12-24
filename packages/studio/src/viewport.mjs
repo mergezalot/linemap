@@ -276,6 +276,8 @@ export function createViewport({ stage, onChange, avoid = () => null }) {
     // the visible map rectangle
     getView: () => ({ x: cx - W / 2 / s, y: cy - H / 2 / s, w: W / s, h: H / s }),
     setView,
+    // the whole map is shown, fitted to the window (not zoomed or panned since)
+    isFitted: () => !!goal?.fit,
     isPanning: () => pointers.size > 0 && (!!pinch || !!drag?.moved || !!drag?.forced),
     size: () => ({ w: W, h: H }),
   };

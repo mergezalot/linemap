@@ -221,7 +221,7 @@ code { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; back
 .tsw i:first-child { top: 3px; }
 .tsw i:last-child { top: 7px; }
 #map [data-line], #map g.node, #map g.note, #map g.group > text, #map g.group-tab { transition: opacity .14s ease; }
-#map [data-line], #map g.edge, #map g.edge *, #map g.node, #map g.note a, #map g.note.lm-note-folded, #map g.group > text, #map g.group-tab { cursor: pointer; }
+#map [data-line], #map g.edge, #map g.edge *, #map g.node, #map g.note, #map g.group > text, #map g.group-tab { cursor: pointer; }
 #map svg.focus [data-line]:not(.on) { opacity: .12; }
 #map svg.focus g.edge > path:not([data-line]) { opacity: .5; }
 #map svg.focus g.node:not(.on), #map svg.focus g.note { opacity: .45; }
@@ -373,7 +373,7 @@ code { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; back
 /* edge ends and bend points move; the connect handle draws a new edge */
 #map .lm-edit .lm-edit-handle { pointer-events: all; cursor: move; }
 #map .lm-edit .lm-edit-connect, #map .lm-edit .lm-edit-connect * { cursor: crosshair; }
-/* what was found or clicked in view mode: outlined, drawn once (highlight.adorn) */
+/* what was found, clicked or named by a link in view mode: outlined, drawn once (highlight.outline) */
 #map .lm-found { fill: none; stroke: var(--accent); stroke-width: 2.5px; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; pointer-events: none; }
 #map .lm-edit-sel { fill: none; stroke: var(--accent); stroke-width: 2px; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
 #map .lm-edit-handle:is(circle, rect), #map .lm-edit-handle circle { fill: #fff; stroke: var(--accent); stroke-width: 2px; vector-effect: non-scaling-stroke; }

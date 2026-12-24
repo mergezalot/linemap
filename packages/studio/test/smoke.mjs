@@ -86,6 +86,15 @@ async function rerun(page, action) {
   await page.waitForFunction((old) => { const s = document.querySelector('#map svg'); return s && s !== old; }, before, { timeout: 20000 });
   await page.waitForTimeout(50);
 }
+// what Copy link puts on the clipboard
+async function copiedLink(page) {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.evaluate(() => navigator.clipboard.writeText(''));
+  await page.click('#copy-link');
+  await page.waitForFunction(async () => (await navigator.clipboard.readText()) !== '');
+  return page.evaluate(() => navigator.clipboard.readText());
+}
+const hashOf = (page) => page.evaluate(() => location.hash);
 const viewBox = (page) => page.evaluate(() => document.querySelector('#map svg').getAttribute('viewBox'));
 // the computed cursor of the first element matching each selector (null: none there)
 const cursors = (page, sels) => page.evaluate((sels) => sels.map((q) => { const x = document.querySelector(q); return x ? getComputedStyle(x).cursor : null; }).join(' '), sels);
@@ -195,11 +204,8 @@ for (const src of EXAMPLES) {
   const hidden = await page.evaluate((id) => ({
     drawn: document.querySelectorAll(`#map svg [data-line="${CSS.escape(id)}"]`).length,
     row: document.querySelector(`#legend li[data-line="${CSS.escape(id)}"]`).classList.contains('hidden'),
-    hash: location.hash,
   }), lineId);
   check(hidden.drawn === 0 && hidden.row, `legend click hides line ${lineId} (no elements left, row greyed)`);
-  await page.waitForTimeout(400);
-  check((await page.evaluate(() => location.hash)).includes(`hide=${lineId}`), 'hash records the hidden line');
   // solo another line, then shift-click again = show all
   const second = await page.evaluate(() => document.querySelectorAll('#legend li')[1]?.dataset.line);
   if (second) {
@@ -420,7 +426,7 @@ for (const src of EXAMPLES) {
   await page.close();
 }
 
-console.log('state in the hash');
+console.log('links: a full one is read, the address keeps the file only, Copy link writes one');
 {
   const page = await newPage();
   await page.goto(`${base}#src=examples/webshop.dot&hide=R,E&through=none&view=800,100,900,600`);
@@ -436,23 +442,75 @@ console.log('state in the hash');
   check(s.through === 0 && s.mode === 'none', 'hash sets through none');
   // the view rectangle 800,100 900x600 fits inside the restored view
   check(s.vb[0] <= 800 && s.vb[1] <= 100 && s.vb[0] + s.vb[2] >= 1700 && s.vb[1] + s.vb[3] >= 700 && s.vb[2] < 1400, `hash view restored (${s.vb.map(Math.round).join(' ')})`);
-  await page.waitForTimeout(400); // the hash is written after 250 ms
   const url = new URL(page.url());
-  check(!url.search && url.hash.startsWith('#src=examples/webshop.dot&hide=R,E&through=none&view='), `src stays in the hash, nothing in the query (${url.search}${url.hash})`);
+  check(!url.search && url.hash === '#src=examples/webshop.dot', `read, the address names only the file (${url.search}${url.hash})`);
+  // the link copied has it all again, and the theme, notes and labels shown here
+  const link = await copiedLink(page);
+  check(link.startsWith(`${base}#src=examples/webshop.dot&hide=R,E&through=none&theme=minimal&notes=on&labels=on&view=`), `Copy link: all that is set, and the view (${link})`);
+  // nothing done on the map changes the address; the link copied follows
+  await rerun(page, () => page.click('#legend [data-act="show"]'));
+  await rerun(page, () => page.keyboard.press('t'));
+  await page.keyboard.press('0');
+  await page.waitForTimeout(400);
+  check(await hashOf(page) === '#src=examples/webshop.dot', `showing lines, a theme and a zoom leave it as it is (${await hashOf(page)})`);
+  const fitted = await copiedLink(page);
+  check(/&through=none&theme=(?!minimal)\w+&notes=on&labels=on$/.test(fitted), `a fitted map: no view in the link, so it fits the reader's window (${fitted})`);
   await page.reload();
   await ready(page);
   check(await page.evaluate(() => document.querySelector('#file-name .name').textContent) === 'webshop.dot', 'a reload opens the same file');
+  // what is picked: a node with its lines, and a note, by a click; a link brings them back
+  const at = (id) => page.evaluate((id) => { const r = [...document.querySelectorAll('#map g.node, #map g.note')].find((g) => g.id === id).getBoundingClientRect(); return [r.x + r.width / 2, r.y + 8]; }, id);
+  const picks = () => page.evaluate(() => `${[...document.querySelectorAll('#legend li.on')].map((li) => li.dataset.line).join()} ${document.querySelectorAll('#map .lm-found').length}`);
+  const note = await page.evaluate(() => document.querySelector('#map g.note').id);
+  await page.mouse.click(...await at(note));
+  check(await picks() === ' 1', `a click on a note outlines it (${await picks()})`);
+  check((await copiedLink(page)).includes(`&nodes=${encodeURIComponent(note)}`), 'and the link names it');
+  await rerun(page, () => page.keyboard.press('l'));
+  check(await picks() === ' 1', 'the outline stays when the map is drawn again');
+  await page.mouse.click(...await at(note));
+  check(await picks() === ' 0', 'a second click takes the outline off');
+  await rerun(page, () => page.keyboard.press('l'));
+  const node = await page.evaluate(() => [...document.querySelectorAll('#map g.node')].map((g) => ({ g, r: g.getBoundingClientRect() }))
+    .find(({ g, r }) => r.left > 300 && document.elementFromPoint(r.x + r.width / 2, r.y + 8)?.closest('g.node') === g).g.id);
+  await page.mouse.click(...await at(node));
+  const pinned = await picks();
+  const [lines] = pinned.split(' ');
+  const deep = await copiedLink(page);
+  check(lines && deep.includes(`&lines=${lines}&nodes=${node}`), `node ${node} clicked: the link has its lines and the node (${deep})`);
+  await page.keyboard.press('Escape');
+  check(await picks() === ' 0', 'Esc drops both');
+  // on the file shown (a hash change), and on a page load
+  await rerun(page, () => page.evaluate((h) => { location.hash = h; }, new URL(deep).hash));
+  check(await picks() === pinned && await hashOf(page) === '#src=examples/webshop.dot', `the link put in the address bar picks them again (${await picks()}), the address is short again`);
+  await page.goto('about:blank');
+  await page.goto(deep);
+  await ready(page);
+  check(await picks() === pinned, `and on a page load (${await picks()})`);
+  // a folded note: the link has it open
+  await rerun(page, () => page.evaluate((n) => { location.hash = `#notes=off&nodes=${encodeURIComponent(n)}`; }, note));
+  check(await page.evaluate((n) => [...document.querySelectorAll('#map g.note.lm-open')].map((g) => g.id).join() === n, note), 'with notes off, a note named by a link is open');
+  check((await copiedLink(page)).includes(`&notes=off&labels=on&nodes=${encodeURIComponent(note)}`), 'and the link copied names it');
+  // a link that cannot be opened: the file shown keeps its address
+  await page.evaluate(() => { location.hash = '#src=examples/none.dot&hide=A'; });
+  await page.waitForSelector('#banner:not([hidden])');
+  check(await hashOf(page) === '#src=examples/webshop.dot', `a file that is not there: the address names the one shown (${await hashOf(page)})`);
+  page.errors = page.errors.filter((e) => !/404/.test(e));
   // a #src= link to another file: opens it, with the link's settings
   await rerun(page, () => page.evaluate(() => { location.hash = '#src=examples/postal.dot&through=all'; }));
   const o = await page.evaluate(() => ({
     name: document.querySelector('#file-name .name').textContent,
     mode: document.getElementById('through').dataset.mode,
   }));
-  check(o.name === 'postal.dot' && o.mode === 'all', `a #src= change opens that file with its settings (${o.name}, through ${o.mode})`);
+  check(o.name === 'postal.dot' && o.mode === 'all' && await hashOf(page) === '#src=examples/postal.dot', `a #src= change opens that file with its settings (${o.name}, through ${o.mode}), and the address is short again`);
+  await rerun(page, () => page.evaluate(() => { location.hash = '#src=examples/webshop.dot&notes=off&labels=off'; }));
+  check(await page.getAttribute('#notes', 'aria-pressed') === 'false' && await page.getAttribute('#labels', 'aria-pressed') === 'false', 'also with notes and labels off');
   // a file opened by hand drops the src from the hash
   await rerun(page, () => pasteText(page, 'digraph pasted { subgraph lines { A } a -> b [lines=A] }'));
-  await page.waitForTimeout(400);
-  check(!new URL(page.url()).hash.includes('src='), `pasted text: no src in the hash (${new URL(page.url()).hash})`);
+  check(await hashOf(page) === '', `pasted text: no src in the hash (${await hashOf(page)})`);
+  // and no link: only this page has it
+  await page.keyboard.press('c');
+  await page.waitForFunction(() => /^No link/.test(document.getElementById('toast').textContent));
+  check(true, 'C says that no link can open pasted text');
   check(page.errors.length === 0, 'no page errors');
   await page.close();
 }
@@ -469,7 +527,7 @@ console.log('line routing: the split button overrides the file, boxes stay');
   }));
   const boxes = () => page.evaluate(() => [...document.querySelectorAll('#map g.node')].map((g) => { const b = g.getBBox(); return `${g.id}:${Math.round(b.x)},${Math.round(b.y)}`; }).join(' '));
   const routing = () => page.getAttribute('#splines', 'data-routing');
-  const hash = () => page.evaluate(() => location.hash);
+  const hash = async () => new URL(await copiedLink(page)).hash;
   const open = () => page.click('#splines-split .split-arrow');
   const pick = async (k) => {
     await open();
@@ -482,46 +540,41 @@ console.log('line routing: the split button overrides the file, boxes stay');
   check(await diagonal() && await routing() === 'zurich', 'a click on the routing button: 8 directions, zurich');
   check(await boxes() === before, 'and no box moves');
   await page.waitForTimeout(400);
-  check((await hash()).includes('splines=octilinear') && !/pull=|exits=/.test(await hash()), 'hash records splines=octilinear only (zurich: the defaults)');
+  check((await hash()).includes('splines=octilinear') && !/pull=|exits=/.test(await hash()), 'the link has splines=octilinear only (zurich: the defaults)');
   // the arrow lists the presets, the current one checked, the file's marked, then the settings
   await open();
   const items = await page.evaluate(() => [...document.querySelectorAll('#splines-menu [data-value]')].map((b) => `${b.dataset.value}${b.getAttribute('aria-checked') === 'true' ? '*' : ''}${b.querySelector('.faint') ? '(file)' : ''}`).join(' '));
   check(items === 'manhattan(file) zurich* tokyo', `the menu lists every preset (${items})`);
   const panel = () => page.evaluate(() => `${document.querySelector('#pull').value} ${document.querySelector('#pull-out').textContent} ${document.querySelector('[name="exits"]:checked').value} ${document.querySelector('#pull').disabled}`);
   check(await panel() === '30 30% ortho false', `the settings show zurich's (${await panel()})`);
-  // the slider: a new pull lays the map out again, the label says custom, the hash has it
+  // the slider: a new pull lays the map out again, the label says custom, the link has it
   await rerun(page, () => page.evaluate(() => { const p = document.querySelector('#pull'); p.value = '40'; p.dispatchEvent(new Event('input', { bubbles: true })); p.dispatchEvent(new Event('change', { bubbles: true })); }));
-  await page.waitForTimeout(400);
-  check(await routing() === 'custom' && (await hash()).includes('pull=40'), `pull 40%: custom, pull=40 in the hash (${await routing()}, ${await hash()})`);
   check(!(await page.isHidden('#splines-menu')), 'the panel stays open while the slider moves');
   check(await page.evaluate(() => document.querySelector('#splines-menu [aria-checked="true"]')) === null, 'no preset checked for custom settings');
   await rerun(page, () => page.click('[name="exits"][value="octilinear"]'));
-  await page.waitForTimeout(400);
-  check((await hash()).includes('exits=octilinear'), 'exits octilinear: in the hash');
   check(await boxes() === before, 'still no box moves');
   await page.keyboard.press('Escape');
+  check(await routing() === 'custom' && (await hash()).includes('&splines=octilinear&pull=40&exits=octilinear'), `pull 40%, exits octilinear: custom, both in the link (${await routing()}, ${await hash()})`);
   await pick('tokyo');
-  check(await routing() === 'tokyo' && await diagonal() && (await hash()).includes('pull=50&exits=octilinear'), 'tokyo picked from the menu: its settings in the hash');
+  check(await routing() === 'tokyo' && await diagonal() && (await hash()).includes('pull=50&exits=octilinear'), 'tokyo picked from the menu: its settings in the link');
   await rerun(page, () => page.keyboard.press('o'));
   await page.waitForTimeout(400);
-  check(!(await diagonal()) && await routing() === 'manhattan' && !/splines=|pull=|exits=/.test(await hash()), 'O goes on round to manhattan: as in the file, nothing in the hash');
+  check(!(await diagonal()) && await routing() === 'manhattan' && !/splines=|pull=|exits=/.test(await hash()), 'O goes on round to manhattan: as in the file, nothing in the link');
   await open();
   check(await page.evaluate(() => document.querySelector('#pull').disabled && document.querySelector('[name="exits"]').disabled && document.querySelector('[name="splines"][value="ortho"]').checked), 'at right angles pull and exits are off, splines ortho checked');
   await rerun(page, () => page.click('[name="splines"][value="octilinear"]'));
-  await page.waitForTimeout(400);
-  check(await routing() === 'zurich' && await diagonal() && (await hash()).includes('splines=octilinear') && await panel() === '30 30% ortho false' && !(await page.isHidden('#splines-menu')), 'splines octilinear: zurich, pull and exits on, the panel still open');
+  check(await routing() === 'zurich' && await diagonal() && await panel() === '30 30% ortho false' && !(await page.isHidden('#splines-menu')), 'splines octilinear: zurich, pull and exits on, the panel still open');
   await rerun(page, () => page.click('[name="splines"][value="ortho"]'));
-  await page.waitForTimeout(400);
-  check(await routing() === 'manhattan' && !(await diagonal()) && !/splines=/.test(await hash()), 'splines ortho: as in the file again');
   await page.keyboard.press('Escape');
+  check(await routing() === 'manhattan' && !(await diagonal()) && !/splines=/.test(await hash()), 'splines ortho: as in the file again');
   // a file with splines=octilinear starts so, and the button overrides it
   await rerun(page, () => page.evaluate(() => { location.hash = '#src=examples/europe.dot'; }));
   await page.waitForTimeout(300);
   check(await routing() === 'zurich', 'a file with splines=octilinear starts at 8 directions, zurich');
   await pick('manhattan');
-  check(await routing() === 'manhattan' && (await hash()).includes('splines=ortho'), 'manhattan picked: hash records splines=ortho');
+  check(await routing() === 'manhattan' && (await hash()).includes('splines=ortho'), 'manhattan picked: the link has splines=ortho');
   await pick('zurich');
-  check(await routing() === 'zurich' && !/splines=|pull=|exits=/.test(await hash()), 'the file\'s own picked again: nothing in the hash');
+  check(await routing() === 'zurich' && !/splines=|pull=|exits=/.test(await hash()), 'the file\'s own picked again: nothing in the link');
   // a link that names routing settings opens its file so (as `linemap studio --exits` prints them)
   await rerun(page, () => page.evaluate(() => { location.hash = '#src=examples/postal.dot&splines=octilinear&exits=octilinear'; }));
   await page.waitForTimeout(300);
@@ -541,8 +594,7 @@ console.log('labels off: the lines without their labels');
   check(all > 0 && await page.getAttribute('#labels', 'aria-pressed') === 'true', `labels button on (${all} labels)`);
   await rerun(page, () => page.click('#labels'));
   check(await labels() === 0 && await lanes() === before && await page.getAttribute('#labels', 'aria-pressed') === 'false', 'labels off: none drawn, no line moved');
-  await page.waitForTimeout(400);
-  check((await page.evaluate(() => location.hash)).includes('labels=off'), 'hash records labels=off');
+  check((await copiedLink(page)).includes('&labels=off'), 'the link has labels=off');
   await shot(page, 'labels-off');
   const { text } = await downloadAs(page, 'svg');
   check(!text.includes('lm-edge-label-group'), 'SVG export with labels off leaves them out');
@@ -573,8 +625,7 @@ console.log('notes off: the map without them, a badge for each');
     pressed: document.getElementById('notes').getAttribute('aria-pressed'),
   }));
   check(off.badges === notes && off.attached && off.shown === 0 && off.links === 0 && off.pressed === 'false', `notes off: ${off.badges} badges on their nodes, no note or link drawn`);
-  await page.waitForTimeout(400);
-  check((await page.evaluate(() => location.hash)).includes('notes=off'), 'hash records notes=off');
+  check((await copiedLink(page)).includes('&notes=off'), 'the link has notes=off');
   check(await page.evaluate(() => localStorage.getItem('linemap:notes')) === 'false', 'notes off is remembered in localStorage');
   // a badge that is on top where it is drawn
   const icon = await page.evaluate(() => {
@@ -952,8 +1003,7 @@ console.log('flows baked in (build --embed), under the same CSP');
     nodes: document.querySelectorAll('#map g.node').length,
   }));
   check(second.name === 'webshop.dot' && second.nodes > 5, `menu switches to webshop.dot (${second.nodes} nodes)`);
-  await page.waitForTimeout(400); // the hash is written after 250 ms
-  check(new URL(page.url()).hash.startsWith('#src=webshop.dot'), `picking a baked-in flow puts its name in the hash (${new URL(page.url()).hash})`);
+  check(new URL(page.url()).hash === '#src=webshop.dot', `picking a baked-in flow puts its name in the hash (${new URL(page.url()).hash})`);
   // a reload keeps the pick: no start screen, nothing fetched, one map drawn
   const fetched = [];
   page.on('request', (r) => { if (r.url().endsWith('.dot')) fetched.push(r.url()); });
@@ -973,16 +1023,17 @@ console.log('flows baked in (build --embed), under the same CSP');
     hash: location.hash,
   }));
   check(reloaded.name === 'webshop.dot' && !reloaded.empty && !(await bannerShown(page)), `a reload opens the flow the hash names (${reloaded.name})`);
-  check(reloaded.maps === 1 && reloaded.hash.startsWith('#src=webshop.dot'), `drawn once, the hash kept (${reloaded.maps} maps, ${reloaded.hash})`);
+  check(reloaded.maps === 1 && reloaded.hash === '#src=webshop.dot', `drawn once, the hash kept (${reloaded.maps} maps, ${reloaded.hash})`);
   // a #src= naming the other flow switches to it, with the link's settings
   await rerun(page, () => page.evaluate(() => { location.hash = '#src=postal.dot&through=all'; }));
-  await page.waitForTimeout(400);
   const lf = await page.evaluate(() => ({
     name: document.querySelector('#file-name .name').textContent,
     mode: document.getElementById('through').dataset.mode,
     hash: location.hash,
   }));
-  check(lf.name === 'postal.dot' && lf.mode === 'all' && lf.hash.startsWith('#src=postal.dot&through=all'), `a #src= change opens that baked-in flow with its settings (${lf.name}, ${lf.hash})`);
+  check(lf.name === 'postal.dot' && lf.mode === 'all' && lf.hash === '#src=postal.dot', `a #src= change opens that baked-in flow with its settings (${lf.name}, ${lf.hash})`);
+  const flowLink = await copiedLink(page);
+  check(flowLink.startsWith(`https://embed.test/embed.html${hostSrc}#src=postal.dot&through=all`), `the link copied names the baked-in flow, and keeps the host's query (${flowLink})`);
   check(!fetched.length, `baked-in flows are not fetched (${fetched.join(', ')})`);
   check(page.errors.length === 0, `no page errors (${page.errors.join('; ')})`);
   await page.close();

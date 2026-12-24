@@ -1,9 +1,9 @@
-// The URL hash: settings, view and src in and out (node:test; the page itself is in smoke.mjs).
+// The URL hash: a link in and out, and the address (node:test; the page itself is in smoke.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readHash, hashOf } from '../src/state.mjs';
+import { readHash, hashOf, addressOf, plainSettings, fillIn } from '../src/state.mjs';
 
-const settings = (hidden = [], mode = 'file', theme = null, notes = true) => ({ hidden: new Set(hidden), mode, theme, notes, labels: true });
+const settings = (patch = {}) => ({ ...plainSettings(), ...patch });
 
 test('src is read from the hash, decoded', () => {
   assert.equal(readHash('#src=examples/postal.dot').src, 'examples/postal.dot');
@@ -14,7 +14,7 @@ test('src is read from the hash, decoded', () => {
 
 test('src goes first, readable, and round-trips', () => {
   const src = 'https://example.com/sub dir/a&b.dot?x=1#y';
-  const h = hashOf(settings(['A']), null, src);
+  const h = hashOf({ src, settings: settings({ hidden: new Set(['A']) }) });
   assert.match(h, /^#src=https:\/\/example\.com\/sub%20dir\/a%26b\.dot%3Fx%3D1%23y&hide=A$/);
   const back = readHash(h);
   assert.equal(back.src, src);
@@ -22,13 +22,17 @@ test('src goes first, readable, and round-trips', () => {
 });
 
 test('no src, no src part', () => {
-  assert.equal(hashOf(settings(), null, null), '');
-  assert.equal(hashOf(settings([], 'all'), { x: 1, y: 2, w: 3, h: 4 }), '#through=all&view=1,2,3,4');
+  assert.equal(hashOf({ settings: settings() }), '');
+  assert.equal(hashOf({ settings: settings({ mode: 'all' }), view: { x: 1, y: 2, w: 3, h: 4 } }), '#through=all&view=1,2,3,4');
+});
+
+test('the address names the file only', () => {
+  assert.equal(addressOf('sub dir/a&b.dot'), '#src=sub%20dir/a%26b.dot');
+  assert.equal(addressOf(null), '');
 });
 
 test('routing settings round-trip; wrong ones are ignored', () => {
-  const s = { ...settings(), splines: 'octilinear', pull: 20, exits: 'octilinear' };
-  const h = hashOf(s, null);
+  const h = hashOf({ settings: settings({ splines: 'octilinear', pull: 20, exits: 'octilinear' }) });
   assert.equal(h, '#splines=octilinear&pull=20&exits=octilinear');
   const back = readHash(h).settings;
   assert.deepEqual([back.splines, back.pull, back.exits], ['octilinear', 20, 'octilinear']);
@@ -36,9 +40,19 @@ test('routing settings round-trip; wrong ones are ignored', () => {
   assert.deepEqual([bad.splines, bad.pull, bad.exits], [null, null, null]);
 });
 
-test('labels off round-trips; on is the default, and given when the hash names it', () => {
-  assert.equal(hashOf({ ...settings(), labels: false }, null), '#labels=off');
-  assert.equal(readHash('#labels=off').settings.labels, false);
-  assert.equal(readHash('').settings.labels, true);
-  assert.ok(readHash('#labels=on').given.has('labels') && !readHash('').given.has('labels'));
+test('theme, notes and labels: named either way, else open and filled in from the reader\'s own', () => {
+  assert.equal(hashOf({ settings: settings({ theme: 'dark', notes: true, labels: false }) }), '#theme=dark&notes=on&labels=off');
+  const own = { theme: 'light', notes: false, labels: false };
+  const named = fillIn(readHash('#theme=dark&notes=on&labels=on').settings, own);
+  assert.deepEqual([named.theme, named.notes, named.labels], ['dark', true, true]);
+  const open = fillIn(readHash('#theme=nope&notes=maybe&hide=A').settings, own);
+  assert.deepEqual([open.theme, open.notes, open.labels, [...open.hidden]], ['light', false, false, ['A']]);
+});
+
+test('what is picked round-trips, ids with commas and spaces too', () => {
+  const pick = { lines: ['A', 'b,c'], nodes: ['desk', 'my note', 'cluster_x'] };
+  const h = hashOf({ settings: settings(), pick });
+  assert.equal(h, '#lines=A,b%2Cc&nodes=desk,my%20note,cluster_x');
+  assert.deepEqual(readHash(h).pick, pick);
+  assert.deepEqual(readHash('#src=a.dot').pick, { lines: [], nodes: [] });
 });

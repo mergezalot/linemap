@@ -7,7 +7,7 @@
 // legend row), has its statements marked in the text; the caret put on a statement selects that
 // thing on the map (edit mode) or pins its lines and outlines it (view mode).
 import { statementsOf, markColor, THEMES, THEME_NAMES, DEFAULT_THEME, PALETTE, SPLINES, EXITS, DEFAULT_ROUTING, PULL_MAX } from '@linemap/core';
-import { createState, readHash, hashWriter } from './state.mjs';
+import { createState, readHash, hashOf, setAddress, plainSettings, fillIn } from './state.mjs';
 import { createPipeline } from './pipeline.mjs';
 import { createSource, isHttp, store } from './source.mjs';
 import { createViewport } from './viewport.mjs';
@@ -18,7 +18,7 @@ import { createSearch } from './search.mjs';
 import { createEditor } from './editor.mjs';
 import { createSourcePanel } from './sourcepanel.mjs';
 import { createSplit } from './split.mjs';
-import { download, askLabel, askLines, askNote, askConfirm, toaster } from './actions.mjs';
+import { download, copyText, askLabel, askLines, askNote, askConfirm, toaster } from './actions.mjs';
 
 const $ = (id) => document.getElementById(id);
 // All page elements are looked up now, before any map is inserted: ids from the DOT file end up
@@ -27,7 +27,7 @@ const el = {
   toolbar: document.querySelector('.toolbar'),
   fileName: $('file-name'), recent: $('recent'), sourcePanel: $('source-panel'),
   through: $('through'), notes: $('notes'), labels: $('labels'), splines: $('splines'), theme: $('theme'), themeBtn: $('theme-btn'), fancy: $('fancy'),
-  search: $('search'), results: $('results'), download: $('download'), downloadMenu: $('download-menu'), helpBtn: $('help-btn'),
+  search: $('search'), results: $('results'), download: $('download'), downloadMenu: $('download-menu'), copyLink: $('copy-link'), helpBtn: $('help-btn'),
   menuBtn: $('menu-btn'), more: $('tb-more'),
   banner: $('banner'), stage: $('stage'), map: $('map'), empty: $('empty'), busy: $('busy'), legend: $('legend'),
   zoomIn: $('zoom-in'), zoomOut: $('zoom-out'), zoomFit: $('zoom-fit'),
@@ -75,26 +75,27 @@ el.flows.remove();
 
 // ---------- state ----------
 const initial = readHash();
-// the theme last picked here, unless the link names one
+// the theme last picked here, and notes and line labels on or off as last switched here: used
+// unless the link names them
 const THEME_KEY = 'linemap.theme';
-if (!initial.settings.theme) {
-  try { const t = localStorage.getItem(THEME_KEY); if (THEME_NAMES.includes(t)) initial.settings.theme = t; } catch { /* no storage */ }
-}
-// notes and line labels on or off as last switched here, unless the link says
 const NOTES_KEY = 'linemap:notes';
-if (!initial.given.has('notes') && typeof store.get(NOTES_KEY) === 'boolean') initial.settings.notes = store.get(NOTES_KEY);
 const LABELS_KEY = 'linemap:labels';
-if (!initial.given.has('labels') && typeof store.get(LABELS_KEY) === 'boolean') initial.settings.labels = store.get(LABELS_KEY);
-const state = createState(initial.settings);
+function remembered() {
+  const flag = (key) => (typeof store.get(key) === 'boolean' ? store.get(key) : true);
+  let theme = null;
+  try { const t = localStorage.getItem(THEME_KEY); if (THEME_NAMES.includes(t)) theme = t; } catch { /* no storage */ }
+  return { theme, notes: flag(NOTES_KEY), labels: flag(LABELS_KEY) };
+}
+const state = createState(fillIn(initial.settings, remembered()));
 let pendingView = initial.view;  // applied to the first map
+let pendingPick = initial.pick;  // what a link picks, once its map is shown
 let pendingPin = null;           // line to pin once the next map is shown (search on a hidden line)
 let shown = null;                // { model, base, svg, theme } on screen
 let loadedOnce = false;
 let keepBanner = false;          // the next map leaves the error banner up
-const writeHash = hashWriter();
-// the file's URL goes into the hash only where it can be fetched again; a baked-in flow, by its
-// name, everywhere (it needs no fetch)
-const hashSrc = () => {
+// What a link names the file by: its URL, only where it can be fetched again; a baked-in flow, by
+// its name, everywhere (it needs no fetch). null: only this page has it.
+const linkSrc = () => {
   const cur = source.current();
   if (cur?.flow != null) return cur.name;
   return isHttp() ? cur?.src ?? null : null;
@@ -106,8 +107,7 @@ function openSrc(src) {
   source.loadEmbedded(i);
   return Promise.resolve(true);
 }
-const syncHash = () => writeHash(state.get(), shown ? viewport.getView() : null, hashSrc());
-let linked = null; // { settings, view } of a #src= link typed or clicked, for the file it opens
+let linked = null; // the #src= link typed or clicked (readHash), for the file it opens
 
 // ---------- map ----------
 const tooltip = createTooltip(el.tooltip);
@@ -118,7 +118,7 @@ const viewport = createViewport({
     const r = el.legend.getBoundingClientRect(), st = el.stage.getBoundingClientRect();
     return { x0: r.left - st.left, y0: r.top - st.top, x1: r.right - st.left, y1: r.bottom - st.top };
   },
-  onChange: () => { highlight?.leave(); syncHash(); editor?.view(); closeAlign(); },
+  onChange: () => { highlight?.leave(); editor?.view(); closeAlign(); },
 });
 const highlight = createHighlight({
   host: el.map, tooltip,
@@ -335,6 +335,7 @@ function show(result, meta) {
   highlight.index(svg, result.model);
   editor.index(svg, result.model);
   syncMarks({ scroll: false });
+  if (pendingPick) { highlight.pick(pendingPick); pendingPick = null; }
   if (pendingPin) { highlight.pin([pendingPin]); zoomToLine(pendingPin); pendingPin = null; }
 
   search.index([
@@ -343,13 +344,12 @@ function show(result, meta) {
     ...result.base.lines.map((l) => ({ kind: 'line', id: l.id, label: l.label, color: l.color })),
   ]);
   updateToolbar();
-  syncHash();
   if (editNext) { editNext = false; setEditing(true); }
   window.__linemap = { ms: Math.round(result.ms), lines: result.model.lines.length, edges: result.model.edges.length }; // for tests
 }
 
 // ---------- settings ----------
-state.onChange(() => { run(); updateToolbar(); syncHash(); });
+state.onChange(() => { run(); updateToolbar(); });
 
 // lines through nodes: a split button, a click goes on to the next mode, the arrow lists them
 const THROUGH = {
@@ -538,7 +538,7 @@ function updateToolbar() {
   el.fileName.title = `${cur?.src ? `${cur.src} · ` : ''}File: new, open, recent (Ctrl+O opens)`;
   el.fileName.querySelector('.live').hidden = !source.watching();
   document.title = cur ? `${cur.name} · linemap` : 'linemap studio';
-  for (const b of [el.download, el.zoomIn, el.zoomOut, el.zoomFit, el.edit]) b.disabled = !shown;
+  for (const b of [el.download, el.copyLink, el.zoomIn, el.zoomOut, el.zoomFit, el.edit]) b.disabled = !shown;
   document.body.classList.toggle('nomap', !shown);
   updateEditBar();
 }
@@ -665,6 +665,7 @@ window.addEventListener('beforeunload', (e) => { sourcePanel.flush(); if (source
 const source = createSource({
   onText({ text, name, src, flow, fresh, edited }) {
     sourcePanel.setText(text, { fresh, title: name });
+    setAddress(linkSrc());
     if (edited) { run({ carry: true }); updateToolbar(); return; }
     editor.forget();
     if (fresh) { toldDirty = false; caretKey = null; }
@@ -673,13 +674,12 @@ const source = createSource({
       const link = src || flow != null ? linked : null;
       linked = null;
       pendingView = link?.view ?? null;
+      pendingPick = link?.pick ?? null;
       highlight.clearPins();
       freshNext = true;
-      const { hidden, mode, theme } = link?.settings ?? { hidden: new Set(), mode: 'file' };
       // routing: the link's (none: the file's); a file opened by hand keeps the one chosen here
-      const { splines, pull, exits } = link ? link.settings : state.get();
-      const route = { splines, pull, exits };
-      state.set(theme ? { hidden, mode, theme, ...route } : { hidden, mode, ...route }); // runs it
+      const { splines, pull, exits } = state.get();
+      state.set(fillIn(link?.settings ?? { ...plainSettings(), splines, pull, exits }, state.get())); // runs it
       return;
     }
     loadedOnce = true;
@@ -851,7 +851,7 @@ function select(entry) {
       state.set({ hidden: h });
       return;
     }
-    if (!editor.on()) { highlight.adorn(null); highlight.pin([entry.id]); }
+    if (!editor.on()) { highlight.outline([]); highlight.pin([entry.id]); }
     zoomToLine(entry.id);
     return;
   }
@@ -869,7 +869,7 @@ function select(entry) {
   }
   // outlined; in edit mode it is selected (outlined so, its statement marked in the source)
   if (editor.on()) editor.select({ kind: entry.kind === 'container' ? 'group' : 'node', id: entry.id });
-  else highlight.adorn(g);
+  else highlight.outline([entry.id]);
 }
 
 // ---------- actions ----------
@@ -909,6 +909,26 @@ const downloadSplit = createSplit(document.getElementById('download-split'), {
     updateEditBar();
   },
 });
+// Copy link: the file with all that is set here, so the link opens the map as it is now, whatever
+// the reader's own theme, notes and labels are. The view only once zoomed or panned: a map that is
+// fitted is fitted to the reader's window too. In edit mode what is selected counts as picked.
+function linkHere() {
+  const s = state.get(), src = linkSrc();
+  if (!shown || !src) return null;
+  const sel = editor.selection();
+  const pick = !editor.on() ? highlight.picked()
+    : { lines: sel?.line ? [sel.line] : [], nodes: picked().filter((t) => t.kind !== 'edge').map((t) => t.id) };
+  const settings = { ...s, theme: effectiveTheme(), notes: hasNotes() ? s.notes : null, labels: hasLabels() ? s.labels : null };
+  return location.href.split('#')[0] + hashOf({ src, settings, pick, view: viewport.isFitted() ? null : viewport.getView() });
+}
+async function copyLink() {
+  if (!shown) return;
+  const link = linkHere();
+  if (!link) { toast('No link can open this map: only this page has it. Download it instead'); return; }
+  if (!(await copyText(link))) toast('The browser did not let the page copy the link');
+  else toast(source.dirty() ? 'Link copied, but without your edits: only this page has them' : 'Link copied: it opens the map as you see it');
+}
+el.copyLink.addEventListener('click', copyLink);
 const openHelp = () => { if (!el.help.open) el.help.showModal(); };
 el.helpBtn.addEventListener('click', openHelp);
 document.getElementById('brand').addEventListener('click', openHelp);
@@ -949,6 +969,7 @@ window.addEventListener('keydown', (e) => {
     n: () => { if (hasNotes()) toggleNotes(); },
     l: () => { if (hasLabels()) toggleLabels(); },
     o: cyclePreset,
+    c: copyLink,
     // the next theme, fancy or not as now
     t: () => {
       const cur = effectiveTheme(), next = BASES[(BASES.indexOf(baseOf(cur)) + 1) % BASES.length];
@@ -964,15 +985,23 @@ window.addEventListener('keydown', (e) => {
 
 // a hash typed or pasted into the address bar, or a #src= link clicked
 window.addEventListener('hashchange', async () => {
-  const { settings, view, src } = readHash();
+  const link = readHash();
   const cur = source.current();
-  if (src && src !== (cur?.flow != null ? cur.name : cur?.src)) {
-    linked = { settings, view };
-    if (!(await openSrc(src))) linked = null;
+  if (link.src && link.src !== (cur?.flow != null ? cur.name : cur?.src)) {
+    linked = link;
+    if (await openSrc(link.src)) return;
+    linked = null;
+    if (cur) setAddress(linkSrc()); // the file still shown
     return;
   }
-  if (view && shown) viewport.setView(view); else pendingView = view;
-  state.set(settings);
+  // the file shown (or no file named): the link's settings, view and picks on it
+  if (editor.on()) setEditing(false);
+  pendingPick = link.pick;
+  if (!shown) pendingView = link.view;
+  else if (link.view) viewport.setView(link.view);
+  else viewport.fit();
+  state.set(fillIn(link.settings, state.get()));
+  if (cur) setAddress(linkSrc());
 });
 
 // ---------- start ----------
