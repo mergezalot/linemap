@@ -9,18 +9,6 @@
 // way, over the top and past auth.
 digraph platform {
   theme = neond
-  subgraph lines {                       // legend order; no colours: the palette
-    subgraph SI { label = "Sign-in" }
-    subgraph CO { label = "Checkout" }
-    subgraph WH { label = "Webhook" }
-    subgraph SR { label = "Search" }
-    subgraph BR { label = "Browse" }
-    subgraph UP { label = "Upload" }
-    subgraph EX { label = "Export" }
-    subgraph AD { label = "Admin" }
-    subgraph RP { label = "Reports" }
-  }
-
   { node [height=1.4]
 
   // ---- The fringe: clients, one or a few use-cases each ------------------------------------
@@ -108,64 +96,79 @@ digraph platform {
   phone   [label="Customer phone",   pos="4660,1840"]
   }
 
-  // ---- Fan-in ------------------------------------------------------------------------------
-  browser  -> cdn  [lines="SI CO SR BR UP"]
-  mobile   -> cdn  [lines="SI CO SR BR"]
-  partner  -> keys [lines="CO SR EX"]
-  cli      -> keys [lines="UP EX"]
-  admin_ui -> vpn  [lines="SI AD RP"]
-  cron     -> vpn  [lines="EX RP"]
-  cdn  -> lb [lines="SI CO SR BR UP", via="1000,335"]   // into the top
-  keys -> lb [lines="CO SR UP EX"]
-  vpn  -> lb [lines="SI EX AD RP", via="1000,1015"]     // into the bottom
+  // ---- Lines: each with its route ---------------------------------------------------------
+  // A stretch that several lines share is in each of them; its label and via are in the first.
+  // All but webhooks go through the trunk: lb -> gateway -> auth.
+  subgraph lines {                       // legend order; no colours: the palette
+    subgraph SI { label = "Sign-in"
+      {browser mobile} -> cdn
+      cdn -> lb [via="1000,335"]         // into the top
+      admin_ui -> vpn
+      vpn -> lb [via="1000,1015"]        // into the bottom
+      lb -> gateway -> auth              // sign-ins end there
+    }
 
-  // ---- The trunk ---------------------------------------------------------------------------
-  lb -> gateway -> auth [lines="SI CO SR BR UP EX AD RP"]
+    subgraph CO { label = "Checkout"
+      {browser mobile} -> cdn -> lb -> gateway -> auth -> orders_svc -> inventory -> payments
+      partner -> keys -> lb
+      payments -> psp [label="Charge"]
+      inventory -> ranking [label="Stock levels"]          // sold out ranks lower
+      ranking -> index
+      payments -> bus [label="Receipt", via="3420,450 3420,1560 3270,1560"]
+      bus -> notify -> email -> inbox
+      notify -> sms -> phone
+      payments -> db [via="2960,560 2960,1820 2800,1820"]
+    }
 
-  // ---- Fan-out inside auth; sign-ins end there ---------------------------------------------
-  auth -> orders_svc [lines=CO]
-  auth -> search_svc [lines="SR BR"]
-  auth -> files_svc  [lines="UP EX"]
-  auth -> admin_svc  [lines="AD RP"]
+    // over the top into the gateway, and past auth
+    subgraph WH { label = "Webhook"
+      psp -> gateway [label="Payment events", via="4660,120 1370,120"]
+      gateway -> payments [label="Signed, no session", via="1470,230 3230,230"]
+      payments -> db
+    }
 
-  // ---- Within each team --------------------------------------------------------------------
-  orders_svc -> inventory -> payments [lines=CO]
-  payments -> psp       [lines=CO, label="Charge"]
-  search_svc -> ranking [lines="SR BR"]
-  ranking -> index      [lines="SR BR CO"]
-  files_svc -> scanner -> thumbs -> blob [lines="UP AD"]
-  files_svc -> exporter [lines=EX, via="2555,905 2555,1060"]
-  exporter -> archiver  [lines=EX]
-  archiver -> blob      [lines=EX, label="Archive", via="4200,1060"]
-  admin_svc -> reporting [lines=RP]
-  reporting -> warehouse [lines=RP]
-  warehouse -> finance  [lines=RP, label="Monthly"]
+    subgraph SR { label = "Search"
+      {browser mobile} -> cdn -> lb -> gateway -> auth -> search_svc -> ranking -> index
+      partner -> keys -> lb
+    }
 
-  // ---- Across the rows: one team's flow passes through another's ---------------------------
-  inventory -> ranking     [lines=CO, label="Stock levels"]     // sold out ranks lower
-  search_svc -> orders_svc [lines=BR, label="Add to cart"]      // browsing ends in the cart
-  admin_svc -> files_svc   [lines=AD, label="Takedowns"]        // removed through the upload chain
+    subgraph BR { label = "Browse"
+      {browser mobile} -> cdn -> lb -> gateway -> auth -> search_svc -> ranking -> index
+      search_svc -> orders_svc [label="Add to cart"]       // browsing ends in the cart
+    }
 
-  // ---- Into the message bus, out to the channels ------------------------------------------
-  payments -> bus  [lines=CO, label="Receipt", via="3420,450 3420,1560 3270,1560"]
-  archiver -> bus  [lines=EX, label="Export ready"]
-  scanner -> bus   [lines=UP, label="Infected", via="3010,905 3010,1660"]
-  reporting -> bus [lines=RP, label="Report ready", via="2780,1700"]
-  bus -> notify    [lines="CO EX UP RP"]
-  notify -> email  [lines="CO EX RP"]
-  notify -> sms    [lines="CO UP"]
-  email -> inbox   [lines="CO EX"]
-  email -> finance [lines=RP, label="Report link"]
-  sms -> phone     [lines="CO UP"]
+    subgraph UP { label = "Upload"
+      files_svc -> db [label="Metadata", via="2510,850 2510,1800"]   // first: it is drawn under the others
+      browser -> cdn -> lb -> gateway -> auth -> files_svc -> scanner -> thumbs -> blob
+      cli -> keys -> lb
+      scanner -> bus [label="Infected", via="3010,905 3010,1660"]
+      bus -> notify -> sms -> phone
+    }
 
-  // ---- Into the database -------------------------------------------------------------------
-  payments  -> db [lines="CO WH", via="2960,560 2960,1820 2800,1820"]
-  files_svc -> db [lines=UP, label="Metadata", via="2510,850 2510,1800"]
-  admin_svc -> db [lines=AD]
+    subgraph EX { label = "Export"
+      {partner cli} -> keys -> lb -> gateway -> auth -> files_svc
+      cron -> vpn -> lb
+      files_svc -> exporter [via="2555,905 2555,1060"]
+      exporter -> archiver
+      archiver -> blob [label="Archive", via="4200,1060"]
+      archiver -> bus [label="Export ready"]
+      bus -> notify -> email -> inbox
+    }
 
-  // ---- Webhooks: over the top into the gateway, and past auth ------------------------------
-  psp -> gateway      [lines=WH, label="Payment events", via="4660,120 1370,120"]
-  gateway -> payments [lines=WH, label="Signed, no session", via="1470,230 3230,230"]
+    subgraph AD { label = "Admin"
+      admin_ui -> vpn -> lb -> gateway -> auth -> admin_svc -> db
+      admin_svc -> files_svc [label="Takedowns"]           // removed through the upload chain
+      files_svc -> scanner -> thumbs -> blob
+    }
+
+    subgraph RP { label = "Reports"
+      {admin_ui cron} -> vpn -> lb -> gateway -> auth -> admin_svc -> reporting -> warehouse
+      warehouse -> finance [label="Monthly"]
+      reporting -> bus [label="Report ready", via="2780,1700"]
+      bus -> notify -> email
+      email -> finance [label="Report link"]
+    }
+  }
 
   // ---- Notes -------------------------------------------------------------------------------
   { node [shape=note]

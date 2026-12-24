@@ -1,6 +1,6 @@
 // Turns a flow (DOT text) into the in-memory model used by every later stage. No I/O here:
 // the caller reads the file, so the same code runs in the browser.
-import { readDot } from './dot.mjs';
+import { linesOf, readDot } from './dot.mjs';
 import { routingOf } from './routing.mjs';
 import { RICH_LABEL, isStyled } from './rich.mjs';
 import { autoColor, THEMES } from './theme.mjs';
@@ -225,8 +225,8 @@ export function parseFlow(text) {
   };
 
   // An edge end may also be a cluster id: the edge then ends at the container's border.
-  // An edge to or from a note attaches the note. Every other edge carries the lines listed in its
-  // `lines` attribute. The same pair of nodes may appear in several edge statements: their lines
+  // An edge to or from a note attaches the note. Every other edge carries the line it is written
+  // in, or those listed in its `lines` attribute. The same pair of nodes may appear in several edge statements: their lines
   // are merged into one edge, and their labels must agree. Edge order = first appearance.
   const edgeById = new Map();
   const firstLine = new Map(); // edge id -> DOT line of its first statement, for errors
@@ -243,20 +243,19 @@ export function parseFlow(text) {
     if (a.kind === 'note' || b.kind === 'note') {
       if (groupById.has(a.id) || groupById.has(b.id)) throw new Error(`DOT line ${x.line}: edge ${id}: a note attaches to a node, not a container`);
       if (a.kind === b.kind) throw new Error(`DOT line ${x.line}: edge ${id} links two notes`);
-      if (x.attrs.lines) throw new Error(`DOT line ${x.line}: edge ${id} attaches a note, so it cannot carry lines`);
+      if (linesOf(x).length) throw new Error(`DOT line ${x.line}: edge ${id} attaches a note, so it cannot carry lines`);
       const [note, target] = a.kind === 'note' ? [a, b] : [b, a];
       if (note.attach && note.attach !== target.id) throw new Error(`note ${note.id}: attached to both ${note.attach} and ${target.id}`);
       note.attach = target.id;
       continue;
     }
     // a statement may leave the lines to another one of the same edge (e.g. one that only sets `via`)
-    const lineIds = (x.attrs.lines ?? '').split(/[\s,]+/).filter(Boolean);
     if (!edgeById.has(id)) {
       edgeById.set(id, { id, from: x.from, to: x.to, lines: [], label: null, via: [] });
       firstLine.set(id, x.line);
     }
     const e = edgeById.get(id);
-    for (const lid of lineIds) {
+    for (const lid of linesOf(x)) {
       const l = lineById.get(lid);
       if (!l) throw new Error(`DOT line ${x.line}: edge ${id}: unknown line "${lid}"`);
       if (!e.lines.includes(l)) e.lines.push(l);
@@ -269,7 +268,7 @@ export function parseFlow(text) {
     if (x.attrs.via) e.via = x.attrs.via.trim().split(/\s+/).map((p) => point(p, `edge ${id}: via`));
   }
   for (const e of edgeById.values()) {
-    if (!e.lines.length) throw new Error(`DOT line ${firstLine.get(e.id)}: edge ${e.id} has no lines; set lines="..." on it or with edge [lines="..."]`);
+    if (!e.lines.length) throw new Error(`DOT line ${firstLine.get(e.id)}: edge ${e.id} has no lines; write it in a line's subgraph, or set lines="..." on it or with edge [lines="..."]`);
   }
   // The lines of an edge in the order of their declarations (bundle.mjs draws them in the order
   // order.mjs chooses).

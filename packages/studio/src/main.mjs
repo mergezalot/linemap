@@ -242,13 +242,14 @@ function syncMarks({ scroll = true } = {}) {
 }
 let markedKey = '';
 // what the statement at `offset` is about: the smallest statement on the caret's line (one the caret
-// is in, if several), a container's block when nothing smaller is there; null: none
+// is in, if several), a container's or line's block when nothing smaller is there; null: none
 function thingAt(offset, text) {
   const line = text.slice(0, offset).split('\n').length;
   const inside = (st) => offset >= st.start && offset <= st.end;
   const size = (st) => st.endLine - st.line;
+  const wraps = (st) => st.kind === 'group' || st.kind === 'line'; // has other statements in it
   const st = statements(text).filter((x) => x.line <= line && line <= x.endLine)
-    .sort((a, b) => size(a) - size(b) || inside(b) - inside(a) || (a.kind === 'group') - (b.kind === 'group'))[0];
+    .sort((a, b) => size(a) - size(b) || inside(b) - inside(a) || wraps(a) - wraps(b))[0];
   if (!st) return null;
   if (st.kind !== 'edge') return { kind: st.kind, id: st.id };
   // an edge statement: the first edge it makes that is on the map
@@ -679,12 +680,13 @@ el.fileInput.addEventListener('change', () => {
 // New: a small flow to start from, in edit mode (the source beside it, to write the rest)
 let editNext = false; // the next map opens in edit mode
 const STARTER = `digraph untitled {
-  subgraph lines {
-    subgraph A { label = "Line A" }
-  }
   start [label="Start"]
   end   [label="End"]
-  start -> end [lines=A]
+  subgraph lines {
+    subgraph A { label = "Line A"
+      start -> end
+    }
+  }
 }
 `;
 function newFlow() {

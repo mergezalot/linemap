@@ -19,6 +19,10 @@
 //   { op: 'moveEdge', from, to, newFrom, newTo }      the same edge (lines, label, via), new ends
 //   { op: 'size', id, w, h }                          a node's or note's size, px (written in inches)
 //   { op: 'lines', from, to, lines: [ids] }           the lines the edge carries, at least one
+// An edge of a line's route is written in the line's subgraph, in `subgraph lines`; any other edge
+// names its lines itself (`lines="A B"`). A line that has a route, or has no edges at all yet, gets
+// new edges there, unless the edge names its lines already. Routes stay chains: a new edge goes on
+// the end (or the start) of a chain it continues, and joins two it links.
 // Containers (cluster subgraphs). A node is in the deepest cluster it is mentioned in, so moving
 // it moves its mentions: its node statements go into the new container, and its edges written in
 // a container it leaves go to the deepest container both ends share (an end that stays keeps a bare
@@ -50,7 +54,7 @@
 // editDot checks only what it needs to place a change; parseFlow on the result says whether the
 // flow is still valid (a loop, a label conflict, an unknown line).
 import { parse } from '@ts-graphviz/ast';
-import { readDot } from './dot.mjs';
+import { linesOf, readDot } from './dot.mjs';
 import { hasRichTags, toHtml } from './rich.mjs';
 
 export function editDot(text, ops) {
@@ -66,19 +70,21 @@ export function editDot(text, ops) {
 
 // ---------- reading ----------
 
-// Statements outside `subgraph lines`, each with the body (graph or subgraph) it is written in.
-// body.chain: the clusters around it, outermost first.
+// The statements about nodes and edges, each with the body (graph or subgraph) it is written in.
+// body.chain: the clusters around it, outermost first; body.line: the line whose subgraph it is
+// (its edges are the line's route), or null.
 function scan(text) {
   const graph = parse(text).children.find((c) => c.type === 'Graph');
   if (!graph) throw new Error('no graph in DOT file');
   const doc = { text, graph: null, bodies: [], stmts: [] };
-  const visit = (node, chain, inLines) => {
-    const body = { node, chain, cluster: chain.at(-1) ?? null };
+  const visit = (node, chain, inLines, line = null) => {
+    const body = { node, chain, cluster: chain.at(-1) ?? null, line };
     doc.bodies.push(body);
     for (const c of node.children) {
       if (c.type === 'Subgraph') {
         const id = c.id?.value;
-        if (inLines || (id === 'lines' && !body.cluster)) visit(c, chain, true);
+        if (inLines && id !== undefined) visit(c, chain, false, id);
+        else if (inLines || (id === 'lines' && !body.cluster)) visit(c, chain, true);
         else visit(c, id?.startsWith('cluster') ? [...chain, id] : chain, false);
       } else if (inLines) {
         continue;
@@ -101,8 +107,10 @@ const pairsOf = (st) => {
   for (let i = 1; i < st.ends.length; i++) for (const a of st.ends[i - 1]) for (const b of st.ends[i]) out.push([a, b]);
   return out;
 };
-const edgeStmts = (doc, from, to) => doc.stmts.filter((st) => st.kind === 'edge' && pairsOf(st).some(([a, b]) => a === from && b === to));
+const edgeStmts = (doc, from, to) => doc.stmts.filter((st) => st.kind === 'edge' && pairsOf(st).some(isPair(from, to)));
 const ownAttr = (st, key) => st.s.children.filter((c) => c.type === 'Attribute' && c.key.value === key).at(-1) ?? null;
+const isPair = (from, to) => ([a, b]) => a === from && b === to;
+const isSingle = (st) => pairsOf(st).length === 1;
 const mentions = (st, id) => (st.kind === 'node' ? st.id === id : st.ends.some((ids) => ids.includes(id)));
 
 // ---------- writing ----------
@@ -206,7 +214,9 @@ function appendTo(text, body, pieces, gone = new Set()) {
   if (last && /^[ \t]*;/.test(text.slice(at))) at = text.indexOf(';', at) + 1;
   const multiline = text.slice(open, close).includes('\n');
   if (multiline) {
-    const indent = last ? text.slice(lineStart(text, last.location.start.offset), last.location.start.offset).match(/^[ \t]*/)[0]
+    // as the last statement, unless that is on the line the body starts on
+    const own = last && lineStart(text, last.location.start.offset) > n.location.start.offset;
+    const indent = own ? text.slice(lineStart(text, last.location.start.offset), last.location.start.offset).match(/^[ \t]*/)[0]
       : `${text.slice(lineStart(text, n.location.start.offset)).match(/^[ \t]*/)[0]}  `;
     return { at, end: at, text: pieces.map((p) => `\n${indent}${typeof p === 'function' ? p(indent) : p}`).join('') };
   }
@@ -214,7 +224,7 @@ function appendTo(text, body, pieces, gone = new Set()) {
   // the parser takes no `;` after a subgraph
   const sep = (prev) => (/}\s*$/.test(prev) ? ' ' : '; ');
   const joined = pieces.map((p, i) => (i ? sep(pieces[i - 1]) : '') + p).join('');
-  if (last) return { at, end: at, text: `${last.type === 'Subgraph' ? ' ' : '; '}${joined}` };
+  if (last) return { at, end: at, text: `${last.type === 'Subgraph' || text[at - 1] === ';' ? ' ' : '; '}${joined}` };
   if (n.children.length) return { at, end: at, text: ` ${joined}${sep(joined).trim() ? ';' : ''}` };
   return { at: open + 1, end: close, text: ` ${joined} ` };
 }
@@ -286,8 +296,9 @@ function removeAttr(text, st, key) {
 // Rewrites every edge statement without the pairs `dropPair` names and the nodes `dropNode(id, st)` names,
 // and puts `extra(st)` (more statement texts) in place of each statement it touched. A node that
 // loses its last mention in a container (or anywhere, at the top) keeps a bare mention there, so
-// removing an edge never removes a node or moves it out of its container.
-function rewriteEdges(doc, { dropPair = () => false, dropNode = () => false, extra = () => [] }) {
+// removing an edge never removes a node or moves it out of its container. (A line takes no nodes:
+// one mentioned only in routes keeps its mention at the end of the graph. `gone`: as in appendTo.)
+function rewriteEdges(doc, { dropPair = () => false, dropNode = () => false, extra = () => [], gone = new Set() }) {
   const { text } = doc;
   const plans = [];
   for (const st of doc.stmts) {
@@ -325,6 +336,7 @@ function rewriteEdges(doc, { dropPair = () => false, dropNode = () => false, ext
   const reparsed = new Map(plans.map((p) => [p.st, p.pieces.map((t) => scanPiece(t))]));
   const stillThere = (id, cluster) => doc.stmts.some((o) => (!cluster || o.body.chain.includes(cluster)) &&
     (touched.has(o) ? reparsed.get(o).some((ids) => ids.includes(id)) : mentions(o, id)));
+  const loose = [];
   for (const p of plans) {
     const seen = new Set();
     for (const ids of p.st.ends) {
@@ -332,13 +344,15 @@ function rewriteEdges(doc, { dropPair = () => false, dropNode = () => false, ext
         if (seen.has(id) || dropNode(id, p.st) || clusterBody(doc, id)) continue; // a container's box is no node
         seen.add(id);
         if (!stillThere(id, p.st.body.cluster)) {
-          p.pieces.push(idText(id));
+          (p.st.body.line === null ? p.pieces : loose).push(idText(id));
           reparsed.get(p.st).push([id]);
         }
       }
     }
   }
-  return plans.map(({ st, pieces }) => replaceStmt(text, st.s, pieces));
+  const out = plans.map(({ st, pieces }) => replaceStmt(text, st.s, pieces));
+  if (loose.length) out.push(appendTo(text, doc.graph, loose, new Set([...gone, ...plans.filter((p) => !p.pieces.length).map((p) => p.st.s)])));
+  return out;
 }
 // The node ids a statement text of ours mentions (we wrote it, so ids are its words or quoted).
 function scanPiece(t) {
@@ -387,6 +401,17 @@ function prependTo(text, body, piece) {
   return { at, end: at, text: `${piece}\n${text.slice(lineStart(text, at), at)}` };
 }
 
+// The body to declare a node in that has no statement of its own: where it is mentioned first,
+// routes aside.
+const homeOf = (doc, id) => doc.stmts.find((st) => mentions(st, id) && st.body.line === null)?.body ?? doc.graph;
+
+// The lines the edge gets by name (`lines`, set on it or as a default), not from a route.
+const namedLines = (doc, from, to) => new Set(readDot(doc.text).edges
+  .filter((e) => e.on === null && e.from === from && e.to === to).flatMap(linesOf));
+// New edges of the line go into its subgraph: it has a route there, or no edges at all yet.
+const hasRoute = (doc, line) => doc.bodies.some((b) => b.line === line)
+  && (doc.stmts.some((st) => st.body.line === line) || !readDot(doc.text).edges.some((e) => linesOf(e).includes(line)));
+
 const known = (doc, id) => doc.stmts.some((st) => mentions(st, id));
 // The clusters a node is in, outermost first: those around its deepest mention.
 const chainOf = (doc, id) => doc.stmts.filter((st) => mentions(st, id)).map((st) => st.body.chain)
@@ -409,9 +434,8 @@ const OPS = {
     const withPos = decl.filter((st) => ownAttr(st, 'pos'));
     if (withPos.length) return [setAttr(doc.text, withPos.at(-1), 'pos', value)];
     if (decl.length) return [setAttr(doc.text, decl.find((st) => st.s.children.some((c) => c.type === 'Attribute')) ?? decl[0], 'pos', value)];
-    const first = doc.stmts.find((st) => mentions(st, id));
-    if (!first) throw new Error(`no node ${id}`);
-    return [appendTo(doc.text, first.body, `${idText(id)} [pos=${quote(value)}]`)];
+    if (!known(doc, id)) throw new Error(`no node ${id}`);
+    return [appendTo(doc.text, homeOf(doc, id), `${idText(id)} [pos=${quote(value)}]`)];
   },
 
   // A statement that set nothing but the pos goes, unless it is what keeps the node in its
@@ -431,20 +455,24 @@ const OPS = {
     const list = edgeStmts(doc, from, to);
     if (!list.length) throw new Error(`no edge ${from}->${to}`);
     const value = points.map(pointText).join(' ');
-    const single = (st) => pairsOf(st).length === 1;
     const setting = list.filter((st) => ownAttr(st, 'via'));
-    if (setting.some((st) => !single(st))) throw new Error(`edge ${from}->${to}: its via is set for several edges at once; edit it in the file`);
+    if (setting.some((st) => !isSingle(st))) throw new Error(`edge ${from}->${to}: its via is set for several edges at once; edit it in the file`);
     if (setting.length) {
       // the last one wins in the file; the others go
-      // a statement that only set the via goes with it
-      const unset = (st) => (list.length > 1 && st.s.children.filter((c) => c.type === 'Attribute').length === 1
-        ? replaceStmt(doc.text, st.s, []) : removeAttr(doc.text, st, 'via'));
+      // a statement that only set the via goes with it, unless it is what puts the edge on its line
+      const gone = new Set();
+      const unset = (st) => {
+        const others = list.some((o) => o !== st && !gone.has(o) && (st.body.line === null || o.body.line === st.body.line));
+        if (!others || st.s.children.filter((c) => c.type === 'Attribute').length > 1) return removeAttr(doc.text, st, 'via');
+        gone.add(st);
+        return replaceStmt(doc.text, st.s, []);
+      };
       const out = setting.slice(0, -1).map(unset);
       out.push(points.length ? setAttr(doc.text, setting.at(-1), 'via', value) : unset(setting.at(-1)));
       return out;
     }
     if (!points.length) return [];
-    const own = list.filter(single).at(-1);
+    const own = list.filter(isSingle).at(-1);
     if (own) return [setAttr(doc.text, own, 'via', value)];
     // written only as part of a chain or group: a statement of its own, which adds the via
     return [afterStmt(doc.text, list.at(-1).s, `${idText(from)} -> ${idText(to)} [via=${quote(value)}]`)];
@@ -456,25 +484,106 @@ const OPS = {
     const sized = decl.filter((st) => ownAttr(st, 'width') || ownAttr(st, 'height'));
     if (sized.length) return setAttrs(doc.text, sized.at(-1), pairs);
     if (decl.length) return setAttrs(doc.text, decl.find((st) => st.s.children.some((c) => c.type === 'Attribute')) ?? decl[0], pairs);
-    const first = doc.stmts.find((st) => mentions(st, id));
-    if (!first) throw new Error(`no node ${id}`);
-    return [appendTo(doc.text, first.body, `${idText(id)} [${pairs.map(([k, v]) => `${k}=${v.raw}`).join(', ')}]`)];
+    if (!known(doc, id)) throw new Error(`no node ${id}`);
+    return [appendTo(doc.text, homeOf(doc, id), `${idText(id)} [${pairs.map(([k, v]) => `${k}=${v.raw}`).join(', ')}]`)];
   },
 
-  // The lines go on the last statement of the edge alone (or on one of its own, after the last
-  // statement); other statements of the edge lose theirs. A chain or group that set lines for it
-  // drops the edge, and gives it back on its own with its other attributes, if it had any.
+  // Lines join and leave the edge in their routes, or in its `lines` if it names them (or if they
+  // have no route). Joining goes first, so the edge and its ends are never gone in between.
   lines(doc, { from, to, lines }) {
     if (!lines?.length) throw new Error(`edge ${from}->${to} needs a line; remove the edge instead`);
     const list = edgeStmts(doc, from, to);
     if (!list.length) throw new Error(`no edge ${from}->${to}`);
-    const value = lines.join(' ');
-    const single = (st) => pairsOf(st).length === 1;
-    const target = list.filter(single).at(-1) ?? null;
-    const multi = list.filter((st) => !single(st) && ownAttr(st, 'lines'));
-    const pair = `${idText(from)} -> ${idText(to)}`;
+    const routed = new Set(list.filter((st) => st.body.line !== null).map((st) => st.body.line));
+    const named = namedLines(doc, from, to);
+    const add = lines.filter((l) => !routed.has(l) && !named.has(l));
+    const join = named.size ? [] : add.filter((l) => hasRoute(doc, l));
+    if (!routed.size && !join.length) return OPS._named(doc, { from, to, lines });
+    const want = lines.filter((l) => named.has(l) || (add.includes(l) && !join.includes(l)));
+    return {
+      ops: [
+        ...join.map((line) => ({ op: '_join', from, to, line })),
+        ...(want.length !== named.size || want.some((l) => !named.has(l)) ? [{ op: '_named', from, to, lines: want }] : []),
+        ...[...routed].filter((l) => !lines.includes(l)).map((line) => ({ op: '_leave', from, to, line })),
+      ],
+    };
+  },
+  // The line's route gets the edge.
+  _join(doc, { from, to, line }) {
+    const body = doc.bodies.find((b) => b.line === line);
+    const piece = `${idText(from)} -> ${idText(to)}`;
+    const L = layoutOf(doc.text, body.node);
+    // a line on one line of the file, without a route yet: the route goes on a line of its own
+    if (L.own && !doc.text.slice(L.start, L.end).includes('\n') && !doc.stmts.some((st) => st.body === body)) {
+      const close = doc.text.lastIndexOf('}', L.end);
+      const at = doc.text.slice(0, close).trimEnd().length;
+      return [{ at, end: close, text: `\n${L.indent}  ${piece}\n${L.indent}` }];
+    }
+    return { ops: [{ op: '_append', from, to, line }, { op: '_chain', from, to, line }] };
+  },
+  _append(doc, { from, to, line }) {
+    return [appendTo(doc.text, doc.bodies.find((b) => b.line === line), `${idText(from)} -> ${idText(to)}`)];
+  },
+  // An edge that stands alone in a route goes on the end of a chain that ends where it starts, or on
+  // the start of one that starts where it ends; if there are both, they become one chain. One the
+  // route has already goes. Statements that set attributes stay as they are.
+  _chain(doc, { from, to, line }) {
+    const { text } = doc;
+    const route = doc.stmts.filter((st) => st.body.line === line);
+    const plain = (st) => !st.s.children.some((c) => c.type === 'Attribute');
+    const s = route.filter((st) => plain(st) && isSingle(st) && pairsOf(st).some(isPair(from, to))).at(-1);
+    if (!s) return [];
+    if (route.some((st) => st !== s && pairsOf(st).some(isPair(from, to)))) return [replaceStmt(text, s.s, [])];
+    // `edge [...]` in the line applies from where it is written: nothing moves across it
+    if (s.body.node.children.some((c) => c.type === 'AttributeList' && c.kind === 'Edge')) return [];
+    const endId = (st, i) => (st.s.targets.at(i).type === 'NodeRef' ? st.ends.at(i)[0] : null);
+    const others = route.filter((st) => st !== s && plain(st));
+    const before = others.filter((st) => endId(st, -1) === from).at(-1);
+    const after = others.find((st) => st !== before && endId(st, 0) === to);
+    if (!before && !after) return [];
+    const span = (st) => ({ start: st.s.targets[0].location.start.offset, end: text.slice(0, st.s.targets.at(-1).location.end.offset).trimEnd().length });
     const out = [];
-    for (const st of list) if (single(st) && st !== target && ownAttr(st, 'lines')) out.push(removeAttr(doc.text, st, 'lines'));
+    if (before) {
+      const { end } = span(before);
+      // right after the chain: the two become one in place, so a comment after them stays there
+      const next = /^[\s;]*$/.test(text.slice(end, span(s).start));
+      out.push({ at: end, end: next ? span(s).end : end, text: ` -> ${after ? text.slice(span(after).start, span(after).end) : idText(to)}` });
+      if (!next) out.push(replaceStmt(text, s.s, []));
+      if (after) out.push(replaceStmt(text, after.s, []));
+    } else out.push(replaceStmt(text, s.s, []), { at: span(after).start, end: span(after).start, text: `${idText(from)} -> ` });
+    return out;
+  },
+  // The line's route loses the edge. A label or via only the route set stays with the edge.
+  _leave(doc, { from, to, line }) {
+    const list = edgeStmts(doc, from, to);
+    const here = list.filter((st) => st.body.line === line), rest = list.filter((st) => st.body.line !== line);
+    const out = rewriteEdges(doc, { dropPair: (a, b, st) => a === from && b === to && here.includes(st) });
+    const kept = new Map();
+    for (const st of here) {
+      for (const c of st.s.children) {
+        if (c.type !== 'Attribute' || rest.some((o) => ownAttr(o, c.key.value))) continue;
+        kept.set(c.key.value, doc.text.slice(c.location.start.offset, c.location.end.offset).replace(/[\s,;]+$/, ''));
+      }
+    }
+    if (!kept.size) return out;
+    const kv = [...kept.values()].join(', ');
+    const own = rest.filter(isSingle).at(-1);
+    out.push(own ? addAttrs(doc.text, own, kv) : afterStmt(doc.text, rest.at(-1).s, `${idText(from)} -> ${idText(to)} [${kv}]`));
+    return out;
+  },
+  // The lines the edge names. They go on the last statement of the edge alone (or on one of its
+  // own, after the last statement); other statements of the edge lose theirs. A chain or group that
+  // set lines for it drops the edge, and gives it back on its own with its other attributes, if it
+  // had any. None: only routes run along it.
+  _named(doc, { from, to, lines }) {
+    const list = edgeStmts(doc, from, to).filter((st) => st.body.line === null);
+    const value = lines.join(' ');
+    const pair = `${idText(from)} -> ${idText(to)}`;
+    if (!list.length) return [appendTo(doc.text, doc.graph, `${pair} [lines=${quote(value)}]`)];
+    const target = lines.length ? list.filter(isSingle).at(-1) ?? null : null;
+    const multi = list.filter((st) => (!lines.length || !isSingle(st)) && ownAttr(st, 'lines'));
+    const out = [];
+    for (const st of list) if (!multi.includes(st) && st !== target && ownAttr(st, 'lines')) out.push(removeAttr(doc.text, st, 'lines'));
     if (target) out.push(setAttr(doc.text, target, 'lines', value));
     if (multi.length) {
       out.push(...rewriteEdges(doc, {
@@ -482,11 +591,11 @@ const OPS = {
         extra: (st) => {
           if (!multi.includes(st)) return [];
           const attrs = ownAttrsText(doc, st, ['lines']);
-          if (!target && st === multi.at(-1)) attrs.unshift(`lines=${quote(value)}`);
+          if (lines.length && !target && st === multi.at(-1)) attrs.unshift(`lines=${quote(value)}`);
           return attrs.length ? [`${pair} [${attrs.join(', ')}]`] : [];
         },
       }));
-    } else if (!target) {
+    } else if (lines.length && !target) {
       out.push(afterStmt(doc.text, list.at(-1).s, `${pair} [lines=${quote(value)}]`));
     }
     return out;
@@ -506,11 +615,15 @@ const OPS = {
 
   removeNode(doc, { id }) {
     if (!known(doc, id)) throw new Error(`no node ${id}`);
-    const out = doc.stmts.filter((st) => st.kind === 'node' && st.id === id).map((st) => replaceStmt(doc.text, st.s, []));
-    return [...out, ...rewriteEdges(doc, { dropNode: (n) => n === id })];
+    const own = doc.stmts.filter((st) => st.kind === 'node' && st.id === id);
+    return [...own.map((st) => replaceStmt(doc.text, st.s, [])), ...rewriteEdges(doc, { dropNode: (n) => n === id, gone: new Set(own.map((st) => st.s)) })];
   },
 
   addEdge(doc, { from, to, lines = [] }) {
+    const join = lines.filter((l) => hasRoute(doc, l)), named = lines.filter((l) => !join.includes(l));
+    if (join.length) {
+      return { ops: [...join.map((line) => ({ op: '_join', from, to, line })), ...(named.length ? [{ op: 'addEdge', from, to, lines: named }] : [])] };
+    }
     const attrs = lines.length ? ` [lines=${quote(lines.join(' '))}]` : '';
     return [appendTo(doc.text, doc.graph, `${idText(from)} -> ${idText(to)}${attrs}`)];
   },
@@ -521,9 +634,14 @@ const OPS = {
   },
 
   moveEdge(doc, { from, to, newFrom = from, newTo = to }) {
-    const list = new Set(edgeStmts(doc, from, to));
-    if (!list.size) throw new Error(`no edge ${from}->${to}`);
+    const list = edgeStmts(doc, from, to);
+    if (!list.length) throw new Error(`no edge ${from}->${to}`);
     if (newFrom === from && newTo === to) return [];
+    const routed = new Set(list.filter((st) => st.body.line !== null).map((st) => st.body.line));
+    return { ops: [{ op: '_moveEdge', from, to, newFrom, newTo }, ...[...routed].map((line) => ({ op: '_chain', from: newFrom, to: newTo, line }))] };
+  },
+  _moveEdge(doc, { from, to, newFrom, newTo }) {
+    const list = new Set(edgeStmts(doc, from, to));
     // each statement that has the edge loses it and gets it back, with its own attributes, as a
     // statement of its own with the new ends; an end that stays is written as it was
     const end = (st, i, id) => {
@@ -649,7 +767,7 @@ const OPS = {
     } else {
       const decl = doc.stmts.filter((st) => st.kind === 'node' && st.id === id);
       if (decl.length) out.push(setAttr(doc.text, decl.find((st) => st.s.children.some((c) => c.type === 'Attribute')) ?? decl[0], 'label', value));
-      else out.push(appendTo(doc.text, doc.stmts.find((st) => mentions(st, id)).body, `${idText(id)} [label=${value.raw}]`));
+      else out.push(appendTo(doc.text, homeOf(doc, id), `${idText(id)} [label=${value.raw}]`));
     }
     return out;
   },
@@ -685,8 +803,9 @@ const OPS = {
       !b.chain.slice(0, -1).some((c) => clusters.has(c)));
     const out = blocks.map((b) => replaceStmt(doc.text, b.node, []));
     const rest = { ...doc, stmts: doc.stmts.filter((st) => !inside(st.body)) };
-    for (const st of rest.stmts) if (st.kind === 'node' && gone.has(st.id)) out.push(replaceStmt(doc.text, st.s, []));
-    out.push(...rewriteEdges(rest, { dropNode: (n) => gone.has(n) || clusters.has(n) }));
+    const own = rest.stmts.filter((st) => st.kind === 'node' && gone.has(st.id));
+    out.push(...own.map((st) => replaceStmt(doc.text, st.s, [])));
+    out.push(...rewriteEdges(rest, { dropNode: (n) => gone.has(n) || clusters.has(n), gone: new Set([...blocks.map((b) => b.node), ...own.map((st) => st.s)]) }));
     return out;
   },
   _dropBox(doc, { id }) {

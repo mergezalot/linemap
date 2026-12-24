@@ -37,6 +37,11 @@ const CASES = [
   ['bad line colour', 'digraph g { subgraph lines { A [color="#12345"] } a }', /line A: color: expected a colour like #1565c0/],
   ['bad line colour in a subgraph', 'digraph g { subgraph lines { subgraph A { color="#12345" } } a }', /line A: color: expected a colour like #1565c0, got "#12345"/],
   ['unknown line attribute in a subgraph', 'digraph g { subgraph lines { subgraph A { colour="#123456" } } a }', /line A: unknown attribute "colour"/],
+  ['node defaults in a line', 'digraph g { subgraph lines { subgraph A { node [height=1] } } a }', /DOT line 1: line "A" takes only attributes/],
+  ['lines on an edge in a line', 'digraph g { subgraph lines { subgraph A { a -> b [lines=A] } } }', /DOT line 1: line "A": its edges carry it already/],
+  ['lines as a default in a line', 'digraph g { subgraph lines { subgraph A { edge [lines=A]; a -> b } } }', /DOT line 1: line "A": its edges carry it already/],
+  ['line named like a container', 'digraph g { subgraph lines { subgraph cluster_a { a -> b } } }', /line "cluster_a": an id that starts with "cluster" is a container's/],
+  ['note in a line', 'digraph g { a; n [shape=note]; subgraph lines { subgraph A { a -> n } } }', /attaches a note, so it cannot carry lines/],
   ['node in a line', 'digraph g { subgraph lines { subgraph A { a } } a }', /DOT line 1: line "A" takes only attributes/],
   ['colour breaking out', 'digraph g { subgraph lines { A [color="red\\" onload=\\"x"] } a }', /line A: color: expected a colour/],
   ['bad fillcolor', `digraph g { ${L} subgraph cluster_x { fillcolor=blue; a } }`, /cluster cluster_x: fillcolor: expected a colour/],
@@ -70,6 +75,30 @@ test('lines as subgraphs: label and color, both optional; the node form still wo
     ['F', 'Express', '#c62828'], ['A', 'Letter', '#1565c0'], ['B', 'Parcel', 'auto'], ['C', 'C', '#aabbcc'], ['D', 'D', 'auto'],
   ]);
   assert.deepEqual(groups, []);
+});
+
+test('routes: an edge written in a line carries it, whatever else names lines', () => {
+  const m = parseFlow(`digraph g {
+    { node [height=2] a; b }
+    subgraph cluster_x { c }
+    edge [lines="B"]
+    subgraph lines {
+      subgraph A { label = "Letter"
+        a -> b -> c           // a chain
+        b -> c [label="Yes"]
+        cluster_x -> d
+      }
+      subgraph B { a -> {b d} }
+      subgraph "odd id" { a -> b }
+    }
+    c -> e; a -> b [via="1,2"]
+  }`);
+  assert.deepEqual(m.edges.map((e) => [e.id, e.lines.map((l) => l.id).join(), e.label]), [
+    ['a->b', 'A,B,odd id', null], ['b->c', 'A', 'Yes'], ['cluster_x->d', 'A', null], ['a->d', 'B', null], ['c->e', 'B', null],
+  ]);
+  assert.deepEqual(m.edges[0].via, [{ x: 1, y: 2 }]);
+  // a mention in a route changes neither a node's defaults nor its container
+  assert.deepEqual(m.nodes.map((n) => [n.id, n.h, n.group]), [['a', 144, null], ['b', 144, null], ['c', m.nodes[2].h, 'cluster_x'], ['d', m.nodes[2].h, null], ['e', m.nodes[2].h, null]]);
 });
 
 test('good colours and URLs pass', () => {

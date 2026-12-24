@@ -29,18 +29,9 @@ const attrsOf = (stmt) => {
   }
   return out;
 };
-// The attributes of a line declared as a subgraph of `subgraph lines`:
-// `subgraph A { label = "Letter"; color = "#1565c0" }`. Graphviz draws nothing for a subgraph
-// without nodes, but a node for `A [..]`.
-const lineAttrs = (sub) => {
-  const out = {};
-  for (const s of sub.children) {
-    if (s.type === 'Attribute') out[s.key.value] = text(s.value);
-    else if (s.type === 'AttributeList' && s.kind === 'Graph') Object.assign(out, attrsOf(s));
-    else if (s.type !== 'Comment') throw new Error(`DOT ${where(s)}: line "${sub.id.value}" takes only attributes, such as label = "Letter"`);
-  }
-  return out;
-};
+
+// The ids of the lines an edge of readDot carries: the line it is written in, or its `lines`.
+export const linesOf = (edge) => (edge.on !== null ? [edge.on] : (edge.attrs.lines ?? '').split(/[\s,]+/).filter(Boolean));
 
 // Where the statements about each thing are in a DOT text: a list of { kind, start, end (offsets,
 // end exclusive, trailing blanks left out), line, endLine (1-based, inclusive) } in text order:
@@ -100,6 +91,25 @@ export function readDot(source) {
     throw new Error(`DOT ${where(stmt)}: subgraphs as edge ends are not supported; use {a b} for several nodes, or the cluster id (a -> cluster_x) for its box`);
   };
 
+  // A line is a subgraph of `subgraph lines` with its attributes and its route, the edges it runs
+  // along: `subgraph A { label = "Letter"; color = "#1565c0"; a -> b -> c }`. (Graphviz draws just
+  // the edges; for the other form, `A [..]` with the edges elsewhere, it draws a node too.)
+  const readLine = (s, scope) => {
+    const id = s.id.value;
+    if (id.startsWith('cluster')) throw new Error(`DOT ${where(s)}: line "${id}": an id that starts with "cluster" is a container's`);
+    const attrs = {};
+    declareLine(id, attrs, s);
+    for (const c of s.children) {
+      const edges = c.type === 'Edge' || (c.type === 'AttributeList' && c.kind === 'Edge');
+      if (edges && attrsOf(c).lines !== undefined) throw new Error(`DOT ${where(c)}: line "${id}": its edges carry it already; an edge with lines="..." goes outside "subgraph lines"`);
+      if (!edges && c.type !== 'Attribute' && c.type !== 'Comment' && !(c.type === 'AttributeList' && c.kind === 'Graph')) {
+        throw new Error(`DOT ${where(c)}: line "${id}" takes only attributes, such as label = "Letter", and edges`);
+      }
+    }
+    const { lines, ...edge } = scope.edge; // the line instead of a default from outside
+    walk(s.children, { ...scope, edge, inLines: false, onLine: id }, attrs);
+  };
+
   // `scope` carries the defaults set by `node [...]` and `edge [...]`, which apply to what follows
   // them in the same subgraph and in nested ones.
   const walk = (stmts, scope, target) => {
@@ -124,13 +134,13 @@ export function readDot(source) {
         for (const ids of ends) for (const id of ids) mention(id, scope, {}, s);
         const attrs = { ...scope.edge, ...attrsOf(s) };
         for (let i = 1; i < ends.length; i++) {
-          for (const from of ends[i - 1]) for (const to of ends[i]) out.edges.push({ from, to, attrs, line: s.location?.start.line });
+          for (const from of ends[i - 1]) for (const to of ends[i]) out.edges.push({ from, to, attrs, on: scope.onLine ?? null, line: s.location?.start.line });
         }
         at(s, { kind: 'edge', pairs: ends.slice(1).flatMap((tos, i) => ends[i].flatMap((from) => tos.map((to) => [from, to]))), ids: [...new Set(ends.flat())] });
       } else if (s.type === 'Subgraph') {
         const id = s.id?.value;
         if (scope.inLines && id !== undefined) {
-          declareLine(id, lineAttrs(s), s);
+          readLine(s, scope);
           continue;
         }
         const inner = { ...scope };

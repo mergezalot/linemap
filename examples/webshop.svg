@@ -100,26 +100,26 @@
 <polygon points="1169,300 1158.7,297.3 1158.7,302.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-seg="s5" data-from="gateway" data-to="psp" data-lines="P">
-<path d="M1005,620 L1175,620" class="lm-casing" stroke-width="14"/>
-<path d="M1005,620 L1175,620" class="lm-strand" stroke="#16a34a" stroke-width="9" data-line="P"><title>Payment</title></path>
-<g class="lm-marks" data-line="P">
-<polygon points="1169,620 1158.7,617.3 1158.7,622.7" fill="#ffffff"/>
-</g>
-</g>
-<g class="edge" data-seg="s6" data-from="orders_q" data-to="check" data-lines="O">
+<g class="edge" data-seg="s5" data-from="orders_q" data-to="check" data-lines="O">
 <path d="M1425,300 L1537.2,300" class="lm-casing" stroke-width="14"/>
 <path d="M1425,300 L1537.2,300" class="lm-strand" stroke="#2563eb" stroke-width="9" data-line="O"><title>Order</title></path>
 <g class="lm-marks" data-line="O">
 <polygon points="1521,300 1510.7,297.3 1510.7,302.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-seg="s7" data-from="check" data-to="picking" data-lines="O" data-label="Yes">
+<g class="edge" data-seg="s6" data-from="check" data-to="picking" data-lines="O" data-label="Yes">
 <path d="M1742.8,300 L2035,300" class="lm-casing" stroke-width="14"/>
 <path d="M1742.8,300 L2035,300" class="lm-strand" stroke="#2563eb" stroke-width="9" data-line="O"><title>Order</title></path>
 <g class="lm-marks" data-line="O">
 <polygon points="2029,300 2018.7,297.3 2018.7,302.7" fill="#ffffff"/>
 <polygon points="1789,300 1778.7,297.3 1778.7,302.7" fill="#ffffff"/>
+</g>
+</g>
+<g class="edge" data-seg="s7" data-from="gateway" data-to="psp" data-lines="P">
+<path d="M1005,620 L1175,620" class="lm-casing" stroke-width="14"/>
+<path d="M1005,620 L1175,620" class="lm-strand" stroke="#16a34a" stroke-width="9" data-line="P"><title>Payment</title></path>
+<g class="lm-marks" data-line="P">
+<polygon points="1169,620 1158.7,617.3 1158.7,622.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-seg="s8" data-from="psp" data-to="paid" data-lines="P">
@@ -197,31 +197,26 @@
 <polygon points="4,448 -6.3,445.3 -6.3,450.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-seg="s18" data-from="cluster_orders" data-to="mailer" data-lines="M" data-label="Confirmation">
-<path d="M1350,189.5 L1350,90.5" class="lm-casing" stroke-width="14"/>
-<path d="M1350,189.5 L1350,90.5" class="lm-strand" stroke="#8b5cf6" stroke-width="9" data-line="M"><title>Email</title></path>
-<g class="lm-marks" data-line="M">
-<polygon points="1350,96.5 1347.3,106.9 1352.7,106.9" fill="#ffffff"/>
-</g>
-</g>
-<g class="edge" data-seg="s19" data-from="mailer" data-to="customer" data-lines="M">
-<path d="M1225,76 L128,76 A32,32 0 0 0 96,108 L96,390" class="lm-casing" stroke-width="14"/>
-<path d="M1225,76 L128,76 A32,32 0 0 0 96,108 L96,390" class="lm-strand" stroke="#8b5cf6" stroke-width="9" data-line="M"><title>Email</title></path>
-<g class="lm-marks" data-line="M">
-<polygon points="999,76 1009.4,78.7 1009.4,73.3" fill="#ffffff"/>
-<polygon points="782.2,76 792.6,78.7 792.6,73.3" fill="#ffffff"/>
-<polygon points="565.4,76 575.8,78.7 575.8,73.3" fill="#ffffff"/>
-<polygon points="348.6,76 359,78.7 359,73.3" fill="#ffffff"/>
-<polygon points="96,384 98.7,373.7 93.3,373.7" fill="#ffffff"/>
-<polygon points="96,144 98.7,133.6 93.3,133.6" fill="#ffffff"/>
-</g>
-</g>
-<g class="edge" data-seg="s20" data-from="cluster_backend" data-to="bus" data-lines="E">
+<g class="edge" data-seg="s18" data-from="cluster_backend" data-to="bus" data-lines="E">
 <path d="M1470,760.5 L1470,1099.5" class="lm-casing" stroke-width="14"/>
 <path d="M1470,760.5 L1470,1099.5" class="lm-strand" stroke="#0ea5b7" stroke-width="9" data-line="E"><title>Event</title></path>
 <g class="lm-marks" data-line="E">
 <polygon points="1470,1093.5 1472.7,1083.2 1467.3,1083.2" fill="#ffffff"/>
 <polygon points="1470,853.5 1472.7,843.2 1467.3,843.2" fill="#ffffff"/>
+</g>
+</g>
+<g class="edge" data-seg="s19" data-from="bus" data-to="lake" data-lines="E">
+<path d="M1595,1150 L1695,1150" class="lm-casing" stroke-width="14"/>
+<path d="M1595,1150 L1695,1150" class="lm-strand" stroke="#0ea5b7" stroke-width="9" data-line="E"><title>Event</title></path>
+<g class="lm-marks" data-line="E">
+<polygon points="1689,1150 1678.7,1147.3 1678.7,1152.7" fill="#ffffff"/>
+</g>
+</g>
+<g class="edge" data-seg="s20" data-from="lake" data-to="dash" data-lines="E">
+<path d="M1945,1150 L2035,1150" class="lm-casing" stroke-width="14"/>
+<path d="M1945,1150 L2035,1150" class="lm-strand" stroke="#0ea5b7" stroke-width="9" data-line="E"><title>Event</title></path>
+<g class="lm-marks" data-line="E">
+<polygon points="2029,1150 2018.7,1147.3 2018.7,1152.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-seg="s21" data-from="cluster_storefront" data-to="bus" data-lines="E" data-label="Clicks">
@@ -235,21 +230,7 @@
 <polygon points="619,1150 608.7,1147.3 608.7,1152.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-seg="s22" data-from="bus" data-to="lake" data-lines="E">
-<path d="M1595,1150 L1695,1150" class="lm-casing" stroke-width="14"/>
-<path d="M1595,1150 L1695,1150" class="lm-strand" stroke="#0ea5b7" stroke-width="9" data-line="E"><title>Event</title></path>
-<g class="lm-marks" data-line="E">
-<polygon points="1689,1150 1678.7,1147.3 1678.7,1152.7" fill="#ffffff"/>
-</g>
-</g>
-<g class="edge" data-seg="s23" data-from="lake" data-to="dash" data-lines="E">
-<path d="M1945,1150 L2035,1150" class="lm-casing" stroke-width="14"/>
-<path d="M1945,1150 L2035,1150" class="lm-strand" stroke="#0ea5b7" stroke-width="9" data-line="E"><title>Event</title></path>
-<g class="lm-marks" data-line="E">
-<polygon points="2029,1150 2018.7,1147.3 2018.7,1152.7" fill="#ffffff"/>
-</g>
-</g>
-<g class="edge" data-seg="s24" data-from="cluster_fulfilment" data-to="cluster_data" data-lines="E" data-label="Scans">
+<g class="edge" data-seg="s22" data-from="cluster_fulfilment" data-to="cluster_data" data-lines="E" data-label="Scans">
 <path d="M2160,410.5 L2160,1039.5" class="lm-casing" stroke-width="14"/>
 <path d="M2160,410.5 L2160,1039.5" class="lm-strand" stroke="#0ea5b7" stroke-width="9" data-line="E"><title>Event</title></path>
 <g class="lm-marks" data-line="E">
@@ -258,7 +239,7 @@
 <polygon points="2160,553.5 2162.7,543.2 2157.3,543.2" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-seg="s25" data-from="cluster_data" data-to="cluster_storefront" data-lines="E" data-label="Recommendations">
+<g class="edge" data-seg="s23" data-from="cluster_data" data-to="cluster_storefront" data-lines="E" data-label="Recommendations">
 <path d="M1285,1120 L352,1120 A32,32 0 0 1 320,1088 L320,730.5" class="lm-casing" stroke-width="14"/>
 <path d="M1285,1120 L352,1120 A32,32 0 0 1 320,1088 L320,730.5" class="lm-strand" stroke="#0ea5b7" stroke-width="9" data-line="E"><title>Event</title></path>
 <g class="lm-marks" data-line="E">
@@ -267,6 +248,25 @@
 <polygon points="585.8,1120 596.2,1122.7 596.2,1117.3" fill="#ffffff"/>
 <polygon points="320,736.5 317.3,746.8 322.7,746.8" fill="#ffffff"/>
 <polygon points="320,976.5 317.3,986.9 322.7,986.9" fill="#ffffff"/>
+</g>
+</g>
+<g class="edge" data-seg="s24" data-from="cluster_orders" data-to="mailer" data-lines="M" data-label="Confirmation">
+<path d="M1350,189.5 L1350,90.5" class="lm-casing" stroke-width="14"/>
+<path d="M1350,189.5 L1350,90.5" class="lm-strand" stroke="#8b5cf6" stroke-width="9" data-line="M"><title>Email</title></path>
+<g class="lm-marks" data-line="M">
+<polygon points="1350,96.5 1347.3,106.9 1352.7,106.9" fill="#ffffff"/>
+</g>
+</g>
+<g class="edge" data-seg="s25" data-from="mailer" data-to="customer" data-lines="M">
+<path d="M1225,76 L128,76 A32,32 0 0 0 96,108 L96,390" class="lm-casing" stroke-width="14"/>
+<path d="M1225,76 L128,76 A32,32 0 0 0 96,108 L96,390" class="lm-strand" stroke="#8b5cf6" stroke-width="9" data-line="M"><title>Email</title></path>
+<g class="lm-marks" data-line="M">
+<polygon points="999,76 1009.4,78.7 1009.4,73.3" fill="#ffffff"/>
+<polygon points="782.2,76 792.6,78.7 792.6,73.3" fill="#ffffff"/>
+<polygon points="565.4,76 575.8,78.7 575.8,73.3" fill="#ffffff"/>
+<polygon points="348.6,76 359,78.7 359,73.3" fill="#ffffff"/>
+<polygon points="96,384 98.7,373.7 93.3,373.7" fill="#ffffff"/>
+<polygon points="96,144 98.7,133.6 93.3,133.6" fill="#ffffff"/>
 </g>
 </g>
 <g class="group-tab" data-group="cluster_storefront"><rect x="259" y="176.5" width="108.2" height="26" rx="13" class="lm-group-tab" style="fill:#17559c"/><text x="270" y="189.5" font-size="14" dominant-baseline="central" class="lm-group-title lm-group-title-tab" style="fill:#f1f3f6">Storefront</text></g>
@@ -306,13 +306,13 @@
 <text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="2349.3" y="598">Manual refund</tspan></text></g>
 <g class="lm-edge-label-group"><rect x="1310.5" y="678.5" width="85.2" height="23" rx="11.5" class="lm-edge-label-box"/>
 <text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="1353.1" y="690">Money back</tspan></text></g>
-<g class="lm-edge-label-group"><rect x="1360.5" y="126.5" width="98.6" height="23" rx="11.5" class="lm-edge-label-box"/>
-<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="1409.8" y="138">Confirmation</tspan></text></g>
 <g class="lm-edge-label-group"><rect x="530.5" y="738.5" width="58.3" height="23" rx="11.5" class="lm-edge-label-box"/>
 <text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="559.7" y="750">Clicks</tspan></text></g>
 <g class="lm-edge-label-group"><rect x="2170.5" y="418.5" width="51.6" height="23" rx="11.5" class="lm-edge-label-box"/>
 <text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="2196.3" y="430">Scans</tspan></text></g>
 <g class="lm-edge-label-group"><rect x="1158.2" y="1086.5" width="118.8" height="23" rx="11.5" class="lm-edge-label-box"/>
 <text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="1217.6" y="1098">Recommendations</tspan></text></g>
+<g class="lm-edge-label-group"><rect x="1360.5" y="126.5" width="98.6" height="23" rx="11.5" class="lm-edge-label-box"/>
+<text font-size="12" text-anchor="middle" dominant-baseline="central" class="lm-edge-label"><tspan x="1409.8" y="138">Confirmation</tspan></text></g>
 <g class="legend"><rect x="-60" y="1420.5" width="176.7" height="226" rx="12" class="lm-legend-box"/><text x="-42" y="1442.5" font-size="12" class="lm-legend-title" dominant-baseline="central">LINES</text><g class="legend-row" data-line="O"><line x1="-38" y1="1470.5" x2="14" y2="1470.5" stroke="#2563eb" stroke-width="9" stroke-linecap="round"/><polygon points="-7,1470.5 -17,1467.8 -17,1473.2" fill="#ffffff"/><text x="32" y="1470.5" font-size="14" class="lm-legend-text" dominant-baseline="central">Order</text></g><g class="legend-row" data-line="P"><line x1="-38" y1="1498.5" x2="14" y2="1498.5" stroke="#16a34a" stroke-width="9" stroke-linecap="round"/><polygon points="-7,1498.5 -17,1495.8 -17,1501.2" fill="#ffffff"/><text x="32" y="1498.5" font-size="14" class="lm-legend-text" dominant-baseline="central">Payment</text></g><g class="legend-row" data-line="S"><line x1="-38" y1="1526.5" x2="14" y2="1526.5" stroke="#f97316" stroke-width="9" stroke-linecap="round"/><polygon points="-7,1526.5 -17,1523.8 -17,1529.2" fill="#ffffff"/><text x="32" y="1526.5" font-size="14" class="lm-legend-text" dominant-baseline="central">Shipment</text></g><g class="legend-row" data-line="R"><line x1="-38" y1="1554.5" x2="14" y2="1554.5" stroke="#dc2626" stroke-width="9" stroke-linecap="round"/><polygon points="-7,1554.5 -17,1551.8 -17,1557.2" fill="#ffffff"/><text x="32" y="1554.5" font-size="14" class="lm-legend-text" dominant-baseline="central">Refund</text></g><g class="legend-row" data-line="E"><line x1="-38" y1="1582.5" x2="14" y2="1582.5" stroke="#0ea5b7" stroke-width="9" stroke-linecap="round"/><polygon points="-7,1582.5 -17,1579.8 -17,1585.2" fill="#ffffff"/><text x="32" y="1582.5" font-size="14" class="lm-legend-text" dominant-baseline="central">Event</text></g><g class="legend-row" data-line="M"><line x1="-38" y1="1610.5" x2="14" y2="1610.5" stroke="#8b5cf6" stroke-width="9" stroke-linecap="round"/><polygon points="-7,1610.5 -17,1607.8 -17,1613.2" fill="#ffffff"/><text x="32" y="1610.5" font-size="14" class="lm-legend-text" dominant-baseline="central">Email</text></g></g>
 </svg>

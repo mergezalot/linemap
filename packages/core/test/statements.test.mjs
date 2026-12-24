@@ -49,6 +49,11 @@ test('a line declared as a subgraph is a statement like one declared as a node',
   ]);
 });
 
+test('the edges of a route are statements inside their line\'s', () => {
+  const text = 'digraph g {\n  subgraph lines {\n    subgraph A { label = "Letter"\n      a -> b -> c\n    }\n  }\n}\n';
+  assert.deepEqual(statementsOf(text).map((s) => [s.kind, s.id ?? s.ids.join(' '), s.line, s.endLine]), [['line', 'A', 3, 5], ['edge', 'a b c', 4, 4]]);
+});
+
 test('an edge statement names every id it mentions', () => {
   const e = statementsOf(FLOW).filter((s) => s.kind === 'edge');
   assert.deepEqual(e.map((s) => s.ids), [['a', 'c'], ['a', 'b', 'd'], ['b', 'd', 'cluster_x']]);
