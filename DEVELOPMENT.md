@@ -5,7 +5,7 @@ Needs Node 22 or later and pnpm.
 ```sh
 git clone https://github.com/mergezalot/linemap.git && cd linemap
 pnpm install
-pnpm example       # redraws examples/*.svg, docs/pipeline.svg and the studio screenshot docs/studio.png
+pnpm example       # redraws examples/*.svg and docs/pipeline.svg
 pnpm export [flow.dot ...] [-o out.svg|out.html] [options]   # linemap export, from the sources
 pnpm studio [dir] [--port n] [--open]   # linemap studio, the page rebuilt when its sources change
 pnpm review [branch] [--open]   # the studio on a branch (fzf picks one), in its worktree beside this one; --clean removes merged ones

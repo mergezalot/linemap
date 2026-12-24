@@ -5,7 +5,7 @@
 //   node build.mjs --serve [dir] [--port n] [--open]   build, then serve like `linemap studio`, with
 //                                                      the page rebuilt when its sources change
 //                                                      (pnpm studio); dir defaults to the repo
-// build({ embed, out }) also bakes flows in, for the tests and the README's screenshot.
+// build({ embed, out }) also bakes flows in, for the tests.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
