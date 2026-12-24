@@ -548,6 +548,60 @@ console.log('links: a full one is read, the address keeps the file only, Share w
   await page.close();
 }
 
+console.log('links: the same map, whichever way one is opened');
+{
+  const file = '#src=examples/postal.dot', link = `${file}&hide=B&through=none&theme=dark&notes=off&labels=off&lines=A,L&nodes=note_bank,desk&view=900,300,700,500`;
+  const now = (page) => page.evaluate(() => JSON.stringify({
+    file: document.querySelector('#file-name .name').textContent, hash: location.hash,
+    hidden: [...document.querySelectorAll('#legend li.hidden')].map((l) => l.dataset.line).join(),
+    through: document.getElementById('through').dataset.mode, theme: getComputedStyle(document.body).backgroundColor,
+    on: ['notes', 'labels', 'edit'].map((id) => document.getElementById(id).getAttribute('aria-pressed')).join(),
+    lines: [...document.querySelectorAll('#legend li.on')].map((l) => l.dataset.line).join(),
+    boxes: document.querySelectorAll('#map .lm-found').length, open: [...document.querySelectorAll('#map g.note.lm-open')].map((g) => g.id).join(),
+    view: document.querySelector('#map svg').getAttribute('viewBox').split(' ').map(Math.round).join(' '),
+  }));
+  const setHash = (page, h) => rerun(page, () => page.evaluate((x) => { location.hash = x; }, h));
+  // opens a page at `start`, does `act`, and says what is there once it is still
+  const after = async (start, act = () => {}) => {
+    const page = await newPage();
+    await page.goto(`${base}${start}`);
+    if (start) await ready(page); else await page.waitForSelector('#empty:not([hidden])');
+    await act(page);
+    await page.waitForTimeout(500);
+    const got = await now(page);
+    check(page.errors.length === 0, `no page errors${page.errors.length ? `: ${page.errors.join(' | ')}` : ''}`);
+    await page.close();
+    return got;
+  };
+  const loaded = await after(link), l = JSON.parse(loaded);
+  check(l.hidden === 'B' && l.through === 'none' && l.on === 'false,false,false' && l.lines === 'A,L' && l.open === 'note_bank' && l.hash === file, `a page load has all of it (${loaded})`);
+  const ways = {
+    'on the start screen': ['', (page) => setHash(page, link)],
+    'with another file open': ['#src=examples/webshop.dot', (page) => setHash(page, link)],
+    'with the same file open': [file, (page) => setHash(page, link)],
+    'while editing the same file': [file, async (page) => { await page.keyboard.press('e'); await setHash(page, link); }],
+    'while editing another file': ['#src=examples/webshop.dot', async (page) => { await page.keyboard.press('e'); await setHash(page, link); }],
+    'settings first, on the start screen, then the file': ['', async (page) => {
+      await page.evaluate((h) => { location.hash = h; }, link.replace(file, '#').replace('#&', '#'));
+      await page.waitForTimeout(100);
+      await setHash(page, link);
+    }],
+  };
+  for (const [way, [start, act]] of Object.entries(ways)) {
+    const got = await after(start, act);
+    check(got === loaded, `the same ${way}${got === loaded ? '' : ` (${got})`}`);
+  }
+  // a link that cannot be opened leaves nothing behind for the file opened next
+  const plain = await after(file);
+  const left = await after('', async (page) => {
+    await page.evaluate((h) => { location.hash = h; }, link.replace('postal', 'missing'));
+    await page.waitForFunction(() => /missing/.test(document.getElementById('banner').textContent));
+    page.errors.length = 0; // (the 404)
+    await setHash(page, file);
+  });
+  check(left === plain, `one that cannot be opened leaves nothing behind${left === plain ? '' : ` (${left} ${plain})`}`);
+}
+
 console.log('line routing: the split button overrides the file, boxes stay');
 {
   const page = await newPage();

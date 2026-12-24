@@ -6,7 +6,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
-import { serve } from '../serve.mjs';
+import { serve, announce } from '../serve.mjs';
+import { readHash, plainLink } from '../src/link.mjs';
 
 let dir, server, port;
 before(async () => {
@@ -61,4 +62,20 @@ test('PUT is refused without the current ETag, from elsewhere, and for other fil
   assert.equal((await req('PUT', '/..%2Fescape.dot', { body: 'x', headers: { 'if-match': etag } })).status, 404);
   assert.equal(read(), before);
   assert.ok(!fs.existsSync(path.join(dir, '..', 'escape.dot')));
+});
+
+// serve.mjs writes its links itself: it is published without core, which link.mjs needs
+test('the studio reads the links it prints: the file, with the routing given', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'linemap-links-'));
+  try {
+    const files = ['a.dot', "it's (1) & 100%.dot", 'ä, b=c#d.dot'];
+    for (const f of files) fs.writeFileSync(path.join(root, f), 'digraph { x }\n');
+    const route = { splines: 'octilinear', pull: 20, exits: 'octilinear' };
+    for (const given of [{}, route, { pull: 0 }]) {
+      const links = announce(server, root, given).text.split('\n').slice(1).map((l) => readHash(new URL(l.trim()).hash));
+      const settings = { ...plainLink().settings, ...given };
+      assert.deepEqual(links.map((l) => l.src).sort(), [null, ...files].sort());
+      for (const l of links) assert.deepEqual(l, { ...plainLink(), src: l.src, settings });
+    }
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
