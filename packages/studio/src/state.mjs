@@ -4,7 +4,8 @@
 //   #src=flows/a.dot&hide=A,B&through=all&theme=dark&notes=off&labels=off
 //   &splines=octilinear&pull=20&exits=octilinear&lines=C,D&nodes=desk,hint&view=x,y,w,h
 // The page reads such a link once, then the address names only the file (`addressOf`): nothing done
-// on the map changes it. Copy link (main.mjs) writes the full one (`hashOf`).
+// on the map changes it. Share (main.mjs) writes the full one (`hashOf`), less what is left out
+// there (`trimLink`).
 // theme null = the DOT file's own theme, else minimal. notes: true shows them; false lays the map
 // out without them and puts a badge for each in its node. labels: false leaves out the
 // labels on the lines. `src` is in the hash, not the query, so
@@ -70,6 +71,26 @@ export function readHash(hash = location.hash) {
   }
   return { src, settings, pick, view };
 }
+
+// What a link has besides the file, by what can be left out of it, each on its own: { part: the link
+// without it }.
+const without = (...keys) => (link) => {
+  const plain = plainSettings();
+  return { ...link, settings: { ...link.settings, ...Object.fromEntries(keys.map((k) => [k, plain[k]])) } };
+};
+const PARTS = {
+  lines: (link) => ({ ...link, pick: { ...link.pick, lines: [] } }),
+  nodes: (link) => ({ ...link, pick: { ...link.pick, nodes: [] } }),
+  hide: without('hidden'),
+  view: (link) => ({ ...link, view: null }),
+  through: without('mode'),
+  routing: without('splines', 'pull', 'exits'),
+  theme: without('theme'),
+  notes: without('notes'),
+  labels: without('labels'),
+};
+export const LINK_PARTS = Object.keys(PARTS);
+export const trimLink = (link, leftOut) => [...leftOut].reduce((l, part) => PARTS[part](l), link);
 
 // The full hash of a link, for readHash. Settings that are null, or as in the file, are left out.
 export function hashOf({ src = null, settings, pick = { lines: [], nodes: [] }, view = null }) {

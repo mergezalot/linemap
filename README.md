@@ -28,9 +28,10 @@ edit saved back to the DOT file under `linemap studio`. Try it at
 (see [Running](#running)). Press `?` in the studio for help and keys.
 
 The address in the browser names the file and nothing else (`#src=flows/a.dot`), whatever you do on
-the map. To share the map as you see it, use **Copy link** in the toolbar (key `C`): that link also
-has the lines hidden, the theme, notes, labels and routing, the lines, nodes and notes picked, and
-the view, once you zoomed or panned. You can write such a link by hand too; every part is optional:
+the map. To share the map as you see it, use **Share** in the toolbar (key `S`): it copies a link that
+also has the lines hidden, the theme, notes, labels and routing, the lines, nodes and notes picked,
+and the view, once you zoomed or panned. The arrow beside it lists these, to leave some out. You can
+write such a link by hand too; every part is optional:
 
 ```
 #src=flows/a.dot&lines=A,B&nodes=desk,hint          lines to pin; nodes, notes or containers to outline

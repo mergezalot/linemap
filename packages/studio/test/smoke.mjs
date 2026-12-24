@@ -86,11 +86,11 @@ async function rerun(page, action) {
   await page.waitForFunction((old) => { const s = document.querySelector('#map svg'); return s && s !== old; }, before, { timeout: 20000 });
   await page.waitForTimeout(50);
 }
-// what Copy link puts on the clipboard
+// what Share puts on the clipboard
 async function copiedLink(page) {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.evaluate(() => navigator.clipboard.writeText(''));
-  await page.click('#copy-link');
+  await page.click('#share');
   await page.waitForFunction(async () => (await navigator.clipboard.readText()) !== '');
   return page.evaluate(() => navigator.clipboard.readText());
 }
@@ -426,7 +426,7 @@ for (const src of EXAMPLES) {
   await page.close();
 }
 
-console.log('links: a full one is read, the address keeps the file only, Copy link writes one');
+console.log('links: a full one is read, the address keeps the file only, Share writes one');
 {
   const page = await newPage();
   await page.goto(`${base}#src=examples/webshop.dot&hide=R,E&through=none&view=800,100,900,600`);
@@ -446,7 +446,7 @@ console.log('links: a full one is read, the address keeps the file only, Copy li
   check(!url.search && url.hash === '#src=examples/webshop.dot', `read, the address names only the file (${url.search}${url.hash})`);
   // the link copied has it all again, and the theme, notes and labels shown here
   const link = await copiedLink(page);
-  check(link.startsWith(`${base}#src=examples/webshop.dot&hide=R,E&through=none&theme=minimal&notes=on&labels=on&view=`), `Copy link: all that is set, and the view (${link})`);
+  check(link.startsWith(`${base}#src=examples/webshop.dot&hide=R,E&through=none&theme=minimal&notes=on&labels=on&view=`), `Share copies a link with all that is set, and the view (${link})`);
   // nothing done on the map changes the address; the link copied follows
   await rerun(page, () => page.click('#legend [data-act="show"]'));
   await rerun(page, () => page.keyboard.press('t'));
@@ -490,6 +490,29 @@ console.log('links: a full one is read, the address keeps the file only, Copy li
   await rerun(page, () => page.evaluate((n) => { location.hash = `#notes=off&nodes=${encodeURIComponent(n)}`; }, note));
   check(await page.evaluate((n) => [...document.querySelectorAll('#map g.note.lm-open')].map((g) => g.id).join() === n, note), 'with notes off, a note named by a link is open');
   check((await copiedLink(page)).includes(`&notes=off&labels=on&nodes=${encodeURIComponent(note)}`), 'and the link copied names it');
+  // the menu: a checkbox for each part, with what it is now; unticked, the link goes without
+  const parts = () => page.evaluate(() => [...document.querySelectorAll('#share-menu label')].map((l) => `${l.querySelector('input').value}${l.querySelector('input').checked ? '' : '-'}:${l.querySelector('.when').textContent}`).join(' '));
+  await page.click('#share-split .split-arrow');
+  check(/^lines:none nodes:1 hide:none view:whole map through:as in file routing:as in file theme:\S.* notes:off labels:on$/.test(await parts()), `the arrow lists what the link has, all ticked (${await parts()})`);
+  await shot(page, 'share-menu');
+  check(await page.evaluate(() => { const r = document.getElementById('share-menu').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), 'the menu is all inside the window');
+  for (const part of ['nodes', 'theme', 'labels']) await page.click(`#share-menu input[value="${part}"]`);
+  check(await page.isVisible('#share-menu'), 'ticking keeps the menu open');
+  await page.keyboard.press('s');
+  await page.waitForFunction(async () => (await navigator.clipboard.readText()).endsWith('#src=examples/webshop.dot&notes=off'));
+  check(true, 'S copies a link without the parts unticked, also from the menu');
+  await page.click('#share');
+  check(await page.isHidden('#share-menu'), 'a click on Share copies and closes the menu');
+  await page.reload();
+  await ready(page);
+  await page.click('#share-split .split-arrow');
+  check(/nodes-:none .*theme-:.* notes:on labels-:on$/.test(await parts()), `what is unticked is remembered, not the notes the link had off (${await parts()})`);
+  await page.click('#download');
+  check(await page.isHidden('#share-menu') && await page.isVisible('#download-menu'), 'opening another menu closes it');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => localStorage.removeItem('linemap:share-without'));
+  await page.reload();
+  await ready(page);
   // a link that cannot be opened: the file shown keeps its address
   await page.evaluate(() => { location.hash = '#src=examples/none.dot&hide=A'; });
   await page.waitForSelector('#banner:not([hidden])');
@@ -508,9 +531,9 @@ console.log('links: a full one is read, the address keeps the file only, Copy li
   await rerun(page, () => pasteText(page, 'digraph pasted { subgraph lines { A } a -> b [lines=A] }'));
   check(await hashOf(page) === '', `pasted text: no src in the hash (${await hashOf(page)})`);
   // and no link: only this page has it
-  await page.keyboard.press('c');
+  await page.keyboard.press('s');
   await page.waitForFunction(() => /^No link/.test(document.getElementById('toast').textContent));
-  check(true, 'C says that no link can open pasted text');
+  check(true, 'S says that no link can open pasted text');
   check(page.errors.length === 0, 'no page errors');
   await page.close();
 }

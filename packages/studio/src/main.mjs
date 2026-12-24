@@ -7,7 +7,7 @@
 // legend row), has its statements marked in the text; the caret put on a statement selects that
 // thing on the map (edit mode) or pins its lines and outlines it (view mode).
 import { statementsOf, markColor, THEMES, THEME_NAMES, DEFAULT_THEME, PALETTE, SPLINES, EXITS, DEFAULT_ROUTING, PULL_MAX } from '@linemap/core';
-import { createState, readHash, hashOf, setAddress, plainSettings, fillIn } from './state.mjs';
+import { createState, readHash, hashOf, setAddress, plainSettings, fillIn, trimLink, LINK_PARTS } from './state.mjs';
 import { createPipeline } from './pipeline.mjs';
 import { createSource, isHttp, store } from './source.mjs';
 import { createViewport } from './viewport.mjs';
@@ -27,7 +27,7 @@ const el = {
   toolbar: document.querySelector('.toolbar'),
   fileName: $('file-name'), recent: $('recent'), sourcePanel: $('source-panel'),
   through: $('through'), notes: $('notes'), labels: $('labels'), splines: $('splines'), theme: $('theme'), themeBtn: $('theme-btn'), fancy: $('fancy'),
-  search: $('search'), results: $('results'), download: $('download'), downloadMenu: $('download-menu'), copyLink: $('copy-link'), helpBtn: $('help-btn'),
+  search: $('search'), results: $('results'), download: $('download'), downloadMenu: $('download-menu'), share: $('share'), helpBtn: $('help-btn'),
   menuBtn: $('menu-btn'), more: $('tb-more'),
   banner: $('banner'), stage: $('stage'), map: $('map'), empty: $('empty'), busy: $('busy'), legend: $('legend'),
   zoomIn: $('zoom-in'), zoomOut: $('zoom-out'), zoomFit: $('zoom-fit'),
@@ -52,8 +52,10 @@ let fitQueued = false;
 function fitToolbar() {
   fitQueued = false;
   const tb = el.toolbar, name = el.fileName.querySelector('.name');
-  tb.classList.remove('compact');
-  if (!narrow.matches && name.clientWidth < Math.min(name.scrollWidth, FILE_MIN)) tb.classList.add('compact');
+  tb.classList.remove('snug', 'compact');
+  if (narrow.matches) return;
+  // first the search field gets narrower, then the labels go
+  for (const step of ['snug', 'compact']) if (name.clientWidth < Math.min(name.scrollWidth, FILE_MIN)) tb.classList.add(step);
 }
 const queueFit = () => { if (!fitQueued) { fitQueued = true; requestAnimationFrame(fitToolbar); } };
 new ResizeObserver(queueFit).observe(el.toolbar);
@@ -351,6 +353,11 @@ function show(result, meta) {
 // ---------- settings ----------
 state.onChange(() => { run(); updateToolbar(); });
 
+// one menu of the toolbar is open at a time: opening one closes the others
+function closeMenus() {
+  el.recent.hidden = true;
+  for (const split of [throughSplit, themeSplit, splinesSplit, downloadSplit, shareSplit]) split.close();
+}
 // lines through nodes: a split button, a click goes on to the next mode, the arrow lists them
 const THROUGH = {
   file: { label: 'As in file', title: 'Lines through nodes: as in the file', desc: 'Each node as its file says' },
@@ -363,7 +370,7 @@ const throughSplit = createSplit(document.getElementById('through-split'), {
   onMain: () => state.set({ mode: MODES[(MODES.indexOf(state.get().mode) + 1) % MODES.length] }),
   renderMenu: () => MODES.map((m) => `<button class="item" role="menuitemradio" aria-checked="${m === state.get().mode}" data-value="${m}"><svg class="icon"><use href="#i-through-${m}"/></svg><span class="txt"><span class="nm">${THROUGH[m].label}</span><span class="desc">${THROUGH[m].desc}</span></span><svg class="icon check"><use href="#i-check"/></svg></button>`).join(''),
   onPick: (m) => { if (m !== state.get().mode) state.set({ mode: m }); },
-  onOpen: () => { el.recent.hidden = true; themeSplit.close(); downloadSplit.close(); splinesSplit.close(); },
+  onOpen: () => closeMenus(),
 });
 // notes on, or off: the map without them, a badge for each (hover one to read it, click to keep
 // it open); remembered for the next visit
@@ -398,6 +405,8 @@ const effectiveRouting = () => {
   const s = state.get(), r = fileRouting();
   return { splines: s.splines ?? r.splines, pull: s.pull ?? r.pull, exits: s.exits ?? r.exits };
 };
+// whether any of them is chosen here
+const ownRouting = () => ['splines', 'pull', 'exits'].some((k) => state.get()[k] != null);
 // the preset that sets these settings, or null: changed by hand
 const presetOf = (r) => PRESETS.find((k) => Object.entries(ROUTING[k].set).every(([key, v]) => r[key] === v)) ?? null;
 const currentPreset = () => presetOf(effectiveRouting());
@@ -427,7 +436,7 @@ const splinesSplit = createSplit(document.getElementById('splines-split'), {
       ${kindRow('exits', 'Exits', EXITS, 'The directions lines leave boxes in: 4, by the sides, or 8, by the corners as well')}
     </div>`,
   onPick: setPreset,
-  onOpen: () => { el.recent.hidden = true; throughSplit.close(); themeSplit.close(); downloadSplit.close(); syncRouting(); },
+  onOpen: () => { closeMenus(); syncRouting(); },
 });
 // the slider shows its value while it moves and lays the map out where it stops
 routingMenu.addEventListener('input', (e) => { if (e.target.id === 'pull') routingMenu.querySelector('#pull-out').textContent = `${e.target.value}%`; });
@@ -485,7 +494,7 @@ const themeSplit = createSplit(document.getElementById('theme-split'), {
   attr: 'theme',
   onMain: () => { const cur = effectiveTheme(), base = baseOf(cur); setTheme(isFancy(cur) ? base : base + FANCY); },
   onPick: setTheme,
-  onOpen: () => { el.recent.hidden = true; throughSplit.close(); downloadSplit.close(); splinesSplit.close(); },
+  onOpen: () => closeMenus(),
 });
 const showThemes = (open) => { if (!open) themeSplit.close(); };
 // The page around the map follows the theme: dark chrome for dark maps.
@@ -522,7 +531,7 @@ function updateToolbar() {
   el.splines.dataset.routing = preset ?? 'custom';
   el.splines.querySelector('use').setAttribute('href', `#i-${look.icon}`);
   for (const l of el.splines.querySelectorAll('.stack > span')) l.classList.toggle('on', l.dataset.s === (preset ?? 'custom'));
-  const own = ['splines', 'pull', 'exits'].some((k) => state.get()[k] != null);
+  const own = ownRouting();
   const detail = preset === 'manhattan' ? '' : ` (pull ${r.pull}%, exits ${r.exits})`;
   el.splines.title = `Line routing: ${look.label}${detail}${own ? '' : ', as in the file'}. Click: ${ROUTING[nextPreset()].label} (O)`;
   syncRouting();
@@ -538,7 +547,7 @@ function updateToolbar() {
   el.fileName.title = `${cur?.src ? `${cur.src} · ` : ''}File: new, open, recent (Ctrl+O opens)`;
   el.fileName.querySelector('.live').hidden = !source.watching();
   document.title = cur ? `${cur.name} · linemap` : 'linemap studio';
-  for (const b of [el.download, el.copyLink, el.zoomIn, el.zoomOut, el.zoomFit, el.edit]) b.disabled = !shown;
+  for (const b of [el.download, el.share, el.zoomIn, el.zoomOut, el.zoomFit, el.edit]) b.disabled = !shown;
   document.body.classList.toggle('nomap', !shown);
   updateEditBar();
 }
@@ -752,10 +761,7 @@ function renderRecent() {
 el.fileName.addEventListener('click', (e) => {
   e.stopPropagation();
   if (!el.recent.hidden) { el.recent.hidden = true; return; }
-  showThemes(false);
-  throughSplit.close();
-  splinesSplit.close();
-  downloadSplit.close();
+  closeMenus();
   renderRecent();
   el.recent.hidden = false;
 });
@@ -900,7 +906,7 @@ const downloadAs = {
 const downloadSplit = createSplit(document.getElementById('download-split'), {
   attr: 'dl',
   renderMenu: () => Object.entries(DOWNLOADS).map(([k, d]) => `<button class="item" role="menuitem" data-dl="${k}"${k === 'page' && !pageHtml ? ' disabled' : ''}><svg class="icon"><use href="#i-${d.icon}"/></svg><span class="txt"><span class="nm">${d.label}</span><span class="desc">${esc(d.desc(source.current()))}</span></span><kbd>${d.ext}</kbd></button>`).join(''),
-  onOpen: () => { el.recent.hidden = true; throughSplit.close(); themeSplit.close(); splinesSplit.close(); },
+  onOpen: () => closeMenus(),
   onPick: (k) => {
     const cur = source.current();
     if (!shown || !cur || (k === 'page' && !pageHtml)) return;
@@ -909,9 +915,10 @@ const downloadSplit = createSplit(document.getElementById('download-split'), {
     updateEditBar();
   },
 });
-// Copy link: the file with all that is set here, so the link opens the map as it is now, whatever
-// the reader's own theme, notes and labels are. The view only once zoomed or panned: a map that is
-// fitted is fitted to the reader's window too. In edit mode what is selected counts as picked.
+// Share: a link to the file with all that is set here, so it opens the map as it is now, whatever the
+// reader's own theme, notes and labels are; less the parts unticked in its menu, which are then as
+// the reader has them, or as in the file. The view only once zoomed or panned: a map that is fitted
+// is fitted to the reader's window too. In edit mode what is selected counts as picked.
 function linkHere() {
   const s = state.get(), src = linkSrc();
   if (!shown || !src) return null;
@@ -919,16 +926,44 @@ function linkHere() {
   const pick = !editor.on() ? highlight.picked()
     : { lines: sel?.line ? [sel.line] : [], nodes: picked().filter((t) => t.kind !== 'edge').map((t) => t.id) };
   const settings = { ...s, theme: effectiveTheme(), notes: hasNotes() ? s.notes : null, labels: hasLabels() ? s.labels : null };
-  return location.href.split('#')[0] + hashOf({ src, settings, pick, view: viewport.isFitted() ? null : viewport.getView() });
+  return { src, settings, pick, view: viewport.isFitted() ? null : viewport.getView() };
 }
-async function copyLink() {
+async function share() {
   if (!shown) return;
   const link = linkHere();
   if (!link) { toast('No link can open this map: only this page has it. Download it instead'); return; }
-  if (!(await copyText(link))) toast('The browser did not let the page copy the link');
-  else toast(source.dirty() ? 'Link copied, but without your edits: only this page has them' : 'Link copied: it opens the map as you see it');
+  if (!(await copyText(location.href.split('#')[0] + hashOf(trimLink(link, leftOut))))) toast('The browser did not let the page copy the link');
+  else toast(source.dirty() ? 'Link copied, but without your edits: only this page has them' : leftOut.size ? 'Link copied' : 'Link copied: it opens the map as you see it');
 }
-el.copyLink.addEventListener('click', copyLink);
+// The parts a link can have, as the menu lists them, with what each is now. Those unticked are
+// remembered for the next visit.
+const count = (n) => n || 'none';
+const SHARE = {
+  lines: { label: 'Selected lines', now: (l) => count(l.pick.lines.length) },
+  nodes: { label: 'Selected boxes and notes', now: (l) => count(l.pick.nodes.length) },
+  hide: { label: 'Hidden lines', now: (l) => count(l.settings.hidden.size) },
+  view: { label: 'Zoom and position', now: () => (viewport.isFitted() ? 'whole map' : 'as shown') },
+  through: { label: 'Lines through nodes', now: (l) => THROUGH[l.settings.mode].label.toLowerCase() },
+  routing: { label: 'Line routing', now: () => (ownRouting() ? ROUTING[currentPreset()] ?? CUSTOM : { label: 'as in file' }).label },
+  theme: { label: 'Theme', now: (l) => THEMES[l.settings.theme].label },
+  notes: { label: 'Notes on or off', now: (l) => (l.settings.notes ? 'on' : 'off'), has: () => hasNotes() },
+  labels: { label: 'Labels on or off', now: (l) => (l.settings.labels ? 'on' : 'off'), has: () => hasLabels() },
+};
+const SHARE_KEY = 'linemap:share-without';
+const leftOut = new Set([store.get(SHARE_KEY)].flat().filter((part) => LINK_PARTS.includes(part)));
+const shareSplit = createSplit(document.getElementById('share-split'), {
+  onMain: () => { setMenu(false); share(); },
+  renderMenu: () => {
+    const link = linkHere();
+    if (!link) return '<div class="hint">No link can open this map: only this page has it.</div>';
+    return `<div class="head">The link has</div>${Object.entries(SHARE).filter(([, p]) => p.has?.() ?? true).map(([part, p]) => `<label class="item"><input type="checkbox" value="${part}"${leftOut.has(part) ? '' : ' checked'}><span class="nm">${p.label}</span><span class="when">${esc(String(p.now(link)))}</span></label>`).join('')}`;
+  },
+  onOpen: () => closeMenus(),
+});
+document.getElementById('share-menu').addEventListener('change', (e) => {
+  if (e.target.checked) leftOut.delete(e.target.value); else leftOut.add(e.target.value);
+  store.set(SHARE_KEY, [...leftOut]);
+});
 const openHelp = () => { if (!el.help.open) el.help.showModal(); };
 el.helpBtn.addEventListener('click', openHelp);
 document.getElementById('brand').addEventListener('click', openHelp);
@@ -939,7 +974,7 @@ el.zoomFit.addEventListener('click', () => viewport.fit());
 // ---------- keys ----------
 window.addEventListener('keydown', (e) => {
   if (document.querySelector('dialog[open]')) return;
-  const typing = e.target.closest?.('input, textarea, [contenteditable]');
+  const typing = e.target.closest?.('input:not([type="checkbox"]), textarea, [contenteditable]');
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f' && shown) { e.preventDefault(); search.focus(); return; }
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'o') { e.preventDefault(); openFile(); return; }
   if (editor.on() && !typing) {
@@ -969,16 +1004,16 @@ window.addEventListener('keydown', (e) => {
     n: () => { if (hasNotes()) toggleNotes(); },
     l: () => { if (hasLabels()) toggleLabels(); },
     o: cyclePreset,
-    c: copyLink,
+    s: share, S: share,
     // the next theme, fancy or not as now
     t: () => {
       const cur = effectiveTheme(), next = BASES[(BASES.indexOf(baseOf(cur)) + 1) % BASES.length];
       setTheme(isFancy(cur) && THEMES[next + FANCY] ? next + FANCY : next);
     },
-    Escape: () => { el.recent.hidden = true; showThemes(false); throughSplit.close(); splinesSplit.close(); downloadSplit.close(); setMenu(false); highlight.clearPins(); highlight.foldNotes(); hideBanner(); },
+    Escape: () => { closeMenus(); setMenu(false); highlight.clearPins(); highlight.foldNotes(); hideBanner(); },
   };
   const fn = keys[e.key];
-  if (!fn || (!shown && !['/', '?', 'Escape', 's'].includes(e.key))) return;
+  if (!fn || (!shown && !['/', '?', 'Escape'].includes(e.key))) return;
   e.preventDefault();
   fn();
 });

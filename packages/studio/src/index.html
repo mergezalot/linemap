@@ -16,7 +16,7 @@
     <symbol id="i-new" viewBox="0 0 16 16"><path d="M9.2 1.8H4.2c-.7 0-1.2.5-1.2 1.2v10c0 .7.5 1.2 1.2 1.2h7.6c.7 0 1.2-.5 1.2-1.2V5.6zM9.2 1.8v3.8H13M8 7.6v4.2M5.9 9.7h4.2"/></symbol>
     <symbol id="i-eye" viewBox="0 0 16 16"><path d="M1.5 8S4 3.6 8 3.6 14.5 8 14.5 8 12 12.4 8 12.4 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></symbol>
     <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2.2v8M4.8 7.2 8 10.4l3.2-3.2M2.6 13.6h10.8"/></symbol>
-    <symbol id="i-link" viewBox="0 0 16 16"><path d="M6.8 9.2a2.7 2.7 0 0 0 3.9 0l2.2-2.2a2.75 2.75 0 0 0-3.9-3.9l-.9.9M9.2 6.8a2.7 2.7 0 0 0-3.9 0L3.1 9a2.75 2.75 0 0 0 3.9 3.9l.9-.9"/></symbol>
+    <symbol id="i-share" viewBox="0 0 16 16"><circle cx="4" cy="8" r="2"/><circle cx="12" cy="3.6" r="2"/><circle cx="12" cy="12.4" r="2"/><path d="m5.8 7 4.4-2.4M5.8 9l4.4 2.4"/></symbol>
     <!-- the download menu: the map as a picture, a page (a browser window) -->
     <symbol id="i-image" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.4"/><path d="m2.6 11.6 3.4-3.4 2.6 2.6 1.8-1.8 3 3"/><circle cx="10.6" cy="5.9" r="1"/></symbol>
     <symbol id="i-page" viewBox="0 0 16 16"><rect x="2" y="2.6" width="12" height="10.8" rx="1.4"/><path d="M2 5.8h12M4.3 4.2h.01M6 4.2h.01"/></symbol>
@@ -127,8 +127,13 @@
         <button id="download" class="btn split-arrow" title="Download: the map as SVG, a page with the flow in it, or the DOT file" aria-haspopup="menu" aria-expanded="false"><svg class="icon"><use href="#i-download"/></svg><span class="lbl">Download</span><svg class="icon small"><use href="#i-chevron"/></svg></button>
         <div id="download-menu" class="popover menu download-menu" role="menu" aria-label="Download" hidden></div>
       </div>
-      <!-- the address bar names only the file; this link has the settings, the view and what is picked too -->
-      <button id="copy-link" class="btn" title="Copy a link to the map as you see it: its settings, the view and what is picked (C)" aria-label="Copy link"><svg class="icon"><use href="#i-link"/></svg><span class="lbl in-menu">Copy link</span></button>
+      <!-- a split button: a click copies a link to the map as it is now (the address bar names only
+           the file), the arrow lists what goes into it, each with a checkbox (main.mjs) -->
+      <div class="split" id="share-split">
+        <button id="share" class="btn split-main" title="Share: copy a link to the map as you see it (S)"><svg class="icon"><use href="#i-share"/></svg><span class="lbl">Share</span></button>
+        <button class="btn split-arrow" aria-haspopup="true" aria-expanded="false" aria-label="Share: choose what the link has" title="Share: choose what the link has"><svg class="icon small"><use href="#i-chevron"/></svg></button>
+        <div id="share-menu" class="popover menu share-menu" role="group" aria-label="What the link has" hidden></div>
+      </div>
       <button id="help-btn" class="btn" title="Keys and gestures (?)"><svg class="icon"><use href="#i-help"/></svg><span class="lbl in-menu">Help</span></button>
     </div>
   </div>
@@ -309,7 +314,7 @@
           <dt>Notes on / off</dt><dd><kbd>N</kbd></dd>
           <dt>Line labels on / off</dt><dd><kbd>L</kbd></dd>
           <dt>Line routing: Manhattan, Zurich, Tokyo</dt><dd><kbd>O</kbd></dd>
-          <dt>Copy a link to the map as you see it</dt><dd><kbd>C</kbd></dd>
+          <dt>Share: copy a link to the map as you see it</dt><dd><kbd>S</kbd></dd>
           <dt>Reload</dt><dd><kbd>R</kbd></dd>
           <dt>Open a file</dt><dd><kbd>Ctrl</kbd> <kbd>O</kbd> · drop · paste</dd>
         </dl>

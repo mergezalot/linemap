@@ -1,7 +1,7 @@
 // The URL hash: a link in and out, and the address (node:test; the page itself is in smoke.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readHash, hashOf, addressOf, plainSettings, fillIn } from '../src/state.mjs';
+import { readHash, hashOf, addressOf, plainSettings, fillIn, trimLink, LINK_PARTS } from '../src/state.mjs';
 
 const settings = (patch = {}) => ({ ...plainSettings(), ...patch });
 
@@ -55,4 +55,15 @@ test('what is picked round-trips, ids with commas and spaces too', () => {
   assert.equal(h, '#lines=A,b%2Cc&nodes=desk,my%20note,cluster_x');
   assert.deepEqual(readHash(h).pick, pick);
   assert.deepEqual(readHash('#src=a.dot').pick, { lines: [], nodes: [] });
+});
+
+test('each part of a link can be left out by itself, and all but the file', () => {
+  const full = '#src=a.dot&hide=A&through=all&theme=dark&notes=on&labels=off&splines=octilinear&pull=20&exits=octilinear&lines=B&nodes=desk&view=1,2,3,4';
+  const link = readHash(full);
+  assert.equal(hashOf(trimLink(link, [])), full);
+  const gone = { lines: '&lines=B', nodes: '&nodes=desk', hide: '&hide=A', view: '&view=1,2,3,4', through: '&through=all', routing: '&splines=octilinear&pull=20&exits=octilinear', theme: '&theme=dark', notes: '&notes=on', labels: '&labels=off' };
+  assert.deepEqual(Object.keys(gone).sort(), [...LINK_PARTS].sort());
+  for (const [part, text] of Object.entries(gone)) assert.equal(hashOf(trimLink(link, [part])), full.replace(text, ''), part);
+  assert.equal(hashOf(trimLink(link, LINK_PARTS)), '#src=a.dot');
+  assert.equal(hashOf(link), full, 'the link itself is left as it is');
 });
