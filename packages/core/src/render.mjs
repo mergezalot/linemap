@@ -233,7 +233,7 @@ function legend(model, box, ctx = FLAT) {
 
 // Options:
 //   legend  false leaves out the legend and the room for it
-//   labels  false leaves out the labels on the lines (an edge's `label`); nothing else moves
+//   labels  false leaves out the labels on the lines (an edge's `label`)
 //   noteIcons  true draws each note that layout left out (its `notes: 'hide'`) as a
 //           half-transparent badge at a fixed spot on the node it belongs to, with the text as a tooltip (for the studio; a static picture has
 //           no use for them). Each g.note.lm-note-folded also holds the whole note, hidden, beside

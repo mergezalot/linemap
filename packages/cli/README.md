@@ -29,7 +29,7 @@ Or install it once with `npm install -g @linemap/cli` and run `linemap` with the
 - `--positions` prints the computed positions as `name [pos="x,y"]`, ready to paste into the file.
 - `--css` adds a CSS file after the theme's, to restyle any `lm-*` class.
 - `--notes hide` draws the map as if the notes were not there, so boxes and lines may take their room.
-- `--labels hide` leaves out the labels on the lines; nothing else moves.
+- `--labels hide` leaves out the labels on the lines.
 - `--splines octilinear` runs the lines in 8 directions, `--splines ortho` in 4 (right angles),
   whatever the file's `splines` says. With 8 directions, `--pull 0-50` is how strongly lines keep
   to corridors others run in, in % (0: each bundle its own shortest way), and

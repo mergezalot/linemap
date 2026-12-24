@@ -131,7 +131,7 @@ npx @linemap/cli studio [dir] [--port 8000] [--open] [--splines …] [--pull …
 studio as one self-contained file, which works offline, from `file://`, and as an
 embed in pages that cannot fetch files (e.g. Notion). `--positions` prints the computed positions as `name [pos="x,y"]`, ready to paste into the file.
 `--notes hide` draws the map as if the notes were not there, so boxes and lines may take their
-room. `--labels hide` leaves out the labels on the lines; nothing else moves. `--splines`, `--pull` and `--exits` override the file's. `--theme`, `--css`, `--legend`, `--positions`, `--notes`, `--labels` and the routing options are for SVG. `linemap --help` lists the options. Exit codes: 0 done, 1 the file could not be drawn, 2 wrong
+room. `--labels hide` leaves out the labels on the lines. `--splines`, `--pull` and `--exits` override the file's. `--theme`, `--css`, `--legend`, `--positions`, `--notes`, `--labels` and the routing options are for SVG. `linemap --help` lists the options. Exit codes: 0 done, 1 the file could not be drawn, 2 wrong
 usage. Errors are one line; `LINEMAP_DEBUG=1` prints the stack instead.
 
 To get a PNG, convert the SVG, e.g. `resvg out.svg out.png` or `rsvg-convert`. The text uses

@@ -24,8 +24,7 @@ linemap export [flow.dot ...] [-o <out.svg|out.html>] [options]
                      or \`legendpos="x,y"\`
   --notes <mode>     ${NOTE_MODES.join(', ')}: hide draws the map as if the notes were not there,
                      so boxes and lines may take their room (default: show; SVG only)
-  --labels show|hide draw the labels on the lines or not (default: show; SVG only);
-                     nothing else moves
+  --labels show|hide draw the labels on the lines or not (default: show; SVG only)
   --splines <kind>   ${SPLINES.join(', ')}: lines run in 4 directions (right angles) or in 8
                      (default: the DOT file's \`splines\`, else ortho; SVG only)
   --pull <0-${PULL_MAX}>      how strongly lines keep to corridors others run in, in %; needs octilinear
