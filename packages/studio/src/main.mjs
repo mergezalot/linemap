@@ -1,5 +1,6 @@
 // Boot and wiring: every module gets the elements and callbacks it needs; none reaches into
 // another's DOM. Flow: source -> pipeline (with the state's settings) -> map, legend, search.
+// A link (link.mjs) comes in through `openLink` and goes out through `linkHere`.
 // The source sidebar (sourcepanel.mjs) shows the source's text and commits what is typed in it
 // through the editor (one undo step a pause), so it saves and dirties as a map edit does.
 // Its selection and the map's follow each other (below "source <-> map"): what is selected on the
@@ -7,7 +8,8 @@
 // legend row), has its statements marked in the text; the caret put on a statement selects that
 // thing on the map (edit mode) or pins its lines and outlines it (view mode).
 import { statementsOf, markColor, THEMES, THEME_NAMES, DEFAULT_THEME, PALETTE, SPLINES, EXITS, DEFAULT_ROUTING, PULL_MAX } from '@linemap/core';
-import { createState, readHash, hashOf, setAddress, plainSettings, fillIn, trimLink, LINK_PARTS } from './state.mjs';
+import { createState, fillIn } from './state.mjs';
+import { readHash, setAddress, plainSettings } from './link.mjs';
 import { createPipeline } from './pipeline.mjs';
 import { createSource, isHttp, store } from './source.mjs';
 import { createViewport } from './viewport.mjs';
@@ -18,7 +20,8 @@ import { createSearch } from './search.mjs';
 import { createEditor } from './editor.mjs';
 import { createSourcePanel } from './sourcepanel.mjs';
 import { createSplit } from './split.mjs';
-import { download, copyText, askLabel, askLines, askNote, askConfirm, toaster } from './actions.mjs';
+import { createShare } from './share.mjs';
+import { download, askLabel, askLines, askNote, askConfirm, toaster } from './actions.mjs';
 
 const $ = (id) => document.getElementById(id);
 // All page elements are looked up now, before any map is inserted: ids from the DOT file end up
@@ -89,18 +92,20 @@ function remembered() {
   return { theme, notes: flag(NOTES_KEY), labels: flag(LABELS_KEY) };
 }
 const state = createState(fillIn(initial.settings, remembered()));
-let pendingView = initial.view;  // applied to the first map
-let pendingPick = initial.pick;  // what a link picks, once its map is shown
+let pendingView = null;          // applied to the next map
+let pendingPick = null;          // what a link picks, once its map is shown
 let pendingPin = null;           // line to pin once the next map is shown (search on a hidden line)
 let shown = null;                // { model, base, svg, theme } on screen
-let loadedOnce = false;
 let keepBanner = false;          // the next map leaves the error banner up
-// What a link names the file by: its URL, only where it can be fetched again; a baked-in flow, by
-// its name, everywhere (it needs no fetch). null: only this page has it.
+
+// ---------- links ----------
+// what names a file in a link: a baked-in flow, its name; else its URL, if it has one
+const srcOf = (file) => (file?.flow != null ? file.name : file?.src ?? null);
+// the same for the file open here, only where it can be fetched again (a baked-in flow needs no
+// fetch). null: only this page has it.
 const linkSrc = () => {
   const cur = source.current();
-  if (cur?.flow != null) return cur.name;
-  return isHttp() ? cur?.src ?? null : null;
+  return cur?.flow != null || isHttp() ? srcOf(cur) : null;
 };
 // what a #src= names: a baked-in flow by its name, else a URL to fetch
 function openSrc(src) {
@@ -109,7 +114,47 @@ function openSrc(src) {
   source.loadEmbedded(i);
   return Promise.resolve(true);
 }
-let linked = null; // the #src= link typed or clicked (readHash), for the file it opens
+// Every link comes in here: the one the page was opened with, and one typed, pasted or clicked later.
+// It waits for its file, or, if it names none, for the one shown or opened next; `startFile` then
+// takes it. False: its file could not be opened, and all is as without the link.
+let linked = null;
+async function openLink(link) {
+  const cur = source.current();
+  linked = link;
+  if (!link.src || link.src === srcOf(cur)) {
+    if (cur) { startFile(cur); setAddress(linkSrc()); }
+    return true;
+  }
+  if (await openSrc(link.src)) return true;
+  if (linked === link) linked = null;
+  if (source.current()) setAddress(linkSrc()); // the file still shown
+  else state.set(fillIn(plainSettings(), remembered()));
+  return false;
+}
+// A file starts with the settings, view and picks of its link. Opened by hand it has its own, fitted,
+// with nothing picked; only the routing chosen here is kept.
+function startFile(file) {
+  const link = linked && (!linked.src || linked.src === srcOf(file)) ? linked : null;
+  if (link) { linked = null; if (editor.on()) setEditing(false); }
+  pendingView = link?.view ?? null;
+  pendingPick = link?.pick ?? null;
+  highlight.clearPins();
+  freshNext = true;
+  const { splines, pull, exits } = state.get();
+  state.set(fillIn(link?.settings ?? { ...plainSettings(), splines, pull, exits }, state.get())); // runs it
+}
+// The link to the map as it is here, with all of it, or null. The view only once zoomed or panned: a
+// map that is fitted is fitted to the reader's window too. In edit mode what is selected counts as
+// picked.
+function linkHere() {
+  const s = state.get(), src = linkSrc();
+  if (!shown || !src) return null;
+  const sel = editor.selection();
+  const pick = !editor.on() ? highlight.picked()
+    : { lines: sel?.line ? [sel.line] : [], nodes: picked().filter((t) => t.kind !== 'edge').map((t) => t.id) };
+  const settings = { ...s, theme: effectiveTheme(), notes: hasNotes() ? s.notes : null, labels: hasLabels() ? s.labels : null };
+  return { src, settings, pick, view: viewport.isFitted() ? null : viewport.getView() };
+}
 
 // ---------- map ----------
 const tooltip = createTooltip(el.tooltip);
@@ -356,7 +401,7 @@ state.onChange(() => { run(); updateToolbar(); });
 // one menu of the toolbar is open at a time: opening one closes the others
 function closeMenus() {
   el.recent.hidden = true;
-  for (const split of [throughSplit, themeSplit, splinesSplit, downloadSplit, shareSplit]) split.close();
+  for (const split of [throughSplit, themeSplit, splinesSplit, downloadSplit, share]) split.close();
 }
 // lines through nodes: a split button, a click goes on to the next mode, the arrow lists them
 const THROUGH = {
@@ -672,28 +717,15 @@ window.addEventListener('beforeunload', (e) => { sourcePanel.flush(); if (source
 
 // ---------- source ----------
 const source = createSource({
-  onText({ text, name, src, flow, fresh, edited }) {
+  onText({ text, name, fresh, edited }) {
     sourcePanel.setText(text, { fresh, title: name });
     setAddress(linkSrc());
     if (edited) { run({ carry: true }); updateToolbar(); return; }
     editor.forget();
-    if (fresh) { toldDirty = false; caretKey = null; }
-    if (fresh && loadedOnce) {
-      // a different file: its own settings (or the link's), fitted view, nothing pinned
-      const link = src || flow != null ? linked : null;
-      linked = null;
-      pendingView = link?.view ?? null;
-      pendingPick = link?.pick ?? null;
-      highlight.clearPins();
-      freshNext = true;
-      // routing: the link's (none: the file's); a file opened by hand keeps the one chosen here
-      const { splines, pull, exits } = state.get();
-      state.set(fillIn(link?.settings ?? { ...plainSettings(), splines, pull, exits }, state.get())); // runs it
-      return;
-    }
-    loadedOnce = true;
-    run({ fresh });
-    updateToolbar();
+    if (!fresh) { run(); updateToolbar(); return; }
+    toldDirty = false;
+    caretKey = null;
+    startFile(source.current());
   },
   onError: (title, msg) => { banner(title, msg); if (!shown) setEmpty(true); },
   onWatch: () => updateToolbar(),
@@ -915,71 +947,18 @@ const downloadSplit = createSplit(document.getElementById('download-split'), {
     updateEditBar();
   },
 });
-// Share: a link to the file with what is ticked in its menu, as it is here; the rest is then as the
-// reader has it, or as in the file. This is the link with all of it. The view only once zoomed or
-// panned: a map that is fitted is fitted to the reader's window too. In edit mode what is selected
-// counts as picked.
-function linkHere() {
-  const s = state.get(), src = linkSrc();
-  if (!shown || !src) return null;
-  const sel = editor.selection();
-  const pick = !editor.on() ? highlight.picked()
-    : { lines: sel?.line ? [sel.line] : [], nodes: picked().filter((t) => t.kind !== 'edge').map((t) => t.id) };
-  const settings = { ...s, theme: effectiveTheme(), notes: hasNotes() ? s.notes : null, labels: hasLabels() ? s.labels : null };
-  return { src, settings, pick, view: viewport.isFitted() ? null : viewport.getView() };
-}
-async function share() {
-  if (!shown) return;
-  const link = linkHere();
-  if (!link) { toast('No link can open this map: only this page has it. Download it instead'); return; }
-  const leftOut = LINK_PARTS.filter((part) => !inLink(part));
-  if (!(await copyText(location.href.split('#')[0] + hashOf(trimLink(link, leftOut))))) toast('The browser did not let the page copy the link');
-  else toast(source.dirty() ? 'Link copied, but without your edits: only this page has them' : leftOut.length ? 'Link copied' : 'Link copied: it opens the map as you see it');
-}
-// The parts a link can have, as the menu lists them, with what each is now. `on`: ticked by default,
-// which is what is picked or hidden, not how the map looks. What is ticked otherwise is remembered
-// for the next visit ({ part: ticked }), until the × beside the menu's title goes back to the default.
-const count = (n) => n || 'none';
-const SHARE = {
-  lines: { label: 'Selected lines', on: true, now: (l) => count(l.pick.lines.length) },
-  nodes: { label: 'Selected boxes and notes', on: true, now: (l) => count(l.pick.nodes.length) },
-  hide: { label: 'Hidden lines', on: true, now: (l) => count(l.settings.hidden.size) },
-  view: { label: 'Zoom and position', now: () => (viewport.isFitted() ? 'whole map' : 'as shown') },
-  through: { label: 'Lines through nodes', now: (l) => THROUGH[l.settings.mode].label.toLowerCase() },
-  routing: { label: 'Line routing', now: () => (ownRouting() ? ROUTING[currentPreset()] ?? CUSTOM : { label: 'as in file' }).label },
-  theme: { label: 'Theme', now: (l) => THEMES[l.settings.theme].label },
-  notes: { label: 'Notes on or off', now: (l) => (l.settings.notes ? 'on' : 'off'), has: () => hasNotes() },
-  labels: { label: 'Labels on or off', now: (l) => (l.settings.labels ? 'on' : 'off'), has: () => hasLabels() },
-};
-const SHARE_KEY = 'linemap:share';
-const byDefault = (part) => !!SHARE[part].on;
-let ticked = Object.fromEntries(Object.entries(store.get(SHARE_KEY) ?? {})
-  .filter(([part, on]) => LINK_PARTS.includes(part) && on === !byDefault(part)));
-const inLink = (part) => ticked[part] ?? byDefault(part);
-const shareSplit = createSplit(document.getElementById('share-split'), {
-  onMain: () => { setMenu(false); share(); },
-  renderMenu: () => {
-    const link = linkHere();
-    if (!link) return '<div class="hint">No link can open this map: only this page has it.</div>';
-    return `<div class="head">The link has<button type="button" class="reset" title="Back to the default" aria-label="Back to the default"${Object.keys(ticked).length ? '' : ' disabled'}><svg class="icon small"><use href="#i-close"/></svg></button></div>${Object.entries(SHARE).filter(([, p]) => p.has?.() ?? true).map(([part, p]) => `<label class="item"><input type="checkbox" value="${part}"${inLink(part) ? ' checked' : ''}><span class="nm">${p.label}</span><span class="when">${esc(String(p.now(link)))}</span></label>`).join('')}`;
+const share = createShare(document.getElementById('share-split'), {
+  getLink: linkHere,
+  say: {
+    through: ({ mode }) => THROUGH[mode].label.toLowerCase(),
+    routing: () => (ownRouting() ? (ROUTING[currentPreset()] ?? CUSTOM).label : 'as in file'),
+    theme: ({ theme }) => THEMES[theme].label,
   },
+  edited: () => source.dirty(),
+  toast,
+  store,
+  onShare: () => setMenu(false),
   onOpen: () => closeMenus(),
-});
-const shareMenu = document.getElementById('share-menu');
-function setTicked(next) {
-  ticked = next;
-  store.set(SHARE_KEY, ticked);
-  for (const box of shareMenu.querySelectorAll('input')) box.checked = inLink(box.value);
-  shareMenu.querySelector('.reset').disabled = !Object.keys(ticked).length;
-}
-shareMenu.addEventListener('change', (e) => {
-  const { [e.target.value]: _, ...rest } = ticked;
-  setTicked(e.target.checked === byDefault(e.target.value) ? rest : { ...rest, [e.target.value]: e.target.checked });
-});
-shareMenu.addEventListener('click', (e) => {
-  if (!e.target.closest('.reset')) return;
-  setTicked({});
-  shareMenu.querySelector('input').focus(); // (the button is disabled now)
 });
 const openHelp = () => { if (!el.help.open) el.help.showModal(); };
 el.helpBtn.addEventListener('click', openHelp);
@@ -1021,7 +1000,7 @@ window.addEventListener('keydown', (e) => {
     n: () => { if (hasNotes()) toggleNotes(); },
     l: () => { if (hasLabels()) toggleLabels(); },
     o: cyclePreset,
-    s: share, S: share,
+    s: share.copy, S: share.copy,
     // the next theme, fancy or not as now
     t: () => {
       const cur = effectiveTheme(), next = BASES[(BASES.indexOf(baseOf(cur)) + 1) % BASES.length];
@@ -1036,25 +1015,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 // a hash typed or pasted into the address bar, or a #src= link clicked
-window.addEventListener('hashchange', async () => {
-  const link = readHash();
-  const cur = source.current();
-  if (link.src && link.src !== (cur?.flow != null ? cur.name : cur?.src)) {
-    linked = link;
-    if (await openSrc(link.src)) return;
-    linked = null;
-    if (cur) setAddress(linkSrc()); // the file still shown
-    return;
-  }
-  // the file shown (or no file named): the link's settings, view and picks on it
-  if (editor.on()) setEditing(false);
-  pendingPick = link.pick;
-  if (!shown) pendingView = link.view;
-  else if (link.view) viewport.setView(link.view);
-  else viewport.fit();
-  state.set(fillIn(link.settings, state.get()));
-  if (cur) setAddress(linkSrc());
-});
+window.addEventListener('hashchange', () => openLink(readHash()));
 
 // ---------- start ----------
 updateToolbar();
@@ -1063,18 +1024,13 @@ updateToolbar();
 // flows are there as without it. The query is not read: hosts such as Notion's file preview put
 // their own ?src= there. One baked-in flow opens right away; several are offered on the start
 // screen.
-function openEmbedded() {
-  if (embedded.length === 1) source.loadEmbedded(0); else setEmpty(true);
-}
-if (initial.src) {
-  openSrc(initial.src).then((ok) => {
-    if (ok || !embedded.length) return;
-    keepBanner = embedded.length === 1; // the baked-in flow is drawn under the error, which stays
-    openEmbedded();
-  });
-} else if (embedded.length) {
-  openEmbedded();
-} else {
-  const last = source.last();
+function openFirst() {
+  if (embedded.length === 1) { source.loadEmbedded(0); return; }
+  const last = embedded.length ? null : source.last();
   if (last?.text) { source.loadText(last.text, last.name, last.src); source.restoreWatch(); } else setEmpty(true);
 }
+openLink(initial).then((ok) => {
+  if (initial.src && (ok || !embedded.length)) return;
+  keepBanner = !ok && embedded.length === 1; // the baked-in flow is drawn under the error, which stays
+  openFirst();
+});

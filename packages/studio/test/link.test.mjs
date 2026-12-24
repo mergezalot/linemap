@@ -1,7 +1,8 @@
 // The URL hash: a link in and out, and the address (node:test; the page itself is in smoke.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readHash, hashOf, addressOf, plainSettings, fillIn, trimLink, LINK_PARTS } from '../src/state.mjs';
+import { readHash, hashOf, addressOf, plainLink, plainSettings, trimLink, LINK_PARTS } from '../src/link.mjs';
+import { fillIn } from '../src/state.mjs';
 
 const settings = (patch = {}) => ({ ...plainSettings(), ...patch });
 
@@ -66,4 +67,15 @@ test('each part of a link can be left out by itself, and all but the file', () =
   for (const [part, text] of Object.entries(gone)) assert.equal(hashOf(trimLink(link, [part])), full.replace(text, ''), part);
   assert.equal(hashOf(trimLink(link, LINK_PARTS)), '#src=a.dot');
   assert.equal(hashOf(link), full, 'the link itself is left as it is');
+});
+
+test('what is wrong, unknown or empty is ignored, the rest is read', () => {
+  assert.deepEqual(readHash(''), plainLink());
+  assert.deepEqual(readHash('#a&=b&&nope=1&constructor=1&through=both&notes=constructor&labels=&theme=toString&pull=1e1&pull=-1&view=1,2,3&view=1,2,0,4&view=1,2,3,4,5&view=a,b,c,d'), plainLink());
+  assert.deepEqual(readHash('#nope=1&hide=A,,B&view=1,2'), { ...plainLink(), settings: { ...plainSettings(), hidden: new Set(['A', 'B']) } });
+});
+
+test('a link with only some parts can be written', () => {
+  assert.equal(hashOf({}), '');
+  assert.equal(hashOf({ src: 'a.dot', settings: { splines: 'ortho', pull: undefined } }), '#src=a.dot&splines=ortho');
 });
