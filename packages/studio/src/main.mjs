@@ -915,10 +915,10 @@ const downloadSplit = createSplit(document.getElementById('download-split'), {
     updateEditBar();
   },
 });
-// Share: a link to the file with all that is set here, so it opens the map as it is now, whatever the
-// reader's own theme, notes and labels are; less the parts unticked in its menu, which are then as
-// the reader has them, or as in the file. The view only once zoomed or panned: a map that is fitted
-// is fitted to the reader's window too. In edit mode what is selected counts as picked.
+// Share: a link to the file with what is ticked in its menu, as it is here; the rest is then as the
+// reader has it, or as in the file. This is the link with all of it. The view only once zoomed or
+// panned: a map that is fitted is fitted to the reader's window too. In edit mode what is selected
+// counts as picked.
 function linkHere() {
   const s = state.get(), src = linkSrc();
   if (!shown || !src) return null;
@@ -932,16 +932,18 @@ async function share() {
   if (!shown) return;
   const link = linkHere();
   if (!link) { toast('No link can open this map: only this page has it. Download it instead'); return; }
+  const leftOut = LINK_PARTS.filter((part) => !inLink(part));
   if (!(await copyText(location.href.split('#')[0] + hashOf(trimLink(link, leftOut))))) toast('The browser did not let the page copy the link');
-  else toast(source.dirty() ? 'Link copied, but without your edits: only this page has them' : leftOut.size ? 'Link copied' : 'Link copied: it opens the map as you see it');
+  else toast(source.dirty() ? 'Link copied, but without your edits: only this page has them' : leftOut.length ? 'Link copied' : 'Link copied: it opens the map as you see it');
 }
-// The parts a link can have, as the menu lists them, with what each is now. Those unticked are
-// remembered for the next visit.
+// The parts a link can have, as the menu lists them, with what each is now. `on`: ticked by default,
+// which is what is picked or hidden, not how the map looks. What is ticked otherwise is remembered
+// for the next visit ({ part: ticked }), until the × beside the menu's title goes back to the default.
 const count = (n) => n || 'none';
 const SHARE = {
-  lines: { label: 'Selected lines', now: (l) => count(l.pick.lines.length) },
-  nodes: { label: 'Selected boxes and notes', now: (l) => count(l.pick.nodes.length) },
-  hide: { label: 'Hidden lines', now: (l) => count(l.settings.hidden.size) },
+  lines: { label: 'Selected lines', on: true, now: (l) => count(l.pick.lines.length) },
+  nodes: { label: 'Selected boxes and notes', on: true, now: (l) => count(l.pick.nodes.length) },
+  hide: { label: 'Hidden lines', on: true, now: (l) => count(l.settings.hidden.size) },
   view: { label: 'Zoom and position', now: () => (viewport.isFitted() ? 'whole map' : 'as shown') },
   through: { label: 'Lines through nodes', now: (l) => THROUGH[l.settings.mode].label.toLowerCase() },
   routing: { label: 'Line routing', now: () => (ownRouting() ? ROUTING[currentPreset()] ?? CUSTOM : { label: 'as in file' }).label },
@@ -949,20 +951,35 @@ const SHARE = {
   notes: { label: 'Notes on or off', now: (l) => (l.settings.notes ? 'on' : 'off'), has: () => hasNotes() },
   labels: { label: 'Labels on or off', now: (l) => (l.settings.labels ? 'on' : 'off'), has: () => hasLabels() },
 };
-const SHARE_KEY = 'linemap:share-without';
-const leftOut = new Set([store.get(SHARE_KEY)].flat().filter((part) => LINK_PARTS.includes(part)));
+const SHARE_KEY = 'linemap:share';
+const byDefault = (part) => !!SHARE[part].on;
+let ticked = Object.fromEntries(Object.entries(store.get(SHARE_KEY) ?? {})
+  .filter(([part, on]) => LINK_PARTS.includes(part) && on === !byDefault(part)));
+const inLink = (part) => ticked[part] ?? byDefault(part);
 const shareSplit = createSplit(document.getElementById('share-split'), {
   onMain: () => { setMenu(false); share(); },
   renderMenu: () => {
     const link = linkHere();
     if (!link) return '<div class="hint">No link can open this map: only this page has it.</div>';
-    return `<div class="head">The link has</div>${Object.entries(SHARE).filter(([, p]) => p.has?.() ?? true).map(([part, p]) => `<label class="item"><input type="checkbox" value="${part}"${leftOut.has(part) ? '' : ' checked'}><span class="nm">${p.label}</span><span class="when">${esc(String(p.now(link)))}</span></label>`).join('')}`;
+    return `<div class="head">The link has<button type="button" class="reset" title="Back to the default" aria-label="Back to the default"${Object.keys(ticked).length ? '' : ' disabled'}><svg class="icon small"><use href="#i-close"/></svg></button></div>${Object.entries(SHARE).filter(([, p]) => p.has?.() ?? true).map(([part, p]) => `<label class="item"><input type="checkbox" value="${part}"${inLink(part) ? ' checked' : ''}><span class="nm">${p.label}</span><span class="when">${esc(String(p.now(link)))}</span></label>`).join('')}`;
   },
   onOpen: () => closeMenus(),
 });
-document.getElementById('share-menu').addEventListener('change', (e) => {
-  if (e.target.checked) leftOut.delete(e.target.value); else leftOut.add(e.target.value);
-  store.set(SHARE_KEY, [...leftOut]);
+const shareMenu = document.getElementById('share-menu');
+function setTicked(next) {
+  ticked = next;
+  store.set(SHARE_KEY, ticked);
+  for (const box of shareMenu.querySelectorAll('input')) box.checked = inLink(box.value);
+  shareMenu.querySelector('.reset').disabled = !Object.keys(ticked).length;
+}
+shareMenu.addEventListener('change', (e) => {
+  const { [e.target.value]: _, ...rest } = ticked;
+  setTicked(e.target.checked === byDefault(e.target.value) ? rest : { ...rest, [e.target.value]: e.target.checked });
+});
+shareMenu.addEventListener('click', (e) => {
+  if (!e.target.closest('.reset')) return;
+  setTicked({});
+  shareMenu.querySelector('input').focus(); // (the button is disabled now)
 });
 const openHelp = () => { if (!el.help.open) el.help.showModal(); };
 el.helpBtn.addEventListener('click', openHelp);

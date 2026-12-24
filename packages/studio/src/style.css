@@ -132,7 +132,12 @@ code { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; back
 .menu .item kbd { margin-left: auto; color: var(--faint); font: 11px/1 inherit; }
 .menu .item .check { margin-left: auto; width: 14px; height: 14px; flex: none; color: var(--accent); visibility: hidden; }
 .menu .item[aria-checked="true"] .check { visibility: visible; }
-/* what a shared link has: a checkbox for each part, and what it is now */
+/* what a shared link has: a checkbox for each part, and what it is now; the × in the title row goes
+   back to the default */
+.share-menu .head { display: flex; align-items: center; justify-content: space-between; padding-right: 4px; }
+.share-menu .reset { display: inline-flex; padding: 4px; border: 0; border-radius: 5px; background: none; cursor: pointer; }
+.share-menu .reset:hover { background: var(--hover); }
+.share-menu .reset:disabled { opacity: .35; background: none; cursor: default; }
 .share-menu .item input { margin: 0; accent-color: var(--accent); }
 .menu .hint { padding: 6px 8px 4px; color: var(--faint); font-size: 12px; }
 /* beside the file name: the map follows saves to the file */

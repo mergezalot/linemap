@@ -94,6 +94,12 @@ async function copiedLink(page) {
   await page.waitForFunction(async () => (await navigator.clipboard.readText()) !== '');
   return page.evaluate(() => navigator.clipboard.readText());
 }
+// the same with every part ticked in Share's menu, which stays so for the page
+async function fullLink(page) {
+  await page.click('#share-split .split-arrow');
+  await page.evaluate(() => document.querySelectorAll('#share-menu input:not(:checked)').forEach((box) => box.click()));
+  return copiedLink(page);
+}
 const hashOf = (page) => page.evaluate(() => location.hash);
 const viewBox = (page) => page.evaluate(() => document.querySelector('#map svg').getAttribute('viewBox'));
 // the computed cursor of the first element matching each selector (null: none there)
@@ -444,9 +450,10 @@ console.log('links: a full one is read, the address keeps the file only, Share w
   check(s.vb[0] <= 800 && s.vb[1] <= 100 && s.vb[0] + s.vb[2] >= 1700 && s.vb[1] + s.vb[3] >= 700 && s.vb[2] < 1400, `hash view restored (${s.vb.map(Math.round).join(' ')})`);
   const url = new URL(page.url());
   check(!url.search && url.hash === '#src=examples/webshop.dot', `read, the address names only the file (${url.search}${url.hash})`);
-  // the link copied has it all again, and the theme, notes and labels shown here
-  const link = await copiedLink(page);
-  check(link.startsWith(`${base}#src=examples/webshop.dot&hide=R,E&through=none&theme=minimal&notes=on&labels=on&view=`), `Share copies a link with all that is set, and the view (${link})`);
+  // the link copied has what is picked and hidden; with all ticked, everything set here
+  check(await copiedLink(page) === `${base}#src=examples/webshop.dot&hide=R,E`, `Share copies a link with the lines hidden (${await copiedLink(page)})`);
+  const link = await fullLink(page);
+  check(link.startsWith(`${base}#src=examples/webshop.dot&hide=R,E&through=none&theme=minimal&notes=on&labels=on&view=`), `with every part ticked it has all that is set, and the view (${link})`);
   // nothing done on the map changes the address; the link copied follows
   await rerun(page, () => page.click('#legend [data-act="show"]'));
   await rerun(page, () => page.keyboard.press('t'));
@@ -490,29 +497,32 @@ console.log('links: a full one is read, the address keeps the file only, Share w
   await rerun(page, () => page.evaluate((n) => { location.hash = `#notes=off&nodes=${encodeURIComponent(n)}`; }, note));
   check(await page.evaluate((n) => [...document.querySelectorAll('#map g.note.lm-open')].map((g) => g.id).join() === n, note), 'with notes off, a note named by a link is open');
   check((await copiedLink(page)).includes(`&notes=off&labels=on&nodes=${encodeURIComponent(note)}`), 'and the link copied names it');
-  // the menu: a checkbox for each part, with what it is now; unticked, the link goes without
+  // the menu: a checkbox for each part, with what it is now; the × goes back to the default
   const parts = () => page.evaluate(() => [...document.querySelectorAll('#share-menu label')].map((l) => `${l.querySelector('input').value}${l.querySelector('input').checked ? '' : '-'}:${l.querySelector('.when').textContent}`).join(' '));
+  const reset = '#share-menu .reset', kept = () => page.evaluate(() => localStorage.getItem('linemap:share'));
   await page.click('#share-split .split-arrow');
-  check(/^lines:none nodes:1 hide:none view:whole map through:as in file routing:as in file theme:\S.* notes:off labels:on$/.test(await parts()), `the arrow lists what the link has, all ticked (${await parts()})`);
-  await shot(page, 'share-menu');
+  check(/^lines:none nodes:1 hide:none view:whole map through:as in file routing:as in file theme:\S.* notes:off labels:on$/.test(await parts()), `the arrow lists what the link can have (${await parts()})`);
   check(await page.evaluate(() => { const r = document.getElementById('share-menu').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), 'the menu is all inside the window');
-  for (const part of ['nodes', 'theme', 'labels']) await page.click(`#share-menu input[value="${part}"]`);
-  check(await page.isVisible('#share-menu'), 'ticking keeps the menu open');
+  await page.click(reset);
+  const plain = /^lines:none nodes:1 hide:none view-:.* through-:.* routing-:.* theme-:.* notes-:off labels-:on$/;
+  check(plain.test(await parts()) && await page.isVisible('#share-menu') && await page.isDisabled(reset) && await kept() === '{}', `the × ticks what is picked and hidden, no more, and leaves the menu open (${await parts()})`);
+  await shot(page, 'share-menu');
+  for (const part of ['nodes', 'notes']) await page.click(`#share-menu input[value="${part}"]`);
+  check(await page.isVisible('#share-menu') && await page.isEnabled(reset), 'ticking keeps the menu open, and there is something to reset');
   await page.keyboard.press('s');
   await page.waitForFunction(async () => (await navigator.clipboard.readText()).endsWith('#src=examples/webshop.dot&notes=off'));
-  check(true, 'S copies a link without the parts unticked, also from the menu');
+  check(true, 'S copies a link with the parts ticked, also from the menu');
   await page.click('#share');
   check(await page.isHidden('#share-menu'), 'a click on Share copies and closes the menu');
   await page.reload();
   await ready(page);
   await page.click('#share-split .split-arrow');
-  check(/nodes-:none .*theme-:.* notes:on labels-:on$/.test(await parts()), `what is unticked is remembered, not the notes the link had off (${await parts()})`);
+  check(/^lines:none nodes-:none hide:none view-:.* theme-:.* notes:on labels-:on$/.test(await parts()), `what is ticked is remembered, not the notes the link had off (${await parts()})`);
+  for (const part of ['nodes', 'notes']) await page.click(`#share-menu input[value="${part}"]`);
+  check(await page.isDisabled(reset) && await kept() === '{}', 'ticked by hand as by default: nothing to reset');
   await page.click('#download');
   check(await page.isHidden('#share-menu') && await page.isVisible('#download-menu'), 'opening another menu closes it');
   await page.keyboard.press('Escape');
-  await page.evaluate(() => localStorage.removeItem('linemap:share-without'));
-  await page.reload();
-  await ready(page);
   // a link that cannot be opened: the file shown keeps its address
   await page.evaluate(() => { location.hash = '#src=examples/none.dot&hide=A'; });
   await page.waitForSelector('#banner:not([hidden])');
@@ -550,7 +560,7 @@ console.log('line routing: the split button overrides the file, boxes stay');
   }));
   const boxes = () => page.evaluate(() => [...document.querySelectorAll('#map g.node')].map((g) => { const b = g.getBBox(); return `${g.id}:${Math.round(b.x)},${Math.round(b.y)}`; }).join(' '));
   const routing = () => page.getAttribute('#splines', 'data-routing');
-  const hash = async () => new URL(await copiedLink(page)).hash;
+  const hash = async () => new URL(await fullLink(page)).hash;
   const open = () => page.click('#splines-split .split-arrow');
   const pick = async (k) => {
     await open();
@@ -617,7 +627,7 @@ console.log('labels off: the lines without their labels');
   check(all > 0 && await page.getAttribute('#labels', 'aria-pressed') === 'true', `labels button on (${all} labels)`);
   await rerun(page, () => page.click('#labels'));
   check(await labels() === 0 && await lanes() === before && await page.getAttribute('#labels', 'aria-pressed') === 'false', 'labels off: none drawn, no line moved');
-  check((await copiedLink(page)).includes('&labels=off'), 'the link has labels=off');
+  check((await fullLink(page)).includes('&labels=off'), 'the link has labels=off');
   await shot(page, 'labels-off');
   const { text } = await downloadAs(page, 'svg');
   check(!text.includes('lm-edge-label-group'), 'SVG export with labels off leaves them out');
@@ -648,7 +658,7 @@ console.log('notes off: the map without them, a badge for each');
     pressed: document.getElementById('notes').getAttribute('aria-pressed'),
   }));
   check(off.badges === notes && off.attached && off.shown === 0 && off.links === 0 && off.pressed === 'false', `notes off: ${off.badges} badges on their nodes, no note or link drawn`);
-  check((await copiedLink(page)).includes('&notes=off'), 'the link has notes=off');
+  check((await fullLink(page)).includes('&notes=off'), 'the link has notes=off');
   check(await page.evaluate(() => localStorage.getItem('linemap:notes')) === 'false', 'notes off is remembered in localStorage');
   // a badge that is on top where it is drawn
   const icon = await page.evaluate(() => {
@@ -1055,7 +1065,7 @@ console.log('flows baked in (build --embed), under the same CSP');
     hash: location.hash,
   }));
   check(lf.name === 'postal.dot' && lf.mode === 'all' && lf.hash === '#src=postal.dot', `a #src= change opens that baked-in flow with its settings (${lf.name}, ${lf.hash})`);
-  const flowLink = await copiedLink(page);
+  const flowLink = await fullLink(page);
   check(flowLink.startsWith(`https://embed.test/embed.html${hostSrc}#src=postal.dot&through=all`), `the link copied names the baked-in flow, and keeps the host's query (${flowLink})`);
   check(!fetched.length, `baked-in flows are not fetched (${fetched.join(', ')})`);
   check(page.errors.length === 0, `no page errors (${page.errors.join('; ')})`);
