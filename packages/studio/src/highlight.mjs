@@ -1,4 +1,5 @@
-// Hover and click on the map: focus lines (dim the rest), pin them (click a line, a bundle or a node), open
+// Hover and click on the map: focus lines (dim the rest), pin them (click a line, a bundle or a node),
+// outline a node or a note (click it), open
 // node links (ctrl- or cmd-click), tooltips for lines, nodes, notes, bundles and container
 // titles. With notes off each note is a badge in its node: hovering it shows the text, a click
 // keeps the note open beside the badge, a click on the badge or the open note folds it again. Indexes are built once per render; pointer events are delegated to the map host and only
@@ -69,6 +70,7 @@ export function createHighlight({ host, tooltip, isPanning, onPinChange, canOutl
     // notes kept open stay open while notes are off; showing every note forgets them
     opened = new Set([...opened].filter((id) => noteEls.has(id)));
     for (const id of opened) open(noteEls.get(id), true);
+    outline(outlined);
     hover = new Set();
     hoverNode = null;
     last = { target: null, key: null, html: null };
@@ -101,14 +103,20 @@ export function createHighlight({ host, tooltip, isPanning, onPinChange, canOutl
     paint();
   }
 
-  // What was found (search, the source's caret) or clicked (a node) is outlined: one rectangle over
-  // the map, drawn once and left as it is (no animation, nothing repainted), until the next one,
-  // the pins are cleared, or the map is drawn again. null: none.
-  let adorned = null; // the element outlined
-  function adorn(el) {
-    svg?.querySelector(':scope > .lm-found')?.remove();
-    adorned = null;
-    if (!el || !svg || !canOutline()) return;
+  // What was found (search), clicked (a node or a note) or named by a link is outlined: a rectangle
+  // over the map for each, drawn once and left as it is (no animation, nothing repainted), until the
+  // next ones or the pins are cleared. Drawn again with the map, for what is still on it. [] : none.
+  let outlined = []; // the ids of the nodes, notes and containers outlined
+  const onlyOutlined = (id) => outlined.length === 1 && outlined[0] === id;
+  function outline(ids) {
+    for (const r of svg?.querySelectorAll(':scope > .lm-found') ?? []) r.remove();
+    outlined = [];
+    if (!ids.length || !svg || !canOutline()) return;
+    const els = new Map([...svg.querySelectorAll('g.node, g.group, g.note:not(.lm-note-folded)')].map((g) => [g.id, g]));
+    outlined = ids.filter((id) => els.has(id));
+    for (const id of outlined) outlineBox(els.get(id));
+  }
+  function outlineBox(el) {
     const b = el.getBBox();
     const m = svg.getScreenCTM()?.inverse().multiply(el.getScreenCTM() ?? svg.getScreenCTM());
     if (!m) return;
@@ -122,7 +130,6 @@ export function createHighlight({ host, tooltip, isPanning, onPinChange, canOutl
     r.setAttribute('height', String(Math.abs(pts[1].y - pts[0].y) + 2 * pad));
     r.setAttribute('rx', '10');
     svg.append(r);
-    adorned = el;
   }
   function setPinned(next) {
     pinned = next;
@@ -301,7 +308,7 @@ export function createHighlight({ host, tooltip, isPanning, onPinChange, canOutl
       const id = lineEl.getAttribute('data-line');
       const next = new Set(e.shiftKey ? pinned : []);
       if (pinned.has(id) && (e.shiftKey || pinned.size === 1)) next.delete(id); else next.add(id);
-      adorn(null);
+      outline([]);
       setPinned(next);
       // the hint in the tooltip changed (pin / unpin)
       if (last.key?.startsWith('line ')) { last.html = lineTip(id, lineEl); tooltip.show(last.html, e.clientX, e.clientY); }
@@ -320,21 +327,25 @@ export function createHighlight({ host, tooltip, isPanning, onPinChange, canOutl
     const edge = e.target.closest('g.edge');
     if (edge) {
       const ids = (edge.getAttribute('data-lines') ?? '').split(' ').filter(Boolean);
-      adorn(null);
+      outline([]);
       if (ids.length) toggleAll(ids);
       return;
     }
     const node = e.target.closest('g.node');
     if (node) {
       const ids = nodeLines(node.id);
-      const was = adorned === node;
+      const was = onlyOutlined(node.id);
       if (ids.length) toggleAll(ids);
       // outlined while its lines are pinned (without lines: until it is clicked again)
-      adorn((ids.length ? ids.some((id) => pinned.has(id)) : !was) ? node : null);
+      outline((ids.length ? ids.some((id) => pinned.has(id)) : !was) ? [node.id] : []);
       if (last.key === `node ${node.id}`) { last.html = nodeTip(node); tooltip.show(last.html, e.clientX, e.clientY); }
       return;
     }
-    if (!e.target.closest('g.edge, g.note')) { adorn(null); if (pinned.size) setPinned(new Set()); }
+    // a note: outlined, until it is clicked again
+    const shownNote = e.target.closest('g.note');
+    if (shownNote) { outline(onlyOutlined(shownNote.id) ? [] : [shownNote.id]); return; }
+    outline([]);
+    if (pinned.size) setPinned(new Set());
   });
 
   return {
@@ -342,7 +353,18 @@ export function createHighlight({ host, tooltip, isPanning, onPinChange, canOutl
     // legend hover
     hoverLines: (ids) => { if (!last.key) setHover(ids); },
     pin: (ids) => setPinned(new Set(ids.filter((id) => ix?.byLine.has(id)))),
-    clearPins: () => { adorn(null); if (pinned.size) setPinned(new Set()); },
+    clearPins: () => { outline([]); if (pinned.size) setPinned(new Set()); },
+    // what is picked, as a link names it: the lines pinned; the nodes, notes and containers outlined
+    // and the folded notes kept open
+    picked: () => ({ lines: [...pinned], nodes: [...outlined, ...opened] }),
+    // picks just that (ids not on the map are left out)
+    pick({ lines, nodes }) {
+      const folded = nodes.filter((id) => ix.noteEls.has(id));
+      for (const id of [...opened]) if (!folded.includes(id)) toggleNote(id);
+      for (const id of folded) if (!opened.has(id)) toggleNote(id);
+      outline(nodes);
+      setPinned(new Set(lines.filter((id) => ix.byLine.has(id))));
+    },
     // folds every note kept open
     foldNotes: () => { for (const id of [...opened]) toggleNote(id); },
     openNotes: () => [...opened],
@@ -359,6 +381,6 @@ export function createHighlight({ host, tooltip, isPanning, onPinChange, canOutl
       }
       return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
     },
-    adorn,
+    outline,
   };
 }

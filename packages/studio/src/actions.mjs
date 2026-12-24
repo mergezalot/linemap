@@ -1,4 +1,4 @@
-// One-shot actions: download a file, small dialogs.
+// One-shot actions: download a file, copy text, small dialogs.
 
 export function download(name, text, type = 'image/svg+xml') {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -7,6 +7,22 @@ export function download(name, text, type = 'image/svg+xml') {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Puts text on the clipboard; resolves false where the browser does not allow it. Without the
+// clipboard API (a page over plain http, an embed that may not use it), the old way: a text field
+// selected and copied.
+export async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* the old way */ }
+  const back = document.activeElement;
+  const ta = Object.assign(document.createElement('textarea'), { value: text, className: 'sr-only', readOnly: true });
+  document.body.append(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { /* not allowed either */ }
+  ta.remove();
+  back?.focus?.({ preventScroll: true });
+  return ok;
 }
 
 export function toaster(el) {

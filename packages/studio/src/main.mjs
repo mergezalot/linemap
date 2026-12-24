@@ -1,5 +1,6 @@
 // Boot and wiring: every module gets the elements and callbacks it needs; none reaches into
 // another's DOM. Flow: source -> pipeline (with the state's settings) -> map, legend, search.
+// A link (link.mjs) comes in through `openLink` and goes out through `linkHere`.
 // The source sidebar (sourcepanel.mjs) shows the source's text and commits what is typed in it
 // through the editor (one undo step a pause), so it saves and dirties as a map edit does.
 // Its selection and the map's follow each other (below "source <-> map"): what is selected on the
@@ -7,7 +8,8 @@
 // legend row), has its statements marked in the text; the caret put on a statement selects that
 // thing on the map (edit mode) or pins its lines and outlines it (view mode).
 import { statementsOf, markColor, THEMES, THEME_NAMES, DEFAULT_THEME, PALETTE, SPLINES, EXITS, DEFAULT_ROUTING, PULL_MAX } from '@linemap/core';
-import { createState, readHash, hashWriter } from './state.mjs';
+import { createState, fillIn } from './state.mjs';
+import { readHash, setAddress, plainSettings } from './link.mjs';
 import { createPipeline } from './pipeline.mjs';
 import { createSource, isHttp, store } from './source.mjs';
 import { createViewport } from './viewport.mjs';
@@ -18,6 +20,7 @@ import { createSearch } from './search.mjs';
 import { createEditor } from './editor.mjs';
 import { createSourcePanel } from './sourcepanel.mjs';
 import { createSplit } from './split.mjs';
+import { createShare } from './share.mjs';
 import { download, askLabel, askLines, askNote, askConfirm, toaster } from './actions.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -27,7 +30,7 @@ const el = {
   toolbar: document.querySelector('.toolbar'),
   fileName: $('file-name'), recent: $('recent'), sourcePanel: $('source-panel'),
   through: $('through'), notes: $('notes'), labels: $('labels'), splines: $('splines'), theme: $('theme'), themeBtn: $('theme-btn'), fancy: $('fancy'),
-  search: $('search'), results: $('results'), download: $('download'), downloadMenu: $('download-menu'), helpBtn: $('help-btn'),
+  search: $('search'), results: $('results'), download: $('download'), downloadMenu: $('download-menu'), share: $('share'), helpBtn: $('help-btn'),
   menuBtn: $('menu-btn'), more: $('tb-more'),
   banner: $('banner'), stage: $('stage'), map: $('map'), empty: $('empty'), busy: $('busy'), legend: $('legend'),
   zoomIn: $('zoom-in'), zoomOut: $('zoom-out'), zoomFit: $('zoom-fit'),
@@ -52,8 +55,10 @@ let fitQueued = false;
 function fitToolbar() {
   fitQueued = false;
   const tb = el.toolbar, name = el.fileName.querySelector('.name');
-  tb.classList.remove('compact');
-  if (!narrow.matches && name.clientWidth < Math.min(name.scrollWidth, FILE_MIN)) tb.classList.add('compact');
+  tb.classList.remove('snug', 'compact');
+  if (narrow.matches) return;
+  // first the search field gets narrower, then the labels go
+  for (const step of ['snug', 'compact']) if (name.clientWidth < Math.min(name.scrollWidth, FILE_MIN)) tb.classList.add(step);
 }
 const queueFit = () => { if (!fitQueued) { fitQueued = true; requestAnimationFrame(fitToolbar); } };
 new ResizeObserver(queueFit).observe(el.toolbar);
@@ -75,29 +80,32 @@ el.flows.remove();
 
 // ---------- state ----------
 const initial = readHash();
-// the theme last picked here, unless the link names one
+// the theme last picked here, and notes and line labels on or off as last switched here: used
+// unless the link names them
 const THEME_KEY = 'linemap.theme';
-if (!initial.settings.theme) {
-  try { const t = localStorage.getItem(THEME_KEY); if (THEME_NAMES.includes(t)) initial.settings.theme = t; } catch { /* no storage */ }
-}
-// notes and line labels on or off as last switched here, unless the link says
 const NOTES_KEY = 'linemap:notes';
-if (!initial.given.has('notes') && typeof store.get(NOTES_KEY) === 'boolean') initial.settings.notes = store.get(NOTES_KEY);
 const LABELS_KEY = 'linemap:labels';
-if (!initial.given.has('labels') && typeof store.get(LABELS_KEY) === 'boolean') initial.settings.labels = store.get(LABELS_KEY);
-const state = createState(initial.settings);
-let pendingView = initial.view;  // applied to the first map
+function remembered() {
+  const flag = (key) => (typeof store.get(key) === 'boolean' ? store.get(key) : true);
+  let theme = null;
+  try { const t = localStorage.getItem(THEME_KEY); if (THEME_NAMES.includes(t)) theme = t; } catch { /* no storage */ }
+  return { theme, notes: flag(NOTES_KEY), labels: flag(LABELS_KEY) };
+}
+const state = createState(fillIn(initial.settings, remembered()));
+let pendingView = null;          // applied to the next map
+let pendingPick = null;          // what a link picks, once its map is shown
 let pendingPin = null;           // line to pin once the next map is shown (search on a hidden line)
 let shown = null;                // { model, base, svg, theme } on screen
-let loadedOnce = false;
 let keepBanner = false;          // the next map leaves the error banner up
-const writeHash = hashWriter();
-// the file's URL goes into the hash only where it can be fetched again; a baked-in flow, by its
-// name, everywhere (it needs no fetch)
-const hashSrc = () => {
+
+// ---------- links ----------
+// what names a file in a link: a baked-in flow, its name; else its URL, if it has one
+const srcOf = (file) => (file?.flow != null ? file.name : file?.src ?? null);
+// the same for the file open here, only where it can be fetched again (a baked-in flow needs no
+// fetch). null: only this page has it.
+const linkSrc = () => {
   const cur = source.current();
-  if (cur?.flow != null) return cur.name;
-  return isHttp() ? cur?.src ?? null : null;
+  return cur?.flow != null || isHttp() ? srcOf(cur) : null;
 };
 // what a #src= names: a baked-in flow by its name, else a URL to fetch
 function openSrc(src) {
@@ -106,8 +114,47 @@ function openSrc(src) {
   source.loadEmbedded(i);
   return Promise.resolve(true);
 }
-const syncHash = () => writeHash(state.get(), shown ? viewport.getView() : null, hashSrc());
-let linked = null; // { settings, view } of a #src= link typed or clicked, for the file it opens
+// Every link comes in here: the one the page was opened with, and one typed, pasted or clicked later.
+// It waits for its file, or, if it names none, for the one shown or opened next; `startFile` then
+// takes it. False: its file could not be opened, and all is as without the link.
+let linked = null;
+async function openLink(link) {
+  const cur = source.current();
+  linked = link;
+  if (!link.src || link.src === srcOf(cur)) {
+    if (cur) { startFile(cur); setAddress(linkSrc()); }
+    return true;
+  }
+  if (await openSrc(link.src)) return true;
+  if (linked === link) linked = null;
+  if (source.current()) setAddress(linkSrc()); // the file still shown
+  else state.set(fillIn(plainSettings(), remembered()));
+  return false;
+}
+// A file starts with the settings, view and picks of its link. Opened by hand it has its own, fitted,
+// with nothing picked; only the routing chosen here is kept.
+function startFile(file) {
+  const link = linked && (!linked.src || linked.src === srcOf(file)) ? linked : null;
+  if (link) { linked = null; if (editor.on()) setEditing(false); }
+  pendingView = link?.view ?? null;
+  pendingPick = link?.pick ?? null;
+  highlight.clearPins();
+  freshNext = true;
+  const { splines, pull, exits } = state.get();
+  state.set(fillIn(link?.settings ?? { ...plainSettings(), splines, pull, exits }, state.get())); // runs it
+}
+// The link to the map as it is here, with all of it, or null. The view only once zoomed or panned: a
+// map that is fitted is fitted to the reader's window too. In edit mode what is selected counts as
+// picked.
+function linkHere() {
+  const s = state.get(), src = linkSrc();
+  if (!shown || !src) return null;
+  const sel = editor.selection();
+  const pick = !editor.on() ? highlight.picked()
+    : { lines: sel?.line ? [sel.line] : [], nodes: picked().filter((t) => t.kind !== 'edge').map((t) => t.id) };
+  const settings = { ...s, theme: effectiveTheme(), notes: hasNotes() ? s.notes : null, labels: hasLabels() ? s.labels : null };
+  return { src, settings, pick, view: viewport.isFitted() ? null : viewport.getView() };
+}
 
 // ---------- map ----------
 const tooltip = createTooltip(el.tooltip);
@@ -118,7 +165,7 @@ const viewport = createViewport({
     const r = el.legend.getBoundingClientRect(), st = el.stage.getBoundingClientRect();
     return { x0: r.left - st.left, y0: r.top - st.top, x1: r.right - st.left, y1: r.bottom - st.top };
   },
-  onChange: () => { highlight?.leave(); syncHash(); editor?.view(); closeAlign(); },
+  onChange: () => { highlight?.leave(); editor?.view(); closeAlign(); },
 });
 const highlight = createHighlight({
   host: el.map, tooltip,
@@ -335,6 +382,7 @@ function show(result, meta) {
   highlight.index(svg, result.model);
   editor.index(svg, result.model);
   syncMarks({ scroll: false });
+  if (pendingPick) { highlight.pick(pendingPick); pendingPick = null; }
   if (pendingPin) { highlight.pin([pendingPin]); zoomToLine(pendingPin); pendingPin = null; }
 
   search.index([
@@ -343,14 +391,18 @@ function show(result, meta) {
     ...result.base.lines.map((l) => ({ kind: 'line', id: l.id, label: l.label, color: l.color })),
   ]);
   updateToolbar();
-  syncHash();
   if (editNext) { editNext = false; setEditing(true); }
   window.__linemap = { ms: Math.round(result.ms), lines: result.model.lines.length, edges: result.model.edges.length }; // for tests
 }
 
 // ---------- settings ----------
-state.onChange(() => { run(); updateToolbar(); syncHash(); });
+state.onChange(() => { run(); updateToolbar(); });
 
+// one menu of the toolbar is open at a time: opening one closes the others
+function closeMenus() {
+  el.recent.hidden = true;
+  for (const split of [throughSplit, themeSplit, splinesSplit, downloadSplit, share]) split.close();
+}
 // lines through nodes: a split button, a click goes on to the next mode, the arrow lists them
 const THROUGH = {
   file: { label: 'As in file', title: 'Lines through nodes: as in the file', desc: 'Each node as its file says' },
@@ -363,7 +415,7 @@ const throughSplit = createSplit(document.getElementById('through-split'), {
   onMain: () => state.set({ mode: MODES[(MODES.indexOf(state.get().mode) + 1) % MODES.length] }),
   renderMenu: () => MODES.map((m) => `<button class="item" role="menuitemradio" aria-checked="${m === state.get().mode}" data-value="${m}"><svg class="icon"><use href="#i-through-${m}"/></svg><span class="txt"><span class="nm">${THROUGH[m].label}</span><span class="desc">${THROUGH[m].desc}</span></span><svg class="icon check"><use href="#i-check"/></svg></button>`).join(''),
   onPick: (m) => { if (m !== state.get().mode) state.set({ mode: m }); },
-  onOpen: () => { el.recent.hidden = true; themeSplit.close(); downloadSplit.close(); splinesSplit.close(); },
+  onOpen: () => closeMenus(),
 });
 // notes on, or off: the map without them, a badge for each (hover one to read it, click to keep
 // it open); remembered for the next visit
@@ -398,6 +450,8 @@ const effectiveRouting = () => {
   const s = state.get(), r = fileRouting();
   return { splines: s.splines ?? r.splines, pull: s.pull ?? r.pull, exits: s.exits ?? r.exits };
 };
+// whether any of them is chosen here
+const ownRouting = () => ['splines', 'pull', 'exits'].some((k) => state.get()[k] != null);
 // the preset that sets these settings, or null: changed by hand
 const presetOf = (r) => PRESETS.find((k) => Object.entries(ROUTING[k].set).every(([key, v]) => r[key] === v)) ?? null;
 const currentPreset = () => presetOf(effectiveRouting());
@@ -427,7 +481,7 @@ const splinesSplit = createSplit(document.getElementById('splines-split'), {
       ${kindRow('exits', 'Exits', EXITS, 'The directions lines leave boxes in: 4, by the sides, or 8, by the corners as well')}
     </div>`,
   onPick: setPreset,
-  onOpen: () => { el.recent.hidden = true; throughSplit.close(); themeSplit.close(); downloadSplit.close(); syncRouting(); },
+  onOpen: () => { closeMenus(); syncRouting(); },
 });
 // the slider shows its value while it moves and lays the map out where it stops
 routingMenu.addEventListener('input', (e) => { if (e.target.id === 'pull') routingMenu.querySelector('#pull-out').textContent = `${e.target.value}%`; });
@@ -485,7 +539,7 @@ const themeSplit = createSplit(document.getElementById('theme-split'), {
   attr: 'theme',
   onMain: () => { const cur = effectiveTheme(), base = baseOf(cur); setTheme(isFancy(cur) ? base : base + FANCY); },
   onPick: setTheme,
-  onOpen: () => { el.recent.hidden = true; throughSplit.close(); downloadSplit.close(); splinesSplit.close(); },
+  onOpen: () => closeMenus(),
 });
 const showThemes = (open) => { if (!open) themeSplit.close(); };
 // The page around the map follows the theme: dark chrome for dark maps.
@@ -522,7 +576,7 @@ function updateToolbar() {
   el.splines.dataset.routing = preset ?? 'custom';
   el.splines.querySelector('use').setAttribute('href', `#i-${look.icon}`);
   for (const l of el.splines.querySelectorAll('.stack > span')) l.classList.toggle('on', l.dataset.s === (preset ?? 'custom'));
-  const own = ['splines', 'pull', 'exits'].some((k) => state.get()[k] != null);
+  const own = ownRouting();
   const detail = preset === 'manhattan' ? '' : ` (pull ${r.pull}%, exits ${r.exits})`;
   el.splines.title = `Line routing: ${look.label}${detail}${own ? '' : ', as in the file'}. Click: ${ROUTING[nextPreset()].label} (O)`;
   syncRouting();
@@ -538,7 +592,7 @@ function updateToolbar() {
   el.fileName.title = `${cur?.src ? `${cur.src} · ` : ''}File: new, open, recent (Ctrl+O opens)`;
   el.fileName.querySelector('.live').hidden = !source.watching();
   document.title = cur ? `${cur.name} · linemap` : 'linemap studio';
-  for (const b of [el.download, el.zoomIn, el.zoomOut, el.zoomFit, el.edit]) b.disabled = !shown;
+  for (const b of [el.download, el.share, el.zoomIn, el.zoomOut, el.zoomFit, el.edit]) b.disabled = !shown;
   document.body.classList.toggle('nomap', !shown);
   updateEditBar();
 }
@@ -663,28 +717,15 @@ window.addEventListener('beforeunload', (e) => { sourcePanel.flush(); if (source
 
 // ---------- source ----------
 const source = createSource({
-  onText({ text, name, src, flow, fresh, edited }) {
+  onText({ text, name, fresh, edited }) {
     sourcePanel.setText(text, { fresh, title: name });
+    setAddress(linkSrc());
     if (edited) { run({ carry: true }); updateToolbar(); return; }
     editor.forget();
-    if (fresh) { toldDirty = false; caretKey = null; }
-    if (fresh && loadedOnce) {
-      // a different file: its own settings (or the link's), fitted view, nothing pinned
-      const link = src || flow != null ? linked : null;
-      linked = null;
-      pendingView = link?.view ?? null;
-      highlight.clearPins();
-      freshNext = true;
-      const { hidden, mode, theme } = link?.settings ?? { hidden: new Set(), mode: 'file' };
-      // routing: the link's (none: the file's); a file opened by hand keeps the one chosen here
-      const { splines, pull, exits } = link ? link.settings : state.get();
-      const route = { splines, pull, exits };
-      state.set(theme ? { hidden, mode, theme, ...route } : { hidden, mode, ...route }); // runs it
-      return;
-    }
-    loadedOnce = true;
-    run({ fresh });
-    updateToolbar();
+    if (!fresh) { run(); updateToolbar(); return; }
+    toldDirty = false;
+    caretKey = null;
+    startFile(source.current());
   },
   onError: (title, msg) => { banner(title, msg); if (!shown) setEmpty(true); },
   onWatch: () => updateToolbar(),
@@ -752,10 +793,7 @@ function renderRecent() {
 el.fileName.addEventListener('click', (e) => {
   e.stopPropagation();
   if (!el.recent.hidden) { el.recent.hidden = true; return; }
-  showThemes(false);
-  throughSplit.close();
-  splinesSplit.close();
-  downloadSplit.close();
+  closeMenus();
   renderRecent();
   el.recent.hidden = false;
 });
@@ -851,7 +889,7 @@ function select(entry) {
       state.set({ hidden: h });
       return;
     }
-    if (!editor.on()) { highlight.adorn(null); highlight.pin([entry.id]); }
+    if (!editor.on()) { highlight.outline([]); highlight.pin([entry.id]); }
     zoomToLine(entry.id);
     return;
   }
@@ -869,7 +907,7 @@ function select(entry) {
   }
   // outlined; in edit mode it is selected (outlined so, its statement marked in the source)
   if (editor.on()) editor.select({ kind: entry.kind === 'container' ? 'group' : 'node', id: entry.id });
-  else highlight.adorn(g);
+  else highlight.outline([entry.id]);
 }
 
 // ---------- actions ----------
@@ -900,7 +938,7 @@ const downloadAs = {
 const downloadSplit = createSplit(document.getElementById('download-split'), {
   attr: 'dl',
   renderMenu: () => Object.entries(DOWNLOADS).map(([k, d]) => `<button class="item" role="menuitem" data-dl="${k}"${k === 'page' && !pageHtml ? ' disabled' : ''}><svg class="icon"><use href="#i-${d.icon}"/></svg><span class="txt"><span class="nm">${d.label}</span><span class="desc">${esc(d.desc(source.current()))}</span></span><kbd>${d.ext}</kbd></button>`).join(''),
-  onOpen: () => { el.recent.hidden = true; throughSplit.close(); themeSplit.close(); splinesSplit.close(); },
+  onOpen: () => closeMenus(),
   onPick: (k) => {
     const cur = source.current();
     if (!shown || !cur || (k === 'page' && !pageHtml)) return;
@@ -908,6 +946,19 @@ const downloadSplit = createSplit(document.getElementById('download-split'), {
     setMenu(false);
     updateEditBar();
   },
+});
+const share = createShare(document.getElementById('share-split'), {
+  getLink: linkHere,
+  say: {
+    through: ({ mode }) => THROUGH[mode].label.toLowerCase(),
+    routing: () => (ownRouting() ? (ROUTING[currentPreset()] ?? CUSTOM).label : 'as in file'),
+    theme: ({ theme }) => THEMES[theme].label,
+  },
+  edited: () => source.dirty(),
+  toast,
+  store,
+  onShare: () => setMenu(false),
+  onOpen: () => closeMenus(),
 });
 const openHelp = () => { if (!el.help.open) el.help.showModal(); };
 el.helpBtn.addEventListener('click', openHelp);
@@ -919,7 +970,7 @@ el.zoomFit.addEventListener('click', () => viewport.fit());
 // ---------- keys ----------
 window.addEventListener('keydown', (e) => {
   if (document.querySelector('dialog[open]')) return;
-  const typing = e.target.closest?.('input, textarea, [contenteditable]');
+  const typing = e.target.closest?.('input:not([type="checkbox"]), textarea, [contenteditable]');
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f' && shown) { e.preventDefault(); search.focus(); return; }
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'o') { e.preventDefault(); openFile(); return; }
   if (editor.on() && !typing) {
@@ -949,31 +1000,22 @@ window.addEventListener('keydown', (e) => {
     n: () => { if (hasNotes()) toggleNotes(); },
     l: () => { if (hasLabels()) toggleLabels(); },
     o: cyclePreset,
+    s: share.copy, S: share.copy,
     // the next theme, fancy or not as now
     t: () => {
       const cur = effectiveTheme(), next = BASES[(BASES.indexOf(baseOf(cur)) + 1) % BASES.length];
       setTheme(isFancy(cur) && THEMES[next + FANCY] ? next + FANCY : next);
     },
-    Escape: () => { el.recent.hidden = true; showThemes(false); throughSplit.close(); splinesSplit.close(); downloadSplit.close(); setMenu(false); highlight.clearPins(); highlight.foldNotes(); hideBanner(); },
+    Escape: () => { closeMenus(); setMenu(false); highlight.clearPins(); highlight.foldNotes(); hideBanner(); },
   };
   const fn = keys[e.key];
-  if (!fn || (!shown && !['/', '?', 'Escape', 's'].includes(e.key))) return;
+  if (!fn || (!shown && !['/', '?', 'Escape'].includes(e.key))) return;
   e.preventDefault();
   fn();
 });
 
 // a hash typed or pasted into the address bar, or a #src= link clicked
-window.addEventListener('hashchange', async () => {
-  const { settings, view, src } = readHash();
-  const cur = source.current();
-  if (src && src !== (cur?.flow != null ? cur.name : cur?.src)) {
-    linked = { settings, view };
-    if (!(await openSrc(src))) linked = null;
-    return;
-  }
-  if (view && shown) viewport.setView(view); else pendingView = view;
-  state.set(settings);
-});
+window.addEventListener('hashchange', () => openLink(readHash()));
 
 // ---------- start ----------
 updateToolbar();
@@ -982,18 +1024,13 @@ updateToolbar();
 // flows are there as without it. The query is not read: hosts such as Notion's file preview put
 // their own ?src= there. One baked-in flow opens right away; several are offered on the start
 // screen.
-function openEmbedded() {
-  if (embedded.length === 1) source.loadEmbedded(0); else setEmpty(true);
-}
-if (initial.src) {
-  openSrc(initial.src).then((ok) => {
-    if (ok || !embedded.length) return;
-    keepBanner = embedded.length === 1; // the baked-in flow is drawn under the error, which stays
-    openEmbedded();
-  });
-} else if (embedded.length) {
-  openEmbedded();
-} else {
-  const last = source.last();
+function openFirst() {
+  if (embedded.length === 1) { source.loadEmbedded(0); return; }
+  const last = embedded.length ? null : source.last();
   if (last?.text) { source.loadText(last.text, last.name, last.src); source.restoreWatch(); } else setEmpty(true);
 }
+openLink(initial).then((ok) => {
+  if (initial.src && (ok || !embedded.length)) return;
+  keepBanner = !ok && embedded.length === 1; // the baked-in flow is drawn under the error, which stays
+  openFirst();
+});

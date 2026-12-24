@@ -27,6 +27,19 @@ edit saved back to the DOT file under `linemap studio`. Try it at
 **https://mergezalot.github.io/linemap/**, or get it with `linemap export` or `linemap studio`
 (see [Running](#running)). Press `?` in the studio for help and keys.
 
+The address in the browser names the file and nothing else (`#src=flows/a.dot`), whatever you do on
+the map. To share it, use **Share** in the toolbar (key `S`): it copies a link that also has the lines,
+nodes and notes picked, and the lines hidden. The arrow beside it lists what else a link can have, to
+tick: the view, once you zoomed or panned, the theme, notes, labels and routing. The studio remembers
+your choice; the × goes back to the default. You can write such a link by hand too; every part is
+optional:
+
+```
+#src=flows/a.dot&lines=A,B&nodes=desk,hint          lines to pin; nodes, notes or containers to outline
+&hide=C&through=all|none&theme=dark&notes=on|off&labels=on|off
+&splines=octilinear&pull=20&exits=octilinear&view=x,y,w,h
+```
+
 [![The studio showing the postal service example, with the Parcel line pinned](docs/studio.png)](https://mergezalot.github.io/linemap/)
 
 ## Source format

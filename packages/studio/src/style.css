@@ -132,6 +132,13 @@ code { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; back
 .menu .item kbd { margin-left: auto; color: var(--faint); font: 11px/1 inherit; }
 .menu .item .check { margin-left: auto; width: 14px; height: 14px; flex: none; color: var(--accent); visibility: hidden; }
 .menu .item[aria-checked="true"] .check { visibility: visible; }
+/* what a shared link has: a checkbox for each part, and what it is now; the × in the title row goes
+   back to the default */
+.share-menu .head { display: flex; align-items: center; justify-content: space-between; padding-right: 4px; }
+.share-menu .reset { display: inline-flex; padding: 4px; border: 0; border-radius: 5px; background: none; cursor: pointer; }
+.share-menu .reset:hover { background: var(--hover); }
+.share-menu .reset:disabled { opacity: .35; background: none; cursor: default; }
+.share-menu .item input { margin: 0; accent-color: var(--accent); }
 .menu .hint { padding: 6px 8px 4px; color: var(--faint); font-size: 12px; }
 /* beside the file name: the map follows saves to the file */
 .file-name .live { width: 7px; height: 7px; flex: none; border-radius: 50%; background: #1f9d55; box-shadow: 0 0 0 3px rgba(31, 157, 85, .18); }
@@ -200,7 +207,7 @@ code { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; back
 .theme-btn .cur { display: inline-flex; align-items: center; gap: 7px; }
 .theme-menu { min-width: 180px; }
 /* the download list opens leftwards: its button is at the toolbar's right end */
-.download-menu { left: auto; right: 0; min-width: 300px; }
+.download-menu, .share-menu { left: auto; right: 0; min-width: 300px; }
 /* a row per theme: the plain one, then a sparkles button for its fancy variant */
 .theme-menu .row { display: flex; align-items: center; gap: 2px; }
 .theme-menu .row > .item:first-child { flex: 1; min-width: 0; }
@@ -221,7 +228,7 @@ code { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; back
 .tsw i:first-child { top: 3px; }
 .tsw i:last-child { top: 7px; }
 #map [data-line], #map g.node, #map g.note, #map g.group > text, #map g.group-tab { transition: opacity .14s ease; }
-#map [data-line], #map g.edge, #map g.edge *, #map g.node, #map g.note a, #map g.note.lm-note-folded, #map g.group > text, #map g.group-tab { cursor: pointer; }
+#map [data-line], #map g.edge, #map g.edge *, #map g.node, #map g.note, #map g.group > text, #map g.group-tab { cursor: pointer; }
 #map svg.focus [data-line]:not(.on) { opacity: .12; }
 #map svg.focus g.edge > path:not([data-line]) { opacity: .5; }
 #map svg.focus g.node:not(.on), #map svg.focus g.note { opacity: .45; }
@@ -373,7 +380,7 @@ code { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; back
 /* edge ends and bend points move; the connect handle draws a new edge */
 #map .lm-edit .lm-edit-handle { pointer-events: all; cursor: move; }
 #map .lm-edit .lm-edit-connect, #map .lm-edit .lm-edit-connect * { cursor: crosshair; }
-/* what was found or clicked in view mode: outlined, drawn once (highlight.adorn) */
+/* what was found, clicked or named by a link in view mode: outlined, drawn once (highlight.outline) */
 #map .lm-found { fill: none; stroke: var(--accent); stroke-width: 2.5px; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; pointer-events: none; }
 #map .lm-edit-sel { fill: none; stroke: var(--accent); stroke-width: 2px; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
 #map .lm-edit-handle:is(circle, rect), #map .lm-edit-handle circle { fill: #fff; stroke: var(--accent); stroke-width: 2px; vector-effect: non-scaling-stroke; }
@@ -483,16 +490,17 @@ body.source-open { --src-right: var(--src-w); }
 .source-panel.resizing { user-select: none; }
 
 /* before the first map: only the ways to load one */
-body.nomap .through-group, body.nomap .theme-group, body.nomap .notes-group, body.nomap .splines-group, body.nomap .edit-group, body.nomap .search, body.nomap #download-split, body.nomap .tb-sep, body.nomap .zoom { display: none; }
+body.nomap .through-group, body.nomap .theme-group, body.nomap .notes-group, body.nomap .splines-group, body.nomap .edit-group, body.nomap .search, body.nomap #download-split, body.nomap #share-split, body.nomap .tb-sep, body.nomap .zoom { display: none; }
 
 /* ---------- narrow screens ---------- */
-/* Labels go before the toolbar would wrap: main.mjs sets .compact when the file name would be
-   squeezed too far (a long one is cut short with an ellipsis first). */
+/* The search field gets narrower, then the labels go, before the toolbar would wrap: main.mjs sets
+   .snug, then .compact, when the file name would be squeezed too far (a long one is cut short with
+   an ellipsis first). */
 .toolbar { flex-wrap: nowrap; }
 .brand-group, .file { min-width: 0; }
 .file-name { max-width: min(32ch, 100%); }
 .toolbar.compact .btn .lbl, .toolbar.compact .tb-label, .toolbar.compact .brand-name { display: none; }
-.toolbar.compact .search input { width: 150px; }
+.toolbar.snug .search input, .toolbar.compact .search input { width: 150px; }
 /* narrow screens: one row (file, search, menu button); the rest folds into a menu under it */
 @media (max-width: 860px) {
   .btn .lbl, .tb-label, .brand-name { display: none; } /* the menu shows its own again, below */
@@ -522,11 +530,11 @@ body.nomap .through-group, body.nomap .theme-group, body.nomap .notes-group, bod
   .tb-more .fancy-btn { border: 1px solid var(--line); }
   .tb-more .theme-btn .icon.small { margin-left: auto; }
   .tb-more .split { display: flex; flex-wrap: wrap; }
-  .tb-more #through-split .split-main, .tb-more #splines-split .split-main, .tb-more #download { flex: 1; }
+  .tb-more #through-split .split-main, .tb-more #splines-split .split-main, .tb-more #share, .tb-more #download { flex: 1; }
   .tb-more #download .icon.small { margin-left: auto; }
   .tb-more > .tb-sep:first-child { display: none; } /* (it parts the file name from the rest on wide screens) */
-  .tb-more .through-menu, .tb-more .splines-menu, .tb-more .theme-menu, .tb-more .download-menu { flex-basis: 100%; }
-  .tb-more .download-menu { position: static; margin-top: 4px; min-width: 0; max-width: none; box-shadow: none; }
+  .tb-more .through-menu, .tb-more .splines-menu, .tb-more .theme-menu, .tb-more .download-menu, .tb-more .share-menu { flex-basis: 100%; }
+  .tb-more .download-menu, .tb-more .share-menu { position: static; margin-top: 4px; min-width: 0; max-width: none; box-shadow: none; }
   .tb-more .through-menu, .tb-more .splines-menu { position: static; margin-top: 4px; min-width: 0; max-width: none; box-shadow: none; }
   .tb-more .theme-menu { position: static; margin-top: 4px; min-width: 0; max-width: none; box-shadow: none; }
   .tb-more .seg button { flex: 1; height: 30px; justify-content: center; }
