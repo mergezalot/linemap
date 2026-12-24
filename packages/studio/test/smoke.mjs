@@ -66,6 +66,11 @@ async function downloadAs(page, kind) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click(`#download-menu [data-dl="${kind}"]`)]);
   return { name: dl.suggestedFilename(), text: fs.readFileSync(await dl.path(), 'utf8') };
 }
+// the webshop example with its first line, Order, named otherwise
+const relabel = (text, to) => {
+  if (!text.includes('"Order"')) throw new Error('webshop.dot has no line labelled "Order" to rename');
+  return text.replace('"Order"', `"${to}"`);
+};
 // all of the studio is in a page: it is about as long as the built one (or longer, with flows in it)
 const isWhole = (html) => html.length > 0.9 * fs.readFileSync(dist, 'utf8').length;
 const flowsIn = (html) => JSON.parse(/<script type="application\/json" id="linemap-flows">(.*?)<\/script>/s.exec(html)[1]);
@@ -643,7 +648,7 @@ console.log('watch');
   await ready(page);
   check(await following(page), 'a file the studio serves follows saves from the start (the dot beside its name)');
   const vb = await viewBox(page);
-  fs.writeFileSync(file, text.replace('label="Order",', 'label="Orders (edited)",'));
+  fs.writeFileSync(file, relabel(text, 'Orders (edited)'));
   await page.waitForFunction(() => [...document.querySelectorAll('#legend .lb')].some((e) => e.textContent === 'Orders (edited)'), null, { timeout: 5000 })
     .then(() => check(true, 'edit to the file shows up within the poll interval'), () => check(false, 'edit to the file shows up'));
   check(await viewBox(page) === vb, 'view kept across the reload');
@@ -658,7 +663,7 @@ console.log('watch');
   await page.reload();
   await ready(page);
   check(await following(page), 'switched on again, it is on after a reload');
-  fs.writeFileSync(file, text.replace('label="Order",', 'label="Orders (again)",'));
+  fs.writeFileSync(file, relabel(text, 'Orders (again)'));
   await page.waitForFunction(() => [...document.querySelectorAll('#legend .lb')].some((e) => e.textContent === 'Orders (again)'), null, { timeout: 5000 })
     .then(() => check(true, 'and follows the next save'), () => check(false, 'and follows the next save'));
   fs.unlinkSync(file);
@@ -679,7 +684,7 @@ console.log('watch without localStorage');
   await page.goto(`${base}#src=${rel}`);
   await ready(page);
   check(await following(page), 'follows saves with storage blocked');
-  fs.writeFileSync(file, text.replace('label="Order",', 'label="Orders (blocked)",'));
+  fs.writeFileSync(file, relabel(text, 'Orders (blocked)'));
   await page.waitForFunction(() => [...document.querySelectorAll('#legend .lb')].some((e) => e.textContent === 'Orders (blocked)'), null, { timeout: 5000 })
     .then(() => check(true, 'and follows saves'), () => check(false, 'and follows saves'));
   await fileMenu(page, 'follow');
@@ -1840,6 +1845,41 @@ console.log('source sidebar: the DOT text beside the map, both ways');
     check(await marks() === '', 'typing drops the marks');
     await page.keyboard.press('Backspace');
     await page.waitForTimeout(600);
+
+    // a route, edges written in their line: the caret on it selects an edge, not the line, and an
+    // edit on the map changes the chain
+    const before = await value();
+    const ROUTES = `digraph s {
+  a [pos="0,0"]
+  b [pos="300,0"]
+  c [pos="600,0"]
+  d [pos="900,0"]
+  subgraph lines {
+    subgraph A { a -> b }
+    subgraph B { label = "Long"
+      b
+        -> c
+        -> d
+    }
+  }
+}
+`;
+    await page.fill(TA, ROUTES);
+    await until(() => read() === ROUTES, 'the routes saved');
+    await page.waitForTimeout(300);
+    await caretOn(7);
+    check(/reattach/.test(await sel()), `the caret on a line written on one line selects the edge in it (${await sel()})`);
+    await caretOn(11);
+    check(/reattach/.test(await sel()) && await marks() === '10', `the caret on a later stop selects the edge to it (${await sel()}; marks ${await marks()})`);
+    await page.keyboard.press('Escape'); // leaves the text
+    await page.keyboard.press('Delete');
+    await until(async () => await value() !== ROUTES, 'the edge deleted');
+    check(await value() === ROUTES.replace('b\n        -> c\n        -> d', 'b -> c'), 'Del on the map takes the edge out of the chain');
+    await page.keyboard.press('Control+z');
+    check(await until(async () => await value() === ROUTES, 'undo'), 'undo puts it back');
+    await page.fill(TA, before);
+    await until(() => read() === before, 'the first text back');
+    await page.waitForTimeout(300);
     await page.click('#map', { position: { x: 5, y: 5 } }); // leaves the text
   }
 

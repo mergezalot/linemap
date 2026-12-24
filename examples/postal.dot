@@ -4,22 +4,6 @@
 // long route found by the router alone, one steered round the outside with `via`, many edges
 // between whole containers, and notes placed automatically or pinned out of the way.
 digraph postal {
-  subgraph lines {                               // order = legend order
-    A [label="Letter",                 color="#1565c0"]
-    B [label="Registered letter",      color="#00838f"]
-    G [label="Bulk mail",              color="#2e7d32"]
-    C [label="Parcel",                 color="#ef6c00"]
-    H [label="Locker drop-off",        color="#ad1457"]
-    D [label="International parcel",   color="#6a1b9a"]
-    E [label="Express",                color="#c62828"]
-    F [label="Return to sender",       color="#5d4037"]
-    L [label="Lost item",              color="#78909c"]
-    N [label="Mail train",             color="#29b6f6"]
-    T [label="Tracking data",          color="#fdd835"]
-    S [label="Supplies",               color="#212121"]
-    Q [label="Complaints",             color="#f06292"]
-  }
-
   // Boxes, queues, cylinders and decisions are flatter than the defaults. Notes keep their own size.
   { node [height=1.4]
 
@@ -94,68 +78,7 @@ digraph postal {
 
   }
 
-  // ---- Edges --------------------------------------------------------------------------------
-  pen_pal -> postbox [lines=A]
-  lawyer -> counter  [lines="B E"]
-  shop   -> counter  [lines=C]
-  shop   -> pickup   [lines=E]
-  postbox -> truck   [lines=A]
-  counter -> truck   [lines="B C E"]
-  pickup  -> truck   [lines=E]
-  truck -> intake [lines="A B C E"]
-  bank -> intake  [lines=G]
-  intake -> split [lines="A B G C E"]
-
-  split -> ocr [lines="A B G", label="Letter"]
-  ocr -> readable [lines="A B G"]
-  readable -> letter_sorter [lines="A B G", label="Yes"]
-  readable -> human [lines="A B", label="No"]
-  human -> letter_sorter [lines="A B"]
-
-  abroad -> airport -> duties [lines=D]
-  duties -> held [lines=D, label="No"]
-  held -> airport [lines=D, label="Paid up"]
-  duties -> scan [lines=D, label="Yes"]
-  split -> scan [lines="C E", label="Parcel"]
-
-  scan -> fits [lines="C H D E"]
-  fits -> parcel_sorter [lines="C H D E", label="Yes"]
-  fits -> forklift [lines="C H D E", label="No"]
-  forklift -> parcel_sorter [lines="C H D E"]
-
-  letter_sorter -> planner [lines="A B G"]
-  parcel_sorter -> planner [lines="C H D"]
-  parcel_sorter -> express [lines=E]
-  planner -> postie [lines="A B G"]
-  planner -> van    [lines="B C H D"]     // registered letters go by bike or by van
-  postie -> letterbox -> recipient [lines="A G"]
-  postie -> home    [lines=B]
-  van -> home       [lines="B C H D"]
-  express -> recipient [lines=E]
-
-  { edge [lines="B C H D"]
-    home -> recipient [label="Yes"]
-    home -> next_door [label="No"]
-    next_door -> neighbour [label="Yes"]
-    neighbour -> recipient
-    next_door -> locker [label="No"]
-    locker -> collected
-    collected -> recipient [label="Yes"]
-  }
-  // The student drops the laundry at the pickup point; it is collected each night and goes
-  // straight to the parcel hall, all the way back on the left.
-  student -> locker [lines=H]
-  locker -> scan    [lines=H, label="Nightly run"]
-
-  // Unclaimed and crushed items go all the way back, round the outside of everything.
-  collected -> returns [lines=F, label="No"]
-  forklift -> returns  [lines=F, label="Crushed", via="1640,1520"]
-  returns -> shop [lines=F, via="2740,1700 -160,1700 -160,600"]
-
-  // Things get lost anywhere in the sorting centre, so the edges attach to the containers.
   dead_letters [label="Dead letter office\n(opens everything)", height=1.4, pos="2180,1420"]
-  cluster_sorting -> dead_letters [lines=L, label="Lost"]
-  dead_letters -> cluster_depot   [lines=L, label="Address found"]
 
   // ---- Head office and supplies (top) -------------------------------------------------------
   { node [height=1.4]
@@ -179,24 +102,6 @@ digraph postal {
     }
   }
 
-  // Every part of the business reports scans to IT. These edges join container to container.
-  { edge [lines=T]
-    cluster_office  -> cluster_it [label="Counter scans", via="880,-150 1810,-150"]
-    cluster_sorting -> cluster_it [label="Sorter scans"]
-    cluster_depot   -> cluster_it [label="Van scans"]
-    tracking_db -> app
-  }
-  { edge [lines=S]
-    cluster_warehouse -> cluster_office  [label="Stamps"]
-    cluster_warehouse -> cluster_sorting [label="Mailbags", via="1010,-420"]
-  }
-  { edge [lines=Q]
-    cluster_town -> complaints [label="Where is it?"]
-    complaints -> apology
-    apology -> cluster_town [label="Sorry note"]
-    cluster_complaints -> cluster_depot [label="A stern word"]
-  }
-
   // ---- Mail train (bottom) ------------------------------------------------------------------
   { node [height=1.4]
     subgraph cluster_rail {
@@ -210,14 +115,200 @@ digraph postal {
       subgraph cluster_south { label = "South"; south [label="Southern sorting centre", pos="460,2370"] }
     }
   }
-  { edge [lines=N]
-    cluster_north -> cluster_rail
-    cluster_south -> cluster_rail
-    cluster_rail -> cluster_sorting
-    cluster_sorting -> cluster_rail
-    cluster_rail -> cluster_north
-    cluster_rail -> cluster_south
-    platform -> train
+  // ---- Lines: each with its route ---------------------------------------------------------
+  // A stretch that several lines share is in each of them; its labels are in the first.
+  // A {group} is on the line of the stop after it, and comments are above a chain or at its end, until
+  // the DOT parser takes more: https://github.com/mergezalot/linemap/issues/25
+  subgraph lines {                               // order = legend order
+    subgraph A { label = "Letter"; color = "#1565c0"
+      pen_pal
+        -> postbox
+        -> truck
+        -> intake
+        -> split
+      split -> ocr [label="Letter"]
+      ocr -> readable
+      readable -> letter_sorter [label="Yes"]
+      readable -> human [label="No"]
+      human
+        -> letter_sorter
+        -> planner
+        -> postie
+        -> letterbox
+        -> recipient
+    }
+
+    subgraph B { label = "Registered letter"; color = "#00838f"
+      lawyer
+        -> counter
+        -> truck
+        -> intake
+        -> split
+        -> ocr
+        -> readable
+        -> human
+        -> letter_sorter
+        -> planner
+      readable -> letter_sorter
+      planner
+        -> {postie van} -> home                  // by bike or by van
+      home -> recipient [label="Yes"]
+      home -> next_door [label="No"]
+      next_door -> neighbour [label="Yes"]
+      neighbour -> recipient
+      next_door -> locker [label="No"]
+      locker -> collected
+      collected -> recipient [label="Yes"]
+    }
+
+    subgraph G { label = "Bulk mail"; color = "#2e7d32"
+      bank
+        -> intake
+        -> split
+        -> ocr
+        -> readable
+        -> letter_sorter
+        -> planner
+        -> postie
+        -> letterbox
+        -> recipient
+    }
+
+    subgraph C { label = "Parcel"; color = "#ef6c00"
+      shop
+        -> counter
+        -> truck
+        -> intake
+        -> split
+      split -> scan [label="Parcel"]
+      scan -> fits
+      fits -> parcel_sorter [label="Yes"]
+      fits -> forklift [label="No"]
+      forklift
+        -> parcel_sorter
+        -> planner
+        -> van
+        -> home
+        -> next_door
+        -> locker
+        -> collected
+        -> recipient
+      home -> recipient
+      next_door
+        -> neighbour
+        -> recipient
+    }
+
+    // The student drops the laundry at the pickup point; it is collected each night and goes
+    // straight to the parcel hall, all the way back on the left.
+    subgraph H { label = "Locker drop-off"; color = "#ad1457"
+      student -> locker
+      locker -> scan [label="Nightly run"]
+      scan
+        -> fits
+        -> forklift
+        -> parcel_sorter
+        -> planner
+        -> van
+        -> home
+        -> next_door
+        -> locker
+        -> collected
+        -> recipient
+      fits -> parcel_sorter
+      home -> recipient
+      next_door
+        -> neighbour
+        -> recipient
+    }
+
+    subgraph D { label = "International parcel"; color = "#6a1b9a"
+      abroad
+        -> airport
+        -> duties
+      duties -> held [label="No"]
+      held -> airport [label="Paid up"]
+      duties -> scan [label="Yes"]
+      scan
+        -> fits
+        -> forklift
+        -> parcel_sorter
+        -> planner
+        -> van
+        -> home
+        -> next_door
+        -> locker
+        -> collected
+        -> recipient
+      fits -> parcel_sorter
+      home -> recipient
+      next_door
+        -> neighbour
+        -> recipient
+    }
+
+    subgraph E { label = "Express"; color = "#c62828"
+      lawyer
+        -> counter
+        -> truck
+        -> intake
+        -> split
+        -> scan
+        -> fits
+        -> forklift
+        -> parcel_sorter
+        -> express
+        -> recipient
+      shop
+        -> pickup
+        -> truck
+      fits -> parcel_sorter
+    }
+
+    // Unclaimed and crushed items go all the way back, round the outside of everything.
+    subgraph F { label = "Return to sender"; color = "#5d4037"
+      collected -> returns [label="No"]
+      forklift -> returns [label="Crushed", via="1640,1520"]
+      returns -> shop [via="2740,1700 -160,1700 -160,600"]
+    }
+
+    // Things get lost anywhere in the sorting centre, so the edges attach to the containers.
+    subgraph L { label = "Lost item"; color = "#78909c"
+      cluster_sorting -> dead_letters [label="Lost"]
+      dead_letters -> cluster_depot [label="Address found"]
+    }
+
+    subgraph N { label = "Mail train"; color = "#29b6f6"
+      cluster_north
+        -> cluster_rail
+        -> cluster_sorting
+        -> cluster_rail
+        -> cluster_north
+      cluster_south
+        -> cluster_rail
+        -> cluster_south
+      platform -> train
+    }
+
+    // Every part of the business reports scans to IT. These edges join container to container.
+    subgraph T { label = "Tracking data"; color = "#fdd835"
+      cluster_office -> cluster_it [label="Counter scans", via="880,-150 1810,-150"]
+      cluster_sorting -> cluster_it [label="Sorter scans"]
+      cluster_depot -> cluster_it [label="Van scans"]
+      tracking_db -> app
+    }
+
+    subgraph S { label = "Supplies"; color = "#212121"
+      cluster_warehouse -> cluster_office [label="Stamps"]
+      cluster_warehouse -> cluster_sorting [label="Mailbags", via="1010,-420"]
+    }
+
+    subgraph Q { label = "Complaints"; color = "#f06292"
+      cluster_town -> complaints [label="Where is it?"]
+      complaints -> apology
+      apology -> cluster_town [label="Sorry note"]
+      cluster_complaints -> cluster_depot [label="A stern word"]
+    }
   }
 
   // ---- Notes --------------------------------------------------------------------------------

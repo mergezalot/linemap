@@ -121,7 +121,14 @@
 <polygon points="1704,209 1693.7,206.3 1693.7,211.7" fill="#ffffff"/>
 </g>
 </g>
-<g class="edge" data-seg="s6" data-from="render" data-to="svg" data-lines="S P">
+<g class="edge" data-seg="s6" data-from="render" data-to="view" data-lines="V">
+<path d="M1872,155 L1872,32 A32,32 0 0 1 1904,0 L1990,0" class="lm-casing" stroke-width="14"/>
+<path d="M1872,155 L1872,32 A32,32 0 0 1 1904,0 L1990,0" class="lm-strand" stroke="#2e7d32" stroke-width="9" data-line="V"><title>Studio</title></path>
+<g class="lm-marks" data-line="V">
+<polygon points="1984,0 1973.7,-2.7 1973.7,2.7" fill="#ffffff"/>
+</g>
+</g>
+<g class="edge" data-seg="s7" data-from="render" data-to="svg" data-lines="S P">
 <path d="M1890,200 L1990,200" class="lm-casing" stroke-width="23"/>
 <path d="M1890,195.5 L1990,195.5" class="lm-strand" stroke="#1565c0" stroke-width="9" data-line="S"><title>SVG</title></path>
 <path d="M1890,204.5 L1990,204.5" class="lm-strand" stroke="#9e9e9e" stroke-width="9" data-line="P"><title>PNG (--png)</title></path>
@@ -130,13 +137,6 @@
 </g>
 <g class="lm-marks" data-line="P">
 <polygon points="1984,204.5 1973.7,201.8 1973.7,207.2" fill="#ffffff"/>
-</g>
-</g>
-<g class="edge" data-seg="s7" data-from="render" data-to="view" data-lines="V">
-<path d="M1872,155 L1872,32 A32,32 0 0 1 1904,0 L1990,0" class="lm-casing" stroke-width="14"/>
-<path d="M1872,155 L1872,32 A32,32 0 0 1 1904,0 L1990,0" class="lm-strand" stroke="#2e7d32" stroke-width="9" data-line="V"><title>Studio</title></path>
-<g class="lm-marks" data-line="V">
-<polygon points="1984,0 1973.7,-2.7 1973.7,2.7" fill="#ffffff"/>
 </g>
 </g>
 <g class="edge" data-seg="s8" data-from="svg" data-to="png" data-lines="P">

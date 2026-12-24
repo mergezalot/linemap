@@ -1,5 +1,5 @@
 // How an order moves through a small web shop's systems. A compact tour of every feature:
-//   lines                         subgraph lines
+//   lines, each with its route    subgraph lines
 //   all shapes                    box, diamond, person, cylinder, queue, note
 //   containers, nested            cluster_backend > cluster_orders, cluster_payments
 //   edges to containers           cluster_backend -> bus, support -> cluster_payments
@@ -7,20 +7,11 @@
 //   lines through nodes           gateway (merge)
 //   manual routes                 via
 //   pinned and automatic layout   every note but one has no pos and is placed automatically
-//   DOT conveniences              {a b} groups, chains, scoped node [...] / edge [...] defaults
+//   DOT conveniences              {a b} groups, chains, scoped node [...] defaults
 //   styling                       color, fontcolor, fontsize, width, height, class; container accents
 //   links                         URL on gateway, href on note_gateway
 digraph webshop {
   rankdir = LR                                   // Graphviz-only: used by previews, ignored here
-
-  subgraph lines {                               // declaration order = legend order
-    O [label="Order",          color="#2563eb"]
-    P [label="Payment",        color="#16a34a"]
-    S [label="Shipment",       color="#f97316"]
-    R [label="Refund",         color="#dc2626"]
-    E [label="Event",          color="#0ea5b7"]
-    M [label="Email",          color="#8b5cf6"]
-  }
 
   { node [height=1.4]                            // flatter boxes; persons and notes override
 
@@ -68,40 +59,56 @@ digraph webshop {
   mailer [label="Mailer", pos="1350,40"]         // above the order service: a short way to the customer
   }
 
-  // ---- Orders and payments ----------------------------------------------------------------
-  customer -> {web app} [lines="O P"]            // a group: one edge to each
-  {web app} -> gateway  [lines="O P"]            // merge inside the gateway
-  gateway -> orders_q   [lines=O]
-  gateway -> psp        [lines=P]
-  orders_q -> check     [lines=O]
-  check -> picking      [lines=O, label="Yes"]
-  psp -> paid           [lines=P]
-  paid -> orders_q      [lines=P, label="Yes"]   // ends inside the order queue: a terminus
+  // ---- Lines: each with its route. A stretch that several lines share is in each of them ----
+  // A {group} is on the line of the stop after it, and comments are above a chain or at its end, until
+  // the DOT parser takes more: https://github.com/mergezalot/linemap/issues/25
+  subgraph lines {                               // declaration order = legend order
+    subgraph O { label = "Order"; color = "#2563eb"
+      // web and app: one edge to each
+      customer
+        -> {web app} -> gateway
+        -> orders_q
+        -> check
+      check -> picking [label="Yes"]
+    }
 
-  // ---- Shipping: back to the customer over the top ----------------------------------------
-  picking -> courier [lines=S]
-  courier -> customer [lines=S, label="Delivered", via="2480,-150 80,-150"]
+    subgraph P { label = "Payment"; color = "#16a34a"
+      // merges with Order inside the gateway
+      customer
+        -> {web app} -> gateway
+        -> psp
+        -> paid
+      paid -> orders_q [label="Yes"]             // ends inside the order queue: a terminus
+    }
 
-  // ---- Refunds: they cross the payment flow inside the payment provider --------------------
-  { edge [lines=R]
-    check -> psp [label="No"]
-    support -> cluster_payments [label="Manual refund"]
-    psp -> customer [label="Money back", via="1300,960 -60,960 -60,460"]
-  }
+    // back to the customer over the top
+    subgraph S { label = "Shipment"; color = "#f97316"
+      picking -> courier
+      courier -> customer [label="Delivered", via="2480,-150 80,-150"]
+    }
 
-  // ---- Email -------------------------------------------------------------------------------
-  { edge [lines=M]
-    cluster_orders -> mailer [label="Confirmation"]
-    mailer -> customer
-  }
+    // crosses the payment flow inside the payment provider
+    subgraph R { label = "Refund"; color = "#dc2626"
+      check -> psp [label="No"]
+      support -> cluster_payments [label="Manual refund"]
+      psp -> customer [label="Money back", via="1300,960 -60,960 -60,460"]
+    }
 
-  // ---- Events: whole systems report to the data platform -----------------------------------
-  { edge [lines=E]
-    cluster_backend -> bus
-    cluster_storefront -> bus [label="Clicks", via="520,1150"]
-    bus -> lake -> dash                           // a chain: two edges
-    cluster_fulfilment -> cluster_data [label="Scans"]
-    cluster_data -> cluster_storefront [label="Recommendations", via="330,1120"]
+    // whole systems report to the data platform
+    subgraph E { label = "Event"; color = "#0ea5b7"
+      cluster_backend
+        -> bus
+        -> lake
+        -> dash
+      cluster_storefront -> bus [label="Clicks", via="520,1150"]
+      cluster_fulfilment -> cluster_data [label="Scans"]
+      cluster_data -> cluster_storefront [label="Recommendations", via="330,1120"]
+    }
+
+    subgraph M { label = "Email"; color = "#8b5cf6"
+      cluster_orders -> mailer [label="Confirmation"]
+      mailer -> customer
+    }
   }
 
   // ---- Notes -------------------------------------------------------------------------------

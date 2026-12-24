@@ -29,13 +29,18 @@ const attrsOf = (stmt) => {
   }
   return out;
 };
+
+// The ids of the lines an edge of readDot carries: the line it is written in, or its `lines`.
+export const linesOf = (edge) => (edge.on !== null ? [edge.on] : (edge.attrs.lines ?? '').split(/[\s,]+/).filter(Boolean));
+
 // Where the statements about each thing are in a DOT text: a list of { kind, start, end (offsets,
 // end exclusive, trailing blanks left out), line, endLine (1-based, inclusive) } in text order:
 //   { kind: 'node', id }            a node statement (`a [..]`; also one that only restates `pos`)
-//   { kind: 'edge', pairs, ids }    an edge statement: each edge [from, to] it makes (a -> b -> c
-//                                   makes two), and every id it names (nodes, notes, clusters)
+//   { kind: 'edge', pairs, ids, stops }   an edge statement: each edge [from, to] it makes (a -> b
+//                                   -> c makes two), every id it names (nodes, notes, clusters), and
+//                                   where: { ids, line, endLine } for each end (a, b and c)
 //   { kind: 'group', id }           a `subgraph cluster… { }` block, all of it (one per block)
-//   { kind: 'line', id }            a line declared in `subgraph lines`
+//   { kind: 'line', id }            a line declared in `subgraph lines` (`subgraph A { .. }` or `A [..]`)
 // Throws as readDot does on a text it cannot read.
 export const statementsOf = (source) => readDot(source).statements;
 
@@ -75,10 +80,35 @@ export function readDot(source) {
     if (scope.cluster) n.clusters.add(scope.cluster);
   };
 
+  const declareLine = (id, attrs, stmt) => {
+    if (out.lines.some((l) => l.id === id)) throw new Error(`DOT ${where(stmt)}: line "${id}" declared twice`);
+    out.lines.push({ id, attrs });
+    at(stmt, { kind: 'line', id });
+  };
+
   const targetIds = (t, stmt) => {
     if (t.type === 'NodeRef') return [t.id.value];
     if (t.type === 'NodeRefGroup') return t.children.filter((c) => c.type === 'NodeRef').map((c) => c.id.value);
     throw new Error(`DOT ${where(stmt)}: subgraphs as edge ends are not supported; use {a b} for several nodes, or the cluster id (a -> cluster_x) for its box`);
+  };
+
+  // A line is a subgraph of `subgraph lines` with its attributes and its route, the edges it runs
+  // along: `subgraph A { label = "Letter"; color = "#1565c0"; a -> b -> c }`. (Graphviz draws just
+  // the edges; for the other form, `A [..]` with the edges elsewhere, it draws a node too.)
+  const readLine = (s, scope) => {
+    const id = s.id.value;
+    if (id.startsWith('cluster')) throw new Error(`DOT ${where(s)}: line "${id}": an id that starts with "cluster" is a container's`);
+    const attrs = {};
+    declareLine(id, attrs, s);
+    for (const c of s.children) {
+      const edges = c.type === 'Edge' || (c.type === 'AttributeList' && c.kind === 'Edge');
+      if (edges && attrsOf(c).lines !== undefined) throw new Error(`DOT ${where(c)}: line "${id}": its edges carry it already; an edge with lines="..." goes outside "subgraph lines"`);
+      if (!edges && c.type !== 'Attribute' && c.type !== 'Comment' && !(c.type === 'AttributeList' && c.kind === 'Graph')) {
+        throw new Error(`DOT ${where(c)}: line "${id}" takes only attributes, such as label = "Letter", and edges`);
+      }
+    }
+    const { lines, ...edge } = scope.edge; // the line instead of a default from outside
+    walk(s.children, { ...scope, edge, inLines: false, onLine: id }, attrs);
   };
 
   // `scope` carries the defaults set by `node [...]` and `edge [...]`, which apply to what follows
@@ -94,9 +124,7 @@ export function readDot(source) {
         else Object.assign(target, a);
       } else if (s.type === 'Node') {
         if (scope.inLines) {
-          if (out.lines.some((l) => l.id === s.id.value)) throw new Error(`DOT ${where(s)}: line "${s.id.value}" declared twice`);
-          out.lines.push({ id: s.id.value, attrs: { ...scope.node, ...attrsOf(s) } });
-          at(s, { kind: 'line', id: s.id.value });
+          declareLine(s.id.value, { ...scope.node, ...attrsOf(s) }, s);
         } else {
           mention(s.id.value, scope, attrsOf(s), s, true);
           at(s, { kind: 'node', id: s.id.value });
@@ -107,11 +135,15 @@ export function readDot(source) {
         for (const ids of ends) for (const id of ids) mention(id, scope, {}, s);
         const attrs = { ...scope.edge, ...attrsOf(s) };
         for (let i = 1; i < ends.length; i++) {
-          for (const from of ends[i - 1]) for (const to of ends[i]) out.edges.push({ from, to, attrs, line: s.location?.start.line });
+          for (const from of ends[i - 1]) for (const to of ends[i]) out.edges.push({ from, to, attrs, on: scope.onLine ?? null, line: s.location?.start.line });
         }
-        at(s, { kind: 'edge', pairs: ends.slice(1).flatMap((tos, i) => ends[i].flatMap((from) => tos.map((to) => [from, to]))), ids: [...new Set(ends.flat())] });
+        at(s, { kind: 'edge', pairs: ends.slice(1).flatMap((tos, i) => ends[i].flatMap((from) => tos.map((to) => [from, to]))), ids: [...new Set(ends.flat())], stops: s.targets.map((t, i) => ({ ids: ends[i], line: t.location.start.line, endLine: t.location.end.line })) });
       } else if (s.type === 'Subgraph') {
         const id = s.id?.value;
+        if (scope.inLines && id !== undefined) {
+          readLine(s, scope);
+          continue;
+        }
         const inner = { ...scope };
         let innerTarget = {};
         if (id === 'lines' && !scope.cluster) {

@@ -491,3 +491,118 @@ test('every example takes label edits and deep container removal and stays valid
     }
   }
 });
+
+// ---------- routes: edges written in their line's subgraph ----------
+
+const ROUTES = `digraph g {
+  a; b; c; d; e
+  subgraph lines {
+    subgraph A { label = "Letter"
+      a -> b -> c   // the way in
+    }
+    subgraph B { label = "Parcel"
+      b -> c [label="No", via="5,5"]
+      d -> e
+    }
+    subgraph C { label = "New" }
+  }
+  a -> e [lines="A B"]
+}
+`;
+const routed = (op, t = ROUTES) => diff(t, edit(op, t));
+const carried = (t, id) => parseFlow(t).edges.find((e) => e.id === id).lines.map((l) => l.id).join(' ');
+
+test('routes: a new edge goes on the chain it continues', () => {
+  assert.deepEqual(routed({ op: 'addEdge', from: 'c', to: 'd', lines: ['A'] }), ['      a -> b -> c   // the way in', '      a -> b -> c -> d   // the way in']);
+  assert.deepEqual(routed({ op: 'addEdge', from: 'e', to: 'a', lines: ['A'] }), ['      a -> b -> c   // the way in', '      e -> a -> b -> c   // the way in']);
+  // b -> c sets a label, so it is no chain to go on
+  assert.deepEqual(routed({ op: 'addEdge', from: 'c', to: 'd', lines: ['B'] }), ['      d -> e', '      c\n        -> d\n        -> e']);
+  // nothing to go on: a statement of its own
+  assert.deepEqual(routed({ op: 'addEdge', from: 'b', to: 'e', lines: ['A'] }), ['', '      b -> e']);
+  // a line without a route gets one
+  assert.deepEqual(routed([{ op: 'addEdge', from: 'a', to: 'b', lines: ['C'] }, { op: 'addEdge', from: 'b', to: 'd', lines: ['C'] }]),
+    ['    subgraph C { label = "New" }', '    subgraph C { label = "New"\n      a\n        -> b\n        -> d\n    }']);
+});
+
+test('routes: a chain splits where an edge goes, and is whole again when it comes back', () => {
+  const cut = edit({ op: 'removeEdge', from: 'b', to: 'c' }, edit({ op: 'addEdge', from: 'c', to: 'd', lines: ['A'] }, ROUTES));
+  assert.match(cut, /\n {6}a -> b\n {6}c -> d {3}\/\/ the way in\n/);
+  assert.match(edit({ op: 'addEdge', from: 'b', to: 'c', lines: ['A'] }, cut), /\n {6}a\n {8}-> b\n {8}-> c\n {8}-> d {3}\/\/ the way in\n/);
+  assert.deepEqual(routed({ op: 'moveEdge', from: 'b', to: 'c', newTo: 'e' }), [
+    '      a -> b -> c   // the way in\n    }\n    subgraph B { label = "Parcel"\n      b -> c [label="No", via="5,5"]',
+    '      a -> b -> e   // the way in\n    }\n    subgraph B { label = "Parcel"\n      b -> e [label="No", via="5,5"]',
+  ]);
+});
+
+test('routes: a chain has each stop on a line of its own, but the stop after a group', () => {
+  // https://github.com/mergezalot/linemap/issues/25: no line break next to a group, no comment
+  // between two stops
+  const TALL = ROUTES.replace(/subgraph A \{[^]*?\n {4}\}/, `subgraph A {
+      // above
+      {a b} -> c
+        -> d
+        -> e   // the end
+    }`);
+  const route = (t) => /subgraph A \{\n([^]*?)\n {4}\}/.exec(t)[1].split('\n').map((l) => l.slice(6));
+  const after = (op, text = TALL) => route(edit(op, text));
+  assert.deepEqual(after({ op: 'addEdge', from: 'e', to: 'a', lines: ['A'] }), ['// above', '{a b} -> c', '  -> d', '  -> e', '  -> a   // the end']);
+  assert.deepEqual(after({ op: 'moveEdge', from: 'd', to: 'e', newTo: 'b' }), ['// above', '{a b} -> c', '  -> d', '  -> b   // the end']);
+  assert.deepEqual(after({ op: 'removeEdge', from: 'd', to: 'e' }), ['// above', '{a b} -> c', '  -> d   // the end']);
+  // a single edge that is left is on one line; it is a chain again when the hop comes back
+  const cut = { op: 'removeEdge', from: 'c', to: 'd' };
+  assert.deepEqual(after(cut), ['// above', '{a b} -> c', 'd -> e   // the end']);
+  assert.deepEqual(after([cut, { op: 'addEdge', from: 'c', to: 'd', lines: ['A'] }]), ['// above', '{a b} -> c', '  -> d', '  -> e   // the end']);
+  // a group in the middle of a chain that is joined, and of one that grows at its start
+  const mid = TALL.replace('{a b} -> c\n        -> d\n        -> e   // the end', 'a -> b   // one\n      c -> {d e} -> f   // two');
+  assert.deepEqual(after({ op: 'addEdge', from: 'b', to: 'c', lines: ['A'] }, mid), ['// above', 'a', '  -> b', '  -> c', '  -> {d e} -> f   // one   // two']);
+  // a single edge that grows, at either end
+  const hop = TALL.replace('d -> e', 'd -> e   // a hop');
+  assert.match(edit({ op: 'addEdge', from: 'c', to: 'd', lines: ['B'] }, hop), /\n {6}c\n {8}-> d\n {8}-> e {3}\/\/ a hop\n/);
+  assert.match(edit({ op: 'addEdge', from: 'e', to: 'a', lines: ['B'] }, hop), /\n {6}d\n {8}-> e\n {8}-> a {3}\/\/ a hop\n/);
+  // statements that share a line: a comment of the chain that joins them does not swallow the rest
+  const shared = TALL.replace('{a b} -> c\n        -> d\n        -> e   // the end', 'a -> b; e -> f\n      c -> d   // two');
+  const joined = edit({ op: 'addEdge', from: 'b', to: 'c', lines: ['A'] }, shared);
+  assert.equal(carried(joined, 'e->f'), 'A');
+  assert.match(joined, /a -> b -> c -> d; e -> f\n[^]*\/\/ two/);
+});
+
+test('routes: lines join and leave an edge; its label and via stay', () => {
+  const off = edit({ op: 'lines', from: 'b', to: 'c', lines: ['A'] }, ROUTES);
+  assert.equal(carried(off, 'b->c'), 'A');
+  assert.match(off, /a -> b -> c {3}\/\/ the way in\n {6}b -> c \[label="No", via="5,5"\]\n {4}\}\n {4}subgraph B \{ label = "Parcel"\n {6}d -> e/);
+  assert.deepEqual(routed({ op: 'lines', from: 'b', to: 'c', lines: ['B'] }), ['      a -> b -> c   // the way in', '      a -> b   // the way in']);
+  assert.equal(carried(edit({ op: 'lines', from: 'b', to: 'c', lines: ['A', 'B', 'C'] }, ROUTES), 'b->c'), 'A B C');
+  // an edge that names its lines goes on doing so
+  assert.deepEqual(routed({ op: 'lines', from: 'a', to: 'e', lines: ['A', 'C'] }), ['  a -> e [lines="A B"]', '  a -> e [lines="A C"]']);
+});
+
+test('routes: a via gets a statement beside the chain, which goes with it', () => {
+  const via = edit({ op: 'via', from: 'a', to: 'b', points: [[1, 2]] }, ROUTES);
+  assert.deepEqual(diff(ROUTES, via), ['', '      a -> b [via="1,2"]']);
+  assert.equal(edit({ op: 'via', from: 'a', to: 'b', points: [] }, via), ROUTES);
+  // but it stays where it is all the line has of the edge
+  const only = 'digraph g { a; b; subgraph lines { subgraph A { a -> b } subgraph B { a -> b [via="1,2"] } } }';
+  assert.equal(edit({ op: 'via', from: 'a', to: 'b', points: [] }, only), 'digraph g { a; b; subgraph lines { subgraph A { a -> b } subgraph B { a -> b } } }');
+});
+
+test('routes: nodes are never declared in a line', () => {
+  const t = 'digraph g {\n  subgraph lines {\n    subgraph A { x -> y -> z }\n  }\n}\n';
+  const end = (op) => edit(op, t).split('\n  }\n')[1];
+  assert.equal(end({ op: 'pos', id: 'y', x: 3, y: 4 }), '  y [pos="3,4"]\n}\n');
+  assert.equal(end({ op: 'size', id: 'y', w: 72, h: 72 }), '  y [width=1, height=1]\n}\n');
+  assert.equal(end({ op: 'label', id: 'y', text: 'Why' }), '  y [label="Why"]\n}\n');
+  assert.equal(end({ op: 'removeNode', id: 'y' }), '  x\n  z\n}\n');
+  assert.equal(end({ op: 'moveTo', ids: ['y'], group: null }), '}\n');
+  // a container: the routes stay as they are
+  const g = edit({ op: 'group', id: 'box', label: 'Box', ids: ['x', 'y'] }, t);
+  assert.match(g, /subgraph A \{ x -> y -> z \}/);
+  assert.deepEqual(parseFlow(g).nodes.map((n) => [n.id, n.group]), [['x', 'cluster_box'], ['y', 'cluster_box'], ['z', null]]);
+  assert.match(edit({ op: 'removeGroup', id: 'cluster_box' }, g), /subgraph A \{ x -> y -> z \}/);
+  const gone = editDot(g, { op: 'removeGroup', id: 'cluster_box', deep: true });
+  assert.deepEqual(parseFlow(gone).nodes.map((n) => n.id), ['z']);
+});
+
+test('an edge added to a body on one line that ends in a semicolon', () => {
+  assert.equal(edit({ op: 'addEdge', from: 'b', to: 'a', lines: ['A'] }, 'digraph g { subgraph lines { A } a -> b [lines=A]; }'),
+    'digraph g { subgraph lines { A } a -> b [lines=A]; b -> a [lines="A"] }');
+});

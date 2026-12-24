@@ -217,17 +217,27 @@ function picked() {
   return [{ kind: 'edge', from: s.from, to: s.to }];
 }
 // the lines to mark: the statements of each thing (strong), the edge statements naming a node or
-// container (weak)
+// container (weak). Of a chain on several lines, only the stops they are about
+const isTall = (st) => st.kind === 'edge' && st.stops.length > 2 && st.endLine > st.line;
 function rangesFor(things, list) {
   const out = [];
   for (const st of list) {
-    let hit = 0;
+    const hits = [];
+    const hit = (weak, a = st, b = a) => hits.push({ line: a.line, endLine: b.endLine, weak });
     for (const t of things) {
-      if (t.kind === 'edge') { if (st.kind === 'edge' && st.pairs.some(([a, b]) => a === t.from && b === t.to)) hit = 2; }
-      else if (st.kind === t.kind && st.id === t.id) hit = 2;
-      else if (st.kind === 'edge' && st.ids.includes(t.id)) hit = Math.max(hit, 1);
+      if (t.kind === 'edge') {
+        if (st.kind !== 'edge' || !st.pairs.some(([a, b]) => a === t.from && b === t.to)) continue;
+        if (!isTall(st)) hit(false);
+        else st.stops.forEach((s, i) => { if (i && st.stops[i - 1].ids.includes(t.from) && s.ids.includes(t.to)) hit(false, st.stops[i - 1], s); });
+      } else if (st.kind === t.kind && st.id === t.id) hit(false);
+      else if (st.kind === 'edge' && st.ids.includes(t.id)) {
+        if (!isTall(st)) hit(true);
+        else for (const s of st.stops) if (s.ids.includes(t.id)) hit(true, s);
+      }
     }
-    if (hit) out.push({ line: st.line, endLine: st.endLine, weak: hit === 1 });
+    // each line once, strong before weak
+    hits.sort((a, b) => a.weak - b.weak);
+    hits.forEach((h, i) => { if (!hits.slice(0, i).some((x) => x.line <= h.line && h.endLine <= x.endLine)) out.push(h); });
   }
   return out;
 }
@@ -242,18 +252,22 @@ function syncMarks({ scroll = true } = {}) {
 }
 let markedKey = '';
 // what the statement at `offset` is about: the smallest statement on the caret's line (one the caret
-// is in, if several), a container's block when nothing smaller is there; null: none
+// is in, if several), a container's or line's block when nothing smaller is there; null: none
 function thingAt(offset, text) {
   const line = text.slice(0, offset).split('\n').length;
   const inside = (st) => offset >= st.start && offset <= st.end;
   const size = (st) => st.endLine - st.line;
+  const wraps = (st) => st.kind === 'group' || st.kind === 'line'; // has other statements in it
   const st = statements(text).filter((x) => x.line <= line && line <= x.endLine)
-    .sort((a, b) => size(a) - size(b) || inside(b) - inside(a) || (a.kind === 'group') - (b.kind === 'group'))[0];
+    .sort((a, b) => size(a) - size(b) || inside(b) - inside(a) || wraps(a) - wraps(b))[0];
   if (!st) return null;
   if (st.kind !== 'edge') return { kind: st.kind, id: st.id };
-  // an edge statement: the first edge it makes that is on the map
-  const on = (a, b) => shown?.model.edges.some((e) => e.from === a && e.to === b);
-  const [from, to] = st.pairs.find(([a, b]) => on(a, b)) ?? st.pairs[0];
+  // an edge statement: the edge to the stop on the caret's line, or else the first it makes, that is
+  // on the map
+  const on = ([a, b]) => shown?.model.edges.some((e) => e.from === a && e.to === b);
+  const i = st.stops.findIndex((s, k) => k && line <= s.endLine);
+  const here = i < 0 ? [] : st.stops[i - 1].ids.flatMap((a) => st.stops[i].ids.map((b) => [a, b]));
+  const [from, to] = here.find(on) ?? st.pairs.find(on) ?? st.pairs[0];
   return { kind: 'edge', from, to };
 }
 const keyOf = (t) => (!t ? '' : t.kind === 'edge' ? `edge ${t.from} ${t.to}` : `${t.kind} ${t.id}`);
@@ -679,12 +693,13 @@ el.fileInput.addEventListener('change', () => {
 // New: a small flow to start from, in edit mode (the source beside it, to write the rest)
 let editNext = false; // the next map opens in edit mode
 const STARTER = `digraph untitled {
-  subgraph lines {
-    A [label="Line A"]
-  }
   start [label="Start"]
   end   [label="End"]
-  start -> end [lines=A]
+  subgraph lines {
+    subgraph A { label = "Line A"
+      start -> end
+    }
+  }
 }
 `;
 function newFlow() {
