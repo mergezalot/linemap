@@ -40,8 +40,6 @@ optional:
 &splines=octilinear&pull=20&exits=octilinear&view=x,y,w,h
 ```
 
-[![The studio showing the postal service example, with the Parcel line pinned](docs/studio.png)](https://mergezalot.github.io/linemap/)
-
 ## Source format
 
 ```dot

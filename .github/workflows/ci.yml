@@ -25,7 +25,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - name: Committed drawings are up to date
-        run: pnpm example --svg-only && git diff --exit-code
+        run: pnpm example && git diff --exit-code
       - name: npm tarballs install and run
         run: pnpm pack-check
 
