@@ -54,6 +54,13 @@ test('the edges of a route are statements inside their line\'s', () => {
   assert.deepEqual(statementsOf(text).map((s) => [s.kind, s.id ?? s.ids.join(' '), s.line, s.endLine]), [['line', 'A', 3, 5], ['edge', 'a b c', 4, 4]]);
 });
 
+test('an edge statement says where each of its stops is', () => {
+  const text = 'digraph g {\n  subgraph lines {\n    subgraph A {\n      a\n        -> {b c} -> d\n        -> e\n    }\n  }\n}\n';
+  const e = statementsOf(text).find((s) => s.kind === 'edge');
+  assert.deepEqual([e.line, e.endLine], [4, 6]);
+  assert.deepEqual(e.stops, [{ ids: ['a'], line: 4, endLine: 4 }, { ids: ['b', 'c'], line: 5, endLine: 5 }, { ids: ['d'], line: 5, endLine: 5 }, { ids: ['e'], line: 6, endLine: 6 }]);
+});
+
 test('an edge statement names every id it mentions', () => {
   const e = statementsOf(FLOW).filter((s) => s.kind === 'edge');
   assert.deepEqual(e.map((s) => s.ids), [['a', 'c'], ['a', 'b', 'd'], ['b', 'd', 'cluster_x']]);

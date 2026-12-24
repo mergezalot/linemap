@@ -117,20 +117,41 @@ digraph postal {
   }
   // ---- Lines: each with its route ---------------------------------------------------------
   // A stretch that several lines share is in each of them; its labels are in the first.
+  // A {group} is on the line of the stop after it, and comments are above a chain or at its end, until
+  // the DOT parser takes more: https://github.com/mergezalot/linemap/issues/25
   subgraph lines {                               // order = legend order
     subgraph A { label = "Letter"; color = "#1565c0"
-      pen_pal -> postbox -> truck -> intake -> split
+      pen_pal
+        -> postbox
+        -> truck
+        -> intake
+        -> split
       split -> ocr [label="Letter"]
       ocr -> readable
       readable -> letter_sorter [label="Yes"]
       readable -> human [label="No"]
-      human -> letter_sorter -> planner -> postie -> letterbox -> recipient
+      human
+        -> letter_sorter
+        -> planner
+        -> postie
+        -> letterbox
+        -> recipient
     }
 
     subgraph B { label = "Registered letter"; color = "#00838f"
-      lawyer -> counter -> truck -> intake -> split -> ocr -> readable -> human -> letter_sorter -> planner
+      lawyer
+        -> counter
+        -> truck
+        -> intake
+        -> split
+        -> ocr
+        -> readable
+        -> human
+        -> letter_sorter
+        -> planner
       readable -> letter_sorter
-      planner -> {postie van} -> home            // by bike or by van
+      planner
+        -> {postie van} -> home                  // by bike or by van
       home -> recipient [label="Yes"]
       home -> next_door [label="No"]
       next_door -> neighbour [label="Yes"]
@@ -141,18 +162,41 @@ digraph postal {
     }
 
     subgraph G { label = "Bulk mail"; color = "#2e7d32"
-      bank -> intake -> split -> ocr -> readable -> letter_sorter -> planner -> postie -> letterbox -> recipient
+      bank
+        -> intake
+        -> split
+        -> ocr
+        -> readable
+        -> letter_sorter
+        -> planner
+        -> postie
+        -> letterbox
+        -> recipient
     }
 
     subgraph C { label = "Parcel"; color = "#ef6c00"
-      shop -> counter -> truck -> intake -> split
+      shop
+        -> counter
+        -> truck
+        -> intake
+        -> split
       split -> scan [label="Parcel"]
       scan -> fits
       fits -> parcel_sorter [label="Yes"]
       fits -> forklift [label="No"]
-      forklift -> parcel_sorter -> planner -> van -> home -> next_door -> locker -> collected -> recipient
+      forklift
+        -> parcel_sorter
+        -> planner
+        -> van
+        -> home
+        -> next_door
+        -> locker
+        -> collected
+        -> recipient
       home -> recipient
-      next_door -> neighbour -> recipient
+      next_door
+        -> neighbour
+        -> recipient
     }
 
     // The student drops the laundry at the pickup point; it is collected each night and goes
@@ -160,26 +204,64 @@ digraph postal {
     subgraph H { label = "Locker drop-off"; color = "#ad1457"
       student -> locker
       locker -> scan [label="Nightly run"]
-      scan -> fits -> forklift -> parcel_sorter -> planner -> van -> home -> next_door -> locker -> collected -> recipient
+      scan
+        -> fits
+        -> forklift
+        -> parcel_sorter
+        -> planner
+        -> van
+        -> home
+        -> next_door
+        -> locker
+        -> collected
+        -> recipient
       fits -> parcel_sorter
       home -> recipient
-      next_door -> neighbour -> recipient
+      next_door
+        -> neighbour
+        -> recipient
     }
 
     subgraph D { label = "International parcel"; color = "#6a1b9a"
-      abroad -> airport -> duties
+      abroad
+        -> airport
+        -> duties
       duties -> held [label="No"]
       held -> airport [label="Paid up"]
       duties -> scan [label="Yes"]
-      scan -> fits -> forklift -> parcel_sorter -> planner -> van -> home -> next_door -> locker -> collected -> recipient
+      scan
+        -> fits
+        -> forklift
+        -> parcel_sorter
+        -> planner
+        -> van
+        -> home
+        -> next_door
+        -> locker
+        -> collected
+        -> recipient
       fits -> parcel_sorter
       home -> recipient
-      next_door -> neighbour -> recipient
+      next_door
+        -> neighbour
+        -> recipient
     }
 
     subgraph E { label = "Express"; color = "#c62828"
-      lawyer -> counter -> truck -> intake -> split -> scan -> fits -> forklift -> parcel_sorter -> express -> recipient
-      shop -> pickup -> truck
+      lawyer
+        -> counter
+        -> truck
+        -> intake
+        -> split
+        -> scan
+        -> fits
+        -> forklift
+        -> parcel_sorter
+        -> express
+        -> recipient
+      shop
+        -> pickup
+        -> truck
       fits -> parcel_sorter
     }
 
@@ -197,8 +279,14 @@ digraph postal {
     }
 
     subgraph N { label = "Mail train"; color = "#29b6f6"
-      cluster_north -> cluster_rail -> cluster_sorting -> cluster_rail -> cluster_north
-      cluster_south -> cluster_rail -> cluster_south
+      cluster_north
+        -> cluster_rail
+        -> cluster_sorting
+        -> cluster_rail
+        -> cluster_north
+      cluster_south
+        -> cluster_rail
+        -> cluster_south
       platform -> train
     }
 

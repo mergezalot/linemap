@@ -275,308 +275,667 @@ digraph europe {
   oulu         [label="Oulu",            pos="6500,-450"]
   rovaniemi    [label="Rovaniemi",       pos="6500,-900"]
 
-  // ---- Lines: one chain per route. A hop that another line already runs the other way is
-  // written that way round too, so the two share one edge. -----------------------------------
+  // ---- Lines: one chain per route, a stop per line. A hop that another line already runs the
+  // other way is written that way round too, so the two share one edge. ----------------------
   subgraph lines {                               // order = legend order
     subgraph ES1 { label = "Eurostar London to Amsterdam"; color = "#a51d1d"
-      london -> calais -> lille -> bruxelles -> antwerpen -> rotterdam -> amsterdam
+      london
+        -> calais
+        -> lille
+        -> bruxelles
+        -> antwerpen
+        -> rotterdam
+        -> amsterdam
     }
 
     subgraph ES2 { label = "Eurostar London to Paris"; color = "#26d95a"
-      london -> calais -> paris
+      london
+        -> calais
+        -> paris
     }
 
     subgraph NOR { label = "Nord Express"; color = "#7d22bf"
-      paris -> bruxelles -> liege -> koeln -> duesseldorf -> dortmund -> muenster -> osnabrueck -> bremen -> hamburg
+      paris
+        -> bruxelles
+        -> liege
+        -> koeln
+        -> duesseldorf
+        -> dortmund
+        -> muenster
+        -> osnabrueck
+        -> bremen
+        -> hamburg
     }
 
     subgraph MED { label = "Paris to the Côte d'Azur"; color = "#a5941d"
-      paris -> dijon -> lyon -> avignon -> marseille -> nice
+      paris
+        -> dijon
+        -> lyon
+        -> avignon
+        -> marseille
+        -> nice
     }
 
     subgraph SUD { label = "Sud Express"; color = "#26bbd9"
-      paris -> tours -> bordeaux -> irun -> valladolid -> madrid
+      paris
+        -> tours
+        -> bordeaux
+        -> irun
+        -> valladolid
+        -> madrid
     }
 
     subgraph BRE { label = "Bretagne"; color = "#bf2277"
-      paris -> rennes -> brest
+      paris
+        -> rennes
+        -> brest
     }
 
     subgraph LOI { label = "Normandie to the Loire"; color = "#3fa51d"
-      lehavre -> rouen -> paris -> orleans -> tours -> nantes
+      lehavre
+        -> rouen
+        -> paris
+        -> orleans
+        -> tours
+        -> nantes
     }
 
     subgraph EST { label = "Magistrale Paris to München"; color = "#2e26d9"
-      paris -> reims -> metz -> strasbourg -> karlsruhe -> stuttgart -> ulm -> muenchen
+      paris
+        -> reims
+        -> metz
+        -> strasbourg
+        -> karlsruhe
+        -> stuttgart
+        -> ulm
+        -> muenchen
     }
 
     subgraph CAP { label = "Le Capitole"; color = "#bf5622"
-      paris -> orleans -> limoges -> toulouse -> narbonne -> perpignan -> barcelona
+      paris
+        -> orleans
+        -> limoges
+        -> toulouse
+        -> narbonne
+        -> perpignan
+        -> barcelona
     }
 
     subgraph GSU { label = "Grand Sud"; color = "#1da572"
-      bordeaux -> toulouse -> narbonne -> montpellier -> marseille
+      bordeaux
+        -> toulouse
+        -> narbonne
+        -> montpellier
+        -> marseille
     }
 
     subgraph FRE { label = "Fréjus"; color = "#ca26d9"
-      bordeaux -> limoges -> clermont -> lyon -> chambery -> torino
+      bordeaux
+        -> limoges
+        -> clermont
+        -> lyon
+        -> chambery
+        -> torino
     }
 
     subgraph SIM { label = "Simplon-Orient"; color = "#9ebf22"
-      paris -> dijon -> lausanne -> brig -> domodossola -> milano -> verona -> venezia -> trieste -> ljubljana -> zagreb -> beograd -> nis -> sofia -> plovdiv -> edirne -> istanbul
+      paris
+        -> dijon
+        -> lausanne
+        -> brig
+        -> domodossola
+        -> milano
+        -> verona
+        -> venezia
+        -> trieste
+        -> ljubljana
+        -> zagreb
+        -> beograd
+        -> nis
+        -> sofia
+        -> plovdiv
+        -> edirne
+        -> istanbul
     }
 
     subgraph LOE { label = "Lötschberg"; color = "#1d61a5"
-      basel -> olten -> bern -> spiez -> brig -> domodossola -> milano -> genova
+      basel
+        -> olten
+        -> bern
+        -> spiez
+        -> brig
+        -> domodossola
+        -> milano
+        -> genova
     }
 
     subgraph GLA { label = "Glacier Express"; color = "#d9264b"
-      zermatt -> brig -> andermatt -> chur -> stmoritz
+      zermatt
+        -> brig
+        -> andermatt
+        -> chur
+        -> stmoritz
     }
 
     subgraph GOT { label = "Gotthard"; color = "#22bf2f"
-      basel -> olten -> luzern -> andermatt -> bellinzona -> lugano -> milano
+      basel
+        -> olten
+        -> luzern
+        -> andermatt
+        -> bellinzona
+        -> lugano
+        -> milano
     }
 
     subgraph CH1 { label = "Genève to München"; color = "#501da5"
-      muenchen -> stgallen -> zuerich -> olten -> bern -> lausanne -> geneve
+      muenchen
+        -> stgallen
+        -> zuerich
+        -> olten
+        -> bern
+        -> lausanne
+        -> geneve
     }
 
     subgraph CAT { label = "Catalan Talgo"; color = "#d99e26"
-      geneve -> lyon -> avignon -> montpellier
+      geneve
+        -> lyon
+        -> avignon
+        -> montpellier
       narbonne -> montpellier
-      narbonne -> perpignan -> barcelona
+      narbonne
+        -> perpignan
+        -> barcelona
     }
 
     subgraph VAU { label = "Vauban"; color = "#22bfb9"
-      bruxelles -> luxembourg -> metz -> strasbourg -> mulhouse -> basel -> zuerich -> chur
+      bruxelles
+        -> luxembourg
+        -> metz
+        -> strasbourg
+        -> mulhouse
+        -> basel
+        -> zuerich
+        -> chur
     }
 
     subgraph RJX { label = "Railjet Zürich to Budapest"; color = "#a51d82"
-      zuerich -> chur -> innsbruck -> salzburg -> linz -> wien -> budapest
+      zuerich
+        -> chur
+        -> innsbruck
+        -> salzburg
+        -> linz
+        -> wien
+        -> budapest
     }
 
     subgraph BRN { label = "Brenner and the Adriatic"; color = "#78d926"
-      muenchen -> innsbruck -> bolzano -> verona -> bologna -> ancona -> pescara -> bari -> lecce
+      muenchen
+        -> innsbruck
+        -> bolzano
+        -> verona
+        -> bologna
+        -> ancona
+        -> pescara
+        -> bari
+        -> lecce
     }
 
     subgraph FRC { label = "Frecciarossa"; color = "#223bbf"
-      torino -> milano -> bologna -> firenze -> roma -> napoli -> reggio -> palermo
+      torino
+        -> milano
+        -> bologna
+        -> firenze
+        -> roma
+        -> napoli
+        -> reggio
+        -> palermo
     }
 
     subgraph TIR { label = "Tirrenica"; color = "#a52e1d"
-      nice -> genova -> pisa -> roma
+      nice
+        -> genova
+        -> pisa
+        -> roma
     }
 
     subgraph RHE { label = "Rheingold"; color = "#26d971"
-      basel -> freiburg -> karlsruhe -> mannheim -> frankfurt -> koeln -> duesseldorf -> arnhem -> utrecht -> amsterdam
+      basel
+        -> freiburg
+        -> karlsruhe
+        -> mannheim
+        -> frankfurt
+        -> koeln
+        -> duesseldorf
+        -> arnhem
+        -> utrecht
+        -> amsterdam
     }
 
     subgraph HWI { label = "Hamburg to Wien"; color = "#9122bf"
-      hamburg -> hannover -> kassel -> fulda -> wuerzburg -> nuernberg -> regensburg -> passau -> linz -> wien
+      hamburg
+        -> hannover
+        -> kassel
+        -> fulda
+        -> wuerzburg
+        -> nuernberg
+        -> regensburg
+        -> passau
+        -> linz
+        -> wien
     }
 
     subgraph BMU { label = "Berlin to München"; color = "#a4a51d"
-      berlin -> leipzig -> erfurt -> nuernberg -> muenchen
+      berlin
+        -> leipzig
+        -> erfurt
+        -> nuernberg
+        -> muenchen
     }
 
     subgraph BAM { label = "Berlin to Amsterdam"; color = "#26a4d9"
-      berlin -> magdeburg -> hannover -> osnabrueck -> amsterdam
+      berlin
+        -> magdeburg
+        -> hannover
+        -> osnabrueck
+        -> amsterdam
     }
 
     subgraph LDR { label = "Luxembourg to Dresden"; color = "#bf2263"
-      luxembourg -> metz -> saarbruecken -> mannheim -> frankfurt -> fulda -> erfurt
+      luxembourg
+        -> metz
+        -> saarbruecken
+        -> mannheim
+        -> frankfurt
+        -> fulda
+        -> erfurt
       leipzig -> erfurt
-      leipzig -> dresden -> wroclaw
+      leipzig
+        -> dresden
+        -> wroclaw
     }
 
     subgraph VIN { label = "Vindobona"; color = "#2ea51d"
-      hamburg -> berlin -> dresden -> praha -> brno -> bratislava -> budapest
+      hamburg
+        -> berlin
+        -> dresden
+        -> praha
+        -> brno
+        -> bratislava
+        -> budapest
     }
 
     subgraph OSL { label = "Berlin to Oslo"; color = "#4526d9"
-      berlin -> rostock -> kobenhavn -> goteborg -> oslo
+      berlin
+        -> rostock
+        -> kobenhavn
+        -> goteborg
+        -> oslo
     }
 
     subgraph NPI { label = "Nordpilen"; color = "#bf6a22"
-      hamburg -> flensburg -> fredericia -> odense -> kobenhavn -> malmo -> linkoping -> stockholm
+      hamburg
+        -> flensburg
+        -> fredericia
+        -> odense
+        -> kobenhavn
+        -> malmo
+        -> linkoping
+        -> stockholm
     }
 
     subgraph BAL { label = "Baltic coast"; color = "#1da583"
-      gdansk -> szczecin -> rostock -> luebeck -> kiel -> flensburg -> fredericia -> aarhus
+      gdansk
+        -> szczecin
+        -> rostock
+        -> luebeck
+        -> kiel
+        -> flensburg
+        -> fredericia
+        -> aarhus
     }
 
     subgraph BER { label = "Bergensbanen"; color = "#d926d1"
-      stockholm -> karlstad -> oslo -> bergen
+      stockholm
+        -> karlstad
+        -> oslo
+        -> bergen
     }
 
     subgraph NOR2 { label = "Norway north to south"; color = "#8abf22"
-      stavanger -> kristiansand -> oslo -> trondheim -> sundsvall
+      stavanger
+        -> kristiansand
+        -> oslo
+        -> trondheim
+        -> sundsvall
     }
 
     subgraph NLD { label = "Norrland"; color = "#1d4fa5"
-      goteborg -> stockholm -> sundsvall -> umea
+      goteborg
+        -> stockholm
+        -> sundsvall
+        -> umea
     }
 
     subgraph RBA { label = "Rail Baltica"; color = "#d92634"
-      stockholm -> turku -> tampere -> helsinki -> tallinn -> tartu -> riga -> vilnius
+      stockholm
+        -> turku
+        -> tampere
+        -> helsinki
+        -> tallinn
+        -> tartu
+        -> riga
+        -> vilnius
     }
 
     subgraph HAN { label = "Hańcza"; color = "#22bf43"
-      vilnius -> kaunas -> bialystok -> warszawa -> lodz -> wroclaw
+      vilnius
+        -> kaunas
+        -> bialystok
+        -> warszawa
+        -> lodz
+        -> wroclaw
     }
 
     subgraph KYI { label = "Berlin to Kyiv"; color = "#621da5"
-      berlin -> poznan -> warszawa -> lublin -> kyiv
+      berlin
+        -> poznan
+        -> warszawa
+        -> lublin
+        -> kyiv
     }
 
     subgraph CMK { label = "Gdańsk to Kraków"; color = "#d9b426"
-      gdansk -> warszawa -> krakow
+      gdansk
+        -> warszawa
+        -> krakow
     }
 
     subgraph E30 { label = "Szczecin to Lviv"; color = "#22b1bf"
-      szczecin -> poznan -> wroclaw -> katowice -> krakow -> lviv
+      szczecin
+        -> poznan
+        -> wroclaw
+        -> katowice
+        -> krakow
+        -> lviv
     }
 
     subgraph BAD { label = "Baltic to Adriatic"; color = "#a51d71"
-      gdansk -> lodz -> katowice -> ostrava -> wien -> graz -> villach -> venezia
+      gdansk
+        -> lodz
+        -> katowice
+        -> ostrava
+        -> wien
+        -> graz
+        -> villach
+        -> venezia
     }
 
     subgraph KOS { label = "Nürnberg to Košice"; color = "#61d926"
-      nuernberg -> plzen -> praha -> ostrava -> zilina -> kosice
+      nuernberg
+        -> plzen
+        -> praha
+        -> ostrava
+        -> zilina
+        -> kosice
     }
 
     subgraph TAU { label = "Tauern"; color = "#2227bf"
-      muenchen -> salzburg -> villach -> ljubljana -> rijeka
+      muenchen
+        -> salzburg
+        -> villach
+        -> ljubljana
+        -> rijeka
     }
 
     subgraph SPL { label = "Wien to Split"; color = "#a5401d"
-      wien -> graz -> zagreb -> split
+      wien
+        -> graz
+        -> zagreb
+        -> split
     }
 
     subgraph AGR { label = "Košice to Rijeka"; color = "#26d988"
-      kosice -> budapest -> zagreb -> rijeka
+      kosice
+        -> budapest
+        -> zagreb
+        -> rijeka
     }
 
     subgraph BAR { label = "Budapest to the Adriatic"; color = "#a522bf"
-      budapest -> novisad -> beograd -> podgorica
+      budapest
+        -> novisad
+        -> beograd
+        -> podgorica
     }
 
     subgraph TRA { label = "Traianus"; color = "#93a51d"
-      budapest -> szeged -> timisoara -> craiova -> bucuresti
+      budapest
+        -> szeged
+        -> timisoara
+        -> craiova
+        -> bucuresti
     }
 
     subgraph DAC { label = "Dacia"; color = "#268dd9"
-      budapest -> debrecen -> cluj -> brasov -> bucuresti -> constanta
+      budapest
+        -> debrecen
+        -> cluj
+        -> brasov
+        -> bucuresti
+        -> constanta
     }
 
     subgraph PRI { label = "Prietenia"; color = "#bf224e"
-      odesa -> chisinau -> iasi -> bucuresti -> varna
+      odesa
+        -> chisinau
+        -> iasi
+        -> bucuresti
+        -> varna
     }
 
     subgraph HEL { label = "Hellas"; color = "#1da51e"
-      beograd -> nis -> skopje -> thessaloniki -> athina
+      beograd
+        -> nis
+        -> skopje
+        -> thessaloniki
+        -> athina
     }
 
     subgraph BLK { label = "Thessaloniki to the Black Sea"; color = "#5b26d9"
-      thessaloniki -> sofia -> varna
+      thessaloniki
+        -> sofia
+        -> varna
     }
 
     subgraph UKR { label = "Košice to Odesa"; color = "#bf7e22"
-      kosice -> lviv -> kyiv -> odesa
+      kosice
+        -> lviv
+        -> kyiv
+        -> odesa
     }
 
     subgraph NER { label = "Neretva"; color = "#1da595"
-      zagreb -> sarajevo -> mostar
+      zagreb
+        -> sarajevo
+        -> mostar
     }
 
     subgraph AVE { label = "AVE Sevilla to Barcelona"; color = "#d926ba"
-      sevilla -> cordoba -> madrid -> zaragoza -> barcelona
+      sevilla
+        -> cordoba
+        -> madrid
+        -> zaragoza
+        -> barcelona
     }
 
     subgraph MDC { label = "Mediterranean corridor"; color = "#76bf22"
-      barcelona -> valencia -> alicante -> murcia -> granada
+      barcelona
+        -> valencia
+        -> alicante
+        -> murcia
+        -> granada
     }
 
     subgraph GAL { label = "Galicia to València"; color = "#1d3ea5"
-      coruna -> leon -> valladolid -> madrid -> valencia
+      coruna
+        -> leon
+        -> valladolid
+        -> madrid
+        -> valencia
     }
 
     subgraph CAN { label = "Bilbao to Málaga"; color = "#d92f26"
-      malaga -> cordoba -> madrid -> bilbao
+      malaga
+        -> cordoba
+        -> madrid
+        -> bilbao
     }
 
     subgraph ATL { label = "Atlantic axis"; color = "#22bf57"
-      lisboa -> coimbra -> porto -> vigo -> coruna
+      lisboa
+        -> coimbra
+        -> porto
+        -> vigo
+        -> coruna
     }
 
     subgraph LUS { label = "Lusitania"; color = "#731da5"
-      faro -> lisboa -> badajoz -> madrid
+      faro
+        -> lisboa
+        -> badajoz
+        -> madrid
     }
 
     subgraph WCM { label = "West Coast main line"; color = "#d9cb26"
-      london -> birmingham -> crewe -> glasgow
+      london
+        -> birmingham
+        -> crewe
+        -> glasgow
     }
 
     subgraph ECM { label = "East Coast main line"; color = "#229dbf"
-      london -> york -> newcastle -> edinburgh -> aberdeen
+      london
+        -> york
+        -> newcastle
+        -> edinburgh
+        -> aberdeen
     }
 
     subgraph XCO { label = "Cross Country"; color = "#a51d60"
-      plymouth -> bristol -> birmingham -> leeds
+      plymouth
+        -> bristol
+        -> birmingham
+        -> leeds
     }
 
     subgraph TPE { label = "TransPennine"; color = "#4ad926"
-      liverpool -> manchester -> leeds -> york
+      liverpool
+        -> manchester
+        -> leeds
+        -> york
     }
 
     subgraph GWR { label = "Great Western"; color = "#3022bf"
-      london -> bristol -> cardiff
+      london
+        -> bristol
+        -> cardiff
     }
 
     subgraph IRM { label = "Irish Mail"; color = "#a5511d"
-      manchester -> crewe -> holyhead -> dublin -> galway
+      manchester
+        -> crewe
+        -> holyhead
+        -> dublin
+        -> galway
     }
 
     subgraph ENT { label = "Enterprise"; color = "#26d99f"
-      belfast -> dublin -> cork
+      belfast
+        -> dublin
+        -> cork
     }
 
     subgraph HIG { label = "Highland"; color = "#ba22bf"
-      glasgow -> edinburgh -> inverness
+      glasgow
+        -> edinburgh
+        -> inverness
     }
 
     subgraph NJP { label = "Nightjet Paris to Wien"; color = "#82a51d"
-      paris -> strasbourg -> karlsruhe -> stuttgart -> ulm -> muenchen -> salzburg -> linz -> wien
+      paris
+        -> strasbourg
+        -> karlsruhe
+        -> stuttgart
+        -> ulm
+        -> muenchen
+        -> salzburg
+        -> linz
+        -> wien
     }
 
     subgraph ESL { label = "European Sleeper"; color = "#2676d9"
-      bruxelles -> antwerpen -> rotterdam -> amsterdam
-      hannover -> osnabrueck -> amsterdam
-      hannover -> berlin -> dresden -> praha
+      bruxelles
+        -> antwerpen
+        -> rotterdam
+        -> amsterdam
+      hannover
+        -> osnabrueck
+        -> amsterdam
+      hannover
+        -> berlin
+        -> dresden
+        -> praha
     }
 
     subgraph NJZ { label = "Nightjet Hamburg to Zürich"; color = "#bf223a"
-      hamburg -> hannover -> kassel -> fulda
-      basel -> freiburg -> karlsruhe -> mannheim -> frankfurt -> fulda
+      hamburg
+        -> hannover
+        -> kassel
+        -> fulda
+      basel
+        -> freiburg
+        -> karlsruhe
+        -> mannheim
+        -> frankfurt
+        -> fulda
       basel -> zuerich
     }
 
     subgraph NJR { label = "Nightjet Wien to Roma"; color = "#1da52f"
-      wien -> villach -> venezia -> bologna -> firenze -> roma
+      wien
+        -> villach
+        -> venezia
+        -> bologna
+        -> firenze
+        -> roma
     }
 
     subgraph SNO { label = "Snälltåget Stockholm to Berlin"; color = "#7226d9"
-      hamburg -> flensburg -> fredericia -> odense -> kobenhavn -> malmo -> linkoping -> stockholm
+      hamburg
+        -> flensburg
+        -> fredericia
+        -> odense
+        -> kobenhavn
+        -> malmo
+        -> linkoping
+        -> stockholm
       hamburg -> berlin
     }
 
     subgraph NAR { label = "Night train Stockholm to Narvik"; color = "#bf9222"
-      stockholm -> gavle -> boden -> kiruna -> narvik
+      stockholm
+        -> gavle
+        -> boden
+        -> kiruna
+        -> narvik
     }
 
     subgraph MAL { label = "Malmbanan"; color = "#1da3a5"
-      lulea -> boden -> kiruna -> narvik
+      lulea
+        -> boden
+        -> kiruna
+        -> narvik
     }
 
     subgraph NLB { label = "Nordlandsbanen"; color = "#d926a3"
@@ -585,11 +944,26 @@ digraph europe {
 
     subgraph SCE { label = "Santa Claus Express"; color = "#62bf22"
       tampere -> helsinki
-      tampere -> oulu -> rovaniemi
+      tampere
+        -> oulu
+        -> rovaniemi
     }
 
     subgraph PMO { label = "Paris to Moskva"; color = "#1d2da5"
-      paris -> strasbourg -> karlsruhe -> mannheim -> frankfurt -> fulda -> erfurt -> berlin -> poznan -> warszawa -> brestby -> minsk -> smolensk -> moskva
+      paris
+        -> strasbourg
+        -> karlsruhe
+        -> mannheim
+        -> frankfurt
+        -> fulda
+        -> erfurt
+        -> berlin
+        -> poznan
+        -> warszawa
+        -> brestby
+        -> minsk
+        -> smolensk
+        -> moskva
     }
 
     subgraph ALG { label = "Allegro"; color = "#d94626"
@@ -605,11 +979,18 @@ digraph europe {
     }
 
     subgraph VMO { label = "Vilnius to Moskva"; color = "#cfd926"
-      vilnius -> minsk -> smolensk -> moskva
+      vilnius
+        -> minsk
+        -> smolensk
+        -> moskva
     }
 
     subgraph POL { label = "Polonez"; color = "#2289bf"
-      warszawa -> brestby -> minsk -> smolensk -> moskva
+      warszawa
+        -> brestby
+        -> minsk
+        -> smolensk
+        -> moskva
     }
 
     subgraph TSP { label = "Tallinn to Sankt-Peterburg"; color = "#a51d4e"
@@ -617,13 +998,20 @@ digraph europe {
     }
 
     subgraph SXL { label = "Sud Express Lisboa to Hendaye"; color = "#33d926"
-      lisboa -> coimbra -> salamanca -> valladolid
+      lisboa
+        -> coimbra
+        -> salamanca
+        -> valladolid
       irun -> valladolid
     }
 
     subgraph AMA { label = "AVE Madrid to Marseille"; color = "#4422bf"
-      madrid -> zaragoza -> barcelona
-      narbonne -> perpignan -> barcelona
+      madrid
+        -> zaragoza
+        -> barcelona
+      narbonne
+        -> perpignan
+        -> barcelona
       narbonne -> montpellier
       avignon -> montpellier
       avignon -> marseille
@@ -632,85 +1020,181 @@ digraph europe {
     subgraph TPB { label = "TGV Paris to Barcelona"; color = "#a5621d"
       paris -> montpellier
       narbonne -> montpellier
-      narbonne -> perpignan -> barcelona
+      narbonne
+        -> perpignan
+        -> barcelona
     }
 
     subgraph TBL { label = "Le Train Bleu"; color = "#26d9b6"
-      calais -> paris -> dijon -> lyon -> avignon -> marseille -> nice
+      calais
+        -> paris
+        -> dijon
+        -> lyon
+        -> avignon
+        -> marseille
+        -> nice
     }
 
     subgraph LYR { label = "TGV Lyria Paris to Zürich"; color = "#bf22b0"
-      paris -> mulhouse -> basel -> zuerich
+      paris
+        -> mulhouse
+        -> basel
+        -> zuerich
     }
 
     subgraph PMI { label = "TGV Paris to Milano"; color = "#70a51d"
-      paris -> lyon -> chambery -> torino -> milano
+      paris
+        -> lyon
+        -> chambery
+        -> torino
+        -> milano
     }
 
     subgraph EMA { label = "Eurostar London to Marseille"; color = "#2660d9"
-      london -> calais -> lyon -> avignon -> marseille
+      london
+        -> calais
+        -> lyon
+        -> avignon
+        -> marseille
     }
 
     subgraph NRV { label = "Night Riviera"; color = "#bf2226"
-      london -> plymouth -> penzance
+      london
+        -> plymouth
+        -> penzance
     }
 
     subgraph CAL { label = "Caledonian Sleeper"; color = "#1da541"
-      london -> crewe -> edinburgh -> inverness
+      london
+        -> crewe
+        -> edinburgh
+        -> inverness
       glasgow -> edinburgh
       glasgow -> fortwilliam
     }
 
     subgraph XAP { label = "Cross Country Aberdeen to Penzance"; color = "#8926d9"
-      plymouth -> bristol -> birmingham -> leeds -> york -> newcastle -> edinburgh -> aberdeen
+      plymouth
+        -> bristol
+        -> birmingham
+        -> leeds
+        -> york
+        -> newcastle
+        -> edinburgh
+        -> aberdeen
       plymouth -> penzance
     }
 
     subgraph JKI { label = "Jan Kiepura"; color = "#bfa622"
-      arnhem -> utrecht -> amsterdam
-      arnhem -> dortmund -> hannover -> berlin -> poznan -> warszawa
+      arnhem
+        -> utrecht
+        -> amsterdam
+      arnhem
+        -> dortmund
+        -> hannover
+        -> berlin
+        -> poznan
+        -> warszawa
     }
 
     subgraph CHO { label = "Chopin"; color = "#1d92a5"
-      warszawa -> katowice -> ostrava -> wien
+      warszawa
+        -> katowice
+        -> ostrava
+        -> wien
     }
 
     subgraph KWI { label = "Kyiv to Wien"; color = "#d9268c"
       lviv -> kyiv
       lviv -> debrecen
-      wien -> budapest -> debrecen
+      wien
+        -> budapest
+        -> debrecen
     }
 
     subgraph ICN { label = "Intercity Notte Milano to Palermo"; color = "#4dbf22"
-      milano -> genova -> pisa -> roma -> napoli -> reggio -> palermo
+      milano
+        -> genova
+        -> pisa
+        -> roma
+        -> napoli
+        -> reggio
+        -> palermo
     }
 
     subgraph ADR { label = "Frecciarossa Milano to Lecce"; color = "#1f1da5"
-      milano -> bologna -> ancona -> pescara -> bari -> lecce
+      milano
+        -> bologna
+        -> ancona
+        -> pescara
+        -> bari
+        -> lecce
     }
 
     subgraph VSO { label = "Venice Simplon-Orient-Express"; color = "#d95d26"
-      london -> calais -> paris -> basel -> zuerich -> innsbruck -> bolzano -> verona -> venezia
+      london
+        -> calais
+        -> paris
+        -> basel
+        -> zuerich
+        -> innsbruck
+        -> bolzano
+        -> verona
+        -> venezia
     }
 
     subgraph ORI { label = "Orient Express"; color = "#22bf7f"
-      paris -> strasbourg -> karlsruhe -> stuttgart -> ulm -> muenchen -> salzburg -> linz -> wien -> budapest -> szeged -> timisoara -> craiova -> bucuresti
+      paris
+        -> strasbourg
+        -> karlsruhe
+        -> stuttgart
+        -> ulm
+        -> muenchen
+        -> salzburg
+        -> linz
+        -> wien
+        -> budapest
+        -> szeged
+        -> timisoara
+        -> craiova
+        -> bucuresti
     }
 
     subgraph BOS { label = "Bosphorus Express"; color = "#961da5"
-      bucuresti -> ruse -> edirne -> istanbul
+      bucuresti
+        -> ruse
+        -> edirne
+        -> istanbul
     }
 
     subgraph IST { label = "Ister"; color = "#b9d926"
-      budapest -> arad -> brasov -> bucuresti
+      budapest
+        -> arad
+        -> brasov
+        -> bucuresti
     }
 
     subgraph OPT { label = "Optima Express"; color = "#2275bf"
-      villach -> ljubljana -> zagreb -> beograd -> nis -> sofia -> plovdiv -> edirne
+      villach
+        -> ljubljana
+        -> zagreb
+        -> beograd
+        -> nis
+        -> sofia
+        -> plovdiv
+        -> edirne
     }
 
     subgraph BOE { label = "Balt-Orient Express"; color = "#a51d3d"
-      berlin -> dresden -> praha -> brno -> bratislava -> budapest -> arad -> brasov -> bucuresti
+      berlin
+        -> dresden
+        -> praha
+        -> brno
+        -> bratislava
+        -> budapest
+        -> arad
+        -> brasov
+        -> bucuresti
     }
 
     subgraph OSU { label = "Öresundståg"; color = "#26d930"
@@ -720,25 +1204,41 @@ digraph europe {
 
     subgraph DKI { label = "Aarhus to København"; color = "#5822bf"
       fredericia -> aarhus
-      fredericia -> odense -> kobenhavn
+      fredericia
+        -> odense
+        -> kobenhavn
     }
 
     subgraph THA { label = "Thalys Paris to Amsterdam"; color = "#a5741d"
-      paris -> bruxelles -> antwerpen -> rotterdam -> amsterdam
+      paris
+        -> bruxelles
+        -> antwerpen
+        -> rotterdam
+        -> amsterdam
     }
 
     subgraph ICB { label = "ICE Bruxelles to Frankfurt"; color = "#26d9cc"
-      bruxelles -> liege -> koeln
+      bruxelles
+        -> liege
+        -> koeln
       frankfurt -> koeln
     }
 
     subgraph TBM { label = "TGV Bruxelles to Marseille"; color = "#bf229c"
       lille -> bruxelles
-      lille -> lyon -> avignon -> marseille
+      lille
+        -> lyon
+        -> avignon
+        -> marseille
     }
 
     subgraph RRH { label = "TGV Rhin-Rhône"; color = "#5fa51d"
-      strasbourg -> mulhouse -> dijon -> lyon -> avignon -> marseille
+      strasbourg
+        -> mulhouse
+        -> dijon
+        -> lyon
+        -> avignon
+        -> marseille
     }
 
     subgraph ABC { label = "Alvia Barcelona to A Coruña"; color = "#2649d9"
@@ -748,104 +1248,202 @@ digraph europe {
     }
 
     subgraph MNI { label = "Moskva to Nice"; color = "#bf3122"
-      warszawa -> brestby -> minsk -> smolensk -> moskva
-      warszawa -> katowice -> ostrava -> wien
-      innsbruck -> salzburg -> linz -> wien
-      innsbruck -> bolzano -> verona
+      warszawa
+        -> brestby
+        -> minsk
+        -> smolensk
+        -> moskva
+      warszawa
+        -> katowice
+        -> ostrava
+        -> wien
+      innsbruck
+        -> salzburg
+        -> linz
+        -> wien
+      innsbruck
+        -> bolzano
+        -> verona
       milano -> verona
       milano -> genova
       nice -> genova
     }
 
     subgraph STR { label = "Strizh"; color = "#1da552"
-      berlin -> poznan -> warszawa -> brestby -> minsk -> smolensk -> moskva
+      berlin
+        -> poznan
+        -> warszawa
+        -> brestby
+        -> minsk
+        -> smolensk
+        -> moskva
     }
 
     subgraph NJB { label = "Nightjet Berlin to Bruxelles"; color = "#a026d9"
-      dortmund -> hannover -> berlin
+      dortmund
+        -> hannover
+        -> berlin
       dortmund -> koeln
-      bruxelles -> liege -> koeln
+      bruxelles
+        -> liege
+        -> koeln
     }
 
     subgraph KAL { label = "Kálmán Imre"; color = "#bfbb22"
-      muenchen -> salzburg -> linz -> wien -> budapest
+      muenchen
+        -> salzburg
+        -> linz
+        -> wien
+        -> budapest
     }
 
     subgraph EFM { label = "EuroCity Frankfurt to Milano"; color = "#1d81a5"
-      basel -> freiburg -> karlsruhe -> mannheim -> frankfurt
-      basel -> olten -> luzern -> bellinzona -> lugano -> milano
+      basel
+        -> freiburg
+        -> karlsruhe
+        -> mannheim
+        -> frankfurt
+      basel
+        -> olten
+        -> luzern
+        -> bellinzona
+        -> lugano
+        -> milano
     }
 
     subgraph CIS { label = "Cisalpino Genève to Venezia"; color = "#d92675"
       lausanne -> geneve
-      lausanne -> brig -> domodossola -> milano -> verona -> venezia
+      lausanne
+        -> brig
+        -> domodossola
+        -> milano
+        -> verona
+        -> venezia
     }
 
     subgraph ALF { label = "Alfa Pendular"; color = "#39bf22"
-      faro -> lisboa -> coimbra -> porto
+      faro
+        -> lisboa
+        -> coimbra
+        -> porto
     }
 
     subgraph WWA { label = "Wiener Walzer"; color = "#301da5"
-      basel -> zuerich -> innsbruck -> salzburg -> linz -> wien -> budapest
+      basel
+        -> zuerich
+        -> innsbruck
+        -> salzburg
+        -> linz
+        -> wien
+        -> budapest
     }
 
     subgraph OWE { label = "Ostend-Wien Express"; color = "#d97326"
-      oostende -> bruxelles -> liege -> koeln
+      oostende
+        -> bruxelles
+        -> liege
+        -> koeln
       frankfurt -> koeln
-      frankfurt -> wuerzburg -> nuernberg -> regensburg -> passau -> linz -> wien
+      frankfurt
+        -> wuerzburg
+        -> nuernberg
+        -> regensburg
+        -> passau
+        -> linz
+        -> wien
     }
 
     subgraph VFL { label = "Vogelfluglinie"; color = "#22bf93"
-      hamburg -> luebeck -> kobenhavn
+      hamburg
+        -> luebeck
+        -> kobenhavn
     }
 
     subgraph BKO { label = "Bratislava to Košice"; color = "#a51da3"
-      bratislava -> zilina -> kosice
+      bratislava
+        -> zilina
+        -> kosice
     }
 
     subgraph FIL { label = "Filia-Dostluk Express"; color = "#a2d926"
-      thessaloniki -> alexandroupoli -> istanbul
+      thessaloniki
+        -> alexandroupoli
+        -> istanbul
     }
 
     subgraph NJG { label = "Nightjet Zürich to Zagreb"; color = "#2261bf"
-      zuerich -> innsbruck -> salzburg -> villach -> ljubljana -> zagreb
+      zuerich
+        -> innsbruck
+        -> salzburg
+        -> villach
+        -> ljubljana
+        -> zagreb
     }
 
     subgraph LIS { label = "Lisinski"; color = "#a51d2c"
-      muenchen -> salzburg -> villach -> ljubljana -> zagreb
+      muenchen
+        -> salzburg
+        -> villach
+        -> ljubljana
+        -> zagreb
     }
 
     subgraph PMV { label = "Porta Moravica"; color = "#26d947"
-      katowice -> ostrava -> wien -> graz
+      katowice
+        -> ostrava
+        -> wien
+        -> graz
       katowice -> krakow
     }
 
     subgraph AHH { label = "Aarhus to Hamburg"; color = "#6c22bf"
-      hamburg -> flensburg -> fredericia -> aarhus
+      hamburg
+        -> flensburg
+        -> fredericia
+        -> aarhus
     }
 
     subgraph VNA { label = "Frecciarossa Venezia to Napoli"; color = "#a5851d"
-      venezia -> bologna -> firenze -> roma -> napoli
+      venezia
+        -> bologna
+        -> firenze
+        -> roma
+        -> napoli
     }
 
     subgraph HCH { label = "Highland Chieftain"; color = "#26ced9"
-      london -> york -> newcastle -> edinburgh -> inverness
+      london
+        -> york
+        -> newcastle
+        -> edinburgh
+        -> inverness
     }
 
     subgraph CEV { label = "Le Cévenol"; color = "#bf2288"
-      paris -> clermont -> marseille
+      paris
+        -> clermont
+        -> marseille
     }
 
     subgraph BEX { label = "Bernina Express"; color = "#4ea51d"
-      chur -> stmoritz -> tirano
+      chur
+        -> stmoritz
+        -> tirano
     }
 
     subgraph BLX { label = "Baltic Express"; color = "#2632d9"
-      tallinn -> tartu -> riga -> kaunas -> bialystok -> warszawa
+      tallinn
+        -> tartu
+        -> riga
+        -> kaunas
+        -> bialystok
+        -> warszawa
     }
 
     subgraph BBA { label = "Bilbao to Barcelona"; color = "#bf4522"
-      bilbao -> zaragoza -> barcelona
+      bilbao
+        -> zaragoza
+        -> barcelona
     }
   }
 }

@@ -60,14 +60,24 @@ digraph webshop {
   }
 
   // ---- Lines: each with its route. A stretch that several lines share is in each of them ----
+  // A {group} is on the line of the stop after it, and comments are above a chain or at its end, until
+  // the DOT parser takes more: https://github.com/mergezalot/linemap/issues/25
   subgraph lines {                               // declaration order = legend order
     subgraph O { label = "Order"; color = "#2563eb"
-      customer -> {web app} -> gateway -> orders_q -> check   // {web app}: one edge to each
+      // web and app: one edge to each
+      customer
+        -> {web app} -> gateway
+        -> orders_q
+        -> check
       check -> picking [label="Yes"]
     }
 
     subgraph P { label = "Payment"; color = "#16a34a"
-      customer -> {web app} -> gateway -> psp -> paid         // merges with Order inside the gateway
+      // merges with Order inside the gateway
+      customer
+        -> {web app} -> gateway
+        -> psp
+        -> paid
       paid -> orders_q [label="Yes"]             // ends inside the order queue: a terminus
     }
 
@@ -86,7 +96,10 @@ digraph webshop {
 
     // whole systems report to the data platform
     subgraph E { label = "Event"; color = "#0ea5b7"
-      cluster_backend -> bus -> lake -> dash
+      cluster_backend
+        -> bus
+        -> lake
+        -> dash
       cluster_storefront -> bus [label="Clicks", via="520,1150"]
       cluster_fulfilment -> cluster_data [label="Scans"]
       cluster_data -> cluster_storefront [label="Recommendations", via="330,1120"]

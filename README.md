@@ -44,12 +44,16 @@ digraph example {
 
   subgraph lines {                       // each line with its route; this order = legend order
     subgraph A { label = "Letter"; color = "#1565c0"
-      sender -> desk -> check
+      sender
+        -> desk
+        -> check
       check -> done [label="Yes"]
       done -> cluster_post               // ends on the container's border
     }
     subgraph B { label = "Parcel"        // no color: the theme picks one
-      {sender other_sender} -> desk -> check       // shares sender -> desk -> check with A
+      // two edges to desk, one from each; desk -> check is shared with A
+      {sender other_sender} -> desk
+        -> check
       check -> other [label="No"]
       other -> done [via="1900,900"]     // routed through this point
     }
@@ -67,6 +71,11 @@ digraph example {
   the edges in it carry the line. Without a `label` the legend shows the id. Write `subgraph lines`
   below the nodes: as in Graphviz, a node gets the `node [...]` defaults of where it is first
   mentioned.
+- A chain reads best with each stop on a line of its own, the arrow first: a new stop is then one
+  new line in a diff. The studio writes chains like this; one that is on one line stays so. For now
+  two things inside a chain are syntax errors ([#25](https://github.com/mergezalot/linemap/issues/25)):
+  a line break between a `{a b}` group and an arrow, so write `{a b} -> c` on one line, and a
+  comment between two stops, so put it above the chain or at its end.
 - An edge elsewhere names its lines: `a -> b [lines="A B"]`, handy for a stretch that many lines
   share.
 - An edge may be written several times; its lines are merged.

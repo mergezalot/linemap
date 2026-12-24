@@ -99,24 +99,41 @@ digraph platform {
   // ---- Lines: each with its route ---------------------------------------------------------
   // A stretch that several lines share is in each of them; its label and via are in the first.
   // All but webhooks go through the trunk: lb -> gateway -> auth.
+  // A {group} is on the line of the stop after it, and comments are above a chain or at its end, until
+  // the DOT parser takes more: https://github.com/mergezalot/linemap/issues/25
   subgraph lines {                       // legend order; no colours: the palette
     subgraph SI { label = "Sign-in"
       {browser mobile} -> cdn
       cdn -> lb [via="1000,335"]         // into the top
       admin_ui -> vpn
       vpn -> lb [via="1000,1015"]        // into the bottom
-      lb -> gateway -> auth              // sign-ins end there
+      lb
+        -> gateway
+        -> auth                          // sign-ins end there
     }
 
     subgraph CO { label = "Checkout"
-      {browser mobile} -> cdn -> lb -> gateway -> auth -> orders_svc -> inventory -> payments
-      partner -> keys -> lb
+      {browser mobile} -> cdn
+        -> lb
+        -> gateway
+        -> auth
+        -> orders_svc
+        -> inventory
+        -> payments
+      partner
+        -> keys
+        -> lb
       payments -> psp [label="Charge"]
       inventory -> ranking [label="Stock levels"]          // sold out ranks lower
       ranking -> index
       payments -> bus [label="Receipt", via="3420,450 3420,1560 3270,1560"]
-      bus -> notify -> email -> inbox
-      notify -> sms -> phone
+      bus
+        -> notify
+        -> email
+        -> inbox
+      notify
+        -> sms
+        -> phone
       payments -> db [via="2960,560 2960,1820 2800,1820"]
     }
 
@@ -128,44 +145,97 @@ digraph platform {
     }
 
     subgraph SR { label = "Search"
-      {browser mobile} -> cdn -> lb -> gateway -> auth -> search_svc -> ranking -> index
-      partner -> keys -> lb
+      {browser mobile} -> cdn
+        -> lb
+        -> gateway
+        -> auth
+        -> search_svc
+        -> ranking
+        -> index
+      partner
+        -> keys
+        -> lb
     }
 
     subgraph BR { label = "Browse"
-      {browser mobile} -> cdn -> lb -> gateway -> auth -> search_svc -> ranking -> index
+      {browser mobile} -> cdn
+        -> lb
+        -> gateway
+        -> auth
+        -> search_svc
+        -> ranking
+        -> index
       search_svc -> orders_svc [label="Add to cart"]       // browsing ends in the cart
     }
 
     subgraph UP { label = "Upload"
       files_svc -> db [label="Metadata", via="2510,850 2510,1800"]   // first: it is drawn under the others
-      browser -> cdn -> lb -> gateway -> auth -> files_svc -> scanner -> thumbs -> blob
-      cli -> keys -> lb
+      browser
+        -> cdn
+        -> lb
+        -> gateway
+        -> auth
+        -> files_svc
+        -> scanner
+        -> thumbs
+        -> blob
+      cli
+        -> keys
+        -> lb
       scanner -> bus [label="Infected", via="3010,905 3010,1660"]
-      bus -> notify -> sms -> phone
+      bus
+        -> notify
+        -> sms
+        -> phone
     }
 
     subgraph EX { label = "Export"
-      {partner cli} -> keys -> lb -> gateway -> auth -> files_svc
-      cron -> vpn -> lb
+      {partner cli} -> keys
+        -> lb
+        -> gateway
+        -> auth
+        -> files_svc
+      cron
+        -> vpn
+        -> lb
       files_svc -> exporter [via="2555,905 2555,1060"]
       exporter -> archiver
       archiver -> blob [label="Archive", via="4200,1060"]
       archiver -> bus [label="Export ready"]
-      bus -> notify -> email -> inbox
+      bus
+        -> notify
+        -> email
+        -> inbox
     }
 
     subgraph AD { label = "Admin"
-      admin_ui -> vpn -> lb -> gateway -> auth -> admin_svc -> db
+      admin_ui
+        -> vpn
+        -> lb
+        -> gateway
+        -> auth
+        -> admin_svc
+        -> db
       admin_svc -> files_svc [label="Takedowns"]           // removed through the upload chain
-      files_svc -> scanner -> thumbs -> blob
+      files_svc
+        -> scanner
+        -> thumbs
+        -> blob
     }
 
     subgraph RP { label = "Reports"
-      {admin_ui cron} -> vpn -> lb -> gateway -> auth -> admin_svc -> reporting -> warehouse
+      {admin_ui cron} -> vpn
+        -> lb
+        -> gateway
+        -> auth
+        -> admin_svc
+        -> reporting
+        -> warehouse
       warehouse -> finance [label="Monthly"]
       reporting -> bus [label="Report ready", via="2780,1700"]
-      bus -> notify -> email
+      bus
+        -> notify
+        -> email
       email -> finance [label="Report link"]
     }
   }

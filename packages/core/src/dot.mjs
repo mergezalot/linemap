@@ -36,8 +36,9 @@ export const linesOf = (edge) => (edge.on !== null ? [edge.on] : (edge.attrs.lin
 // Where the statements about each thing are in a DOT text: a list of { kind, start, end (offsets,
 // end exclusive, trailing blanks left out), line, endLine (1-based, inclusive) } in text order:
 //   { kind: 'node', id }            a node statement (`a [..]`; also one that only restates `pos`)
-//   { kind: 'edge', pairs, ids }    an edge statement: each edge [from, to] it makes (a -> b -> c
-//                                   makes two), and every id it names (nodes, notes, clusters)
+//   { kind: 'edge', pairs, ids, stops }   an edge statement: each edge [from, to] it makes (a -> b
+//                                   -> c makes two), every id it names (nodes, notes, clusters), and
+//                                   where: { ids, line, endLine } for each end (a, b and c)
 //   { kind: 'group', id }           a `subgraph cluster… { }` block, all of it (one per block)
 //   { kind: 'line', id }            a line declared in `subgraph lines` (`subgraph A { .. }` or `A [..]`)
 // Throws as readDot does on a text it cannot read.
@@ -136,7 +137,7 @@ export function readDot(source) {
         for (let i = 1; i < ends.length; i++) {
           for (const from of ends[i - 1]) for (const to of ends[i]) out.edges.push({ from, to, attrs, on: scope.onLine ?? null, line: s.location?.start.line });
         }
-        at(s, { kind: 'edge', pairs: ends.slice(1).flatMap((tos, i) => ends[i].flatMap((from) => tos.map((to) => [from, to]))), ids: [...new Set(ends.flat())] });
+        at(s, { kind: 'edge', pairs: ends.slice(1).flatMap((tos, i) => ends[i].flatMap((from) => tos.map((to) => [from, to]))), ids: [...new Set(ends.flat())], stops: s.targets.map((t, i) => ({ ids: ends[i], line: t.location.start.line, endLine: t.location.end.line })) });
       } else if (s.type === 'Subgraph') {
         const id = s.id?.value;
         if (scope.inLines && id !== undefined) {

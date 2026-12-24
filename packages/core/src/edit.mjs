@@ -22,7 +22,8 @@
 // An edge of a line's route is written in the line's subgraph, in `subgraph lines`; any other edge
 // names its lines itself (`lines="A B"`). A line that has a route, or has no edges at all yet, gets
 // new edges there, unless the edge names its lines already. Routes stay chains: a new edge goes on
-// the end (or the start) of a chain it continues, and joins two it links.
+// the end (or the start) of a chain it continues, and joins two it links. A chain is written with
+// each stop on a line of its own (see "the shape of a chain").
 // Containers (cluster subgraphs). A node is in the deepest cluster it is mentioned in, so moving
 // it moves its mentions: its node statements go into the new container, and its edges written in
 // a container it leaves go to the deepest container both ends share (an end that stays keeps a bare
@@ -53,8 +54,8 @@
 // labelSource(text, id) gives a label back as such a text, for a dialog to edit (see below).
 // editDot checks only what it needs to place a change; parseFlow on the result says whether the
 // flow is still valid (a loop, a label conflict, an unknown line).
-import { parse } from '@ts-graphviz/ast';
 import { linesOf, readDot } from './dot.mjs';
+import { parse } from '@ts-graphviz/ast';
 import { hasRichTags, toHtml } from './rich.mjs';
 
 export function editDot(text, ops) {
@@ -163,6 +164,42 @@ function layoutOf(text, s) {
   const own = /^[ \t]*$/.test(text.slice(ls, start)) && (eol < 0 || eol >= text.length || text[eol] === '\n' || text[eol] === '\r');
   if (text[end - 1] === ';') end--;
   return { start, end, after, own, semi, comment, eol: eol < 0 ? text.length : eol, indent: text.slice(ls, start).match(/^[ \t]*/)[0] };
+}
+
+// ---------- the shape of a chain ----------
+
+// A chain of two or more edges is written with each stop on a line of its own, the arrow first:
+//   a
+//     -> b
+//     -> {c d} -> e
+//     -> f   // a comment
+// A single edge is on one line, and a chain the file has on one line stays so.
+// Workaround for https://github.com/mergezalot/linemap/issues/25: the parser takes no line break
+// between a {group} and an arrow, and no comment between two stops. So the stop after a group goes
+// on the group's line, and the comment after a chain stays at its end when the chain grows.
+const stopText = (text, st, i) => text.slice(st.s.targets[i].location.start.offset, st.s.targets[i].location.end.offset).trim();
+const stopEnd = (text, st, i) => text.slice(0, st.s.targets.at(i).location.end.offset).trimEnd().length;
+const chainEnd = (text, st) => stopEnd(text, st, -1);
+// what is written between stop i and the next: the arrow and the blanks around it
+const gapText = (text, st, i) => text.slice(stopEnd(text, st, i), st.s.targets[i + 1].location.start.offset);
+const gaps = (text, st) => st.s.targets.slice(1).map((_, i) => gapText(text, st, i));
+const isGroup = (st, i) => st.s.targets.at(i).type !== 'NodeRef';
+// to stay on one line: a chain that is on one, or a statement with others on its line
+const isFlat = (text, st) => !gaps(text, st).some((g) => g.includes('\n')) && (st.ends.length > 2 || !layoutOf(text, st.s).own);
+// the arrow after a stop; indent: that of the line the chain starts on, null: all on one line
+const arrowAfter = (group, indent) => (group || indent === null ? ' -> ' : `\n${indent}  -> `);
+// the stops of a statement as a chain
+const chainText = (text, st, indent) => st.s.targets
+  .map((_, i) => (i ? arrowAfter(isGroup(st, i - 1), indent) : '') + stopText(text, st, i)).join('');
+// the line comment after a statement on lines of its own, with the blanks before it, or ''
+function commentOf(text, s) {
+  const L = layoutOf(text, s);
+  return L.own && L.comment >= 0 && !L.semi ? text.slice(L.end, L.eol).trimEnd() : '';
+}
+// removes a statement with its lines, the comment after it too
+function dropLines(text, s) {
+  const L = layoutOf(text, s);
+  return { at: lineStart(text, L.start), end: Math.min(text.length, L.eol + (text[L.eol] === '\r' ? 2 : 1)), text: '' };
 }
 
 // Splices: { at, end, text }; applied from the back, so offsets stay valid. Overlaps are a bug.
@@ -308,10 +345,13 @@ function rewriteEdges(doc, { dropPair = () => false, dropNode = () => false, ext
     const keptPairs = pairsOf({ ends }).filter(([a, b]) => !dropPair(a, b, st));
     if (keptPairs.length === pairs.length) continue;
     const attrs = attrsText(text, st);
-    const tText = (i) => {
-      const t = st.s.targets[i];
-      if (ends[i].length === st.ends[i].length) return text.slice(t.location.start.offset, t.location.end.offset).trim();
-      return ends[i].length === 1 ? idText(ends[i][0]) : `{${ends[i].map(idText).join(' ')}}`;
+    const whole = (i) => ends[i].length === st.ends[i].length;
+    const tText = (i) => (whole(i) ? stopText(text, st, i) : ends[i].length === 1 ? idText(ends[i][0]) : `{${ends[i].map(idText).join(' ')}}`);
+    // the stops from i to j as they are written, a single edge on one line
+    const runText = (i, j) => {
+      let out = tText(i);
+      for (let k = i + 1; k <= j; k++) out += (j - i === 1 ? ' -> ' : gapText(text, st, k - 1)) + tText(k);
+      return out + attrs;
     };
     const pieces = [];
     const linkKept = (i) => ends[i].length && ends[i + 1].length && pairsOf({ ends: [ends[i], ends[i + 1]] }).every(([a, b]) => !dropPair(a, b, st));
@@ -319,7 +359,7 @@ function rewriteEdges(doc, { dropPair = () => false, dropNode = () => false, ext
     if (ends.every((_, i) => i === ends.length - 1 || linkKept(i) || linkGone(i))) {
       // whole links kept or dropped: the chain splits into runs of kept links
       let run = [];
-      const flush = () => { if (run.length > 1) pieces.push(run.map(tText).join(' -> ') + attrs); run = []; };
+      const flush = () => { if (run.length > 1) pieces.push(runText(run[0], run.at(-1))); run = []; };
       for (let i = 0; i < ends.length; i++) {
         if (!run.length) run.push(i);
         if (i < ends.length - 1 && linkKept(i)) run.push(i + 1);
@@ -527,7 +567,8 @@ const OPS = {
   // An edge that stands alone in a route goes on the end of a chain that ends where it starts, or on
   // the start of one that starts where it ends; if there are both, they become one chain. One the
   // route has already goes. Statements that set attributes stay as they are.
-  _chain(doc, { from, to, line }) {
+  // (oneLine: it was cut from a chain on one line, so it goes back into one)
+  _chain(doc, { from, to, line, oneLine = false }) {
     const { text } = doc;
     const route = doc.stmts.filter((st) => st.body.line === line);
     const plain = (st) => !st.s.children.some((c) => c.type === 'Attribute');
@@ -541,17 +582,20 @@ const OPS = {
     const before = others.filter((st) => endId(st, -1) === from).at(-1);
     const after = others.find((st) => st !== before && endId(st, 0) === to);
     if (!before && !after) return [];
-    const span = (st) => ({ start: st.s.targets[0].location.start.offset, end: text.slice(0, st.s.targets.at(-1).location.end.offset).trimEnd().length });
-    const out = [];
-    if (before) {
-      const { end } = span(before);
-      // right after the chain: the two become one in place, so a comment after them stays there
-      const next = /^[\s;]*$/.test(text.slice(end, span(s).start));
-      out.push({ at: end, end: next ? span(s).end : end, text: ` -> ${after ? text.slice(span(after).start, span(after).end) : idText(to)}` });
-      if (!next) out.push(replaceStmt(text, s.s, []));
-      if (after) out.push(replaceStmt(text, after.s, []));
-    } else out.push(replaceStmt(text, s.s, []), { at: span(after).start, end: span(after).start, text: `${idText(from)} -> ` });
-    return out;
+    // the chain that grows, and what goes on it; the comments after both go after the new chain, if
+    // nothing else is there
+    const grows = before ?? after, L = layoutOf(text, grows.s);
+    const indent = oneLine || isFlat(text, grows) ? null : L.indent;
+    const last = before && after ? after : s;
+    const comment = L.own && !L.semi ? commentOf(text, last.s) : '';
+    const gone = [s, ...(before && after ? [after] : [])].map((st) => (st === last && comment ? dropLines(text, st.s) : replaceStmt(text, st.s, [])));
+    if (!before) return [replaceStmt(text, s.s, []), { at: L.start, end: chainEnd(text, after), text: idText(from) + arrowAfter(false, indent) + chainText(text, after, indent) }];
+    const own = commentOf(text, before.s);
+    return [...gone, {
+      at: L.start,
+      end: own ? L.eol : chainEnd(text, before),
+      text: chainText(text, before, indent) + arrowAfter(false, indent) + (after ? chainText(text, after, indent) : idText(to)) + own + comment,
+    }];
   },
   // The line's route loses the edge. A label or via only the route set stays with the edge.
   _leave(doc, { from, to, line }) {
@@ -638,7 +682,8 @@ const OPS = {
     if (!list.length) throw new Error(`no edge ${from}->${to}`);
     if (newFrom === from && newTo === to) return [];
     const routed = new Set(list.filter((st) => st.body.line !== null).map((st) => st.body.line));
-    return { ops: [{ op: '_moveEdge', from, to, newFrom, newTo }, ...[...routed].map((line) => ({ op: '_chain', from: newFrom, to: newTo, line }))] };
+    const oneLine = (line) => list.some((st) => st.body.line === line && st.ends.length > 2 && isFlat(doc.text, st));
+    return { ops: [{ op: '_moveEdge', from, to, newFrom, newTo }, ...[...routed].map((line) => ({ op: '_chain', from: newFrom, to: newTo, line, oneLine: oneLine(line) }))] };
   },
   _moveEdge(doc, { from, to, newFrom, newTo }) {
     const list = new Set(edgeStmts(doc, from, to));

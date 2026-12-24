@@ -1857,7 +1857,9 @@ console.log('source sidebar: the DOT text beside the map, both ways');
   subgraph lines {
     subgraph A { a -> b }
     subgraph B { label = "Long"
-      b -> c -> d
+      b
+        -> c
+        -> d
     }
   }
 }
@@ -1867,12 +1869,12 @@ console.log('source sidebar: the DOT text beside the map, both ways');
     await page.waitForTimeout(300);
     await caretOn(7);
     check(/reattach/.test(await sel()), `the caret on a line written on one line selects the edge in it (${await sel()})`);
-    await caretOn(9);
-    check(/reattach/.test(await sel()) && await marks() === '9', `the caret on a chain selects its first edge (${await sel()}; marks ${await marks()})`);
+    await caretOn(11);
+    check(/reattach/.test(await sel()) && await marks() === '10', `the caret on a later stop selects the edge to it (${await sel()}; marks ${await marks()})`);
     await page.keyboard.press('Escape'); // leaves the text
     await page.keyboard.press('Delete');
     await until(async () => await value() !== ROUTES, 'the edge deleted');
-    check(await value() === ROUTES.replace('b -> c -> d', 'c -> d'), 'Del on the map takes the edge out of the chain');
+    check(await value() === ROUTES.replace('b\n        -> c\n        -> d', 'b -> c'), 'Del on the map takes the edge out of the chain');
     await page.keyboard.press('Control+z');
     check(await until(async () => await value() === ROUTES, 'undo'), 'undo puts it back');
     await page.fill(TA, before);

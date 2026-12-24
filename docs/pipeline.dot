@@ -22,13 +22,35 @@ digraph pipeline {
 
   subgraph lines {
     subgraph V { label = "Studio"; color = "#2e7d32"
-      dot -> model -> place -> route -> bundle -> inside -> render -> view
+      dot
+        -> model
+        -> place
+        -> route
+        -> bundle
+        -> inside
+        -> render
+        -> view
     }
     subgraph S { label = "SVG"; color = "#1565c0"
-      dot -> model -> place -> route -> bundle -> inside -> render -> svg
+      dot
+        -> model
+        -> place
+        -> route
+        -> bundle
+        -> inside
+        -> render
+        -> svg
     }
     subgraph P { label = "PNG (--png)"; color = "#9e9e9e"
-      dot -> model -> place -> route -> bundle -> inside -> render -> svg -> png
+      dot
+        -> model
+        -> place
+        -> route
+        -> bundle
+        -> inside
+        -> render
+        -> svg
+        -> png
     }
   }
 

@@ -101,6 +101,29 @@ test('routes: an edge written in a line carries it, whatever else names lines', 
   assert.deepEqual(m.nodes.map((n) => [n.id, n.h, n.group]), [['a', 144, null], ['b', 144, null], ['c', m.nodes[2].h, 'cluster_x'], ['d', m.nodes[2].h, null], ['e', m.nodes[2].h, null]]);
 });
 
+test('a chain may have a stop per line', () => {
+  const m = parseFlow(`digraph g {
+    subgraph lines {
+      subgraph A {
+        // two at once
+        {a b} -> c
+          -> {d e} -> f
+          -> g [label="x"] // last
+      }
+    }
+  }`);
+  assert.deepEqual(m.edges.map((e) => e.id), ['a->c', 'b->c', 'c->d', 'c->e', 'd->f', 'e->f', 'f->g']);
+  assert.deepEqual([...new Set(m.edges.map((e) => e.label))], ['x']);
+});
+
+// https://github.com/mergezalot/linemap/issues/25. When this fails, the parser has learned it: the
+// workarounds that name the issue can go (the editor's shape of a chain, the samples, the README)
+test('not yet: a line break next to a group, or a comment between two stops', () => {
+  for (const chain of ['{a b}\n -> c', 'a ->\n {b c}', 'a // x\n -> b', 'a -> b // x\n [label=y]']) {
+    assert.throws(() => parseFlow(`digraph g { subgraph lines { subgraph A { ${chain}\n } } }`), /Expected/, chain);
+  }
+});
+
 test('good colours and URLs pass', () => {
   const m = parseFlow(`digraph g { subgraph lines { A [color="#ABC"]; B [color="#1565C0"] }
     a [URL="https://example.com", fontcolor="#000"]; b [href="mailto:x@example.com"]; c [URL="docs/a.html#x"]; d [href="?q=1"]
