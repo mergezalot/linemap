@@ -6,138 +6,138 @@
 digraph europe {
   splines = octilinear
   subgraph lines {                               // order = legend order
-    ES1  [label="Eurostar London to Amsterdam",         color="#a51d1d"]
-    ES2  [label="Eurostar London to Paris",             color="#26d95a"]
-    NOR  [label="Nord Express",                         color="#7d22bf"]
-    MED  [label="Paris to the Côte d'Azur",             color="#a5941d"]
-    SUD  [label="Sud Express",                          color="#26bbd9"]
-    BRE  [label="Bretagne",                             color="#bf2277"]
-    LOI  [label="Normandie to the Loire",               color="#3fa51d"]
-    EST  [label="Magistrale Paris to München",          color="#2e26d9"]
-    CAP  [label="Le Capitole",                          color="#bf5622"]
-    GSU  [label="Grand Sud",                            color="#1da572"]
-    FRE  [label="Fréjus",                               color="#ca26d9"]
-    SIM  [label="Simplon-Orient",                       color="#9ebf22"]
-    LOE  [label="Lötschberg",                           color="#1d61a5"]
-    GLA  [label="Glacier Express",                      color="#d9264b"]
-    GOT  [label="Gotthard",                             color="#22bf2f"]
-    CH1  [label="Genève to München",                    color="#501da5"]
-    CAT  [label="Catalan Talgo",                        color="#d99e26"]
-    VAU  [label="Vauban",                               color="#22bfb9"]
-    RJX  [label="Railjet Zürich to Budapest",           color="#a51d82"]
-    BRN  [label="Brenner and the Adriatic",             color="#78d926"]
-    FRC  [label="Frecciarossa",                         color="#223bbf"]
-    TIR  [label="Tirrenica",                            color="#a52e1d"]
-    RHE  [label="Rheingold",                            color="#26d971"]
-    HWI  [label="Hamburg to Wien",                      color="#9122bf"]
-    BMU  [label="Berlin to München",                    color="#a4a51d"]
-    BAM  [label="Berlin to Amsterdam",                  color="#26a4d9"]
-    LDR  [label="Luxembourg to Dresden",                color="#bf2263"]
-    VIN  [label="Vindobona",                            color="#2ea51d"]
-    OSL  [label="Berlin to Oslo",                       color="#4526d9"]
-    NPI  [label="Nordpilen",                            color="#bf6a22"]
-    BAL  [label="Baltic coast",                         color="#1da583"]
-    BER  [label="Bergensbanen",                         color="#d926d1"]
-    NOR2 [label="Norway north to south",                color="#8abf22"]
-    NLD  [label="Norrland",                             color="#1d4fa5"]
-    RBA  [label="Rail Baltica",                         color="#d92634"]
-    HAN  [label="Hańcza",                               color="#22bf43"]
-    KYI  [label="Berlin to Kyiv",                       color="#621da5"]
-    CMK  [label="Gdańsk to Kraków",                     color="#d9b426"]
-    E30  [label="Szczecin to Lviv",                     color="#22b1bf"]
-    BAD  [label="Baltic to Adriatic",                   color="#a51d71"]
-    KOS  [label="Nürnberg to Košice",                   color="#61d926"]
-    TAU  [label="Tauern",                               color="#2227bf"]
-    SPL  [label="Wien to Split",                        color="#a5401d"]
-    AGR  [label="Košice to Rijeka",                     color="#26d988"]
-    BAR  [label="Budapest to the Adriatic",             color="#a522bf"]
-    TRA  [label="Traianus",                             color="#93a51d"]
-    DAC  [label="Dacia",                                color="#268dd9"]
-    PRI  [label="Prietenia",                            color="#bf224e"]
-    HEL  [label="Hellas",                               color="#1da51e"]
-    BLK  [label="Thessaloniki to the Black Sea",        color="#5b26d9"]
-    UKR  [label="Košice to Odesa",                      color="#bf7e22"]
-    NER  [label="Neretva",                              color="#1da595"]
-    AVE  [label="AVE Sevilla to Barcelona",             color="#d926ba"]
-    MDC  [label="Mediterranean corridor",               color="#76bf22"]
-    GAL  [label="Galicia to València",                  color="#1d3ea5"]
-    CAN  [label="Bilbao to Málaga",                     color="#d92f26"]
-    ATL  [label="Atlantic axis",                        color="#22bf57"]
-    LUS  [label="Lusitania",                            color="#731da5"]
-    WCM  [label="West Coast main line",                 color="#d9cb26"]
-    ECM  [label="East Coast main line",                 color="#229dbf"]
-    XCO  [label="Cross Country",                        color="#a51d60"]
-    TPE  [label="TransPennine",                         color="#4ad926"]
-    GWR  [label="Great Western",                        color="#3022bf"]
-    IRM  [label="Irish Mail",                           color="#a5511d"]
-    ENT  [label="Enterprise",                           color="#26d99f"]
-    HIG  [label="Highland",                             color="#ba22bf"]
-    NJP  [label="Nightjet Paris to Wien",               color="#82a51d"]
-    ESL  [label="European Sleeper",                     color="#2676d9"]
-    NJZ  [label="Nightjet Hamburg to Zürich",           color="#bf223a"]
-    NJR  [label="Nightjet Wien to Roma",                color="#1da52f"]
-    SNO  [label="Snälltåget Stockholm to Berlin",       color="#7226d9"]
-    NAR  [label="Night train Stockholm to Narvik",      color="#bf9222"]
-    MAL  [label="Malmbanan",                            color="#1da3a5"]
-    NLB  [label="Nordlandsbanen",                       color="#d926a3"]
-    SCE  [label="Santa Claus Express",                  color="#62bf22"]
-    PMO  [label="Paris to Moskva",                      color="#1d2da5"]
-    ALG  [label="Allegro",                              color="#d94626"]
-    RAR  [label="Red Arrow",                            color="#22bf6b"]
-    LAT  [label="Latvijas Ekspresis",                   color="#841da5"]
-    VMO  [label="Vilnius to Moskva",                    color="#cfd926"]
-    POL  [label="Polonez",                              color="#2289bf"]
-    TSP  [label="Tallinn to Sankt-Peterburg",           color="#a51d4e"]
-    SXL  [label="Sud Express Lisboa to Hendaye",        color="#33d926"]
-    AMA  [label="AVE Madrid to Marseille",              color="#4422bf"]
-    TPB  [label="TGV Paris to Barcelona",               color="#a5621d"]
-    TBL  [label="Le Train Bleu",                        color="#26d9b6"]
-    LYR  [label="TGV Lyria Paris to Zürich",            color="#bf22b0"]
-    PMI  [label="TGV Paris to Milano",                  color="#70a51d"]
-    EMA  [label="Eurostar London to Marseille",         color="#2660d9"]
-    NRV  [label="Night Riviera",                        color="#bf2226"]
-    CAL  [label="Caledonian Sleeper",                   color="#1da541"]
-    XAP  [label="Cross Country Aberdeen to Penzance",   color="#8926d9"]
-    JKI  [label="Jan Kiepura",                          color="#bfa622"]
-    CHO  [label="Chopin",                               color="#1d92a5"]
-    KWI  [label="Kyiv to Wien",                         color="#d9268c"]
-    ICN  [label="Intercity Notte Milano to Palermo",    color="#4dbf22"]
-    ADR  [label="Frecciarossa Milano to Lecce",         color="#1f1da5"]
-    VSO  [label="Venice Simplon-Orient-Express",        color="#d95d26"]
-    ORI  [label="Orient Express",                       color="#22bf7f"]
-    BOS  [label="Bosphorus Express",                    color="#961da5"]
-    IST  [label="Ister",                                color="#b9d926"]
-    OPT  [label="Optima Express",                       color="#2275bf"]
-    BOE  [label="Balt-Orient Express",                  color="#a51d3d"]
-    OSU  [label="Öresundståg",                          color="#26d930"]
-    DKI  [label="Aarhus to København",                  color="#5822bf"]
-    THA  [label="Thalys Paris to Amsterdam",            color="#a5741d"]
-    ICB  [label="ICE Bruxelles to Frankfurt",           color="#26d9cc"]
-    TBM  [label="TGV Bruxelles to Marseille",           color="#bf229c"]
-    RRH  [label="TGV Rhin-Rhône",                       color="#5fa51d"]
-    ABC  [label="Alvia Barcelona to A Coruña",          color="#2649d9"]
-    MNI  [label="Moskva to Nice",                       color="#bf3122"]
-    STR  [label="Strizh",                               color="#1da552"]
-    NJB  [label="Nightjet Berlin to Bruxelles",         color="#a026d9"]
-    KAL  [label="Kálmán Imre",                          color="#bfbb22"]
-    EFM  [label="EuroCity Frankfurt to Milano",         color="#1d81a5"]
-    CIS  [label="Cisalpino Genève to Venezia",          color="#d92675"]
-    ALF  [label="Alfa Pendular",                        color="#39bf22"]
-    WWA  [label="Wiener Walzer",                        color="#301da5"]
-    OWE  [label="Ostend-Wien Express",                  color="#d97326"]
-    VFL  [label="Vogelfluglinie",                       color="#22bf93"]
-    BKO  [label="Bratislava to Košice",                 color="#a51da3"]
-    FIL  [label="Filia-Dostluk Express",                color="#a2d926"]
-    NJG  [label="Nightjet Zürich to Zagreb",            color="#2261bf"]
-    LIS  [label="Lisinski",                             color="#a51d2c"]
-    PMV  [label="Porta Moravica",                       color="#26d947"]
-    AHH  [label="Aarhus to Hamburg",                    color="#6c22bf"]
-    VNA  [label="Frecciarossa Venezia to Napoli",       color="#a5851d"]
-    HCH  [label="Highland Chieftain",                   color="#26ced9"]
-    CEV  [label="Le Cévenol",                           color="#bf2288"]
-    BEX  [label="Bernina Express",                      color="#4ea51d"]
-    BLX  [label="Baltic Express",                       color="#2632d9"]
-    BBA  [label="Bilbao to Barcelona",                  color="#bf4522"]
+    subgraph ES1  { label = "Eurostar London to Amsterdam";         color = "#a51d1d" }
+    subgraph ES2  { label = "Eurostar London to Paris";             color = "#26d95a" }
+    subgraph NOR  { label = "Nord Express";                         color = "#7d22bf" }
+    subgraph MED  { label = "Paris to the Côte d'Azur";             color = "#a5941d" }
+    subgraph SUD  { label = "Sud Express";                          color = "#26bbd9" }
+    subgraph BRE  { label = "Bretagne";                             color = "#bf2277" }
+    subgraph LOI  { label = "Normandie to the Loire";               color = "#3fa51d" }
+    subgraph EST  { label = "Magistrale Paris to München";          color = "#2e26d9" }
+    subgraph CAP  { label = "Le Capitole";                          color = "#bf5622" }
+    subgraph GSU  { label = "Grand Sud";                            color = "#1da572" }
+    subgraph FRE  { label = "Fréjus";                               color = "#ca26d9" }
+    subgraph SIM  { label = "Simplon-Orient";                       color = "#9ebf22" }
+    subgraph LOE  { label = "Lötschberg";                           color = "#1d61a5" }
+    subgraph GLA  { label = "Glacier Express";                      color = "#d9264b" }
+    subgraph GOT  { label = "Gotthard";                             color = "#22bf2f" }
+    subgraph CH1  { label = "Genève to München";                    color = "#501da5" }
+    subgraph CAT  { label = "Catalan Talgo";                        color = "#d99e26" }
+    subgraph VAU  { label = "Vauban";                               color = "#22bfb9" }
+    subgraph RJX  { label = "Railjet Zürich to Budapest";           color = "#a51d82" }
+    subgraph BRN  { label = "Brenner and the Adriatic";             color = "#78d926" }
+    subgraph FRC  { label = "Frecciarossa";                         color = "#223bbf" }
+    subgraph TIR  { label = "Tirrenica";                            color = "#a52e1d" }
+    subgraph RHE  { label = "Rheingold";                            color = "#26d971" }
+    subgraph HWI  { label = "Hamburg to Wien";                      color = "#9122bf" }
+    subgraph BMU  { label = "Berlin to München";                    color = "#a4a51d" }
+    subgraph BAM  { label = "Berlin to Amsterdam";                  color = "#26a4d9" }
+    subgraph LDR  { label = "Luxembourg to Dresden";                color = "#bf2263" }
+    subgraph VIN  { label = "Vindobona";                            color = "#2ea51d" }
+    subgraph OSL  { label = "Berlin to Oslo";                       color = "#4526d9" }
+    subgraph NPI  { label = "Nordpilen";                            color = "#bf6a22" }
+    subgraph BAL  { label = "Baltic coast";                         color = "#1da583" }
+    subgraph BER  { label = "Bergensbanen";                         color = "#d926d1" }
+    subgraph NOR2 { label = "Norway north to south";                color = "#8abf22" }
+    subgraph NLD  { label = "Norrland";                             color = "#1d4fa5" }
+    subgraph RBA  { label = "Rail Baltica";                         color = "#d92634" }
+    subgraph HAN  { label = "Hańcza";                               color = "#22bf43" }
+    subgraph KYI  { label = "Berlin to Kyiv";                       color = "#621da5" }
+    subgraph CMK  { label = "Gdańsk to Kraków";                     color = "#d9b426" }
+    subgraph E30  { label = "Szczecin to Lviv";                     color = "#22b1bf" }
+    subgraph BAD  { label = "Baltic to Adriatic";                   color = "#a51d71" }
+    subgraph KOS  { label = "Nürnberg to Košice";                   color = "#61d926" }
+    subgraph TAU  { label = "Tauern";                               color = "#2227bf" }
+    subgraph SPL  { label = "Wien to Split";                        color = "#a5401d" }
+    subgraph AGR  { label = "Košice to Rijeka";                     color = "#26d988" }
+    subgraph BAR  { label = "Budapest to the Adriatic";             color = "#a522bf" }
+    subgraph TRA  { label = "Traianus";                             color = "#93a51d" }
+    subgraph DAC  { label = "Dacia";                                color = "#268dd9" }
+    subgraph PRI  { label = "Prietenia";                            color = "#bf224e" }
+    subgraph HEL  { label = "Hellas";                               color = "#1da51e" }
+    subgraph BLK  { label = "Thessaloniki to the Black Sea";        color = "#5b26d9" }
+    subgraph UKR  { label = "Košice to Odesa";                      color = "#bf7e22" }
+    subgraph NER  { label = "Neretva";                              color = "#1da595" }
+    subgraph AVE  { label = "AVE Sevilla to Barcelona";             color = "#d926ba" }
+    subgraph MDC  { label = "Mediterranean corridor";               color = "#76bf22" }
+    subgraph GAL  { label = "Galicia to València";                  color = "#1d3ea5" }
+    subgraph CAN  { label = "Bilbao to Málaga";                     color = "#d92f26" }
+    subgraph ATL  { label = "Atlantic axis";                        color = "#22bf57" }
+    subgraph LUS  { label = "Lusitania";                            color = "#731da5" }
+    subgraph WCM  { label = "West Coast main line";                 color = "#d9cb26" }
+    subgraph ECM  { label = "East Coast main line";                 color = "#229dbf" }
+    subgraph XCO  { label = "Cross Country";                        color = "#a51d60" }
+    subgraph TPE  { label = "TransPennine";                         color = "#4ad926" }
+    subgraph GWR  { label = "Great Western";                        color = "#3022bf" }
+    subgraph IRM  { label = "Irish Mail";                           color = "#a5511d" }
+    subgraph ENT  { label = "Enterprise";                           color = "#26d99f" }
+    subgraph HIG  { label = "Highland";                             color = "#ba22bf" }
+    subgraph NJP  { label = "Nightjet Paris to Wien";               color = "#82a51d" }
+    subgraph ESL  { label = "European Sleeper";                     color = "#2676d9" }
+    subgraph NJZ  { label = "Nightjet Hamburg to Zürich";           color = "#bf223a" }
+    subgraph NJR  { label = "Nightjet Wien to Roma";                color = "#1da52f" }
+    subgraph SNO  { label = "Snälltåget Stockholm to Berlin";       color = "#7226d9" }
+    subgraph NAR  { label = "Night train Stockholm to Narvik";      color = "#bf9222" }
+    subgraph MAL  { label = "Malmbanan";                            color = "#1da3a5" }
+    subgraph NLB  { label = "Nordlandsbanen";                       color = "#d926a3" }
+    subgraph SCE  { label = "Santa Claus Express";                  color = "#62bf22" }
+    subgraph PMO  { label = "Paris to Moskva";                      color = "#1d2da5" }
+    subgraph ALG  { label = "Allegro";                              color = "#d94626" }
+    subgraph RAR  { label = "Red Arrow";                            color = "#22bf6b" }
+    subgraph LAT  { label = "Latvijas Ekspresis";                   color = "#841da5" }
+    subgraph VMO  { label = "Vilnius to Moskva";                    color = "#cfd926" }
+    subgraph POL  { label = "Polonez";                              color = "#2289bf" }
+    subgraph TSP  { label = "Tallinn to Sankt-Peterburg";           color = "#a51d4e" }
+    subgraph SXL  { label = "Sud Express Lisboa to Hendaye";        color = "#33d926" }
+    subgraph AMA  { label = "AVE Madrid to Marseille";              color = "#4422bf" }
+    subgraph TPB  { label = "TGV Paris to Barcelona";               color = "#a5621d" }
+    subgraph TBL  { label = "Le Train Bleu";                        color = "#26d9b6" }
+    subgraph LYR  { label = "TGV Lyria Paris to Zürich";            color = "#bf22b0" }
+    subgraph PMI  { label = "TGV Paris to Milano";                  color = "#70a51d" }
+    subgraph EMA  { label = "Eurostar London to Marseille";         color = "#2660d9" }
+    subgraph NRV  { label = "Night Riviera";                        color = "#bf2226" }
+    subgraph CAL  { label = "Caledonian Sleeper";                   color = "#1da541" }
+    subgraph XAP  { label = "Cross Country Aberdeen to Penzance";   color = "#8926d9" }
+    subgraph JKI  { label = "Jan Kiepura";                          color = "#bfa622" }
+    subgraph CHO  { label = "Chopin";                               color = "#1d92a5" }
+    subgraph KWI  { label = "Kyiv to Wien";                         color = "#d9268c" }
+    subgraph ICN  { label = "Intercity Notte Milano to Palermo";    color = "#4dbf22" }
+    subgraph ADR  { label = "Frecciarossa Milano to Lecce";         color = "#1f1da5" }
+    subgraph VSO  { label = "Venice Simplon-Orient-Express";        color = "#d95d26" }
+    subgraph ORI  { label = "Orient Express";                       color = "#22bf7f" }
+    subgraph BOS  { label = "Bosphorus Express";                    color = "#961da5" }
+    subgraph IST  { label = "Ister";                                color = "#b9d926" }
+    subgraph OPT  { label = "Optima Express";                       color = "#2275bf" }
+    subgraph BOE  { label = "Balt-Orient Express";                  color = "#a51d3d" }
+    subgraph OSU  { label = "Öresundståg";                          color = "#26d930" }
+    subgraph DKI  { label = "Aarhus to København";                  color = "#5822bf" }
+    subgraph THA  { label = "Thalys Paris to Amsterdam";            color = "#a5741d" }
+    subgraph ICB  { label = "ICE Bruxelles to Frankfurt";           color = "#26d9cc" }
+    subgraph TBM  { label = "TGV Bruxelles to Marseille";           color = "#bf229c" }
+    subgraph RRH  { label = "TGV Rhin-Rhône";                       color = "#5fa51d" }
+    subgraph ABC  { label = "Alvia Barcelona to A Coruña";          color = "#2649d9" }
+    subgraph MNI  { label = "Moskva to Nice";                       color = "#bf3122" }
+    subgraph STR  { label = "Strizh";                               color = "#1da552" }
+    subgraph NJB  { label = "Nightjet Berlin to Bruxelles";         color = "#a026d9" }
+    subgraph KAL  { label = "Kálmán Imre";                          color = "#bfbb22" }
+    subgraph EFM  { label = "EuroCity Frankfurt to Milano";         color = "#1d81a5" }
+    subgraph CIS  { label = "Cisalpino Genève to Venezia";          color = "#d92675" }
+    subgraph ALF  { label = "Alfa Pendular";                        color = "#39bf22" }
+    subgraph WWA  { label = "Wiener Walzer";                        color = "#301da5" }
+    subgraph OWE  { label = "Ostend-Wien Express";                  color = "#d97326" }
+    subgraph VFL  { label = "Vogelfluglinie";                       color = "#22bf93" }
+    subgraph BKO  { label = "Bratislava to Košice";                 color = "#a51da3" }
+    subgraph FIL  { label = "Filia-Dostluk Express";                color = "#a2d926" }
+    subgraph NJG  { label = "Nightjet Zürich to Zagreb";            color = "#2261bf" }
+    subgraph LIS  { label = "Lisinski";                             color = "#a51d2c" }
+    subgraph PMV  { label = "Porta Moravica";                       color = "#26d947" }
+    subgraph AHH  { label = "Aarhus to Hamburg";                    color = "#6c22bf" }
+    subgraph VNA  { label = "Frecciarossa Venezia to Napoli";       color = "#a5851d" }
+    subgraph HCH  { label = "Highland Chieftain";                   color = "#26ced9" }
+    subgraph CEV  { label = "Le Cévenol";                           color = "#bf2288" }
+    subgraph BEX  { label = "Bernina Express";                      color = "#4ea51d" }
+    subgraph BLX  { label = "Baltic Express";                       color = "#2632d9" }
+    subgraph BBA  { label = "Bilbao to Barcelona";                  color = "#bf4522" }
   }
 
   // ---- Cities: one grid cell is 260 x 150 px, about 50 km -----------------------------

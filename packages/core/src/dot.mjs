@@ -29,13 +29,26 @@ const attrsOf = (stmt) => {
   }
   return out;
 };
+// The attributes of a line declared as a subgraph of `subgraph lines`:
+// `subgraph A { label = "Letter"; color = "#1565c0" }`. Graphviz draws nothing for a subgraph
+// without nodes, but a node for `A [..]`.
+const lineAttrs = (sub) => {
+  const out = {};
+  for (const s of sub.children) {
+    if (s.type === 'Attribute') out[s.key.value] = text(s.value);
+    else if (s.type === 'AttributeList' && s.kind === 'Graph') Object.assign(out, attrsOf(s));
+    else if (s.type !== 'Comment') throw new Error(`DOT ${where(s)}: line "${sub.id.value}" takes only attributes, such as label = "Letter"`);
+  }
+  return out;
+};
+
 // Where the statements about each thing are in a DOT text: a list of { kind, start, end (offsets,
 // end exclusive, trailing blanks left out), line, endLine (1-based, inclusive) } in text order:
 //   { kind: 'node', id }            a node statement (`a [..]`; also one that only restates `pos`)
 //   { kind: 'edge', pairs, ids }    an edge statement: each edge [from, to] it makes (a -> b -> c
 //                                   makes two), and every id it names (nodes, notes, clusters)
 //   { kind: 'group', id }           a `subgraph cluster… { }` block, all of it (one per block)
-//   { kind: 'line', id }            a line declared in `subgraph lines`
+//   { kind: 'line', id }            a line declared in `subgraph lines` (`subgraph A { .. }` or `A [..]`)
 // Throws as readDot does on a text it cannot read.
 export const statementsOf = (source) => readDot(source).statements;
 
@@ -75,6 +88,12 @@ export function readDot(source) {
     if (scope.cluster) n.clusters.add(scope.cluster);
   };
 
+  const declareLine = (id, attrs, stmt) => {
+    if (out.lines.some((l) => l.id === id)) throw new Error(`DOT ${where(stmt)}: line "${id}" declared twice`);
+    out.lines.push({ id, attrs });
+    at(stmt, { kind: 'line', id });
+  };
+
   const targetIds = (t, stmt) => {
     if (t.type === 'NodeRef') return [t.id.value];
     if (t.type === 'NodeRefGroup') return t.children.filter((c) => c.type === 'NodeRef').map((c) => c.id.value);
@@ -94,9 +113,7 @@ export function readDot(source) {
         else Object.assign(target, a);
       } else if (s.type === 'Node') {
         if (scope.inLines) {
-          if (out.lines.some((l) => l.id === s.id.value)) throw new Error(`DOT ${where(s)}: line "${s.id.value}" declared twice`);
-          out.lines.push({ id: s.id.value, attrs: { ...scope.node, ...attrsOf(s) } });
-          at(s, { kind: 'line', id: s.id.value });
+          declareLine(s.id.value, { ...scope.node, ...attrsOf(s) }, s);
         } else {
           mention(s.id.value, scope, attrsOf(s), s, true);
           at(s, { kind: 'node', id: s.id.value });
@@ -112,6 +129,10 @@ export function readDot(source) {
         at(s, { kind: 'edge', pairs: ends.slice(1).flatMap((tos, i) => ends[i].flatMap((from) => tos.map((to) => [from, to]))), ids: [...new Set(ends.flat())] });
       } else if (s.type === 'Subgraph') {
         const id = s.id?.value;
+        if (scope.inLines && id !== undefined) {
+          declareLine(id, lineAttrs(s), s);
+          continue;
+        }
         const inner = { ...scope };
         let innerTarget = {};
         if (id === 'lines' && !scope.cluster) {

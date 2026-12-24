@@ -680,7 +680,7 @@ el.fileInput.addEventListener('change', () => {
 let editNext = false; // the next map opens in edit mode
 const STARTER = `digraph untitled {
   subgraph lines {
-    A [label="Line A"]
+    subgraph A { label = "Line A" }
   }
   start [label="Start"]
   end   [label="End"]

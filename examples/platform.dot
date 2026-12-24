@@ -10,15 +10,15 @@
 digraph platform {
   theme = neond
   subgraph lines {                       // legend order; no colours: the palette
-    SI [label="Sign-in"]
-    CO [label="Checkout"]
-    WH [label="Webhook"]
-    SR [label="Search"]
-    BR [label="Browse"]
-    UP [label="Upload"]
-    EX [label="Export"]
-    AD [label="Admin"]
-    RP [label="Reports"]
+    subgraph SI { label = "Sign-in" }
+    subgraph CO { label = "Checkout" }
+    subgraph WH { label = "Webhook" }
+    subgraph SR { label = "Search" }
+    subgraph BR { label = "Browse" }
+    subgraph UP { label = "Upload" }
+    subgraph EX { label = "Export" }
+    subgraph AD { label = "Admin" }
+    subgraph RP { label = "Reports" }
   }
 
   { node [height=1.4]

@@ -18,6 +18,7 @@ const CASES = [
   ['edge with only via', `digraph g { ${L} a -> b [via="1,2"] }`, /DOT line 1: edge a->b has no lines/],
   ['loop', `digraph g { ${L} a -> a [lines=A] }`, /edge a->a is a loop/],
   ['line declared twice', 'digraph g { subgraph lines { A; A } a }', /line "A" declared twice/],
+  ['line declared twice, both ways', 'digraph g { subgraph lines { subgraph A { label=x } A [label=y] } a }', /DOT line 1: line "A" declared twice/],
   ['node in two clusters', `digraph g { ${L} subgraph cluster_x { a } subgraph cluster_y { a } }`, /node a is in both/],
   ['cluster used as node', `digraph g { ${L} subgraph cluster_x { a } cluster_x [label=x] }`, /"cluster_x" is a cluster, so it cannot also be a node/],
   ['note carrying lines', `digraph g { ${L} n [shape=note]; n -> a [lines=A] }`, /attaches a note, so it cannot carry lines/],
@@ -34,6 +35,9 @@ const CASES = [
   ['through on a diamond', `digraph g { ${L} a [shape=diamond, through=true] }`, /through=true needs one of the shapes/],
   ['named colour', `digraph g { ${L} a [color=red] }`, /node a: color: expected a colour like #1565c0, got "red"/],
   ['bad line colour', 'digraph g { subgraph lines { A [color="#12345"] } a }', /line A: color: expected a colour like #1565c0/],
+  ['bad line colour in a subgraph', 'digraph g { subgraph lines { subgraph A { color="#12345" } } a }', /line A: color: expected a colour like #1565c0, got "#12345"/],
+  ['unknown line attribute in a subgraph', 'digraph g { subgraph lines { subgraph A { colour="#123456" } } a }', /line A: unknown attribute "colour"/],
+  ['node in a line', 'digraph g { subgraph lines { subgraph A { a } } a }', /DOT line 1: line "A" takes only attributes/],
   ['colour breaking out', 'digraph g { subgraph lines { A [color="red\\" onload=\\"x"] } a }', /line A: color: expected a colour/],
   ['bad fillcolor', `digraph g { ${L} subgraph cluster_x { fillcolor=blue; a } }`, /cluster cluster_x: fillcolor: expected a colour/],
   ['javascript URL', `digraph g { ${L} a [URL="javascript:alert(1)"] }`, /node a: URL must be http\(s\), mailto or relative, got "javascript:alert\(1\)"/],
@@ -49,6 +53,24 @@ for (const [what, dot, message] of CASES) {
     assert.throws(() => layout(parseFlow(dot)), message);
   });
 }
+
+test('lines as subgraphs: label and color, both optional; the node form still works', () => {
+  const { lines, groups } = parseFlow(`digraph g {
+    subgraph lines { F [label="Express", color="#c62828"] }
+    node [shape=box]
+    subgraph lines {
+      label = "Lines"; rank = same  // about the block, not lines
+      subgraph A { label = "Letter"; color = "#1565C0" }
+      subgraph B { graph [label="Parcel"] /* no color */ }
+      subgraph C { color = "#abc" }
+      subgraph D {}
+    }
+    a -> b [lines="A D F"] }`);
+  assert.deepEqual(lines.map((l) => [l.id, l.label, l.auto === undefined ? l.color : 'auto']), [
+    ['F', 'Express', '#c62828'], ['A', 'Letter', '#1565c0'], ['B', 'Parcel', 'auto'], ['C', 'C', '#aabbcc'], ['D', 'D', 'auto'],
+  ]);
+  assert.deepEqual(groups, []);
+});
 
 test('good colours and URLs pass', () => {
   const m = parseFlow(`digraph g { subgraph lines { A [color="#ABC"]; B [color="#1565C0"] }

@@ -34,8 +34,8 @@ edit saved back to the DOT file under `linemap studio`. Try it at
 ```dot
 digraph example {
   subgraph lines {                       // declaration order = legend order
-    A [label="Letter", color="#1565c0"]
-    B [label="Parcel"]                   // no color: the theme picks one
+    subgraph A { label = "Letter"; color = "#1565c0" }
+    subgraph B { label = "Parcel" }      // no color: the theme picks one
   }
 
   { node [shape=person, width=1.75, height=1.75]   // scoped default, sizes in inches
@@ -61,6 +61,9 @@ digraph example {
 
 - Graphviz scoping applies: `node [...]` and `edge [...]` set defaults for what follows in the
   same subgraph. A node belongs to the deepest cluster it is mentioned in.
+- Each line is a subgraph of `subgraph lines`, named by its id. Without a `label` the legend shows
+  the id. Graphviz ignores lines written like this. The older `A [label="Letter", color="#1565c0"]`
+  still works, but Graphviz draws a stray node for each.
 - An edge may be written several times; its lines are merged.
 - The lines in each bundle are ordered so that they cross as little as they can where they pass
   through boxes: lines that part take the sides they leave on. Lines that never part keep the

@@ -5,19 +5,19 @@
 // between whole containers, and notes placed automatically or pinned out of the way.
 digraph postal {
   subgraph lines {                               // order = legend order
-    A [label="Letter",                 color="#1565c0"]
-    B [label="Registered letter",      color="#00838f"]
-    G [label="Bulk mail",              color="#2e7d32"]
-    C [label="Parcel",                 color="#ef6c00"]
-    H [label="Locker drop-off",        color="#ad1457"]
-    D [label="International parcel",   color="#6a1b9a"]
-    E [label="Express",                color="#c62828"]
-    F [label="Return to sender",       color="#5d4037"]
-    L [label="Lost item",              color="#78909c"]
-    N [label="Mail train",             color="#29b6f6"]
-    T [label="Tracking data",          color="#fdd835"]
-    S [label="Supplies",               color="#212121"]
-    Q [label="Complaints",             color="#f06292"]
+    subgraph A { label = "Letter";                 color = "#1565c0" }
+    subgraph B { label = "Registered letter";      color = "#00838f" }
+    subgraph G { label = "Bulk mail";              color = "#2e7d32" }
+    subgraph C { label = "Parcel";                 color = "#ef6c00" }
+    subgraph H { label = "Locker drop-off";        color = "#ad1457" }
+    subgraph D { label = "International parcel";   color = "#6a1b9a" }
+    subgraph E { label = "Express";                color = "#c62828" }
+    subgraph F { label = "Return to sender";       color = "#5d4037" }
+    subgraph L { label = "Lost item";              color = "#78909c" }
+    subgraph N { label = "Mail train";             color = "#29b6f6" }
+    subgraph T { label = "Tracking data";          color = "#fdd835" }
+    subgraph S { label = "Supplies";               color = "#212121" }
+    subgraph Q { label = "Complaints";             color = "#f06292" }
   }
 
   // Boxes, queues, cylinders and decisions are flatter than the defaults. Notes keep their own size.

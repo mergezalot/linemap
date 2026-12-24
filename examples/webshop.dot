@@ -14,12 +14,12 @@ digraph webshop {
   rankdir = LR                                   // Graphviz-only: used by previews, ignored here
 
   subgraph lines {                               // declaration order = legend order
-    O [label="Order",          color="#2563eb"]
-    P [label="Payment",        color="#16a34a"]
-    S [label="Shipment",       color="#f97316"]
-    R [label="Refund",         color="#dc2626"]
-    E [label="Event",          color="#0ea5b7"]
-    M [label="Email",          color="#8b5cf6"]
+    subgraph O { label = "Order";          color = "#2563eb" }
+    subgraph P { label = "Payment";        color = "#16a34a" }
+    subgraph S { label = "Shipment";       color = "#f97316" }
+    subgraph R { label = "Refund";         color = "#dc2626" }
+    subgraph E { label = "Event";          color = "#0ea5b7" }
+    subgraph M { label = "Email";          color = "#8b5cf6" }
   }
 
   { node [height=1.4]                            // flatter boxes; persons and notes override

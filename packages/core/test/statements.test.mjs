@@ -40,6 +40,15 @@ test('every statement with its line range and offsets, in text order (by where t
   assert.equal(st.find((s) => s.kind === 'edge').text, 'a -> c [lines=A]');
 });
 
+test('a line declared as a subgraph is a statement like one declared as a node', () => {
+  const text = 'digraph g {\n  subgraph lines {\n    subgraph A {\n      label = "Letter"\n    }\n    B [label="Parcel"]\n  }\n  a -> b [lines="A B"]\n}\n';
+  const st = statementsOf(text).filter((s) => s.kind === 'line');
+  assert.deepEqual(st.map((s) => [s.id, s.line, s.endLine, text.slice(s.start, s.end)]), [
+    ['A', 3, 5, 'subgraph A {\n      label = "Letter"\n    }'],
+    ['B', 6, 6, 'B [label="Parcel"]'],
+  ]);
+});
+
 test('an edge statement names every id it mentions', () => {
   const e = statementsOf(FLOW).filter((s) => s.kind === 'edge');
   assert.deepEqual(e.map((s) => s.ids), [['a', 'c'], ['a', 'b', 'd'], ['b', 'd', 'cluster_x']]);
