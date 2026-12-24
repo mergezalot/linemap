@@ -51,33 +51,62 @@
 //                                                     declaration. Quoted, line breaks as `\n`; a
 //                                                     note's text with rich tags as label=<…>, as
 //                                                     addNode. A container's is `label = "…"`.
+// Scenarios (`subgraph scenarios`): a node or container that an edit takes off the map goes from the
+// `nodes` of each scenario that names it.
 // labelSource(text, id) gives a label back as such a text, for a dialog to edit (see below).
 // editDot checks only what it needs to place a change; parseFlow on the result says whether the
 // flow is still valid (a loop, a label conflict, an unknown line).
-import { linesOf, readDot } from './dot.mjs';
+import { idsIn, linesOf, readDot, text as textOf } from './dot.mjs';
 import { parse } from '@ts-graphviz/ast';
 import { hasRichTags, toHtml } from './rich.mjs';
 
 export function editDot(text, ops) {
+  return tidyScenarios(text, applyOps(text, ops));
+}
+function applyOps(text, ops) {
   for (const op of Array.isArray(ops) ? ops : [ops]) {
     const fn = OPS[op?.op];
     if (!fn) throw new Error(`editDot: unknown op "${op?.op}"`);
     const out = fn(scan(text), op);
     // an op may be made of other ops, each applied to the text the one before left
-    text = out.ops ? editDot(text, out.ops) : apply(text, out);
+    text = out.ops ? applyOps(text, out.ops) : apply(text, out);
   }
   return text;
+}
+// Takes what is in `before`, but no longer in `after`, from the `nodes` of the scenarios. (An id
+// that was never there is parseFlow's to report.)
+function tidyScenarios(before, after) {
+  if (after === before || !after.includes('scenarios')) return after;
+  const { scenarios } = scan(after);
+  if (!scenarios.length) return after;
+  const ids = (text) => { const dot = readDot(text); return [...dot.nodes, ...dot.clusters].map((x) => x.id); };
+  const left = new Set(ids(after));
+  const gone = new Set(ids(before).filter((id) => !left.has(id)));
+  if (!gone.size) return after;
+  const splices = [];
+  for (const s of scenarios) {
+    for (const c of s.children) {
+      for (const a of c.type === 'Attribute' ? [c] : c.type === 'AttributeList' ? c.children : []) {
+        if (a.type !== 'Attribute' || a.key.value !== 'nodes') continue;
+        const named = idsIn(textOf(a.value)), rest = named.filter((id) => !gone.has(id));
+        if (rest.length === named.length) continue;
+        splices.push(!rest.length && a === c ? replaceStmt(after, c, [])
+          : { at: a.value.location.start.offset, end: a.value.location.end.offset, text: quote(rest.join(' ')) });
+      }
+    }
+  }
+  return apply(after, splices);
 }
 
 // ---------- reading ----------
 
 // The statements about nodes and edges, each with the body (graph or subgraph) it is written in.
 // body.chain: the clusters around it, outermost first; body.line: the line whose subgraph it is
-// (its edges are the line's route), or null.
+// (its edges are the line's route), or null. doc.scenarios: the subgraphs in `subgraph scenarios`.
 function scan(text) {
   const graph = parse(text).children.find((c) => c.type === 'Graph');
   if (!graph) throw new Error('no graph in DOT file');
-  const doc = { text, graph: null, bodies: [], stmts: [] };
+  const doc = { text, graph: null, bodies: [], stmts: [], scenarios: [] };
   const visit = (node, chain, inLines, line = null) => {
     const body = { node, chain, cluster: chain.at(-1) ?? null, line };
     doc.bodies.push(body);
@@ -86,6 +115,7 @@ function scan(text) {
         const id = c.id?.value;
         if (inLines && id !== undefined) visit(c, chain, false, id);
         else if (inLines || (id === 'lines' && !body.cluster)) visit(c, chain, true);
+        else if (id === 'scenarios' && !body.cluster) doc.scenarios.push(...c.children.filter((x) => x.type === 'Subgraph'));
         else visit(c, id?.startsWith('cluster') ? [...chain, id] : chain, false);
       } else if (inLines) {
         continue;

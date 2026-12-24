@@ -8,12 +8,14 @@ import { esc } from './tooltip.mjs';
 // The parts of a link (LINK_PARTS), as the menu lists them. `on`: ticked by default, which is what is
 // picked or hidden, not how the map looks. now(link, say): what it is; null: the file has no such
 // thing, so it is not listed. `say` has the names only the toolbar knows.
-const count = (n) => n || 'none';
+// (A scenario's own lines and boxes come with it, so only others count.)
+const count = (ids, pick) => ids.length || (pick.scenario ? 'none besides' : 'none');
 const onOff = (v) => (v == null ? null : v ? 'on' : 'off');
 export const PARTS = {
-  lines: { label: 'Selected lines', on: true, now: (l) => count(l.pick.lines.length) },
-  nodes: { label: 'Selected boxes and notes', on: true, now: (l) => count(l.pick.nodes.length) },
-  hide: { label: 'Hidden lines', on: true, now: (l) => count(l.settings.hidden.size) },
+  scenario: { label: 'Scenario', on: true, now: (l, say) => say.scenario(l.pick) },
+  lines: { label: 'Selected lines', on: true, now: (l) => count(l.pick.lines, l.pick) },
+  nodes: { label: 'Selected boxes and notes', on: true, now: (l) => count(l.pick.nodes, l.pick) },
+  hide: { label: 'Hidden lines', on: true, now: (l) => l.settings.hidden.size || 'none' },
   view: { label: 'Zoom and position', now: (l) => (l.view ? 'as shown' : 'whole map') },
   through: { label: 'Lines through nodes', now: (l, say) => say.through(l.settings) },
   routing: { label: 'Line routing', now: (l, say) => say.routing(l.settings) },

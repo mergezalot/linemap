@@ -1,6 +1,6 @@
 // Turns a flow (DOT text) into the in-memory model used by every later stage. No I/O here:
 // the caller reads the file, so the same code runs in the browser.
-import { linesOf, readDot } from './dot.mjs';
+import { idsIn, linesOf, readDot } from './dot.mjs';
 import { routingOf } from './routing.mjs';
 import { RICH_LABEL, isStyled } from './rich.mjs';
 import { autoColor, THEMES } from './theme.mjs';
@@ -42,6 +42,7 @@ const DOT_ATTRS = {
   graph: ['label', 'theme', 'legend', 'legendpos', 'splines', 'pull', 'exits'],
   cluster: ['label', 'class', ...STYLE_ATTRS],
   line: ['label', 'color'],
+  scenario: ['label', 'description', 'lines', 'nodes'],
   node: ['label', 'class', 'shape', 'pos', 'width', 'height', 'through', 'URL', 'href', ...STYLE_ATTRS],
   edge: ['label', 'lines', 'via'],
 };
@@ -275,7 +276,23 @@ export function parseFlow(text) {
   for (const e of edgeById.values()) e.lines.sort((a, b) => a.index - b.index);
   const edges = [...edgeById.values()];
 
-  return { theme, splines, routing, lines, groups, groupById, nodes, notes, items, edges, legend };
+  // A scenario groups lines and nodes under a name, with a text about them: { id, label, description,
+  // lines: ids, nodes: ids (of nodes, notes and containers) }. It is for whoever shows the map to
+  // pick them out; nothing is drawn for it.
+  const scenarios = dot.scenarios.map((s) => {
+    check('scenario', s.id, s.attrs);
+    const named = (key, known, what) => [...new Set(idsIn(s.attrs[key]))].map((id) => {
+      if (!known(id)) throw new Error(`DOT line ${s.line}: scenario ${s.id}: unknown ${what} "${id}"`);
+      return id;
+    });
+    return {
+      id: s.id, label: s.attrs.label ?? s.id, description: s.attrs.description ?? '',
+      lines: named('lines', (id) => lineById.has(id), 'line'),
+      nodes: named('nodes', (id) => items.has(id) || groupById.has(id), 'node'),
+    };
+  });
+
+  return { theme, splines, routing, lines, scenarios, groups, groupById, nodes, notes, items, edges, legend };
 }
 
 // What placement and routing keep clear of: every node and note, and a legend at a point, as a

@@ -139,6 +139,8 @@ code { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; back
 .share-menu .reset:hover { background: var(--hover); }
 .share-menu .reset:disabled { opacity: .35; background: none; cursor: default; }
 .share-menu .item input { margin: 0; accent-color: var(--accent); }
+.share-menu .item .nm { flex: none; }
+.share-menu .item .when { overflow: hidden; text-overflow: ellipsis; }
 .menu .hint { padding: 6px 8px 4px; color: var(--faint); font-size: 12px; }
 /* beside the file name: the map follows saves to the file */
 .file-name .live { width: 7px; height: 7px; flex: none; border-radius: 50%; background: #1f9d55; box-shadow: 0 0 0 3px rgba(31, 157, 85, .18); }
@@ -231,7 +233,7 @@ code { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; back
 #map [data-line], #map g.edge, #map g.edge *, #map g.node, #map g.note, #map g.group > text, #map g.group-tab { cursor: pointer; }
 #map svg.focus [data-line]:not(.on) { opacity: .12; }
 #map svg.focus g.edge > path:not([data-line]) { opacity: .5; }
-#map svg.focus g.node:not(.on), #map svg.focus g.note { opacity: .45; }
+#map svg.focus g.node:not(.on), #map svg.focus g.note:not(.on) { opacity: .45; }
 #map svg.focus g.node.on [data-line]:not(.on) { opacity: .15; }
 
 .busy {
@@ -272,17 +274,21 @@ code { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; back
   #zoom-in, #zoom-out { display: none; }
 }
 
-.legend { left: 14px; bottom: 14px; width: 250px; max-height: calc(100vh - var(--tb-h) - 40px); display: flex; flex-direction: column; }
-.legend .lg-head { display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 12px; }
-.legend .lg-title { font-weight: 600; margin-right: auto; display: flex; align-items: center; gap: 6px; border: 0; background: none; padding: 4px 0; cursor: pointer; }
-.legend .lg-title .icon { transition: transform .15s; }
-.legend.collapsed .lg-title .icon { transform: rotate(-90deg); }
-.legend .lg-title .count { color: var(--faint); font-weight: 400; }
-.legend .lg-head .btn { height: 24px; padding: 0 7px; font-size: 12px; color: var(--muted); }
-.legend .lg-head .btn:hover { color: var(--ink); }
-.legend.collapsed .lg-head .btn { display: none; }
-.legend ul { margin: 0; padding: 2px 4px 6px; list-style: none; overflow-y: auto; border-top: 1px solid var(--line); }
-.legend.collapsed ul { display: none; }
+/* the scenarios above the legend; the gap between them is the map's */
+.side { position: fixed; z-index: 10; left: 14px; bottom: 14px; width: 250px; max-height: calc(100vh - var(--tb-h) - 40px); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.side .panel { position: static; min-height: 0; display: flex; flex-direction: column; pointer-events: auto; }
+.side .panel[hidden] { display: none; }
+.side .scenarios { flex: none; max-height: calc((100vh - var(--tb-h) - 48px) / 2); }
+.side .lg-head { display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 12px; }
+.side .lg-title { font-weight: 600; margin-right: auto; display: flex; align-items: center; gap: 6px; border: 0; background: none; padding: 4px 0; cursor: pointer; }
+.side .lg-title .icon { transition: transform .15s; }
+.side .collapsed .lg-title .icon { transform: rotate(-90deg); }
+.side .lg-title .count { color: var(--faint); font-weight: 400; }
+.side .lg-head .btn { height: 24px; padding: 0 7px; font-size: 12px; color: var(--muted); }
+.side .lg-head .btn:hover { color: var(--ink); }
+.side .collapsed .lg-head .btn { display: none; }
+.side ul { margin: 0; padding: 2px 4px 6px; list-style: none; overflow-y: auto; border-top: 1px solid var(--line); }
+.side .collapsed ul { display: none; }
 .legend li {
   display: flex; align-items: center; gap: 10px; padding: 5px 8px; border-radius: 5px; cursor: pointer;
   transition: opacity .12s, background-color .12s;
@@ -294,6 +300,15 @@ code { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; back
 .legend li.hidden { opacity: .4; }
 .legend li.hidden .lb { text-decoration: line-through; text-decoration-color: rgba(0, 0, 0, .35); }
 .legend .sw { width: 30px; height: 10px; }
+/* a scenario: its label and a stripe per line; the one selected with its description */
+.scenarios li button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 5px 8px; border: 0; border-radius: 5px; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.scenarios li button:hover { background: var(--hover); }
+.scenarios li.on { background: var(--press); border-radius: 5px; }
+.scenarios li.on button { background: none; font-weight: 600; }
+.scenarios li .lb { flex: 1; min-width: 0; }
+.scenarios li .stripes { flex: none; display: flex; gap: 2px; }
+.scenarios li .stripes i { width: 4px; height: 12px; border-radius: 1px; }
+.scenarios li p { margin: 0; padding: 0 8px 8px; color: var(--muted); font-size: 12.5px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
 
 /* ---------- tooltip ---------- */
 .tooltip {
@@ -549,7 +564,7 @@ body.nomap .through-group, body.nomap .theme-group, body.nomap .notes-group, bod
 @media (max-width: 560px) {
   .search kbd { display: none; }
   .search input { padding-right: 8px; }
-  .legend { width: calc(100vw - 80px); }
+  .side { width: calc(100vw - 80px); }
 }
 
 /* ---------- dark chrome, for dark map themes ---------- */

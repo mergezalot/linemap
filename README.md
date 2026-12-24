@@ -28,14 +28,15 @@ edit saved back to the DOT file under `linemap studio`. Try it at
 (see [Running](#running)). Press `?` in the studio for help and keys.
 
 The address in the browser names the file and nothing else (`#src=flows/a.dot`), whatever you do on
-the map. To share it, use **Share** in the toolbar (key `S`): it copies a link that also has the lines,
-nodes and notes picked, and the lines hidden. The arrow beside it lists what else a link can have, to
-tick: the view, once you zoomed or panned, the theme, notes, labels and routing. The studio remembers
-your choice; the × goes back to the default. You can write such a link by hand too; every part is
-optional:
+the map. To share it, use **Share** in the toolbar (key `S`): it copies a link that also has the
+scenario, lines, nodes and notes picked, and the lines hidden. The arrow beside it lists what else a
+link can have, to tick: the view, once you zoomed or panned, the theme, notes, labels and routing.
+The studio remembers your choice; the × goes back to the default. You can write such a link by hand
+too; every part is optional:
 
 ```
-#src=flows/a.dot&lines=A,B&nodes=desk,hint          lines to pin; nodes, notes or containers to outline
+#src=flows/a.dot&scenario=too_big                   a scenario to select
+&lines=A,B&nodes=desk,hint                          lines to pin; nodes, notes or containers to outline
 &hide=C&through=all|none&theme=dark&notes=on|off&labels=on|off
 &splines=octilinear&pull=20&exits=octilinear&view=x,y,w,h
 ```
@@ -73,6 +74,14 @@ digraph example {
 
   hint [shape=note, label="A note", URL="https://example.com"]
   check -> hint                          // an edge to a note attaches it
+
+  subgraph scenarios {                   // lines and nodes that belong together, to pick in the studio
+    subgraph too_big { label = "Too big for the letterbox"
+      description = "Parcels take another way."
+      lines = "B"
+      nodes = "check other hint"
+    }
+  }
 }
 ```
 
@@ -97,6 +106,11 @@ digraph example {
 - The lines in each bundle are ordered so that they cross as little as they can where they pass
   through boxes: lines that part take the sides they leave on. Lines that never part keep the
   order of `subgraph lines`.
+- A scenario groups lines and nodes to tell something about them. Each is a subgraph of
+  `subgraph scenarios`, named by its id, with only attributes: `label`, `description` (`\n` breaks
+  the line), `lines` and `nodes`, ids with spaces between them; `nodes` may name notes and containers
+  too. The studio lists them above the legend: selecting one pins its lines, outlines its nodes and
+  shows its description. Nothing is drawn for them, and Graphviz ignores them.
 - Shapes: `box` (default), `diamond`, `person`, `cylinder`, `queue`, `note`.
 - `through=true` on a box, queue or cylinder joins the lines inside it, so they can merge,
   split and cross there. A line that only arrives or only leaves ends in a bar.
@@ -114,7 +128,7 @@ digraph example {
 - Attributes. Graph: `label`, `theme`, `legend`/`legendpos` (where the legend goes), `splines`, `pull`, `exits`. Node:
   `label`, `shape`, `pos`, `width`, `height`, `through`, `class`, `URL`/`href`, `color`,
   `fillcolor`, `fontcolor`, `fontsize`. Cluster: `label` (`""`: no title), `class`, `color`, `fillcolor`,
-  `fontcolor`, `fontsize`. Line: `label`, `color`. Edge: `label`, `lines`, `via`.
+  `fontcolor`, `fontsize`. Line: `label`, `color`. Scenario: `label`, `description`, `lines`, `nodes`. Edge: `label`, `lines`, `via`.
   Graphviz-only attributes are ignored; unknown ones are errors.
 - Units follow Graphviz (inches, points) except `pos`, which is px with y down.
 - Colours are hex, `#rgb` or `#rrggbb`; named colours like `red` are errors.

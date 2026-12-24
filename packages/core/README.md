@@ -31,7 +31,7 @@ const svg = render(layout(parseFlow(dotText)), { theme: 'dark' });
   and leaves the rest of the file as it was written. The ops are listed in `src/edit.mjs`.
 - `labelSource(text, id)` gives the label of a node, note or container as text to edit (line
   breaks as real ones, an HTML-like label as its source), which the `label` op takes back.
-- `statementsOf(text)` lists where the statements about each node, edge, container and line are
+- `statementsOf(text)` lists where the statements about each node, edge, container, line and scenario are
   in a DOT text (offsets and first and last line), for editors that relate text and map.
 
 The command line is [`@linemap/cli`](https://www.npmjs.com/package/@linemap/cli): `npx @linemap/cli export flow.dot`.

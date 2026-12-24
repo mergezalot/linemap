@@ -51,18 +51,21 @@ test('theme, notes and labels: named either way, else open and filled in from th
 });
 
 test('what is picked round-trips, ids with commas and spaces too', () => {
-  const pick = { lines: ['A', 'b,c'], nodes: ['desk', 'my note', 'cluster_x'] };
+  const pick = { scenario: null, lines: ['A', 'b,c'], nodes: ['desk', 'my note', 'cluster_x'] };
   const h = hashOf({ settings: settings(), pick });
   assert.equal(h, '#lines=A,b%2Cc&nodes=desk,my%20note,cluster_x');
   assert.deepEqual(readHash(h).pick, pick);
-  assert.deepEqual(readHash('#src=a.dot').pick, { lines: [], nodes: [] });
+  assert.deepEqual(readHash('#src=a.dot').pick, { scenario: null, lines: [], nodes: [] });
+  const scenario = { scenario: 'lost & found', lines: [], nodes: ['hint'] };
+  assert.equal(hashOf({ settings: settings(), pick: scenario }), '#scenario=lost%20%26%20found&nodes=hint');
+  assert.deepEqual(readHash('#scenario=lost%20%26%20found&nodes=hint').pick, scenario);
 });
 
 test('each part of a link can be left out by itself, and all but the file', () => {
-  const full = '#src=a.dot&hide=A&through=all&theme=dark&notes=on&labels=off&splines=octilinear&pull=20&exits=octilinear&lines=B&nodes=desk&view=1,2,3,4';
+  const full = '#src=a.dot&hide=A&through=all&theme=dark&notes=on&labels=off&splines=octilinear&pull=20&exits=octilinear&scenario=lost&lines=B&nodes=desk&view=1,2,3,4';
   const link = readHash(full);
   assert.equal(hashOf(trimLink(link, [])), full);
-  const gone = { lines: '&lines=B', nodes: '&nodes=desk', hide: '&hide=A', view: '&view=1,2,3,4', through: '&through=all', routing: '&splines=octilinear&pull=20&exits=octilinear', theme: '&theme=dark', notes: '&notes=on', labels: '&labels=off' };
+  const gone = { scenario: '&scenario=lost', lines: '&lines=B', nodes: '&nodes=desk', hide: '&hide=A', view: '&view=1,2,3,4', through: '&through=all', routing: '&splines=octilinear&pull=20&exits=octilinear', theme: '&theme=dark', notes: '&notes=on', labels: '&labels=off' };
   assert.deepEqual(Object.keys(gone).sort(), [...LINK_PARTS].sort());
   for (const [part, text] of Object.entries(gone)) assert.equal(hashOf(trimLink(link, [part])), full.replace(text, ''), part);
   assert.equal(hashOf(trimLink(link, LINK_PARTS)), '#src=a.dot');

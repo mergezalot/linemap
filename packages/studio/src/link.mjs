@@ -1,7 +1,7 @@
 // A link to a map: the URL hash, read and written. It can name the file, every view setting, what is
 // picked and the view rectangle, so it opens the map as it was seen:
 //   #src=flows/a.dot&hide=A,B&through=all&theme=dark&notes=off&labels=off
-//   &splines=octilinear&pull=20&exits=octilinear&lines=C,D&nodes=desk,hint&view=x,y,w,h
+//   &splines=octilinear&pull=20&exits=octilinear&scenario=lost&lines=C,D&nodes=desk,hint&view=x,y,w,h
 // The page reads such a link once, then the address names only the file (`addressOf`): nothing done
 // on the map changes it. Share (share.mjs) writes the full one.
 //
@@ -41,8 +41,9 @@ const rect = {
 // In the order they are written. The settings are null where the DOT file decides; the theme, notes
 // (off: a badge for each in its node) and labels are the reader's where a link does not name them
 // (`fillIn` in state.mjs). `src` is in the hash, not the query, so it works in pages with baked-in
-// flows too: hosts such as Notion put their own ?src= into the query. Picked are the lines pinned,
-// and the nodes, notes and containers outlined (a note folded into a badge: open).
+// flows too: hosts such as Notion put their own ?src= into the query. Picked are the scenario
+// selected, the lines pinned, and the nodes, notes and containers outlined (a note folded into a
+// badge: open); with a scenario, those besides its own.
 const PARAMS = {
   src: { part: null, none: () => null, read: (v) => dec(v) || null, write: (v) => (v ? encSrc(v) : null) },
   hide: { in: 'settings', as: 'hidden', ...idSet },
@@ -53,6 +54,7 @@ const PARAMS = {
   splines: { in: 'settings', part: 'routing', ...oneOf(SPLINES) },
   pull: { in: 'settings', part: 'routing', ...number(PULL_MAX) },
   exits: { in: 'settings', part: 'routing', ...oneOf(EXITS) },
+  scenario: { in: 'pick', none: () => null, read: (v) => dec(v) || null, write: (v) => (v ? enc(v) : null) },
   lines: { in: 'pick', ...ids },
   nodes: { in: 'pick', ...ids },
   view: rect,
@@ -71,6 +73,7 @@ export function plainLink() {
 }
 // Nothing chosen: all as the file says.
 export const plainSettings = () => plainLink().settings;
+export const noPick = () => plainLink().pick;
 
 // Hash -> link. What it does not name, or names wrongly, is as in plainLink.
 export function readHash(hash = location.hash) {

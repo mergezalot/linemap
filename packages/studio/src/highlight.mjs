@@ -8,7 +8,8 @@ import { esc } from './tooltip.mjs';
 
 const MOD = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
 
-export function createHighlight({ host, tooltip, isPanning, onPinChange, canOutline = () => true }) {
+// onPinChange(ids): the lines pinned; onPick(): a click on the map, or clearPins, changes what is picked
+export function createHighlight({ host, tooltip, isPanning, onPinChange, onPick, canOutline = () => true }) {
   let svg = null;
   let ix = null;           // indexes of the current render, see index()
   let hover = new Set();   // lines focused by the pointer (map or legend)
@@ -88,6 +89,9 @@ export function createHighlight({ host, tooltip, isPanning, onPinChange, canOutl
       for (const n of ix.lineNodes.get(id) ?? []) if (ix.nodeEls.has(n)) next.add(ix.nodeEls.get(n));
     }
     if (hoverNode && ix.nodeEls.has(hoverNode)) next.add(ix.nodeEls.get(hoverNode));
+    // what is outlined and the notes kept open are not dimmed either
+    for (const e of boxed) next.add(e);
+    for (const id of opened) next.add(ix.noteEls.get(id));
     for (const e of lit) if (!next.has(e)) e.classList.remove('on');
     for (const e of next) if (!lit.has(e)) e.classList.add('on');
     lit = next;
@@ -107,14 +111,17 @@ export function createHighlight({ host, tooltip, isPanning, onPinChange, canOutl
   // over the map for each, drawn once and left as it is (no animation, nothing repainted), until the
   // next ones or the pins are cleared. Drawn again with the map, for what is still on it. [] : none.
   let outlined = []; // the ids of the nodes, notes and containers outlined
+  let boxed = [];    // their elements
   const onlyOutlined = (id) => outlined.length === 1 && outlined[0] === id;
   function outline(ids) {
     for (const r of svg?.querySelectorAll(':scope > .lm-found') ?? []) r.remove();
-    outlined = [];
-    if (!ids.length || !svg || !canOutline()) return;
+    [outlined, boxed] = [[], []];
+    if (!ids.length || !svg || !canOutline()) { paint(); return; }
     const els = new Map([...svg.querySelectorAll('g.node, g.group, g.note:not(.lm-note-folded)')].map((g) => [g.id, g]));
     outlined = ids.filter((id) => els.has(id));
-    for (const id of outlined) outlineBox(els.get(id));
+    boxed = outlined.map((id) => els.get(id));
+    boxed.forEach(outlineBox);
+    paint();
   }
   function outlineBox(el) {
     const b = el.getBBox();
@@ -199,6 +206,7 @@ export function createHighlight({ host, tooltip, isPanning, onPinChange, canOutl
     const on = !opened.has(id);
     on ? opened.add(id) : opened.delete(id);
     open(ix.noteEls.get(id), on);
+    paint();
   }
 
   function nodeLines(id) {
@@ -303,6 +311,7 @@ export function createHighlight({ host, tooltip, isPanning, onPinChange, canOutl
       }
       return;
     }
+    onPick?.();
     const lineEl = e.target.closest('[data-line]');
     if (lineEl) {
       const id = lineEl.getAttribute('data-line');
@@ -353,7 +362,7 @@ export function createHighlight({ host, tooltip, isPanning, onPinChange, canOutl
     // legend hover
     hoverLines: (ids) => { if (!last.key) setHover(ids); },
     pin: (ids) => setPinned(new Set(ids.filter((id) => ix?.byLine.has(id)))),
-    clearPins: () => { outline([]); if (pinned.size) setPinned(new Set()); },
+    clearPins: () => { onPick?.(); outline([]); if (pinned.size) setPinned(new Set()); },
     // what is picked, as a link names it: the lines pinned; the nodes, notes and containers outlined
     // and the folded notes kept open
     picked: () => ({ lines: [...pinned], nodes: [...outlined, ...opened] }),

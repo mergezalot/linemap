@@ -1,5 +1,6 @@
 // Boot and wiring: every module gets the elements and callbacks it needs; none reaches into
-// another's DOM. Flow: source -> pipeline (with the state's settings) -> map, legend, search.
+// another's DOM. Flow: source -> pipeline (with the state's settings) -> map, legend, scenarios,
+// search.
 // A link (link.mjs) comes in through `openLink` and goes out through `linkHere`.
 // The source sidebar (sourcepanel.mjs) shows the source's text and commits what is typed in it
 // through the editor (one undo step a pause), so it saves and dirties as a map edit does.
@@ -9,13 +10,14 @@
 // thing on the map (edit mode) or pins its lines and outlines it (view mode).
 import { statementsOf, markColor, THEMES, THEME_NAMES, DEFAULT_THEME, PALETTE, SPLINES, EXITS, DEFAULT_ROUTING, PULL_MAX } from '@linemap/core';
 import { createState, fillIn } from './state.mjs';
-import { readHash, setAddress, plainSettings } from './link.mjs';
+import { readHash, setAddress, plainSettings, noPick } from './link.mjs';
 import { createPipeline } from './pipeline.mjs';
 import { createSource, isHttp, store } from './source.mjs';
 import { createViewport } from './viewport.mjs';
 import { createTooltip, esc } from './tooltip.mjs';
 import { createHighlight } from './highlight.mjs';
 import { createLegend } from './legend.mjs';
+import { createScenarios } from './scenarios.mjs';
 import { createSearch } from './search.mjs';
 import { createEditor } from './editor.mjs';
 import { createSourcePanel } from './sourcepanel.mjs';
@@ -32,7 +34,7 @@ const el = {
   through: $('through'), notes: $('notes'), labels: $('labels'), splines: $('splines'), theme: $('theme'), themeBtn: $('theme-btn'), fancy: $('fancy'),
   search: $('search'), results: $('results'), download: $('download'), downloadMenu: $('download-menu'), share: $('share'), helpBtn: $('help-btn'),
   menuBtn: $('menu-btn'), more: $('tb-more'),
-  banner: $('banner'), stage: $('stage'), map: $('map'), empty: $('empty'), busy: $('busy'), legend: $('legend'),
+  banner: $('banner'), stage: $('stage'), map: $('map'), empty: $('empty'), busy: $('busy'), side: $('side'), scenarios: $('scenarios'), legend: $('legend'),
   zoomIn: $('zoom-in'), zoomOut: $('zoom-out'), zoomFit: $('zoom-fit'),
   tooltip: $('tooltip'), toast: $('toast'), drop: $('drop'), fileInput: $('file-input'),
   help: $('help'),
@@ -150,8 +152,11 @@ function linkHere() {
   const s = state.get(), src = linkSrc();
   if (!shown || !src) return null;
   const sel = editor.selection();
-  const pick = !editor.on() ? highlight.picked()
+  const { lines, nodes } = !editor.on() ? highlight.picked()
     : { lines: sel?.line ? [sel.line] : [], nodes: picked().filter((t) => t.kind !== 'edge').map((t) => t.id) };
+  // a scenario stands for all it picks
+  const own = scenarioOf(scenario);
+  const pick = { scenario, lines: lines.filter((id) => !own?.lines.includes(id)), nodes: nodes.filter((id) => !own?.nodes.includes(id)) };
   const settings = { ...s, theme: effectiveTheme(), notes: hasNotes() ? s.notes : null, labels: hasLabels() ? s.labels : null };
   return { src, settings, pick, view: viewport.isFitted() ? null : viewport.getView() };
 }
@@ -162,7 +167,7 @@ const viewport = createViewport({
   stage: el.stage,
   avoid: () => {
     if (el.legend.hidden) return null;
-    const r = el.legend.getBoundingClientRect(), st = el.stage.getBoundingClientRect();
+    const r = el.side.getBoundingClientRect(), st = el.stage.getBoundingClientRect();
     return { x0: r.left - st.left, y0: r.top - st.top, x1: r.right - st.left, y1: r.bottom - st.top };
   },
   onChange: () => { highlight?.leave(); editor?.view(); closeAlign(); },
@@ -172,6 +177,8 @@ const highlight = createHighlight({
   // no hover focus or tooltips while editing
   isPanning: () => viewport.isPanning() || !!editor?.on(),
   onPinChange: (ids) => legend.setPinned(ids),
+  // (what is picked by hand is no longer the scenario)
+  onPick: () => setScenario(null),
   // (the editor outlines what is selected itself)
   canOutline: () => !editor?.on(),
 });
@@ -187,6 +194,12 @@ const legend = createLegend({
   },
   onShowAll: () => state.set({ hidden: new Set() }),
   onHideAll: () => state.set({ hidden: new Set(shown.base.lines.map((l) => l.id)) }),
+  onHover: (ids) => highlight.hoverLines(ids),
+});
+const scenarios = createScenarios({
+  el: el.scenarios,
+  collapsed: innerWidth < 640,
+  onPick: (id) => (id === scenario ? dropScenario() : pickScenario(id)),
   onHover: (ids) => highlight.hoverLines(ids),
 });
 // a pick from the toolbar's search also brings its statement into view in the source, if open
@@ -253,6 +266,39 @@ function statements(text) {
   }
   return stmts.list;
 }
+
+// ---------- scenarios ----------
+// The scenario selected: its lines are pinned, its nodes, notes and containers outlined (folded
+// notes open), as if picked by hand, and its description shows. In edit mode nothing is picked on
+// the map: the caret goes to where the scenario is written.
+let scenario = null; // its id
+const scenarioOf = (id) => shown?.base.scenarios.find((s) => s.id === id) ?? null;
+function setScenario(id) {
+  if (id === scenario) return;
+  scenario = id;
+  showScenarios();
+}
+const showScenarios = () => { if (shown) scenarios.update(shown.base.scenarios, shown.base.lines, scenario); };
+// what it picks, with what a link or the notes open now add to it
+function applyScenario({ lines = [], nodes = [] } = {}) {
+  const s = scenarioOf(scenario);
+  highlight.pick({ lines: [...(s?.lines ?? []), ...lines], nodes: [...(s?.nodes ?? []), ...nodes] });
+}
+function pickScenario(id) {
+  const s = scenarioOf(id);
+  if (!s) return;
+  setScenario(id);
+  if (editor.on()) { caretToStatement({ kind: 'scenario', id }, { focus: false }); return; }
+  // its hidden lines are shown; the map drawn then has it picked
+  const hidden = new Set([...state.get().hidden].filter((l) => !s.lines.includes(l)));
+  applyScenario();
+  if (hidden.size < state.get().hidden.size) state.set({ hidden });
+}
+function dropScenario() {
+  setScenario(null);
+  if (!editor.on()) highlight.pick(noPick());
+}
+
 let caretPick = false; // the editor's selection is changing because of the caret: no scrolling
 let caretKey = null;   // what the caret was on last
 // what is selected on the map: [{ kind: 'node' | 'group' | 'line', id } | { kind: 'edge', from, to }]
@@ -327,7 +373,7 @@ function caretTo(offset, text) {
   if (keyOf(t) === caretKey) return;
   caretKey = keyOf(t);
   caretPick = true;
-  try { editor.select(t?.kind === 'line' ? null : t); } finally { caretPick = false; }
+  try { editor.select(t?.kind === 'line' || t?.kind === 'scenario' ? null : t); } finally { caretPick = false; }
 }
 let busyTimer = 0;
 let freshNext = false; // the next run shows a different file: fit the view
@@ -346,6 +392,7 @@ function clearMap() {
   shown = null;
   el.map.innerHTML = '';
   legend.hide();
+  scenarios.hide();
   search.index([]);
   updateToolbar();
 }
@@ -377,18 +424,25 @@ function show(result, meta) {
   const counts = new Map();
   for (const e of result.base.edges) for (const l of e.lines) counts.set(l.id, (counts.get(l.id) ?? 0) + 1);
   legend.update(result.base.lines, counts, state.get().hidden, highlight.pinned());
+  if (pendingPick) scenario = pendingPick.scenario;
+  if (!scenarioOf(scenario)) scenario = null;
+  showScenarios();
+  if (pendingPick && scenario) scenarios.reveal();
   viewport.setContent(svg, { x, y, w, h }, { keep });
   if (pendingView) { viewport.setView(pendingView); pendingView = null; }
   highlight.index(svg, result.model);
   editor.index(svg, result.model);
   syncMarks({ scroll: false });
-  if (pendingPick) { highlight.pick(pendingPick); pendingPick = null; }
+  // (a map drawn again: the scenario as the file has it now, the notes opened besides stay open)
+  if (pendingPick) { applyScenario(pendingPick); pendingPick = null; }
+  else if (scenario && !editor.on()) applyScenario({ nodes: highlight.openNotes() });
   if (pendingPin) { highlight.pin([pendingPin]); zoomToLine(pendingPin); pendingPin = null; }
 
   search.index([
     ...result.model.nodes.map((n) => ({ kind: 'node', id: n.id, label: n.label })),
     ...result.model.groups.map((g) => ({ kind: 'container', id: g.id, label: g.label || g.id })),
     ...result.base.lines.map((l) => ({ kind: 'line', id: l.id, label: l.label, color: l.color })),
+    ...result.base.scenarios.map((s) => ({ kind: 'scenario', id: s.id, label: s.label })),
   ]);
   updateToolbar();
   if (editNext) { editNext = false; setEditing(true); }
@@ -606,6 +660,7 @@ function setEditing(on) {
   editor.setOn(on);
   // the source is beside the map while editing
   sourcePanel.setOpen(on);
+  if (!on && scenario) applyScenario(); // the one opened while editing
   if (on && innerWidth < 860) setMenu(false);
 }
 const HINTS = {
@@ -853,7 +908,7 @@ async function renderEmpty() {
 }
 function setEmpty(on) {
   el.empty.hidden = !on;
-  if (on) { renderEmpty(); legend.hide(); }
+  if (on) { renderEmpty(); legend.hide(); scenarios.hide(); }
   updateToolbar();
 }
 el.empty.addEventListener('click', (e) => {
@@ -881,6 +936,8 @@ function zoomToLine(id) {
 }
 function select(entry) {
   if (!shown) return;
+  if (entry.kind === 'scenario') { pickScenario(entry.id); scenarios.reveal(); return; }
+  if (!editor.on()) setScenario(null);
   if (entry.kind === 'line') {
     if (state.get().hidden.has(entry.id)) {
       pendingPin = entry.id;
@@ -950,6 +1007,7 @@ const downloadSplit = createSplit(document.getElementById('download-split'), {
 const share = createShare(document.getElementById('share-split'), {
   getLink: linkHere,
   say: {
+    scenario: ({ scenario: id }) => (shown.base.scenarios.length ? scenarioOf(id)?.label ?? 'none' : null),
     through: ({ mode }) => THROUGH[mode].label.toLowerCase(),
     routing: () => (ownRouting() ? (ROUTING[currentPreset()] ?? CUSTOM).label : 'as in file'),
     theme: ({ theme }) => THEMES[theme].label,
